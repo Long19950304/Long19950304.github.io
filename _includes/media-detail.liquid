@@ -13,12 +13,11 @@
   <p>{{ work.description[portfolio_lang] }}</p>
   {% if work.recognition %}<p class="portfolio-entry__note">{{ work.recognition[portfolio_lang] }}</p>{% endif %}
   {% if work.image_note %}<p class="portfolio-entry__note">{{ work.image_note[portfolio_lang] }}</p>{% endif %}
-  {% if work.private_sample %}<p class="portfolio-detail__sample">{% if portfolio_lang == 'zh' %}样片可通过私密链接提供。<a href="mailto:zhilongzhao@wyu.edu.cn?subject={{ work.title.zh | uri_escape }}">联系咨询样片</a>。{% else %}Sample episodes are available through private viewing links on request. <a href="mailto:zhilongzhao@wyu.edu.cn?subject={{ work.title.en | uri_escape }}">Enquire about a sample</a>.{% endif %}</p>{% endif %}
 </div>
 
 {% if work.video %}
   <section class="portfolio-detail__video" aria-labelledby="work-video">
-    <h2 id="work-video">{% if portfolio_lang == 'zh' %}预告与观看{% else %}Preview and viewing{% endif %}</h2>
+    <h2 id="work-video">{% if portfolio_lang == 'zh' %}预告片{% else %}Trailer{% endif %}</h2>
     {% if work.video.trailer.path %}
       <div class="portfolio-detail__video-player">
         {% assign video_poster = work.poster[portfolio_lang] | default: work.cover %}
@@ -29,9 +28,7 @@
       </div>
       <p class="portfolio-detail__video-note">{{ work.video.trailer.label[portfolio_lang] }} · {% if portfolio_lang == 'zh' %}点击播放器直接观看。{% else %}Use the player above to watch. {% endif %}</p>
     {% endif %}
-    {% if work.video.film_note %}
-      <p class="portfolio-detail__video-note">{{ work.video.film_note[portfolio_lang] }} {% if portfolio_lang == 'zh' %}<a href="mailto:zhilongzhao@wyu.edu.cn?subject={{ work.title.zh | uri_escape }}">联系作者获取观看链接</a>。{% else %}<a href="mailto:zhilongzhao@wyu.edu.cn?subject={{ work.title.en | uri_escape }}">Contact the author for a viewing link</a>.{% endif %}</p>
-    {% endif %}
+    {% if work.video.film_note %}<p class="portfolio-detail__video-note">{{ work.video.film_note[portfolio_lang] }}</p>{% endif %}
   </section>
 {% endif %}
 

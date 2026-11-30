@@ -13,12 +13,8 @@ profile:
   image: zhilong-zhao-pixel.png
   pixel_art: true
   image_circular: false # crops the image to make it circular
-  more_info: >
-    <p>Jiangmen, Guangdong, China (UTC+8)</p>
-    <p><a href="mailto:zhilongzhao@wyu.edu.cn">zhilongzhao@wyu.edu.cn</a></p>
-
 recent_publications: true # latest three accepted/published journal articles
-social: true # includes social icons at the bottom of the page
+social: true
 
 announcements:
   enabled: false # includes a list of news items

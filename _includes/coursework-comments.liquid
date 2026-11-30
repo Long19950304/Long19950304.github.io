@@ -13,7 +13,7 @@
     <label for="game-comment-text">{% if include.kind == 'video' %}{% if chinese %}观看感受或建议{% else %}Your thoughts or suggestions{% endif %}{% elsif chinese %}试玩感受或建议{% else %}Your experience or suggestions{% endif %}</label>
     <textarea id="game-comment-text" name="text" maxlength="600" rows="3" required placeholder="{% if chinese %}哪里有趣？哪里还可以改进？{% else %}What did you enjoy? What could be improved?{% endif %}"></textarea>
     <div class="game-comments__submit">
-      <small>{% if chinese %}匿名发布 · 评论正文经 MiniMax 审核 · 请勿填写个人信息{% else %}Posted anonymously · Comment text is reviewed by MiniMax · Please omit personal information{% endif %}</small>
+      <small>{% if chinese %}匿名发布 · 评论经审核后发布 · 请勿填写个人信息{% else %}Posted anonymously · Comments are reviewed before publication · Please omit personal information{% endif %}</small>
       <button type="submit">{% if chinese %}发布评论{% else %}Post comment{% endif %}</button>
     </div>
   </form>

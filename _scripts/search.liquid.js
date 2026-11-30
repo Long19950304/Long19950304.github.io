@@ -12,11 +12,6 @@ permalink: /assets/js/search-data.js
         {% include search-item.liquid item=item group='pages' %}
       {% endif %}
     {% endfor %}
-    {% for item in site.projects %}
-      {% unless item.archived %}
-        {% include search-item.liquid item=item group='projects' %}
-      {% endunless %}
-    {% endfor %}
   ];
   const sections = zh
     ? { pages: '网站页面', projects: '研究方向' }

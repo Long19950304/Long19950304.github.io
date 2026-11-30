@@ -57,5 +57,19 @@ end
 %w[_audit infra server bin .env .git AGENTS.md].each do |private_path|
   issues << ['/', 'private-file-published', private_path] if File.exist?(File.join(root, private_path))
 end
+# Keep the public release focused on scholarship, teaching, and selected creative work.
+%w[tech-blog zh/tech-blog assets/video/tech-blog docs projects zh/projects requirements.txt].each do |retired|
+  issues << ['/', 'retired-content-published', retired] if File.exist?(File.join(root, retired))
+end
+Dir.glob("#{root}/**/*").select { |file| File.file?(file) && %w[.html .js .json .xml .md .txt .vtt].include?(File.extname(file)) }.each do |file|
+  text = File.read(file)
+  {
+    'retired-blog-reference' => /tech-blog|技术博客|Tech Blog/i,
+    'deployment-credit' => /Built with|Hosted on|Tencent Cloud/,
+    'student-id' => /(?<!\d)(?:3124|3224)\d{6}(?!\d)/,
+    'private-film-access' => /完整影片|全片|私密链接|外置归档|private viewing|Contact the author for a viewing/i,
+    'local-or-secret-config' => %r{/Users/|/Volumes/|SESSION_SECRET|service_role}
+  }.each { |kind, pattern| issues << [file.delete_prefix(root), kind] if text.match?(pattern) }
+end
 puts JSON.pretty_generate(html_pages: documents.size, site_pages: managed.size, internal_references: references, issues: issues.uniq)
 exit(issues.empty? ? 0 : 1)

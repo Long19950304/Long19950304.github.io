@@ -27,7 +27,6 @@
           <p class="portfolio-entry__description">{{ work.description[portfolio_lang] }}</p>
           {% if work.recognition %}<p class="portfolio-entry__note">{{ work.recognition[portfolio_lang] }}</p>{% endif %}
           <a class="portfolio-entry__action" href="{{ work_url | relative_url }}">{{ work.action[portfolio_lang] }} <span aria-hidden="true">→</span></a>
-          {% if work.private_sample %}<span class="portfolio-entry__availability">{% if portfolio_lang == 'zh' %}样片可通过私密链接提供{% else %}Private sample viewing available on request{% endif %}</span>{% endif %}
         </div>
       </article>
     {% endfor %}

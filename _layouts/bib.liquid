@@ -268,11 +268,6 @@
         <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" role="button">Website</a>
       {% endif %}
     </div>
-    {% assign publication_access = site.data.publication_access[entry.key] %}
-    {% if publication_access.eprint_on_request %}
-      {% capture eprint_subject %}Eprint request: {{ entry.title }}{% endcapture %}
-      <p class="publication-access"><a href="mailto:{{ publication_access.email | escape }}?subject={{ eprint_subject | strip | uri_escape }}">{% if page.lang == 'zh' %}联系作者获取免费全文{% else %}Contact the author for free full text{% endif %}</a></p>
-    {% endif %}
     {% include podcast_player.liquid id=entry.key %}
     {% if site.enable_publication_badges %}
       {% assign entry_has_altmetric_badge = false %}

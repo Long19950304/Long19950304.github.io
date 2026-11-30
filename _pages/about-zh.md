@@ -13,10 +13,6 @@ profile:
   image: zhilong-zhao-pixel.png
   pixel_art: true
   image_circular: false
-  more_info: >
-    <p>中国广东江门（UTC+8）</p>
-    <p><a href="mailto:zhilongzhao@wyu.edu.cn">zhilongzhao@wyu.edu.cn</a></p>
-
 recent_publications: true
 social: true
 

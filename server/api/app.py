@@ -17,8 +17,16 @@ DB_PATH = os.environ.get('LIKES_DB', '/var/lib/zhaozhilong/likes.sqlite3')
 ORIGIN = os.environ.get('CORS_ORIGIN', 'https://www.zhaozhilong.com')
 STUDIO_ORIGIN = 'https://class.zhaozhilong.com'
 PUBLIC_WORKS = json.loads(Path(__file__).with_name('public_works.json').read_text())
-PUBLIC_POSTS = frozenset({'trae-windows-getting-started'})
-BLOG_ROUTE = re.compile(r'/api/v1/tech-blog/([a-z0-9-]+)(?:/(views|like|comments)(?:/(\d+))?)?')
+aliases_path = Path(os.environ.get('WORK_ALIASES_PATH', str(Path(__file__).with_name('work_aliases.json'))))
+WORK_ALIASES = json.loads(aliases_path.read_text()) if aliases_path.is_file() else {}
+PUBLIC_IDS = {legacy: public for public, legacy in WORK_ALIASES.items()}
+
+def public_work_id(value):
+    return PUBLIC_IDS.get(value, value)
+
+def stored_work_id(value):
+    return WORK_ALIASES.get(value, value)
+
 HOST = os.environ.get('API_HOST', '127.0.0.1')
 PORT = int(os.environ.get('API_PORT', '8080'))
 COMMENT_INTERVAL = 20
@@ -77,14 +85,6 @@ def view_totals(con):
     base, observed, started = con.execute('SELECT initial_base, observed, started_at FROM site_views WHERE singleton=1').fetchone()
     return {'total': base + observed, 'initial_base': base, 'observed': observed, 'started_at': started + 'Z'}
 
-
-def blog_stats(con, slug, visitor):
-    topic = 'tech-blog-' + slug
-    views = con.execute('SELECT total FROM blog_views WHERE slug=?', (slug,)).fetchone()
-    likes = con.execute('SELECT COUNT(*) FROM likes WHERE game_id=?', (topic,)).fetchone()[0]
-    comments = con.execute('SELECT COUNT(*) FROM comments WHERE game_id=?', (topic,)).fetchone()[0]
-    liked = con.execute('SELECT 1 FROM likes WHERE game_id=? AND visitor_id=?', (topic, visitor)).fetchone()
-    return {'views': views[0] if views else 0, 'likes': likes, 'comments': comments, 'liked': bool(liked)}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -145,22 +145,16 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path in ('/api/v1/games/likes', '/api/v1/games/comments'):
                 table = 'likes' if path.endswith('/likes') else 'comments'
-                counts = {r[0]: r[1] for r in con.execute(f"SELECT game_id, COUNT(*) FROM {table} WHERE game_id NOT GLOB 'tech-blog-*' GROUP BY game_id")}
+                counts = {public_work_id(r[0]): r[1] for r in con.execute(f"SELECT game_id, COUNT(*) FROM {table} WHERE game_id NOT GLOB 'tech-blog-*' GROUP BY game_id")}
                 payload = {table: counts}
                 if table == 'likes':
-                    payload['liked'] = [r[0] for r in con.execute("SELECT game_id FROM likes WHERE visitor_id=? AND game_id NOT GLOB 'tech-blog-*'", (cookie(self.headers),))]
+                    payload['liked'] = [public_work_id(r[0]) for r in con.execute("SELECT game_id FROM likes WHERE visitor_id=? AND game_id NOT GLOB 'tech-blog-*'", (cookie(self.headers),))]
                 self.send_json(200, payload, visitor=secrets.token_urlsafe(24) if table == 'likes' and not cookie(self.headers) else None)
                 return
-            blog = BLOG_ROUTE.fullmatch(path)
             match = re.fullmatch(r'/api/v1/games/([^/]+)/comments', path)
             visitor = cookie(self.headers)
-            if blog and blog[1] in PUBLIC_POSTS and not blog[2]:
-                self.send_json(200, blog_stats(con, blog[1], visitor), visitor or secrets.token_urlsafe(24))
-                return
-            if blog and blog[1] in PUBLIC_POSTS and blog[2] == 'comments' and not blog[3]:
-                game_id = 'tech-blog-' + blog[1]
-            elif match and not unquote(match[1]).startswith('tech-blog-'):
-                game_id = unquote(match[1])
+            if match and (unquote(match[1]) in PUBLIC_WORKS or unquote(match[1]) in WORK_ALIASES.values()):
+                game_id = stored_work_id(unquote(match[1]))
             else:
                 self.send_json(404, {'error': 'not_found'})
                 return
@@ -234,33 +228,9 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 con.close()
             return
-        blog = BLOG_ROUTE.fullmatch(path)
-        if blog and blog[1] in PUBLIC_POSTS and blog[2] == 'views' and not blog[3] and add:
-            event_id = data.get('event_id')
-            if not isinstance(event_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{20,80}', event_id):
-                self.send_json(400, {'error': 'invalid_view_event'})
-                return
-            con = db()
-            try:
-                now = int(time.time())
-                con.execute('BEGIN IMMEDIATE')
-                con.execute('DELETE FROM blog_view_receipts WHERE created_at<?', (now - 172800,))
-                inserted = con.execute('INSERT OR IGNORE INTO blog_view_receipts VALUES (?,?,?)',
-                                       (blog[1], event_id, now)).rowcount
-                if inserted:
-                    con.execute('INSERT INTO blog_views(slug,total) VALUES (?,1) ON CONFLICT(slug) DO UPDATE SET total=total+1',
-                                (blog[1],))
-                total = con.execute('SELECT total FROM blog_views WHERE slug=?', (blog[1],)).fetchone()[0]
-                con.commit()
-                self.send_json(200, {'views': total})
-            finally:
-                con.close()
-            return
         match = re.fullmatch(r'/api/v1/games/([^/]+)/(like|comments)(?:/(\d+))?', path)
-        if blog and blog[1] in PUBLIC_POSTS and blog[2] in ('like', 'comments'):
-            game_id, action, comment_id = 'tech-blog-' + blog[1], blog[2], blog[3]
-        elif match and unquote(match[1]) in PUBLIC_WORKS:
-            game_id, action, comment_id = unquote(match[1]), match[2], match[3]
+        if match and (unquote(match[1]) in PUBLIC_WORKS or unquote(match[1]) in WORK_ALIASES.values()):
+            game_id, action, comment_id = stored_work_id(unquote(match[1])), match[2], match[3]
         else:
             self.send_json(404, {'error': 'not_found'})
             return
@@ -274,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
                     con.execute('DELETE FROM likes WHERE game_id=? AND visitor_id=?', (game_id, visitor))
                 con.commit()
                 count = con.execute('SELECT COUNT(*) FROM likes WHERE game_id=?', (game_id,)).fetchone()[0]
-                self.send_json(200, {'game_id': game_id, 'likes': count}, visitor)
+                self.send_json(200, {'game_id': public_work_id(game_id), 'likes': count}, visitor)
             elif action == 'comments' and add and not comment_id:
                 text = data.get('text', '')
                 if not isinstance(text, str) or not valid_comment(text.strip()):
@@ -287,8 +257,7 @@ class Handler(BaseHTTPRequestHandler):
                 if retry_after:
                     self.send_json(429, {'error': reason, 'retry_after': retry_after}, visitor, retry_after)
                     return
-                status, code = (review(text, client_hash, opaque(visitor), blog=True) if blog
-                                else review(text, client_hash, opaque(visitor)))
+                status, code = review(text, client_hash, opaque(visitor))
                 if status != 200:
                     self.send_json(status, {'error': code}, visitor)
                     return

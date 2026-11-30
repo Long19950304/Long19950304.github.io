@@ -2,7 +2,7 @@
 layout: page
 permalink: /zh/media/xianxian-dialogues/
 title: 先贤对谈
-description: AI 虚构访谈与对话 · 节目海报、截图与样片咨询。
+description: AI 虚构访谈与对话 · 节目海报与截图。
 nav: false
 lang: zh
 translation_key: media-xianxian-dialogues

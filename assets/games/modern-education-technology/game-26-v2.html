@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单词扫雷 · 六年级上册（广东教育版）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(160deg, #eef2ff, #fdf2f8);
+    background-attachment: fixed;
+    min-height: 100vh; color: #1e293b;
+  }
+  /* 缓慢漂浮的柔光背景，增强沉浸感 */
+  body::before {
+    content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(99,102,241,.20), transparent 46%),
+      radial-gradient(circle at 82% 26%, rgba(236,72,153,.15), transparent 46%),
+      radial-gradient(circle at 52% 88%, rgba(56,189,248,.18), transparent 46%);
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to { transform: translate3d(2%, 2%, 0) scale(1.08); }
+  }
+  .app { max-width: 920px; margin: 0 auto; padding: 20px 14px 48px; }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 { font-size: clamp(22px, 4vw, 30px); letter-spacing: 1px; }
+  .sub { color: #64748b; font-size: 14px; margin-top: 4px; }
+
+  .panel {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: #fff; border-radius: 14px; padding: 10px 12px;
+    box-shadow: 0 2px 10px rgba(15,23,42,.06); margin-bottom: 12px;
+  }
+  .levels { display: flex; gap: 6px; flex-wrap: wrap; }
+  .level-btn {
+    border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 10px;
+    padding: 7px 12px; font-weight: 600; cursor: pointer; font-size: 14px; color: #475569;
+    transition: .15s;
+  }
+  .level-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: #f1f5f9; border-radius: 999px; padding: 6px 12px;
+    font-size: 14px; font-weight: 600; color: #334155; white-space: nowrap;
+  }
+  .btns { display: flex; gap: 8px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer;
+    font-size: 14px; background: #e2e8f0; color: #334155; transition: .15s;
+  }
+  .btn.primary { background: #4f46e5; color: #fff; }
+  .btn.primary:hover { background: #4338ca; }
+  .btn.on { background: #f59e0b; color: #fff; }
+
+  .banner {
+    background: linear-gradient(90deg, #ef4444, #f97316);
+    color: #fff; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(239,68,68,.25);
+  }
+  .banner .cat { font-size: clamp(17px, 3vw, 22px); font-weight: 800; }
+  .banner .note { font-size: 13px; opacity: .92; margin-top: 3px; }
+  .banner .eg { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+
+  .grid-wrap { display: flex; justify-content: center; }
+  .grid { display: grid; gap: 3px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .cell {
+    position: relative; aspect-ratio: 1; border-radius: 7px; background: #fff;
+    box-shadow: 0 2px 5px rgba(15,23,42,.10), inset 0 0 0 1.5px #e2e8f0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    font-weight: 700; color: #334155; cursor: pointer; padding: 1px;
+    line-height: 1.05; word-break: break-word; overflow: hidden;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .cell:hover { transform: translateY(-1px); }
+  .cell.revealed {
+    background: #eef2f7; box-shadow: inset 0 0 0 1.5px #dbe2ea;
+    cursor: default; transform: none;
+  }
+  .cell.revealed .w { color: #94a3b8; }
+  .cell .zh {
+    display: none; font-size: .55em; font-weight: 500; color: #94a3b8;
+    line-height: 1.15; margin-top: 1px; padding: 0 1px;
+  }
+  .cell.revealed .zh, .cell.mine .zh, .cell.boom .zh { display: block; }
+  .cell.revealed .zh { color: #a8b3c2; }
+  .cell.flagged::after {
+    content: '\1F6A9'; position: absolute; top: 1px; right: 2px; font-size: .62em; line-height: 1;
+  }
+  .cell.mine { background: #fee2e2; box-shadow: inset 0 0 0 1.5px #fca5a5; color: #b91c1c; }
+  .cell.mine .zh { color: #d98a8a; }
+  .cell.boom { background: #ef4444; color: #fff; animation: shake .4s; }
+  .cell.boom .zh { color: #ffd9d9; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+  }
+  .cell.wrongflag { box-shadow: inset 0 0 0 2px #f43f5e; }
+  .cell.wrongflag::after { content: '\2717'; color: #e11d48; font-weight: 800; }
+  .cell .num { position: absolute; top: 1px; left: 3px; font-size: .72em; font-weight: 800; }
+  .n1 { color: #2563eb; } .n2 { color: #16a34a; } .n3 { color: #dc2626; } .n4 { color: #7c3aed; }
+  .n5 { color: #b45309; } .n6 { color: #0891b2; } .n7 { color: #334155; } .n8 { color: #64748b; }
+  .cell.revealed .num { opacity: .85; }
+
+  .help { text-align: center; color: #94a3b8; font-size: 12.5px; margin-top: 14px; line-height: 1.7; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .overlay.hidden { display: none; }
+  .modal {
+    background: #fff; border-radius: 18px; padding: 24px; max-width: 540px; width: 100%;
+    max-height: 82vh; overflow: auto; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3); animation: pop .25s;
+  }
+  @keyframes pop { from { transform: scale(.9); opacity: 0; } }
+  .modal h2 { font-size: 24px; margin-bottom: 8px; }
+  .modal p { color: #475569; margin-bottom: 12px; }
+  .recap { text-align: left; background: #f8fafc; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .recap .rt { font-weight: 700; font-size: 14px; margin-bottom: 8px; color: #334155; }
+  .recap .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wchip { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+  .wchip.placed { border-color: #fca5a5; background: #fef2f2; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>单词扫雷 · Word Minesweeper</h1>
+    <p class="sub">六年级上册 · 广东教育出版社 · 每一局随机抽一个主题，属于该主题的单词是地雷</p>
+  </header>
+
+  <div class="panel">
+    <div class="levels" id="levels"></div>
+    <div class="stats">
+      <span class="chip">剩余地雷 <b id="mineLeft">0</b></span>
+      <span class="chip">已排除 <b id="progress">0/0</b></span>
+      <span class="chip">用时 <b id="time">0s</b></span>
+    </div>
+    <div class="btns">
+      <button id="musicBtn" class="btn">🎵 音乐：开</button>
+      <button id="flagBtn" class="btn">标记模式：关</button>
+      <button id="newBtn" class="btn primary">换一局</button>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+  <div class="grid-wrap"><div class="grid" id="grid"></div></div>
+
+  <p class="help">
+    左键点击 = 排除单词（并显示中文意思） · 右键 / 长按 / 标记模式 = 标记地雷<br>
+    数字 = 周围地雷（同一主题）的数量 · 点到地雷主题里的单词就输了<br>
+    点击棋盘后背景音乐会自动响起，可随时用「🎵 音乐」开关
+  </p>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <h2 id="resultTitle"></h2>
+    <p id="resultDesc"></p>
+    <div class="recap" id="recap"></div>
+    <button class="btn primary" id="againBtn">再来一局</button>
+  </div>
+</div>
+
+<script>
+/*GEN-START*/
+const CATEGORIES = [
+  { n: '职业', en: 'Jobs', w: 'doctor|医生,teacher|老师,nurse|护士,driver|司机,cook|厨师,writer|作家,singer|歌手,dancer|舞蹈演员,engineer|工程师,pilot|飞行员,farmer|农民,policeman|警察,dentist|牙医,artist|画家,scientist|科学家,postman|邮递员,worker|工人,waiter|服务员,actor|男演员,actress|女演员,coach|教练,guard|保安,soldier|士兵,judge|法官,reporter|记者,guide|导游,baker|面包师,shopkeeper|店主,fireman|消防员,cleaner|清洁工' },
+  { n: '情绪与感受', en: 'Feelings', w: 'worried|担心的,afraid|害怕的,angry|生气的,sad|难过的,nervous|紧张的,calm|冷静的,happy|快乐的,tired|疲倦的,excited|兴奋的,bored|无聊的,proud|自豪的,surprised|惊讶的,scared|害怕的,shy|害羞的,upset|难过的,glad|高兴的,lonely|孤独的,hungry|饥饿的,thirsty|口渴的,sleepy|困倦的,interested|感兴趣的,cheerful|愉快的,serious|严肃的,confident|自信的,sorry|抱歉的,thankful|感激的,relaxed|放松的,amazed|惊奇的,hopeful|充满希望的,pleased|满意的' },
+  { n: '学校物品与场所', en: 'School things & places', w: 'school|学校,classroom|教室,blackboard|黑板,chalk|粉笔,desk|课桌,chair|椅子,whiteboard|白板,screen|屏幕,computer|电脑,library|图书馆,playground|操场,gym|体育馆,lab|实验室,building|教学楼,textbook|课本,pencil|铅笔,ruler|尺子,bag|书包,notebook|笔记本,eraser|橡皮,book|书,pen|钢笔,dictionary|词典,poster|海报,clock|钟,door|门,window|窗户,office|办公室,canteen|食堂,hall|礼堂' },
+  { n: '人物与品质', en: 'Great people', w: 'brave|勇敢的,clever|聪明的,hard-working|勤奋的,honest|诚实的,kind|善良的,wise|明智的,famous|著名的,great|伟大的,courage|勇气,talent|天赋,effort|努力,respect|尊敬,example|榜样,success|成功,patient|有耐心的,polite|有礼貌的,friendly|友好的,helpful|乐于助人的,creative|有创造力的,careful|仔细的,generous|慷慨的,lazy|懒惰的,modest|谦虚的,responsible|有责任心的,hero|英雄,leader|领袖,king|国王,queen|女王,musician|音乐家,strict|严格的' },
+  { n: '科技与发明', en: 'Inventions', w: 'invention|发明,invent|发明（动词）,inventor|发明家,technology|科技,telephone|电话,phone|电话,television|电视机,internet|互联网,robot|机器人,machine|机器,wheel|轮子,bulb|灯泡,printing|印刷,camera|照相机,electricity|电,energy|能源,design|设计,radio|收音机,fridge|冰箱,fan|风扇,light|电灯,rocket|火箭,spaceship|宇宙飞船,keyboard|键盘,mouse|鼠标,printer|打印机,battery|电池,engine|发动机,website|网站,app|应用程序' }
+];
+
+const LEVELS = [
+  { cols: 5, mines: 4, label: '5×5 新手' },
+  { cols: 8, mines: 10, label: '8×8 进阶' },
+  { cols: 10, mines: 16, label: '10×10 熟练' },
+  { cols: 12, mines: 24, label: '12×12 大师' }
+];
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+CATEGORIES.forEach(c => {
+  c.words = c.w.split(',').map(s => { const [en, zh] = s.split('|'); return { en, zh, cat: c }; });
+  delete c.w;
+});
+const ALL = [];
+CATEGORIES.forEach(c => ALL.push(...c.words));
+
+function genGame(cols, mines, cat) {
+  const total = cols * cols;
+  // 地雷单词：从本地雷主题抽取，单词数量不足时允许每个词最多出现 2 次
+  const cw = shuffle(cat.words.slice());
+  const cap = Math.min(2, Math.max(1, Math.ceil(mines / cw.length)));
+  const mpool = [];
+  cw.forEach(w => { for (let k = 0; k < cap; k++) mpool.push(w); });
+  shuffle(mpool);
+  const mineUnits = mpool.slice(0, Math.min(mines, mpool.length));
+  // 安全单词：从其他主题抽取，且不与本地雷主题的任何单词重名
+  const mineEn = new Set(cat.words.map(w => w.en));
+  let safePool = shuffle(ALL.filter(w => w.cat !== cat && !mineEn.has(w.en)));
+  const needSafe = total - mineUnits.length;
+  const safeUnits = [];
+  while (safeUnits.length < needSafe && safePool.length) {
+    const take = Math.min(needSafe - safeUnits.length, safePool.length);
+    safeUnits.push(...safePool.slice(0, take));
+    if (safeUnits.length < needSafe) safePool = shuffle(safePool); // 词量不足时循环使用
+  }
+  const units = shuffle(mineUnits.concat(safeUnits));
+  const cells = units.map(u => ({ w: u, mine: u.cat === cat, revealed: false, flagged: false, n: 0 }));
+  // 计算每个格子周围的地雷数
+  cells.forEach((c, i) => {
+    if (c.mine) return;
+    const r = Math.floor(i / cols), cc = i % cols;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const nr = r + dr, nc = cc + dc;
+      if (nr < 0 || nr >= cols || nc < 0 || nc >= cols) continue;
+      if (cells[nr * cols + nc].mine) c.n++;
+    }
+  });
+  const placedEn = new Set(mineUnits.map(w => w.en));
+  return {
+    cat, cells, cols, total: cells.length, mines: mineUnits.length, placedEn, catWords: cat.words,
+    revealed: 0, flags: 0, over: false, started: false, secs: 0, flagMode: false
+  };
+}
+/*GEN-END*/
+
+const $ = s => document.querySelector(s);
+const grid = $('#grid'), banner = $('#banner');
+const mineEl = $('#mineLeft'), progEl = $('#progress'), timeEl = $('#time');
+let level = LEVELS[0], G = null, timerId = null, lpTimer = null, lpFired = false;
+
+function buildLevels() {
+  const box = $('#levels');
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement('button');
+    b.className = 'level-btn';
+    b.textContent = lv.label;
+    b.onclick = () => {
+      level = lv;
+      [...box.children].forEach((x, k) => x.classList.toggle('active', k === i));
+      newGame();
+    };
+    box.appendChild(b);
+  });
+  box.children[0].classList.add('active');
+}
+
+function newGame() {
+  stopTimer();
+  G = genGame(level.cols, level.mines, CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)]);
+  setFlagBtn(false);
+  render();
+  timeEl.textContent = '0s';
+  updateHUD();
+}
+
+function render() {
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = `repeat(${G.cols},1fr)`;
+  grid.style.width = `min(94vw, ${G.cols * 54 + (G.cols - 1) * 3}px)`;
+  const unplaced = G.catWords.filter(w => !G.placedEn.has(w.en));
+  banner.innerHTML =
+    `<div class="cat">地雷主题：${G.cat.n} · ${G.cat.en}</div>` +
+    `<div class="note">属于这个主题的单词是地雷，点到即爆炸 · 本局地雷 ${G.mines} 个 · 排除全部安全单词即获胜</div>` +
+    (unplaced.length
+      ? `<div class="eg">同主题词参考（不在本局棋盘上）：${unplaced.slice(0, 2).map(w => `${w.en} ${w.zh}`).join(' · ')}</div>`
+      : '');
+  G.cells.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'cell';
+    d.dataset.i = i;
+    d.textContent = c.w.en; // 点击前只显示英文，中文意思点击后出现
+    grid.appendChild(d);
+  });
+  requestAnimationFrame(sizeWords);
+}
+
+function sizeWords() {
+  if (!G) return;
+  const cellPx = (grid.clientWidth - (G.cols - 1) * 3) / G.cols;
+  [...grid.children].forEach((el, i) => {
+    const len = G.cells[i].w.en.length;
+    let f = Math.min(cellPx * 0.36, cellPx * 1.8 / Math.max(3, len));
+    f = Math.max(8.5, Math.min(15, f));
+    el.style.fontSize = f + 'px';
+  });
+}
+
+const cellEl = i => grid.children[i];
+
+function updateHUD() {
+  mineEl.textContent = G.mines - G.flags;
+  progEl.textContent = `${G.revealed}/${G.total - G.mines}`;
+}
+
+function fmt(s) {
+  return s < 60 ? s + 's' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function startTimer() {
+  G.t0 = Date.now();
+  timerId = setInterval(() => {
+    G.secs = Math.round((Date.now() - G.t0) / 1000);
+    timeEl.textContent = fmt(G.secs);
+  }, 500);
+}
+
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+grid.addEventListener('click', e => {
+  if (lpFired) { lpFired = false; return; }
+  const d = e.target.closest('.cell');
+  if (!d) return;
+  const i = +d.dataset.i;
+  G.flagMode ? toggleFlag(i) : reveal(i);
+});
+grid.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (lpFired) { lpFired = false; return; } // 手机长按已处理，避免重复切换
+  const d = e.target.closest('.cell');
+  if (d) toggleFlag(+d.dataset.i);
+});
+grid.addEventListener('touchstart', e => {
+  const d = e.target.closest('.cell');
+  if (!d) return;
+  lpFired = false;
+  lpTimer = setTimeout(() => {
+    lpFired = true;
+    toggleFlag(+d.dataset.i);
+    if (navigator.vibrate) navigator.vibrate(30);
+  }, 420);
+}, { passive: true });
+grid.addEventListener('touchend', () => clearTimeout(lpTimer));
+grid.addEventListener('touchmove', () => clearTimeout(lpTimer));
+
+function setContent(el, c, withNum) {
+  el.innerHTML = `<span class="w">${c.w.en}</span><span class="zh">${c.w.zh}</span>` +
+    (withNum && c.n ? `<span class="num n${Math.min(c.n, 8)}">${c.n}</span>` : '');
+}
+
+function reveal(i) {
+  if (G.over) return;
+  const c = G.cells[i];
+  if (c.revealed || c.flagged) return;
+  if (!G.started) { G.started = true; startTimer(); }
+  if (c.mine) { lose(i); return; }
+  const st = [i];
+  while (st.length) {
+    const j = st.pop(), cc = G.cells[j];
+    if (cc.revealed || cc.flagged) continue;
+    cc.revealed = true;
+    G.revealed++;
+    const el = cellEl(j);
+    el.classList.add('revealed');
+    setContent(el, cc, true);
+    if (cc.n === 0) {
+      const r = Math.floor(j / G.cols), ccx = j % G.cols;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const nr = r + dr, nc = ccx + dc;
+        if (nr < 0 || nr >= G.cols || nc < 0 || nc >= G.cols) continue;
+        const k = nr * G.cols + nc;
+        if (!G.cells[k].revealed && !G.cells[k].flagged) st.push(k);
+      }
+    }
+  }
+  updateHUD();
+  if (G.revealed === G.total - G.mines) win();
+}
+
+function toggleFlag(i) {
+  if (G.over) return;
+  const c = G.cells[i];
+  if (c.revealed) return;
+  c.flagged = !c.flagged;
+  G.flags += c.flagged ? 1 : -1;
+  cellEl(i).classList.toggle('flagged', c.flagged);
+  updateHUD();
+}
+
+function lose(i) {
+  G.over = true;
+  stopTimer();
+  // 结束时翻开所有单词并显示中文，方便学习
+  G.cells.forEach((c, j) => {
+    const el = cellEl(j);
+    if (c.mine) el.classList.add('mine');
+    else if (c.flagged) el.classList.add('wrongflag');
+    if (!c.revealed) setContent(el, c, false);
+  });
+  cellEl(i).classList.add('boom');
+  setTimeout(() => showResult(false, i), 900);
+}
+
+function win() {
+  G.over = true;
+  stopTimer();
+  G.cells.forEach((c, j) => { if (c.mine) cellEl(j).classList.add('flagged'); });
+  setTimeout(() => showResult(true), 500);
+}
+
+function showResult(won, i) {
+  $('#resultTitle').textContent = won ? '排雷成功！' : '砰！踩到地雷了';
+  $('#resultDesc').innerHTML = won
+    ? `用时 ${fmt(G.secs)}，成功排除全部 ${G.revealed} 个安全单词。`
+    : `“${G.cells[i].w.en}”（${G.cells[i].w.zh}）属于地雷主题【${G.cat.n} · ${G.cat.en}】。`;
+  const chips = G.catWords.map(w =>
+    `<span class="wchip${G.placedEn.has(w.en) ? ' placed' : ''}">${G.placedEn.has(w.en) ? '\u1F4A3 ' : ''}${w.en} ${w.zh}</span>`
+  ).join('');
+  $('#recap').innerHTML =
+    `<div class="rt">地雷主题：${G.cat.n} · ${G.cat.en}（\u1F4A3 = 本局棋盘上的地雷）</div><div class="chips">${chips}</div>`;
+  $('#overlay').classList.remove('hidden');
+}
+
+$('#againBtn').onclick = () => { $('#overlay').classList.add('hidden'); newGame(); };
+$('#newBtn').onclick = () => { $('#overlay').classList.add('hidden'); newGame(); };
+$('#flagBtn').onclick = () => setFlagBtn(!G.flagMode);
+
+function setFlagBtn(v) {
+  G.flagMode = v;
+  const b = $('#flagBtn');
+  b.classList.toggle('on', v);
+  b.textContent = `🚩 标记模式：${v ? '开' : '关'}`;
+}
+
+/* ---------- 背景音乐：Web Audio 实时合成，无需外部音频文件 ---------- */
+const Music = (() => {
+  const BAR = 4.2;                                  // 每小节时长（秒）
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12); // MIDI 音高 → 频率
+  const CHORDS = [
+    [57, 60, 64, 67],  // Am7
+    [53, 57, 60, 64],  // Fmaj7
+    [48, 55, 59, 64],  // Cmaj7
+    [55, 59, 62, 64]   // G6
+  ];
+  const MELODY = [69, 72, 74, 76, 79, 81, 84, 86];  // A 小调五声音阶
+  let ac = null, master = null, delay = null, timer = null;
+  let barT = 0, barIdx = 0, on = true;
+
+  function build() {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain();
+    master.gain.value = 0.0001;
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3200;
+    delay = ac.createDelay(1);
+    delay.delayTime.value = 0.42;
+    const fb = ac.createGain(); fb.gain.value = 0.3;
+    const wet = ac.createGain(); wet.gain.value = 0.35;
+    master.connect(lp); lp.connect(ac.destination);
+    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(lp);
+  }
+
+  function pad(t, midi, dur, vol) {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = hz(midi);
+    const g = ac.createGain();
+    o.connect(g); g.connect(master); g.connect(delay);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  function pluck(t, midi, vol) {
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(midi);
+    const g = ac.createGain();
+    o.connect(g); g.connect(master); g.connect(delay);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    o.start(t); o.stop(t + 1.7);
+  }
+
+  function playBar(t, i) {
+    const ch = CHORDS[i % CHORDS.length];
+    ch.forEach((m, k) => pad(t + k * 0.03, m, BAR * 0.96, 0.035));
+    pad(t, ch[0] - 12, BAR * 0.9, 0.05);              // 低音铺底
+    const n = Math.random() < 0.35 ? 2 : 3 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < n; k++) {
+      const at = t + (k + 0.25 + Math.random() * 0.6) * (BAR / n);
+      if (at > t + BAR * 0.95) continue;
+      pluck(at, MELODY[Math.floor(Math.random() * MELODY.length)], 0.05);
+    }
+  }
+
+  function schedule() {
+    if (!ac || !timer) return;
+    while (barT < ac.currentTime + 1.2) { playBar(barT, barIdx++); barT += BAR; }
+  }
+
+  function start() {
+    if (!ac) build();
+    if (ac.state === 'suspended') ac.resume();
+    if (timer) return;
+    on = true;
+    barIdx = 0;
+    barT = ac.currentTime + 0.2;
+    master.gain.cancelScheduledValues(ac.currentTime);
+    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ac.currentTime);
+    master.gain.linearRampToValueAtTime(0.75, ac.currentTime + 3);
+    timer = setInterval(schedule, 400);
+    schedule();
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    on = false;
+    if (ac && master) {
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.35);
+    }
+  }
+
+  return { start, stop, hasCtx: () => !!ac, get on() { return on; } };
+})();
+
+let wantMusic = true, musicStarted = false;
+const musicBtn = $('#musicBtn');
+
+function syncMusicBtn() {
+  musicBtn.textContent = `🎵 音乐：${wantMusic ? '开' : '关'}`;
+  musicBtn.classList.toggle('on', wantMusic);
+}
+
+musicBtn.onclick = () => {
+  musicStarted = true;
+  wantMusic = !wantMusic;
+  wantMusic ? Music.start() : Music.stop();
+  syncMusicBtn();
+};
+
+// 浏览器要求首次交互后才能播放音频：第一次点击页面任意位置时自动响起
+window.addEventListener('pointerdown', e => {
+  if (musicStarted) return;
+  if (e.target.closest && e.target.closest('#musicBtn')) return;
+  musicStarted = true;
+  if (wantMusic) Music.start();
+});
+
+syncMusicBtn();
+
+window.addEventListener('resize', () => sizeWords());
+buildLevels();
+newGame();
+</script>
+</body>
+</html>

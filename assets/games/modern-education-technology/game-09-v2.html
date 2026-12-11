@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>Word Wheel - Spelling Game</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Comic Sans MS','Marker Felt',sans-serif;background:#1a3a5a}
+canvas{display:block}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,40,80,.9);z-index:50;padding:24px;text-align:center}
+.overlay h1{font-size:46px;color:#ffd977;margin-bottom:8px;text-shadow:0 2px 12px rgba(255,180,60,.6)}
+.overlay h2{font-size:22px;color:#fff;margin-bottom:8px}
+.overlay .hint{color:#9fc3ea;margin:12px 0;max-width:520px;line-height:1.7;font-size:15px}
+.btn{margin-top:18px;padding:14px 40px;font-size:18px;font-weight:bold;color:#3a2a10;background:linear-gradient(180deg,#ffe08a,#f5b942);border:none;border-radius:32px;cursor:pointer;letter-spacing:2px;box-shadow:0 4px 20px rgba(245,185,66,.5)}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:transparent;color:#ffd977;border:2px solid #ffd977;box-shadow:none;margin-top:10px;font-size:14px;padding:8px 20px}
+#hud{position:fixed;top:10px;left:10px;display:none;gap:8px;z-index:20;font-weight:bold;color:#fff;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.6);flex-wrap:wrap;max-width:340px}
+#hud .chip{background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.3);border-radius:16px;padding:3px 12px}
+#hud .bar{width:130px;height:10px;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden;border:2px solid rgba(255,255,255,.3)}
+#hud .bar > div{height:100%;background:linear-gradient(90deg,#ff7a7a,#ffd977,#7fe08c);transition:width .3s}
+#ctrls{position:fixed;right:14px;bottom:14px;display:none;flex-direction:column;gap:8px;z-index:20}
+#ctrls button{padding:10px 20px;font-weight:bold;border:none;border-radius:20px;cursor:pointer;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.4);transition:.15s}
+#hbtn{background:linear-gradient(180deg,#a29bfe,#6c5ce7);color:#fff}
+#hbtn:hover:not(:disabled){transform:scale(1.05)}
+#hbtn:disabled{background:#444;color:#777;cursor:not-allowed;opacity:.5}
+#pbtn{background:linear-gradient(180deg,#ffe08a,#f5b942);color:#3a2a10}
+#sbtn{background:linear-gradient(180deg,#7fc9ff,#3182ce);color:#fff}
+#mbtn{background:linear-gradient(180deg,#ff99cc,#d63384);color:#fff}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:8px 22px;border-radius:18px;font-size:16px;z-index:30;display:none;color:#ffe6a3;font-weight:bold}
+@media(max-width:600px){
+  .overlay h1{font-size:34px}.overlay h2{font-size:19px}
+  #hud{font-size:12px;max-width:95vw}
+  #ctrls{right:8px;bottom:8px;gap:6px}
+  #ctrls button{padding:8px 12px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <span class="chip" id="lv">L1</span>
+  <span class="chip" id="sc">Score 0</span>
+  <span class="chip" id="lives">❤❤❤</span>
+  <span class="chip" id="hintChip">💡 3</span>
+  <span class="chip" id="timeChip">TIME 48</span>
+  <span class="chip" id="streakChip">COMBO x0</span>
+  <span class="bar"><div id="bar"></div></span>
+</div>
+<div id="ctrls">
+  <button id="hbtn">💡 HINT</button>
+  <button id="sbtn">SPEED x1</button>
+  <button id="mbtn">MUSIC ON</button>
+  <button id="pbtn">⏸ PAUSE</button>
+</div>
+<div id="toast"></div>
+<div class="overlay" id="ov"></div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var ov=document.getElementById('ov'), hud=document.getElementById('hud'), ctrls=document.getElementById('ctrls');
+  var lv=document.getElementById('lv'), sc=document.getElementById('sc'), livesEl=document.getElementById('lives');
+  var bar=document.getElementById('bar'), toastEl=document.getElementById('toast');
+  var hintChip=document.getElementById('hintChip'), hbtn=document.getElementById('hbtn'), pbtn=document.getElementById('pbtn');
+  var sbtn=document.getElementById('sbtn'), mbtn=document.getElementById('mbtn');
+  var timeChip=document.getElementById('timeChip'), streakChip=document.getElementById('streakChip');
+
+  var W=0,H=0,DPR=1;
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth; H=window.innerHeight;
+    cv.width=W*DPR; cv.height=H*DPR;
+    cv.style.width=W+'px'; cv.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize',resize); resize();
+
+  // ========== WORDS ==========
+  var LEVELS=[
+    [ {w:'cat',h:'A pet that says meow'}, {w:'dog',h:'A pet that barks'}, {w:'sun',h:'Shines in the sky'},
+      {w:'moon',h:'Glows at night'}, {w:'fish',h:'Swims in water'}, {w:'bird',h:'Flies in the sky'},
+      {w:'tree',h:'Tall plant with leaves'}, {w:'book',h:'You read it'}, {w:'cake',h:'Sweet dessert'},
+      {w:'milk',h:'White drink from cows'}, {w:'star',h:'Tiny lights at night'}, {w:'rain',h:'Water from clouds'} ],
+    [ {w:'apple',h:'Red or green fruit'}, {w:'happy',h:'Feeling great joy'}, {w:'water',h:'You drink it'},
+      {w:'school',h:'Where you learn'}, {w:'friend',h:'Someone you like'}, {w:'family',h:'Mom, dad, kids'},
+      {w:'orange',h:'Color and fruit'}, {w:'purple',h:'A color'}, {w:'rabbit',h:'Hops with long ears'},
+      {w:'flower',h:'Pretty plant part'}, {w:'dragon',h:'Big fire-breathing monster'}, {w:'garden',h:'Where plants grow'} ],
+    [ {w:'rainbow',h:'Colorful arc in sky'}, {w:'elephant',h:'Big animal with trunk'}, {w:'birthday',h:'Party day every year'},
+      {w:'computer',h:'Machine that thinks'}, {w:'mountain',h:'Very tall land'}, {w:'butterfly',h:'Pretty flying insect'},
+      {w:'dinosaur',h:'Huge prehistoric animal'}, {w:'umbrella',h:'Keeps you dry in rain'}, {w:'chocolate',h:'Brown sweet treat'},
+      {w:'kangaroo',h:'Australian jumping animal'}, {w:'adventure',h:'Exciting journey'}, {w:'wonderful',h:'Amazing, great'} ]
+  ];
+  var COLORS=['#ff6b6b','#ffd977','#7fe08c','#7fc9ff','#ff99cc','#c471ed','#ffa94d','#48dbfb','#fd79a8','#a29bfe','#55efc4','#ff7675'];
+
+  // ========== STATE ==========
+  var mx=0,my=0,down=false,justDown=false;
+  var game={level:0,wordIdx:0,score:0,lives:3,stage:'start',hints:3,paused:false};
+  var letters=[]; // wheel letters (rebuilt each new word — safe, letters never run out)
+  var wheelAngle=0;
+  var targetWord='';
+  var typedSoFar='';
+  var popFx=[];
+  var shakeTimer=0;
+  var combo=0;
+  var wheelRadius=0, wheelCx=0, wheelCy=0;
+  var hintIdx=-1; // which letter to glow (-1 = none)
+  var bonusIdx=-1; // lucky letter: bonus points when used correctly
+  var speedMode=1, wheelDir=1;
+  var timeLeft=0, timeLimit=48, lastTick=0, wordMistakes=0;
+  var mascot={state:'idle',until:0};
+  var audioCtx=null, musicTimer=null, musicStep=0, nextNoteTime=0, audioOn=true;
+
+  // ========== INPUT ==========
+  cv.addEventListener('pointerdown',function(e){
+    var r=cv.getBoundingClientRect(); mx=e.clientX-r.left; my=e.clientY-r.top;
+    down=true; justDown=true;
+  });
+  cv.addEventListener('pointerup',function(){ down=false; });
+  function dd(x1,y1,x2,y2,r){ var dx=x1-x2,dy=y1-y2; return dx*dx+dy*dy<r*r; }
+
+  function toast(msg,color){
+    toastEl.textContent=msg; toastEl.style.color=color||'#ffe6a3'; toastEl.style.display='block';
+    clearTimeout(toastEl._t); toastEl._t=setTimeout(function(){toastEl.style.display='none';},1100);
+  }
+
+  // ========== AUDIO (generated in-browser; no external files) ==========
+  function initAudio(){
+    if(audioCtx){
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      startMusic(); return;
+    }
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){ audioOn=false; mbtn.textContent='AUDIO N/A'; mbtn.disabled=true; return; }
+    try{ audioCtx=new AC(); }catch(e){ audioOn=false; mbtn.textContent='AUDIO N/A'; return; }
+    startMusic();
+  }
+  function scheduleTone(freq,start,dur,type,vol){
+    if(!audioCtx||!freq) return;
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type=type||'square'; osc.frequency.setValueAtTime(freq,start);
+    gain.gain.setValueAtTime(vol,start);
+    gain.gain.exponentialRampToValueAtTime(0.001,start+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(start); osc.stop(start+dur+0.02);
+  }
+  function tone(freq,dur,type,vol,delay){
+    if(!audioCtx||!audioOn) return;
+    scheduleTone(freq,audioCtx.currentTime+(delay||0),dur,type||'sine',vol||0.07);
+  }
+  function sfx(name){
+    if(name==='correct'){ tone(660,0.09,'square',0.06); tone(880,0.12,'square',0.05,0.07); }
+    else if(name==='bonus'){ tone(784,0.08,'square',0.07); tone(1047,0.10,'square',0.07,0.07); tone(1319,0.16,'square',0.06,0.14); }
+    else if(name==='wrong'){ tone(180,0.22,'sawtooth',0.08); tone(130,0.24,'sawtooth',0.06,0.10); }
+    else if(name==='word'){ tone(523,0.12,'square',0.07); tone(659,0.12,'square',0.07,0.10); tone(784,0.14,'square',0.07,0.20); tone(1047,0.25,'square',0.07,0.30); }
+    else if(name==='level'){ tone(392,0.12,'triangle',0.08); tone(523,0.12,'triangle',0.08,0.12); tone(659,0.25,'triangle',0.08,0.24); }
+    else if(name==='over'){ tone(330,0.20,'sawtooth',0.06); tone(262,0.20,'sawtooth',0.06,0.18); tone(196,0.38,'sawtooth',0.06,0.36); }
+  }
+  var melody=[523,659,784,659,880,784,659,523,587,698,880,698,784,659,587,0,
+              523,659,784,1047,880,784,659,587,698,784,988,784,659,587,523,0];
+  var bassLine=[131,131,147,147,165,165,147,147];
+  function musicTick(){
+    if(!audioCtx||!audioOn) return;
+    if(nextNoteTime<audioCtx.currentTime-0.5) nextNoteTime=audioCtx.currentTime+0.05;
+    while(nextNoteTime<audioCtx.currentTime+0.22){
+      var idx=musicStep%melody.length;
+      if(melody[idx]) scheduleTone(melody[idx],nextNoteTime,0.12,'square',0.025);
+      if(musicStep%2===0) scheduleTone(bassLine[Math.floor(musicStep/2)%bassLine.length],nextNoteTime,0.20,'triangle',0.045);
+      if(musicStep%4===2) scheduleTone(1200,nextNoteTime,0.025,'square',0.008);
+      nextNoteTime+=0.14; musicStep++;
+    }
+  }
+  function startMusic(){
+    if(!audioCtx||musicTimer) return;
+    nextNoteTime=audioCtx.currentTime+0.06;
+    musicTimer=setInterval(musicTick,70);
+  }
+  function toggleAudio(){
+    if(!audioCtx) initAudio();
+    if(!audioCtx) return;
+    audioOn=!audioOn;
+    mbtn.textContent=audioOn?'MUSIC ON':'MUSIC OFF';
+    if(audioOn){ if(audioCtx.state==='suspended') audioCtx.resume(); nextNoteTime=audioCtx.currentTime+0.05; startMusic(); }
+  }
+
+  // ========== BUILD WHEEL (per word, letters reset every word — NO MORE BUG) ==========
+  function getWheelSpeed(){
+    return (0.009+game.level*0.0025+game.wordIdx*0.00012)*speedMode;
+  }
+  function getBubbleRadius(){
+    var n=Math.max(1,letters.length);
+    return Math.max(16,Math.min(26,wheelRadius*0.64*Math.sin(Math.PI/n)*0.82));
+  }
+  function setMascot(state,ms){
+    mascot.state=state;
+    mascot.until=(window.performance&&performance.now)?performance.now()+ms:new Date().getTime()+ms;
+  }
+
+  function buildWheel(){
+    wheelRadius=Math.min(W,H)*(W<700?0.35:0.34);
+    var topSafe=H*0.32, bottomSafe=H-55;
+    wheelRadius=Math.min(wheelRadius,Math.max(45,(bottomSafe-topSafe)/2-20));
+    wheelCx=W>900?W*0.56:W/2;
+    wheelCy=topSafe+wheelRadius+20;
+    letters=[];
+    // More distractors appear as levels advance; small screens stay readable.
+    var pool=targetWord.split('');
+    var poolSize=14+game.level*4+Math.floor(game.wordIdx/6)*2;
+    if(W<600) poolSize=Math.min(poolSize,16);
+    var alphabet='abcdefghijklmnopqrstuvwxyz';
+    while(pool.length<poolSize){ pool.push(alphabet[Math.floor(Math.random()*26)]); }
+    // shuffle
+    for(var i=pool.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+    }
+    var n=pool.length;
+    var candidates=[];
+    for(var i=0;i<n;i++){
+      letters.push({ letter:pool[i], color:COLORS[i%COLORS.length], dead:false, idx:i, angle:(i/n)*Math.PI*2 });
+      if(targetWord.indexOf(pool[i])!==-1) candidates.push(i);
+    }
+    bonusIdx=candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:-1;
+    wheelDir=(game.level===2&&game.wordIdx%3===2)?-1:1;
+    hintIdx=-1;
+  }
+
+  // ========== DRAW ==========
+  function drawBg(t){
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#2c3e80'); g.addColorStop(0.5,'#1a3a5a'); g.addColorStop(1,'#0f2240');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // stars
+    ctx.fillStyle='#fff';
+    for(var i=0;i<50;i++){
+      var sx=(i*137+Math.sin(t*0.0005+i)*10)%W;
+      var sy=(i*79)%(H*0.4);
+      ctx.globalAlpha=0.3+Math.sin(t*0.002+i)*0.3+0.3;
+      ctx.beginPath(); ctx.arc(sx,sy,1.5,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    // glow
+    var rg=ctx.createRadialGradient(wheelCx,wheelCy,wheelRadius*0.3,wheelCx,wheelCy,wheelRadius*1.4);
+    rg.addColorStop(0,'rgba(127,201,255,.2)'); rg.addColorStop(1,'rgba(127,201,255,0)');
+    ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(wheelCx,wheelCy,wheelRadius*1.4,0,Math.PI*2); ctx.fill();
+    if(shakeTimer>0){ shakeTimer-=0.04; ctx.translate((Math.random()-0.5)*10,(Math.random()-0.5)*10); }
+  }
+
+  function drawWheel(){
+    ctx.save(); ctx.translate(wheelCx,wheelCy);
+    // outer ring
+    ctx.fillStyle='#34495e';
+    ctx.beginPath(); ctx.arc(0,0,wheelRadius+18,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ffd977'; ctx.lineWidth=6;
+    ctx.beginPath(); ctx.arc(0,0,wheelRadius+14,0,Math.PI*2); ctx.stroke();
+    // body
+    ctx.fillStyle='#ecf0f1';
+    ctx.beginPath(); ctx.arc(0,0,wheelRadius,0,Math.PI*2); ctx.fill();
+    // colored segments
+    var n=letters.length;
+    for(var i=0;i<n;i++){
+      if(letters[i].dead) continue;
+      var a1=wheelAngle+letters[i].angle-Math.PI/n;
+      var a2=wheelAngle+letters[i].angle+Math.PI/n;
+      ctx.fillStyle=letters[i].color; ctx.globalAlpha=0.6;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,wheelRadius,a1,a2); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    // center decoration (just pretty, NO click-to-pause!)
+    ctx.fillStyle='#34495e';
+    ctx.beginPath(); ctx.arc(0,0,wheelRadius*0.25,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ffd977'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(0,0,wheelRadius*0.25,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#ffd977'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🎡',0,1); ctx.textAlign='left';
+    // letters
+    var br=getBubbleRadius();
+    for(var i=0;i<n;i++){ var L=letters[i];
+      if(L.dead) continue;
+      var ang=wheelAngle+L.angle;
+      var x=Math.cos(ang)*(wheelRadius*0.64);
+      var y=Math.sin(ang)*(wheelRadius*0.64);
+      ctx.save(); ctx.translate(x,y);
+      if(hintIdx===L.idx){ ctx.shadowColor='#ffd977'; ctx.shadowBlur=25; }
+      if(bonusIdx===L.idx){
+        ctx.strokeStyle='#ffd977'; ctx.lineWidth=5;
+        ctx.beginPath(); ctx.arc(0,0,br+5,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle='#ffd977'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
+        ctx.fillText('★',0,-br-10);
+      }
+      ctx.fillStyle=L.color;
+      ctx.beginPath(); ctx.arc(0,0,br,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.arc(-br*0.3,-br*0.38,br*0.38,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#fff';
+      ctx.font='bold '+Math.round(br*1.08)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=3;
+      ctx.fillText(L.letter.toUpperCase(),0,1);
+      ctx.shadowBlur=0;
+      ctx.restore();
+    }
+    // top pointer
+    ctx.fillStyle='#ff4444';
+    ctx.beginPath(); ctx.moveTo(0,wheelRadius+14); ctx.lineTo(-14,wheelRadius+40); ctx.lineTo(14,wheelRadius+40); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTarget(){
+    var x=W/2, y=H*0.17;
+    var boxW=Math.min(42, Math.floor((W-40)/(targetWord.length+2))), gap=8;
+    var totalW=targetWord.length*(boxW+gap)-gap;
+    ctx.fillStyle='rgba(255,255,255,.12)';
+    ctx.fillRect(x-totalW/2-14,y-26,totalW+28,52);
+    for(var i=0;i<targetWord.length;i++){
+      var bx=x-totalW/2+i*(boxW+gap);
+      if(i<typedSoFar.length){
+        ctx.fillStyle='#7fe08c'; ctx.fillRect(bx,y-16,boxW,32);
+        ctx.fillStyle='#fff'; ctx.font='bold '+(boxW*0.7)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(targetWord[i].toUpperCase(), bx+boxW/2, y);
+      } else {
+        ctx.strokeStyle='#ffd977'; ctx.lineWidth=3; ctx.setLineDash([4,3]); ctx.strokeRect(bx,y-16,boxW,32); ctx.setLineDash([]);
+        ctx.fillStyle='#ffd977'; ctx.font='bold '+(boxW*0.6)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('?', bx+boxW/2, y);
+      }
+    }
+    ctx.textAlign='left';
+    // hint
+    var hint=LEVELS[game.level][game.wordIdx].h;
+    ctx.font='14px sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    ctx.fillText('💡 '+hint, W/2, H*0.24);
+    ctx.fillStyle='#ffd977'; ctx.font='13px sans-serif';
+    ctx.fillText('Word '+(game.wordIdx+1)+' / '+LEVELS[game.level].length, W/2, H*0.29);
+    ctx.textAlign='left';
+  }
+
+  function drawPopFx(){
+    for(var i=popFx.length-1;i>=0;i--){ var p=popFx[i];
+      p.t+=0.03;
+      if(p.t>1){ popFx.splice(i,1); continue; }
+      ctx.save(); ctx.globalAlpha=1-p.t; ctx.fillStyle=p.color;
+      for(var k=0;k<8;k++){
+        var ang=(k/8)*Math.PI*2; var dist=p.t*55;
+        ctx.beginPath(); ctx.arc(p.x+Math.cos(ang)*dist, p.y+Math.sin(ang)*dist, 4, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // ========== ORIGINAL PLUMBER-STYLE MASCOT ==========
+  function drawMascot(t){
+    if(mascot.until&&t>mascot.until){ mascot.state='idle'; mascot.until=0; }
+    var compact=W<900;
+    var x=compact?58:Math.max(100,W*0.12);
+    var ground=compact?H-42:H*0.84;
+    var s=compact?0.62:Math.min(1.12,Math.max(0.85,W/1200));
+    var running=game.stage==='playing'&&!game.paused;
+    var step=running?Math.sin(t*0.018):0;
+    var bob=running?Math.abs(Math.sin(t*0.018))*4:Math.sin(t*0.004)*2;
+    if(mascot.state==='jump') bob=Math.abs(Math.sin(t*0.025))*18;
+    if(mascot.state==='cheer') bob=Math.abs(Math.sin(t*0.018))*24;
+    if(mascot.state==='sad') bob=0;
+
+    // platform and shadow
+    ctx.save();
+    ctx.fillStyle='#8e5a35'; ctx.fillRect(x-65*s,ground+5,130*s,18*s);
+    ctx.fillStyle='#d69a54';
+    for(var b=0;b<4;b++) ctx.fillRect(x-62*s+b*32*s,ground+7,28*s,5*s);
+    ctx.fillStyle='#5cbf60'; ctx.fillRect(x-65*s,ground,130*s,7*s);
+    ctx.translate(x,ground+3); ctx.scale(s,s);
+    ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(0,0,35,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    ctx.save(); ctx.translate(x,ground-bob); ctx.scale(s,s);
+    function leg(lx,swing){
+      ctx.save(); ctx.translate(lx,-24); ctx.rotate(swing);
+      ctx.fillStyle='#2860b8'; ctx.fillRect(-8,0,16,25);
+      ctx.fillStyle='#5b331f'; ctx.fillRect(-10,20,23,10);
+      ctx.restore();
+    }
+    leg(-12,step*0.45); leg(12,-step*0.45);
+
+    var armsUp=mascot.state==='cheer'||mascot.state==='jump';
+    function arm(lx,side){
+      ctx.save(); ctx.translate(lx,-62);
+      ctx.rotate(armsUp?side*-1.1:side*(0.25+step*0.35));
+      ctx.fillStyle='#e43b3b'; ctx.fillRect(-7,0,14,29);
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,31,9,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    arm(-27,-1); arm(27,1);
+
+    // shirt, overalls and face
+    ctx.fillStyle='#e43b3b'; ctx.fillRect(-25,-72,50,43);
+    ctx.fillStyle='#2860b8'; ctx.fillRect(-22,-57,44,34);
+    ctx.fillRect(-19,-69,9,20); ctx.fillRect(10,-69,9,20);
+    ctx.fillStyle='#ffd977'; ctx.beginPath(); ctx.arc(-14,-53,3.5,0,Math.PI*2); ctx.arc(14,-53,3.5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#f2b58d'; ctx.beginPath(); ctx.arc(0,-88,27,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#6a3a24';
+    ctx.beginPath(); ctx.arc(-22,-91,8,0,Math.PI*2); ctx.arc(22,-91,8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-9,-92,6,0,Math.PI*2); ctx.arc(9,-92,6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#26374a'; ctx.beginPath(); ctx.arc(-7,-91,2.5,0,Math.PI*2); ctx.arc(11,-91,2.5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#e89d78'; ctx.beginPath(); ctx.arc(2,-82,6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#5b331f'; ctx.fillRect(-12,-77,25,5);
+    if(mascot.state==='sad'){
+      ctx.strokeStyle='#7b342b'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(1,-66,7,Math.PI,Math.PI*2); ctx.stroke();
+    }else{
+      ctx.strokeStyle='#7b342b'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(1,-73,8,0,Math.PI); ctx.stroke();
+    }
+    // red cap with a W badge
+    ctx.fillStyle='#e43b3b'; ctx.beginPath(); ctx.arc(0,-105,27,Math.PI,Math.PI*2); ctx.fill();
+    ctx.fillRect(-28,-107,56,9); ctx.fillRect(3,-101,34,7);
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,-107,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#d62f2f'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('W',0,-106);
+    if(mascot.state==='jump'||mascot.state==='cheer'){
+      var cy=-137-Math.abs(Math.sin(t*0.02))*8;
+      ctx.fillStyle='#ffd43b'; ctx.beginPath(); ctx.arc(42,cy,11,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#fff0a8'; ctx.lineWidth=3; ctx.stroke();
+      ctx.fillStyle='#b97900'; ctx.font='bold 13px sans-serif'; ctx.fillText('$',42,cy+1);
+    }
+    ctx.restore();
+  }
+
+  // ========== CLICK ==========
+  function checkClick(){
+    hintIdx=-1; // clear hint glow on any click
+    for(var i=0;i<letters.length;i++){ var L=letters[i];
+      if(L.dead) continue;
+      var ang=wheelAngle+L.angle;
+      var bx=wheelCx+Math.cos(ang)*(wheelRadius*0.64);
+      var by=wheelCy+Math.sin(ang)*(wheelRadius*0.64);
+      if(dd(mx,my,bx,by,Math.max(36,getBubbleRadius()+12))){ onLetterClick(L, bx, by); return; }
+    }
+    // nowhere useful clicked
+  }
+
+  function onLetterClick(L, bx, by){
+    var next=targetWord[typedSoFar.length];
+    if(L.letter.toLowerCase()===next){
+      var wasBonus=L.idx===bonusIdx;
+      typedSoFar+=L.letter.toLowerCase();
+      combo++;
+      var comboBonus=Math.floor(combo/3)*5;
+      var earned=10+game.level*2+comboBonus+(wasBonus?15:0);
+      game.score+=earned;
+      if(wasBonus){
+        bonusIdx=-1; sfx('bonus'); setMascot('cheer',650);
+        toast('Lucky letter! +'+earned,'#ffd977');
+      }else{
+        sfx('correct'); setMascot('jump',420);
+        if(combo>=3) toast('Combo x'+combo+'! +'+earned,'#ffd977');
+        else toast('Correct! +'+earned,'#7fe08c');
+      }
+      L.dead=true;
+      popFx.push({x:bx,y:by,color:L.color,t:0});
+      bar.style.width=(typedSoFar.length/targetWord.length*100)+'%';
+      sc.textContent='Score '+game.score;
+      streakChip.textContent='COMBO x'+combo;
+      if(typedSoFar.length===targetWord.length){
+        game.stage='transition';
+        var timeBonus=Math.max(0,Math.ceil(timeLeft));
+        var perfectBonus=wordMistakes===0?25:0;
+        var wordBonus=20+timeBonus+perfectBonus;
+        game.score+=wordBonus;
+        sc.textContent='Score '+game.score;
+        toast(targetWord.toUpperCase()+'! +'+wordBonus+(perfectBonus?' PERFECT!':''),'#ffd977');
+        sfx('word'); setMascot('cheer',1600);
+        setTimeout(function(){
+          game.wordIdx++;
+          if(game.wordIdx>=LEVELS[game.level].length){
+            setTimeout(function(){
+              if(game.level+1>=LEVELS.length){ showWin(); }
+              else { game.level++; game.wordIdx=0; showLevelIntro(); }
+            },800);
+          } else { startWord(); }
+        },850);
+      }
+    } else {
+      wordMistakes++; combo=0; game.lives--; shakeTimer=1;
+      streakChip.textContent='COMBO x0';
+      sfx('wrong'); setMascot('sad',750);
+      toast('Not '+L.letter.toUpperCase()+' — try again','#ff7a7a');
+      // Never remove a letter that is still needed later in this word.
+      var later=targetWord.slice(typedSoFar.length+1);
+      if(later.indexOf(L.letter.toLowerCase())===-1) L.dead=true;
+      if(L.idx===bonusIdx) bonusIdx=-1;
+      popFx.push({x:bx,y:by,color:'#ff7a7a',t:0});
+      updateLives();
+      if(game.lives<=0){ game.stage='transition'; setTimeout(showGameOver,700); }
+    }
+  }
+
+  function onTimeout(){
+    if(game.stage!=='playing') return;
+    game.stage='transition'; game.lives--; combo=0; wordMistakes++;
+    streakChip.textContent='COMBO x0'; updateLives();
+    sfx('wrong'); setMascot('sad',900);
+    toast('Time up! One life lost','#ff7a7a');
+    if(game.lives<=0){ setTimeout(showGameOver,700); }
+    else { setTimeout(startWord,1000); }
+  }
+
+  // ========== HINT / PAUSE ==========
+  function useHint(){
+    if(game.hints<=0){ toast('No hints left!','#ff7a7a'); return; }
+    var needed=targetWord[typedSoFar.length].toLowerCase();
+    // find this letter on the wheel (alive)
+    for(var i=0;i<letters.length;i++){
+      if(!letters[i].dead && letters[i].letter.toLowerCase()===needed){
+        var chosen=letters[i].idx;
+        hintIdx=chosen;
+        game.hints--;
+        hintChip.textContent='💡 '+game.hints;
+        hbtn.disabled=(game.hints<=0);
+        toast('Find '+needed.toUpperCase(),'#a29bfe');
+        tone(988,0.18,'sine',0.06);
+        setTimeout(function(){ if(hintIdx===chosen) hintIdx=-1; },2000);
+        return;
+      }
+    }
+    // letter not alive — spin wheel
+    toast('Keep spinning... it will come around!','#ffd977');
+  }
+
+  function togglePause(){
+    game.paused=!game.paused;
+    pbtn.textContent = game.paused ? '▶ PLAY' : '⏸ PAUSE';
+    toast(game.paused?'Paused':'Spinning','#ffd977');
+  }
+
+  function toggleSpeed(){
+    speedMode=speedMode===1?2:1;
+    sbtn.textContent='SPEED x'+speedMode;
+    toast(speedMode===2?'Turbo spin!':'Normal spin','#7fc9ff');
+    tone(speedMode===2?880:440,0.12,'square',0.05);
+  }
+
+  function updateLives(){
+    var s=''; for(var i=0;i<3;i++) s+= i<game.lives?'❤':'🖤';
+    livesEl.textContent=s;
+  }
+
+  // ========== FLOW ==========
+  function showStart(){
+    ov.style.display='flex'; hud.style.display='none'; ctrls.style.display='none'; game.stage='start';
+    ov.innerHTML='<h1>🎡 Word Wheel</h1>'+
+      '<h2>Spin · Spell · Win!</h2>'+
+      '<div class="hint">Click letters IN ORDER to spell the hidden word.<br>The wheel gets faster and each level adds more letters.<br>Gold-star letters give bonuses. Beat the timer and build combos!<br>Use SPEED for turbo mode. Three wrong moves or timeouts = game over.<br>36 words total. Music starts when you press Play.</div>'+
+      '<button class="btn" id="goBtn">▶ Play</button>';
+    document.getElementById('goBtn').onclick=function(){ initAudio(); game.level=0; game.wordIdx=0; game.score=0; game.lives=3; game.hints=3; showLevelIntro(); };
+  }
+
+  function showLevelIntro(){
+    ov.style.display='flex'; hud.style.display='none'; ctrls.style.display='none'; game.stage='intro';
+    sfx('level');
+    var titles=['🌱 Easy Peasy','🌟 Getting Smarter','🚀 Word Master'];
+    var rules=['Steady spin · 14–16 letters · generous time','Faster spin · 18–20 letters · shorter timer','Top speed · 22–24 letters · special reverse rounds'];
+    var wordList=LEVELS[game.level].map(function(w){return w.w.toUpperCase();}).join(' · ');
+    ov.innerHTML='<h1>'+titles[game.level]+'</h1>'+
+      '<h2>Level '+(game.level+1)+' — 12 words</h2>'+
+      '<div class="hint" style="color:#7fc9ff">'+rules[game.level]+'</div>'+
+      '<div class="hint" style="color:#ffd977">'+wordList+'</div>'+
+      '<button class="btn" id="goBtn">▶ Start</button>';
+    document.getElementById('goBtn').onclick=function(){ startWord(); };
+  }
+
+  function startWord(){
+    game.stage='playing'; hud.style.display='flex'; ctrls.style.display='flex';
+    game.paused=false; pbtn.textContent='⏸ PAUSE';
+    targetWord=LEVELS[game.level][game.wordIdx].w;
+    typedSoFar=''; combo=0; popFx=[]; hintIdx=-1; wheelAngle=0;
+    wordMistakes=0;
+    timeLimit=Math.max(24,48-game.level*7-Math.floor(game.wordIdx/2));
+    timeLeft=timeLimit; lastTick=0;
+    buildWheel();
+    setMascot('idle',0);
+    lv.textContent='L'+(game.level+1)+'-'+(game.wordIdx+1);
+    sc.textContent='Score '+game.score;
+    updateLives();
+    hintChip.textContent='💡 '+game.hints;
+    streakChip.textContent='COMBO x0';
+    timeChip.textContent='TIME '+Math.ceil(timeLeft)+(wheelDir<0?' · REV':'');
+    hbtn.disabled=(game.hints<=0);
+    bar.style.width='0%';
+    ov.style.display='none';
+    if(wheelDir<0) toast('Reverse round!','#7fc9ff');
+  }
+
+  function showGameOver(){
+    game.stage='over'; ov.style.display='flex'; hud.style.display='none'; ctrls.style.display='none';
+    sfx('over');
+    ov.innerHTML='<h1>💥 Game Over</h1>'+
+      '<h2>Final Score: '+game.score+'</h2>'+
+      '<div class="hint">Good try! The wheel awaits you.</div>'+
+      '<button class="btn" id="again">▶ Try Again</button>';
+    document.getElementById('again').onclick=showStart;
+  }
+
+  function showWin(){
+    game.stage='win'; ov.style.display='flex'; hud.style.display='none'; ctrls.style.display='none';
+    sfx('word');
+    ov.innerHTML='<h1>🏆 Champion!</h1>'+
+      '<h2>Mastered all 36 words</h2>'+
+      '<div class="hint">Score: '+game.score+'<br>You are a Wheel Spelling Champion!</div>'+
+      '<button class="btn" id="again">▶ Play Again</button>';
+    document.getElementById('again').onclick=showStart;
+  }
+
+  // ========== BUTTONS ==========
+  hbtn.onclick=function(){ if(game.stage==='playing'&&!game.paused) useHint(); };
+  pbtn.onclick=function(){ if(game.stage==='playing') togglePause(); };
+  sbtn.onclick=function(){ if(game.stage==='playing') toggleSpeed(); };
+  mbtn.onclick=toggleAudio;
+
+  // ========== MAIN LOOP ==========
+  function loop(t){
+    if(!lastTick) lastTick=t;
+    var dt=Math.min(0.1,Math.max(0,(t-lastTick)/1000)); lastTick=t;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+    drawBg(t);
+    if(game.stage==='playing'||game.stage==='transition'){
+      if(game.stage==='playing'&&!game.paused){
+        wheelAngle+=getWheelSpeed()*wheelDir*(dt*60);
+        timeLeft-=dt;
+        timeChip.textContent='TIME '+Math.max(0,Math.ceil(timeLeft))+(wheelDir<0?' · REV':'');
+        timeChip.style.color=timeLeft<10?'#ff7a7a':'#fff';
+        if(timeLeft<=0) onTimeout();
+      }
+      drawWheel();
+      drawTarget();
+      drawPopFx();
+      drawMascot(t);
+      if(game.paused){
+        ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,W,H);
+        ctx.fillStyle='#ffd977'; ctx.font='bold 42px sans-serif'; ctx.textAlign='center';
+        ctx.fillText('PAUSED',W/2,H/2); ctx.textAlign='left';
+      }
+      if(justDown){
+        if(game.stage==='playing'&&!game.paused) checkClick();
+        justDown=false;
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  showStart();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

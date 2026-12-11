@@ -125,30 +125,60 @@
       "order": 9,
       "student": "刘静宜",
       "title": "Word Wheel - Spelling Game",
-      "file": "/assets/games/modern-education-technology/game-09.html",
+      "file": "/assets/games/modern-education-technology/game-09-v2.html",
       "category": "英语学习",
       "cover": "/assets/img/games/game-09.webp",
       "genre": "转盘拼词",
       "genre_en": "Word wheel",
-      "controls": "点击转盘字母拼出目标单词。",
-      "controls_en": "Click letters on the wheel to spell the word.",
+      "controls": "点击字母按顺序拼出隐藏单词，转盘会越来越快。",
+      "controls_en": "Click letters in order to spell the hidden word; the wheel speeds up.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "updated": "2026-12",
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "date": "2026-11",
+          "file": "/assets/games/modern-education-technology/game-09.html"
+        },
+        {
+          "label": "改进版",
+          "label_en": "Revised",
+          "date": "2026-12",
+          "file": "/assets/games/modern-education-technology/game-09-v2.html"
+        }
+      ]
     },
     {
       "id": "game-10",
       "order": 10,
       "student": "唐杏怡",
-      "title": "食物单词塔防 - Food Words Tower Defense",
-      "file": "/assets/games/modern-education-technology/game-10.html",
+      "title": "青菜大战虫子 · Vegetables vs Bugs",
+      "file": "/assets/games/modern-education-technology/game-10-v2.html",
       "category": "英语学习",
       "cover": "/assets/img/games/game-10.webp",
       "genre": "单词塔防",
       "genre_en": "Word tower defense",
-      "controls": "先回答单词题，再点击地图放置防御塔。",
-      "controls_en": "Answer a word question, then click the map to place a tower.",
+      "controls": "点单词听读音，选对中文意思才放得下植物，挡住虫子。",
+      "controls_en": "Tap a word, hear it, pick the right meaning to plant a defender.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "updated": "2026-12",
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "date": "2026-11",
+          "file": "/assets/games/modern-education-technology/game-10.html"
+        },
+        {
+          "label": "改进版",
+          "label_en": "Revised",
+          "date": "2026-12",
+          "file": "/assets/games/modern-education-technology/game-10-v2.html"
+        }
+      ]
     },
     {
       "id": "game-11",
@@ -185,15 +215,30 @@
       "order": 13,
       "student": "吴洁莹",
       "title": "警察抓小偷 · Unit 2 单词",
-      "file": "/assets/games/modern-education-technology/game-13.html",
+      "file": "/assets/games/modern-education-technology/game-13-v2.html",
       "category": "英语学习",
       "cover": "/assets/img/games/game-13.webp",
       "genre": "双人追逐棋",
-      "genre_en": "Two-player chase",
-      "controls": "双人同屏，轮流掷骰并完成单词任务。",
-      "controls_en": "Two players share a screen; roll and complete word tasks in turn.",
+      "genre_en": "Chase board game",
+      "controls": "掷骰子前进，答对单词才能移动；可导入自己的词库。",
+      "controls_en": "Roll to advance; answer a word correctly to move. Import your own word list.",
       "single": false,
-      "multiplayer": true
+      "multiplayer": true,
+      "updated": "2026-12",
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "date": "2026-11",
+          "file": "/assets/games/modern-education-technology/game-13.html"
+        },
+        {
+          "label": "改进版",
+          "label_en": "Revised",
+          "date": "2026-12",
+          "file": "/assets/games/modern-education-technology/game-13-v2.html"
+        }
+      ]
     },
     {
       "id": "game-14",
@@ -334,16 +379,31 @@
       "id": "game-23",
       "order": 23,
       "student": "张林曦",
-      "title": "🍉 英语切单词大闯关",
-      "file": "/assets/games/modern-education-technology/game-23.html",
+      "title": "英语切单词大闯关 · 手账版",
+      "file": "/assets/games/modern-education-technology/game-23-v2.html",
       "category": "英语学习",
       "cover": "/assets/img/games/game-23.webp",
       "genre": "双向切词闯关",
-      "genre_en": "Word slicing",
-      "controls": "按住鼠标或手指滑动，切中目标单词。",
-      "controls_en": "Hold and drag the mouse or swipe to slice the target word.",
+      "genre_en": "Slice to match",
+      "controls": "按住拖动切开正确的水果，英译中与中译英两个方向一起练。",
+      "controls_en": "Drag to slice the matching fruit; practise both directions.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "updated": "2026-12",
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "date": "2026-11",
+          "file": "/assets/games/modern-education-technology/game-23.html"
+        },
+        {
+          "label": "改进版",
+          "label_en": "Revised",
+          "date": "2026-12",
+          "file": "/assets/games/modern-education-technology/game-23-v2.html"
+        }
+      ]
     },
     {
       "id": "game-24",
@@ -379,16 +439,31 @@
       "id": "game-26",
       "order": 26,
       "student": "张芷妍",
-      "title": "单词扫雷 · Word Minesweeper",
-      "file": "/assets/games/modern-education-technology/game-26.html",
+      "title": "单词扫雷 · 六年级上册",
+      "file": "/assets/games/modern-education-technology/game-26-v2.html",
       "category": "英语学习",
       "cover": "/assets/img/games/game-26.webp",
       "genre": "单词扫雷",
       "genre_en": "Word minesweeper",
-      "controls": "点击翻格，右键插旗；触屏可切换插旗模式或长按。",
-      "controls_en": "Click to reveal, right-click to flag; on touch, use flag mode or long-press.",
+      "controls": "先选主题，属于该主题的单词是地雷，标记出来别点到。",
+      "controls_en": "Pick a theme; words belonging to it are mines. Flag them, do not click.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "updated": "2026-12",
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "date": "2026-11",
+          "file": "/assets/games/modern-education-technology/game-26.html"
+        },
+        {
+          "label": "改进版",
+          "label_en": "Revised",
+          "date": "2026-12",
+          "file": "/assets/games/modern-education-technology/game-26-v2.html"
+        }
+      ]
     },
     {
       "id": "game-27",
@@ -404,6 +479,54 @@
       "controls_en": "Listen for the target and click to drop the hook.",
       "single": true,
       "multiplayer": false
+    },
+    {
+      "id": "game-28",
+      "order": 28,
+      "student": "冯铭恒",
+      "title": "单词法庭 · 逆转裁判英语词汇",
+      "file": "/assets/games/modern-education-technology/game-28.html",
+      "category": "英语学习",
+      "cover": "/assets/img/games/game-28.webp",
+      "genre": "举证辨错",
+      "genre_en": "Courtroom cross-examination",
+      "controls": "逐句读证人证言，找出语病后指证，从单词法典选用正确的词。",
+      "controls_en": "Read each testimony, spot the error, then accuse with the right word from the codex.",
+      "single": true,
+      "multiplayer": false,
+      "updated": "2026-12"
+    },
+    {
+      "id": "game-29",
+      "order": 29,
+      "student": "唐杏怡",
+      "title": "甜品单词抓娃娃 · Yummy Words",
+      "file": "/assets/games/modern-education-technology/game-29.html",
+      "category": "英语学习",
+      "cover": "/assets/img/games/game-29.webp",
+      "genre": "抓词配对",
+      "genre_en": "Claw machine",
+      "controls": "先听读音，再操纵抓钩抓住对应的甜品单词。",
+      "controls_en": "Listen first, then use the claw to grab the matching word.",
+      "single": true,
+      "multiplayer": false,
+      "updated": "2026-12"
+    },
+    {
+      "id": "game-30",
+      "order": 30,
+      "student": "唐杏怡",
+      "title": "环保单词节奏大师 · Word Rhythm",
+      "file": "/assets/games/modern-education-technology/game-30.html",
+      "category": "英语学习",
+      "cover": "/assets/img/games/game-30.webp",
+      "genre": "节奏辨词",
+      "genre_en": "Rhythm matching",
+      "controls": "听中文释义，在四条轨道中选出落下的正确英文单词。",
+      "controls_en": "Hear the meaning, then catch the matching English word on one of four lanes.",
+      "single": true,
+      "multiplayer": false,
+      "updated": "2026-12"
     }
   ]
 }

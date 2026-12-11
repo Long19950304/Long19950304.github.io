@@ -842,7 +842,7 @@ h1 {
 .game-comments button:focus-visible, .game-comment-link:focus-visible { outline: 2px solid var(--global-theme-color); outline-offset: 3px; }
 .game-showcase-empty { padding: 2rem 1rem; text-align: center; border: 1px dashed var(--global-divider-color); border-radius: 8px; }
 @media (max-width: 900px) { .game-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 575px) { .game-showcase-toolbar { flex-direction: column; } .game-showcase-grid { gap: .8rem; } .game-card__body { padding: .75rem; } }
+@media (max-width: 575px) { .game-showcase-toolbar { flex-direction: column; } .game-showcase-grid { grid-template-columns: 1fr; gap: .9rem; } .game-card__body { padding: .85rem; } }
 @media (max-width: 380px) { .game-showcase-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .game-card__cover img { transition: none; } .game-card__cover:hover img { transform: none; } }
 

@@ -22,7 +22,7 @@ translation_key: teaching-games
       <option value="multiplayer">双人或多人</option>
     </select>
     <select class="game-showcase-sort" aria-label="排序方式" data-game-sort>
-      <option value="order">按课堂序号</option>
+      <option value="order">按课堂序号（新作置顶）</option>
       <option value="likes">按喜欢数</option>
       <option value="title">按作品名</option>
     </select>

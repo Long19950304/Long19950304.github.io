@@ -1,10 +1,14 @@
 {% assign chinese = false %}
 {% if page.lang == 'zh' %}{% assign chinese = true %}{% endif %}
+{% assign showcase_games = site.data.game_showcases.modern_education_technology %}
+{% assign pinned_games = showcase_games | where: "pinned", true %}
+{% assign rest_games = showcase_games | where_exp: "g", "g.pinned != true" %}
+{% assign ordered_games = pinned_games | concat: rest_games %}
 {% include coursework-usage-note.liquid %}
 <p class="game-showcase-results" data-game-results role="status" aria-live="polite"></p>
 <div class="game-showcase-grid" data-game-grid>
-  {% for game in site.data.game_showcases.modern_education_technology %}
-    <article class="game-card" id="game-{{ game.order }}" data-game-card data-genre="{{ game.genre | escape }} {{ game.genre_en | escape }}" data-single="{{ game.single }}" data-multiplayer="{{ game.multiplayer }}" data-title="{{ game.title | escape }}" data-student="{{ game.student | escape }}" data-order="{{ game.order }}" data-game-id="{{ game.id }}">
+  {% for game in ordered_games %}
+    <article class="game-card" id="game-{{ game.order }}" data-game-card data-pinned="{% if game.pinned %}true{% else %}false{% endif %}" data-genre="{{ game.genre | escape }} {{ game.genre_en | escape }}" data-single="{{ game.single }}" data-multiplayer="{{ game.multiplayer }}" data-title="{{ game.title | escape }}" data-student="{{ game.student | escape }}" data-order="{{ game.order }}" data-game-id="{{ game.id }}">
       <a class="game-card__cover" href="{{ game.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener" aria-label="{% if chinese %}试玩{% else %}Play{% endif %} {{ game.title | escape }}">
         <img src="{{ game.cover | relative_url }}" alt="{{ game.title | escape }}{% if chinese %}游戏内画面{% else %} gameplay screenshot{% endif %}" width="960" height="600" {% if forloop.index > 3 %}loading="lazy"{% else %}loading="eager"{% endif %} decoding="async">
         <span class="game-card__number">{{ game.order }}</span>

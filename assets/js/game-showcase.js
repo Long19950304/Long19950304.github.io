@@ -34,6 +34,9 @@
     cards.sort(function (a, b) {
       if (mode === 'title') return a.dataset.title.localeCompare(b.dataset.title);
       if (mode === 'likes') return Number(b.dataset.likes || 0) - Number(a.dataset.likes || 0);
+      var pa = a.dataset.pinned === 'true' ? 0 : 1;
+      var pb = b.dataset.pinned === 'true' ? 0 : 1;
+      if (pa !== pb) return pa - pb;
       return Number(a.dataset.order) - Number(b.dataset.order);
     }).forEach(function (card) {
       var hay = (card.dataset.title + ' ' + card.dataset.student + ' ' + card.dataset.genre).toLowerCase();

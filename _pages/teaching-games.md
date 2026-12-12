@@ -22,7 +22,7 @@ translation_key: teaching-games
       <option value="multiplayer">Two or more players</option>
     </select>
     <select class="game-showcase-sort" aria-label="Sort games" data-game-sort>
-      <option value="order">Class order</option>
+      <option value="order">Class order (new work first)</option>
       <option value="likes">Most liked</option>
       <option value="title">Title</option>
     </select>

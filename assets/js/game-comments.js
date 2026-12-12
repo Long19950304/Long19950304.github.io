@@ -16,8 +16,18 @@
   var replyLabel = replyBar ? replyBar.querySelector('[data-replyto-name]') : null;
   var replyCancel = replyBar ? replyBar.querySelector('[data-replyto-cancel]') : null;
   var active = null, next = null, generation = 0, replyTo = null;
+  // Replies and comment likes need the newer API. Detect it from the payload
+  // itself so an older deployment hides the controls instead of offering
+  // buttons that would fail, and a newer one shows them without a code change.
+  var features = { reply: false, commentLikes: false };
 
   function message(chinese, english) { return zh ? chinese : english; }
+  function has(object, key) { return Object.prototype.hasOwnProperty.call(object, key); }
+  function detectFeatures(items) {
+    if (!items.length) return;
+    features.reply = has(items[0], 'parent_id');
+    features.commentLikes = has(items[0], 'likes');
+  }
   function endpoint(id) { return api + '/api/v1/games/' + encodeURIComponent(id) + '/comments'; }
   function workWord() {
     return video ? message('视频', 'video') : kind === 'app' ? message('应用', 'app') : message('作品', 'work');
@@ -68,6 +78,7 @@
     }
   }
   function makeLikeButton(item) {
+    if (!features.commentLikes) return null;
     var like = document.createElement('button');
     like.type = 'button';
     like.className = 'game-comment__like';
@@ -116,13 +127,16 @@
     body.textContent = item.text;
     var actions = document.createElement('div');
     actions.className = 'game-comment__actions';
-    actions.append(makeLikeButton(item));
-    var reply = document.createElement('button');
-    reply.type = 'button';
-    reply.className = 'game-comment__reply';
-    reply.textContent = message('回复', 'Reply');
-    reply.addEventListener('click', function () { setReplyTo(item); });
-    actions.append(reply);
+    var like = makeLikeButton(item);
+    if (like) actions.append(like);
+    if (features.reply) {
+      var reply = document.createElement('button');
+      reply.type = 'button';
+      reply.className = 'game-comment__reply';
+      reply.textContent = message('回复', 'Reply');
+      reply.addEventListener('click', function () { setReplyTo(item); });
+      actions.append(reply);
+    }
     if (item.own) {
       var remove = document.createElement('button');
       remove.type = 'button';
@@ -167,6 +181,7 @@
       var data = await request(endpoint(id) + (append && next ? '?before=' + next : ''));
       if (version !== generation) return;
       var items = data.comments.slice();
+      detectFeatures(items);
       if (!append) list.replaceChildren();
       var roots = Object.create(null);
       list.querySelectorAll('[data-comment-id]').forEach(function (node) { roots[node.dataset.commentId] = node; });

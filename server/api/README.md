@@ -30,6 +30,9 @@ only after explicit approval. Refusals and provider errors are not published. In
 per-network and global review limits apply before the model call, including to rejected attempts.
 Add backend-only `MINIMAX_MODERATION_KEY` and `COURSEWORK_GATE_KEY` as a root-owned systemd
 environment file. The studio uses the same gate credential for its loopback review requests.
+`DEEPSEEK_MODERATION_KEY` is optional and only adds a backup reviewer: MiniMax is asked first, and
+DeepSeek answers when MiniMax has no key, is unreachable, is over quota or returns an unusable reply.
+Both providers failing still refuses the comment, so an outage never publishes unreviewed text.
 Never put these values in the repository or browser. Keep the public work manifest in sync with the teaching galleries.
 
 The existing SQLite database gains a comments table automatically; existing likes remain intact. Keep `/var/lib/zhaozhilong` across releases and back up the database with SQLite's backup command before replacing the API. Never place it in the public web root.

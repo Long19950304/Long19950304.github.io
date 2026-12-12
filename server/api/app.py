@@ -49,10 +49,14 @@ def db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             game_id TEXT NOT NULL, visitor_id TEXT NOT NULL,
             author TEXT NOT NULL, body TEXT NOT NULL,
-            created_at INTEGER NOT NULL, client_hash TEXT NOT NULL);
+            created_at INTEGER NOT NULL, client_hash TEXT NOT NULL,
+            parent_id INTEGER);
         CREATE INDEX IF NOT EXISTS comments_game ON comments(game_id, id DESC);
         CREATE INDEX IF NOT EXISTS comments_rate ON comments(client_hash, created_at);
         CREATE INDEX IF NOT EXISTS comments_visitor_rate ON comments(visitor_id, created_at);
+        CREATE TABLE IF NOT EXISTS comment_likes (
+            comment_id INTEGER NOT NULL, visitor_id TEXT NOT NULL,
+            PRIMARY KEY (comment_id, visitor_id));
         CREATE TABLE IF NOT EXISTS site_views (
             singleton INTEGER PRIMARY KEY CHECK (singleton=1),
             initial_base INTEGER NOT NULL CHECK (initial_base>=0),
@@ -68,6 +72,12 @@ def db():
             PRIMARY KEY (slug, event_id));
         CREATE INDEX IF NOT EXISTS blog_view_receipts_time ON blog_view_receipts(created_at);
     """)
+    # Existing databases predate threaded replies; add the column without
+    # rewriting the table so every stored comment survives the upgrade.
+    columns = {row[1] for row in con.execute('PRAGMA table_info(comments)')}
+    if 'parent_id' not in columns:
+        con.execute('ALTER TABLE comments ADD COLUMN parent_id INTEGER')
+    con.execute('CREATE INDEX IF NOT EXISTS comments_parent ON comments(parent_id)')
     con.execute('INSERT OR IGNORE INTO site_views(singleton, initial_base) VALUES (1,?)', (VISIT_INITIAL_BASE,))
     con.commit()
     return con
@@ -165,8 +175,16 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 self.send_json(400, {'error': 'invalid_cursor'})
                 return
-            rows = con.execute('SELECT id, author, body, created_at, visitor_id FROM comments WHERE game_id=? AND id<? ORDER BY id DESC LIMIT 21', (game_id, before)).fetchall()
-            items = [{'id': r[0], 'name': r[1], 'text': r[2], 'created_at': r[3], 'own': r[4] == visitor} for r in rows[:20]]
+            rows = con.execute('SELECT id, author, body, created_at, visitor_id, parent_id FROM comments WHERE game_id=? AND id<? ORDER BY id DESC LIMIT 21', (game_id, before)).fetchall()
+            ids = [r[0] for r in rows[:20]]
+            like_counts, liked_by_me = {}, set()
+            if ids:
+                marks = ','.join('?' * len(ids))
+                like_counts = dict(con.execute(f'SELECT comment_id, COUNT(*) FROM comment_likes WHERE comment_id IN ({marks}) GROUP BY comment_id', ids).fetchall())
+                if visitor:
+                    liked_by_me = {r[0] for r in con.execute(f'SELECT comment_id FROM comment_likes WHERE visitor_id=? AND comment_id IN ({marks})', (visitor, *ids))}
+            items = [{'id': r[0], 'name': r[1], 'text': r[2], 'created_at': r[3], 'own': r[4] == visitor,
+                      'parent_id': r[5], 'likes': like_counts.get(r[0], 0), 'liked': r[0] in liked_by_me} for r in rows[:20]]
             self.send_json(200, {'comments': items, 'next': items[-1]['id'] if len(rows) > 20 else None})
         finally:
             con.close()
@@ -228,6 +246,27 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 con.close()
             return
+        reply_like = re.fullmatch(r'/api/v1/games/([^/]+)/comments/(\d+)/like', path)
+        if reply_like and (unquote(reply_like.group(1)) in PUBLIC_WORKS or unquote(reply_like.group(1)) in WORK_ALIASES.values()):
+            game_id, target = stored_work_id(unquote(reply_like.group(1))), int(reply_like.group(2))
+            visitor = cookie(self.headers) or secrets.token_urlsafe(24)
+            con = db()
+            try:
+                exists = con.execute('SELECT 1 FROM comments WHERE id=? AND game_id=?', (target, game_id)).fetchone()
+                if not exists:
+                    self.send_json(404, {'error': 'not_found'})
+                    return
+                if add:
+                    con.execute('INSERT OR IGNORE INTO comment_likes(comment_id, visitor_id) VALUES (?,?)', (target, visitor))
+                else:
+                    con.execute('DELETE FROM comment_likes WHERE comment_id=? AND visitor_id=?', (target, visitor))
+                con.commit()
+                count = con.execute('SELECT COUNT(*) FROM comment_likes WHERE comment_id=?', (target,)).fetchone()[0]
+                self.send_json(200, {'id': target, 'likes': count,
+                                     'liked': bool(con.execute('SELECT 1 FROM comment_likes WHERE comment_id=? AND visitor_id=?', (target, visitor)).fetchone())}, visitor)
+            finally:
+                con.close()
+            return
         match = re.fullmatch(r'/api/v1/games/([^/]+)/(like|comments)(?:/(\d+))?', path)
         if match and (unquote(match[1]) in PUBLIC_WORKS or unquote(match[1]) in WORK_ALIASES.values()):
             game_id, action, comment_id = stored_work_id(unquote(match[1])), match[2], match[3]
@@ -251,6 +290,18 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(400, {'error': 'invalid_comment'})
                     return
                 text = text.strip()
+                parent = data.get('parent_id')
+                if parent is not None:
+                    if not isinstance(parent, int) or isinstance(parent, bool) or parent <= 0:
+                        self.send_json(400, {'error': 'invalid_parent'})
+                        return
+                    row = con.execute('SELECT parent_id FROM comments WHERE id=? AND game_id=?', (parent, game_id)).fetchone()
+                    if not row:
+                        self.send_json(404, {'error': 'not_found'})
+                        return
+                    # Threads stay two levels deep: a reply to a reply attaches
+                    # to the top-level comment it belongs to.
+                    parent = row[0] or parent
                 client_hash = opaque(self.headers.get('X-Real-IP', self.client_address[0]))
                 now = int(time.time())
                 retry_after, reason = self.comment_wait(con, visitor, game_id, now)
@@ -270,11 +321,18 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(429, {'error': reason, 'retry_after': retry_after}, visitor, retry_after)
                     return
                 name = ''
-                cur = con.execute('INSERT INTO comments(game_id, visitor_id, author, body, created_at, client_hash) VALUES (?,?,?,?,?,?)', (game_id, visitor, name, text, now, client_hash))
+                cur = con.execute('INSERT INTO comments(game_id, visitor_id, author, body, created_at, client_hash, parent_id) VALUES (?,?,?,?,?,?,?)', (game_id, visitor, name, text, now, client_hash, parent))
                 con.commit()
-                self.send_json(201, {'comment': {'id': cur.lastrowid, 'name': name, 'text': text, 'created_at': now, 'own': True}}, visitor)
+                self.send_json(201, {'comment': {'id': cur.lastrowid, 'name': name, 'text': text, 'created_at': now, 'own': True, 'parent_id': parent, 'likes': 0, 'liked': False}}, visitor)
             elif action == 'comments' and not add and comment_id:
+                # Deleting a top-level comment also removes the replies that
+                # would otherwise dangle under a missing parent.
+                con.execute('BEGIN IMMEDIATE')
                 cur = con.execute('DELETE FROM comments WHERE id=? AND game_id=? AND visitor_id=?', (comment_id, game_id, visitor))
+                if cur.rowcount:
+                    con.execute('DELETE FROM comment_likes WHERE comment_id IN (SELECT id FROM comments WHERE parent_id=?)', (comment_id,))
+                    con.execute('DELETE FROM comments WHERE parent_id=? AND game_id=?', (comment_id, game_id))
+                con.execute('DELETE FROM comment_likes WHERE comment_id=?', (comment_id,))
                 con.commit()
                 self.send_json(200 if cur.rowcount else 403, {'ok': bool(cur.rowcount)}, visitor)
             else:

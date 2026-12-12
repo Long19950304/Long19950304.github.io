@@ -825,6 +825,15 @@ h1 {
 .game-comment > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: .85rem; }
 .game-comment strong { overflow-wrap: anywhere; }
 .game-comment time { color: var(--global-text-color-light); font-size: .75rem; }
+.game-comment__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin-top: .45rem; }
+.game-comment__actions button { padding: 4px 0; }
+.game-comment__like.is-liked { font-weight: 600; }
+.game-comment__replies { margin: .35rem 0 0 1rem; padding-left: .85rem; border-left: 2px solid var(--global-divider-color); }
+.game-comment__replies .game-comment { border-bottom: 0; padding: .6rem 0; }
+.game-comment__replies .game-comment:last-child { padding-bottom: 0; }
+.game-comment--reply p { font-size: .92rem; }
+.game-comments__replyto { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: .8rem 0 0; padding: .5rem .7rem; border-radius: 6px; background: color-mix(in srgb, var(--global-theme-color) 10%, transparent); font-size: .82rem; }
+.game-comments__replyto button { padding: 2px 0; }
 .game-comment p { margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
 .game-comment button, .game-comments__more { border: 0; background: none; color: var(--global-theme-color); font: inherit; font-size: .78rem; padding: 8px 0; cursor: pointer; }
 .game-comments form { margin-top: 1.2rem; }

@@ -2,7 +2,8 @@
   'use strict';
   var dialog = document.querySelector('[data-comments-dialog]');
   if (!dialog) return;
-  var video = dialog.dataset.commentsKind === 'video';
+  var kind = dialog.dataset.commentsKind || 'game';
+  var video = kind === 'video';
   var zh = document.querySelector('[data-game-language="zh"]') !== null;
   var api = (window.GAME_SHOWCASE_API || window.location.origin).replace(/\/$/, '');
   var form = dialog.querySelector('form');
@@ -11,10 +12,17 @@
   var more = dialog.querySelector('[data-comments-more]');
   var submit = form.querySelector('[type="submit"]');
   var text = form.elements.text;
-  var active = null, next = null, generation = 0;
+  var replyBar = dialog.querySelector('[data-comments-replyto]');
+  var replyLabel = replyBar ? replyBar.querySelector('[data-replyto-name]') : null;
+  var replyCancel = replyBar ? replyBar.querySelector('[data-replyto-cancel]') : null;
+  var active = null, next = null, generation = 0, replyTo = null;
 
   function message(chinese, english) { return zh ? chinese : english; }
   function endpoint(id) { return api + '/api/v1/games/' + encodeURIComponent(id) + '/comments'; }
+  function workWord() {
+    return video ? message('视频', 'video') : kind === 'app' ? message('应用', 'app') : message('作品', 'work');
+  }
+  function anonymous() { return message('匿名访客', 'Anonymous'); }
   async function request(url, options) {
     var response = await fetch(url, Object.assign({ credentials: 'same-origin' }, options || {}));
     var data = await response.json();
@@ -30,12 +38,13 @@
     if (error.message === 'comment_not_approved') return message('这条评论未通过审核。请围绕作品，友善表达，并避免透露个人信息。', 'This comment did not pass review. Please keep feedback respectful, relevant and free of personal information.');
     if (error.message === 'review_unavailable') return message('审核暂时不可用，评论未发布，请稍后再试。', 'Review is temporarily unavailable. Your comment was not posted. Please try again later.');
     if (error.message === 'review_rate_limit') return message('评论提交太频繁，请稍后再试。', 'Too many submissions. Please try again shortly.');
+    if (error.message === 'invalid_parent') return message('要回复的评论已不存在，请重新打开评论。', 'The comment you replied to is no longer available. Please reopen the comments.');
     if (error.status === 429) {
       var seconds = Math.max(1, Math.ceil(error.retryAfter));
       var wait = seconds < 60 ? message(seconds + ' 秒', seconds + ' seconds') : message(Math.ceil(seconds / 60) + ' 分钟', Math.ceil(seconds / 60) + ' minutes');
       return error.message === 'comment_hourly_limit'
         ? message('本小时评论较多，请约 ' + wait + '后再试。你输入的内容仍保留。', 'Hourly comment limit reached. Try again in about ' + wait + '. Your text has been kept.')
-        : message('同一作品评论间隔较短，请等 ' + wait + '后再试。也可以先评论其他作品。', 'Please wait ' + wait + ' before commenting on this ' + (video ? 'video' : 'game') + ' again. You can comment on another work now.');
+        : message('同一作品评论间隔较短，请等 ' + wait + '后再试。也可以先评论其他作品。', 'Please wait ' + wait + ' before commenting on this ' + workWord() + ' again. You can comment on another one now.');
     }
     return message('暂时未能完成，请检查网络后重试。', 'Unable to complete this request. Please try again.');
   }
@@ -46,12 +55,58 @@
       });
     }).catch(function () {});
   }
-  function render(item, prepend) {
+  function setReplyTo(item) {
+    replyTo = item ? item.id : null;
+    if (!replyBar) return;
+    replyBar.hidden = !item;
+    if (item && replyLabel) replyLabel.textContent = item.name || anonymous();
+    if (item) {
+      submit.textContent = message('发布回复', 'Post reply');
+      text.focus();
+    } else {
+      submit.textContent = message('发布评论', 'Post comment');
+    }
+  }
+  function makeLikeButton(item) {
+    var like = document.createElement('button');
+    like.type = 'button';
+    like.className = 'game-comment__like';
+    var count = Number(item.likes || 0);
+    var liked = !!item.liked;
+    function paint() {
+      like.textContent = (liked ? '♥ ' : '♡ ') + (count || message('赞', 'Like'));
+      like.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      like.classList.toggle('is-liked', liked);
+    }
+    paint();
+    like.addEventListener('click', async function () {
+      var id = active;
+      var wanted = !liked;
+      liked = wanted;
+      count = Math.max(0, count + (wanted ? 1 : -1));
+      paint();
+      like.disabled = true;
+      try {
+        var data = await request(endpoint(id) + '/' + item.id + '/like', { method: wanted ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        liked = !!data.liked;
+        count = Number(data.likes || 0);
+        paint();
+      } catch (error) {
+        liked = !wanted;
+        count = Math.max(0, count + (wanted ? -1 : 1));
+        paint();
+        status.textContent = message('这条评论的点赞未保存，请重试。', 'The like on this comment was not saved. Please try again.');
+      } finally { like.disabled = false; }
+    });
+    return like;
+  }
+  function render(item, append, inside) {
     var article = document.createElement('article');
     article.className = 'game-comment';
+    article.dataset.commentId = String(item.id);
     var header = document.createElement('div');
     var author = document.createElement('strong');
-    author.textContent = item.name || message('匿名访客', 'Anonymous');
+    author.textContent = item.name || anonymous();
     var date = document.createElement('time');
     var stamp = new Date(item.created_at * 1000);
     date.dateTime = stamp.toISOString();
@@ -59,10 +114,19 @@
     header.append(author, date);
     var body = document.createElement('p');
     body.textContent = item.text;
-    article.append(header, body);
+    var actions = document.createElement('div');
+    actions.className = 'game-comment__actions';
+    actions.append(makeLikeButton(item));
+    var reply = document.createElement('button');
+    reply.type = 'button';
+    reply.className = 'game-comment__reply';
+    reply.textContent = message('回复', 'Reply');
+    reply.addEventListener('click', function () { setReplyTo(item); });
+    actions.append(reply);
     if (item.own) {
       var remove = document.createElement('button');
       remove.type = 'button';
+      remove.className = 'game-comment__delete';
       remove.textContent = message('删除我的评论', 'Delete my comment');
       remove.addEventListener('click', async function () {
         var id = active;
@@ -70,15 +134,30 @@
         try {
           await request(endpoint(id) + '/' + item.id, { method: 'DELETE' });
           if (active === id) {
-            article.remove();
+            if (replyTo === item.id) setReplyTo(null);
+            await load(false);
             status.textContent = message('已删除。', 'Comment deleted.');
           }
           refreshCounts();
         } catch (error) { status.textContent = errorText(error); remove.disabled = false; }
       });
-      article.append(remove);
+      actions.append(remove);
     }
-    if (prepend) list.prepend(article); else list.append(article);
+    article.append(header, body, actions);
+    if (inside) {
+      article.classList.add('game-comment--reply');
+      var thread = inside.querySelector('[data-comment-replies]');
+      if (!thread) {
+        thread = document.createElement('div');
+        thread.className = 'game-comment__replies';
+        thread.dataset.commentReplies = '';
+        inside.append(thread);
+      }
+      thread.append(article);
+    } else {
+      list.append(article);
+    }
+    return article;
   }
   async function load(append) {
     var id = active, version = generation;
@@ -87,8 +166,20 @@
     try {
       var data = await request(endpoint(id) + (append && next ? '?before=' + next : ''));
       if (version !== generation) return;
+      var items = data.comments.slice();
       if (!append) list.replaceChildren();
-      data.comments.forEach(function (item) { render(item, false); });
+      var roots = Object.create(null);
+      list.querySelectorAll('[data-comment-id]').forEach(function (node) { roots[node.dataset.commentId] = node; });
+      // Replies may arrive on a later page than their parent; those whose
+      // parent is not on screen are shown at the top level with a marker.
+      var rows = items.filter(function (item) { return !item.parent_id; });
+      var replies = items.filter(function (item) { return item.parent_id; });
+      rows.forEach(function (item) { roots[String(item.id)] = render(item, false); });
+      replies.sort(function (a, b) { return a.id - b.id; }).forEach(function (item) {
+        var parent = roots[String(item.parent_id)];
+        if (parent) render(item, false, parent);
+        else roots[String(item.id)] = render(item, false);
+      });
       next = data.next;
       more.hidden = !next;
       more.textContent = message('查看更早评论', 'Load earlier comments');
@@ -106,6 +197,7 @@
       active = button.dataset.gameId;
       next = null;
       form.reset();
+      setReplyTo(null);
       list.replaceChildren();
       more.hidden = true;
       dialog.querySelector('[data-comments-title]').textContent = button.dataset.gameTitle;
@@ -115,22 +207,26 @@
   });
   dialog.querySelector('[data-comments-close]').addEventListener('click', function () { dialog.close(); });
   dialog.addEventListener('click', function (event) { if (event.target === dialog) { var r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
-  dialog.addEventListener('close', function () { generation++; });
+  dialog.addEventListener('close', function () { generation++; setReplyTo(null); });
   more.addEventListener('click', function () { load(!!next); });
+  if (replyCancel) replyCancel.addEventListener('click', function () { setReplyTo(null); });
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
     if (!text.value.trim()) { form.reportValidity(); return; }
     var id = active, version = generation;
+    var payload = { text: text.value.trim() };
+    if (replyTo) payload.parent_id = replyTo;
     submit.disabled = true;
-    status.textContent = message('正在审核评论…', 'Reviewing your comment…');
+    status.textContent = replyTo ? message('正在审核回复…', 'Reviewing your reply…') : message('正在审核评论…', 'Reviewing your comment…');
     try {
-      var data = await request(endpoint(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text.value.trim() }) });
+      await request(endpoint(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (version === generation) {
         generation++;
-        render(data.comment, true);
         text.value = '';
+        var wasReply = !!replyTo;
+        setReplyTo(null);
         await load(false);
-        status.textContent = message('评论已发布，谢谢你的反馈。', 'Comment posted. Thank you for your feedback.');
+        status.textContent = wasReply ? message('回复已发布。', 'Reply posted.') : message('评论已发布，谢谢你的反馈。', 'Comment posted. Thank you for your feedback.');
       }
       refreshCounts();
     } catch (error) { if (version === generation) status.textContent = errorText(error); }

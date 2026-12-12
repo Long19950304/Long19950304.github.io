@@ -15,8 +15,12 @@
 {% unless page.translation_key == 'teaching-modern-educational-technology' %}
   <nav class="teaching-collections" aria-label="{% if course_nav_lang == 'zh' %}本课程的作品展{% else %}Course showcases{% endif %}">
     {% for collection in site.data.teaching_showcases %}
-      {% assign collection_url = course_nav_prefix | append: collection.path %}
-      <a href="{{ collection_url | relative_url }}"{% if page.permalink == collection_url %} aria-current="page"{% endif %}>{{ collection.title[course_nav_lang] }}</a>
+      {% if collection.external %}
+        <a href="{{ collection.path }}" target="_blank" rel="noopener">{{ collection.title[course_nav_lang] }}<span aria-hidden="true"> ↗</span></a>
+      {% else %}
+        {% assign collection_url = course_nav_prefix | append: collection.path %}
+        <a href="{{ collection_url | relative_url }}"{% if page.permalink == collection_url %} aria-current="page"{% endif %}>{{ collection.title[course_nav_lang] }}</a>
+      {% endif %}
     {% endfor %}
   </nav>
 {% endunless %}

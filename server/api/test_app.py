@@ -207,6 +207,88 @@ class ShowcaseAPI(unittest.TestCase):
         with patch('app.time.time', return_value=2000000020):
             self.assertEqual(self.request('POST', 'review-0/comments', {'text': '等过20秒后的补充'}, visitor=visitor)[0], 201)
 
+    def test_replies_attach_to_parent_and_keep_existing_comments(self):
+        visitor = 'p' * 32
+        status, data = self.request('POST', 'one/comments', {'text': '这个游戏很好玩'}, visitor=visitor)
+        self.assertEqual(status, 201)
+        root = data['comment']['id']
+        self.assertIsNone(data['comment']['parent_id'])
+
+        status, reply = self.request('POST', 'one/comments', {'text': '同意，音效也不错', 'parent_id': root}, visitor='q' * 32, client='reply')
+        self.assertEqual(status, 201)
+        self.assertEqual(reply['comment']['parent_id'], root)
+
+        # A reply to that reply attaches to the same top-level comment.
+        status, nested = self.request('POST', 'one/comments', {'text': '我也觉得', 'parent_id': reply['comment']['id']}, visitor='r' * 32, client='reply2')
+        self.assertEqual(status, 201)
+        self.assertEqual(nested['comment']['parent_id'], root)
+
+        items = self.request('GET', 'one/comments')[1]['comments']
+        self.assertEqual({x['id'] for x in items}, {root, reply['comment']['id'], nested['comment']['id']})
+        self.assertEqual(items[-1]['id'], root)
+
+        for bad in ['abc', 0, -1, 2.5, True]:
+            self.assertEqual(self.request('POST', 'one/comments', {'text': '回复', 'parent_id': bad}, visitor='s' * 32, client='bad')[0], 400)
+        self.assertEqual(self.request('POST', 'one/comments', {'text': '回复', 'parent_id': 999999}, visitor='s' * 32, client='missing')[0], 404)
+        # A parent belonging to another work cannot be replied to from this one.
+        _, other = self.request('POST', 'two/comments', {'text': '别的作品'}, visitor='t' * 32, client='other')
+        self.assertEqual(self.request('POST', 'one/comments', {'text': '跨作品', 'parent_id': other['comment']['id']}, visitor='u' * 32, client='cross')[0], 404)
+
+    def test_reply_likes_are_per_comment_and_idempotent(self):
+        status, data = self.request('POST', 'likes-test/comments', {'text': '值得点赞'}, visitor='l' * 32)
+        self.assertEqual(status, 201)
+        cid = data['comment']['id']
+        for _ in range(2):
+            status, liked = self.request('POST', f'likes-test/comments/{cid}/like', {}, visitor='l2' * 16)
+            self.assertEqual((status, liked['likes'], liked['liked']), (200, 1, True))
+        self.assertEqual(self.request('DELETE', f'likes-test/comments/{cid}/like', {}, visitor='l2' * 16)[1]['likes'], 0)
+        self.assertEqual(self.request('POST', f'likes-test/comments/{cid}/like', {}, visitor='l2' * 16)[0], 200)
+        item = self.request('GET', 'likes-test/comments', visitor='l2' * 16)[1]['comments'][0]
+        self.assertEqual((item['likes'], item['liked']), (1, True))
+        # Another visitor sees the count but not the pressed state.
+        item = self.request('GET', 'likes-test/comments', visitor='n' * 16)[1]['comments'][0]
+        self.assertEqual((item['likes'], item['liked']), (1, False))
+        # A work-level like is a separate counter from a comment-level like.
+        self.assertEqual(self.request('POST', 'likes-test/like', {})[1]['likes'], 1)
+        self.assertEqual(self.request('GET', 'likes-test/comments')[1]['comments'][0]['likes'], 1)
+        self.assertEqual(self.request('POST', 'likes-test/comments/999999/like', {})[0], 404)
+
+    def test_deleting_a_parent_removes_its_replies_and_their_likes(self):
+        visitor = 'd' * 32
+        _, parent = self.request('POST', 'validation/comments', {'text': '初版反馈'}, visitor=visitor)
+        pid = parent['comment']['id']
+        _, child = self.request('POST', 'validation/comments', {'text': '补充一句', 'parent_id': pid}, visitor='k' * 32, client='kid')
+        cid = child['comment']['id']
+        self.request('POST', f'validation/comments/{cid}/like', {}, visitor='m' * 32)
+        self.assertEqual(self.request('POST', f'validation/comments/{pid}/like', {}, visitor='m' * 32)[0], 200)
+        with app.db() as con:
+            self.assertEqual(con.execute('SELECT COUNT(*) FROM comment_likes').fetchone()[0], 2)
+        self.assertEqual(self.request('DELETE', 'validation/comments/' + str(pid), visitor=visitor)[0], 200)
+        self.assertEqual(self.request('GET', 'validation/comments')[1]['comments'], [])
+        with app.db() as con:
+            self.assertEqual(con.execute('SELECT COUNT(*) FROM comments WHERE id IN (?,?)', (pid, cid)).fetchone()[0], 0)
+            self.assertEqual(con.execute('SELECT COUNT(*) FROM comment_likes').fetchone()[0], 0)
+
+    def test_existing_database_gains_parent_column_without_losing_rows(self):
+        path = Path(self.temp.name) / 'legacy.sqlite3'
+        with app.sqlite3.connect(path) as con:
+            con.executescript("""
+                CREATE TABLE comments (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    game_id TEXT NOT NULL, visitor_id TEXT NOT NULL,
+                    author TEXT NOT NULL, body TEXT NOT NULL,
+                    created_at INTEGER NOT NULL, client_hash TEXT NOT NULL);""")
+            con.execute('INSERT INTO comments(game_id,visitor_id,author,body,created_at,client_hash) VALUES (?,?,?,?,?,?)',
+                        ('one', 'v' * 32, '', '升级前的评论', 100, 'legacy'))
+        with patch.object(app, 'DB_PATH', str(path)):
+            con = app.db()
+            try:
+                columns = {r[1] for r in con.execute('PRAGMA table_info(comments)')}
+                self.assertIn('parent_id', columns)
+                self.assertEqual(con.execute('SELECT body, parent_id FROM comments').fetchall(), [('升级前的评论', None)])
+            finally:
+                con.close()
+
     def test_hourly_limit_reports_real_wait_and_expires_without_data_loss(self):
         visitor = 'h' * 32
         now = 2100000000

@@ -4,19 +4,21 @@
 {% if include.compact %}
   <ul class="teaching-work-links">
     {% for work in site.data.teaching_showcases %}
-      <li><a href="{{ teaching_prefix | append: work.path | relative_url }}">{{ work.title[teaching_lang] }} <span aria-hidden="true">→</span></a>{% if work.id == 'games' %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个可试玩原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} playable prototypes{% endif %}</span>{% elsif work.id == 'apps' %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}{{ site.data.app_showcases.modern_education_technology.size }} 个可用应用{% else %}{{ site.data.app_showcases.modern_education_technology.size }} working apps{% endif %}</span>{% else %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}可选作业，自愿展示{% else %}Optional, voluntarily shared work{% endif %}</span>{% endif %}</li>
+      {% if work.external %}{% assign work_url = work.path %}{% else %}{% assign work_url = teaching_prefix | append: work.path | relative_url %}{% endif %}
+      <li><a href="{{ work_url }}"{% if work.external %} target="_blank" rel="noopener"{% endif %}>{{ work.title[teaching_lang] }}{% if work.external %}{% if teaching_lang == 'zh' %}（工作室）{% else %} (studio){% endif %}{% endif %} <span aria-hidden="true">→</span></a>{% if work.id == 'games' %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个可试玩原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} playable prototypes{% endif %}</span>{% elsif work.id == 'apps' %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}{{ site.data.app_showcases.modern_education_technology.size }} 个可用应用{% else %}{{ site.data.app_showcases.modern_education_technology.size }} working apps{% endif %}</span>{% elsif work.external %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}在课程工作室内浏览{% else %}Browsed in the course studio{% endif %}</span>{% else %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}可选作业，自愿展示{% else %}Optional, voluntarily shared work{% endif %}</span>{% endif %}</li>
     {% endfor %}
   </ul>
 {% else %}
   <div class="teaching-work-grid">
     {% for work in site.data.teaching_showcases %}
-      <a class="teaching-work" href="{{ teaching_prefix | append: work.path | relative_url }}">
+      {% if work.external %}{% assign work_url = work.path %}{% else %}{% assign work_url = teaching_prefix | append: work.path | relative_url %}{% endif %}
+      <a class="teaching-work" href="{{ work_url }}"{% if work.external %} target="_blank" rel="noopener"{% endif %}{% if work.external %} aria-label="{{ work.title[teaching_lang] }} — {% if teaching_lang == 'zh' %}在课程工作室内打开{% else %}opens in the course studio{% endif %}"{% endif %}>
         <img src="{{ work.image | relative_url }}" alt="" width="960" height="540" loading="lazy">
         <div class="teaching-work__body">
           <p class="teaching-work__label">{{ work.label[teaching_lang] }}</p>
           <h3>{{ work.title[teaching_lang] }}</h3>
           <p>{{ work.description[teaching_lang] }}</p>
-          <span class="teaching-work__action">{{ work.action[teaching_lang] }} <span aria-hidden="true">→</span>{% if work.id == 'games' %}<span class="teaching-work__count">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} prototypes{% endif %}</span>{% elsif work.id == 'apps' %}<span class="teaching-work__count">{% if teaching_lang == 'zh' %}{{ site.data.app_showcases.modern_education_technology.size }} 个应用{% else %}{{ site.data.app_showcases.modern_education_technology.size }} apps{% endif %}</span>{% endif %}</span>
+          <span class="teaching-work__action">{{ work.action[teaching_lang] }} <span aria-hidden="true">{% if work.external %}↗{% else %}→{% endif %}</span>{% if work.id == 'games' %}<span class="teaching-work__count">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} prototypes{% endif %}</span>{% elsif work.id == 'apps' %}<span class="teaching-work__count">{% if teaching_lang == 'zh' %}{{ site.data.app_showcases.modern_education_technology.size }} 个应用{% else %}{{ site.data.app_showcases.modern_education_technology.size }} apps{% endif %}</span>{% elsif work.external %}<span class="teaching-work__count">{{ work.detail[teaching_lang] }}</span>{% endif %}</span>
         </div>
       </a>
     {% endfor %}

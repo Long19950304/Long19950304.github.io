@@ -9,6 +9,10 @@
   <p class="game-comments__status" data-comments-status role="status" aria-live="polite"></p>
   <div class="game-comments__list" data-comments-list></div>
   <button class="game-comments__more" type="button" data-comments-more hidden>{% if chinese %}查看更早评论{% else %}Load earlier comments{% endif %}</button>
+  <p class="game-comments__replyto" data-comments-replyto hidden>
+    <span>{% if chinese %}正在回复{% else %}Replying to{% endif %} <strong data-replyto-name></strong></span>
+    <button type="button" data-replyto-cancel>{% if chinese %}取消{% else %}Cancel{% endif %}</button>
+  </p>
   <form data-comments-form>
     <label for="game-comment-text">{% if include.kind == 'video' %}{% if chinese %}观看感受或建议{% else %}Your thoughts or suggestions{% endif %}{% elsif chinese %}试玩感受或建议{% else %}Your experience or suggestions{% endif %}</label>
     <textarea id="game-comment-text" name="text" maxlength="600" rows="3" required placeholder="{% if chinese %}哪里有趣？哪里还可以改进？{% else %}What did you enjoy? What could be improved?{% endif %}"></textarea>

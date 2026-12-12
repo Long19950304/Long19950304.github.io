@@ -23,11 +23,11 @@ Modern Educational Technology connects educational theory with practical digital
 ## Student work
 {: #student-work }
 
-Three showcases explore interactive learning materials, working learning apps, and virtual-presenter explanations. Open a collection to play, use an app, or watch.
+Four showcases explore interactive learning materials, working learning apps, AI-assisted four-panel comics, and virtual-presenter explanations. Open a collection to play, use an app, browse the comics in the course studio, or watch.
 
 {% include teaching-work-links.liquid %}
 
-Both showcases support likes and comments, either anonymously or with a name.
+The games, apps and videos support likes and comments, either anonymously or with a name; the comics are liked, commented on and replied to inside the course studio.
 
 {% include coursework-usage-note.liquid %}
 

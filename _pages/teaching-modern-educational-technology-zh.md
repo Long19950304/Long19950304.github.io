@@ -23,11 +23,11 @@ translation_key: teaching-modern-educational-technology
 ## 学生作品
 {: #student-work }
 
-三类作品分别展示互动学习材料、可完整使用的学习应用与虚拟角色讲解，点击下方入口可直接试玩、打开应用或观看。
+四类作品分别展示互动学习材料、可完整使用的学习应用、英语四格漫画与虚拟角色讲解，点击下方入口可直接试玩、打开应用、进入工作室浏览或观看。
 
 {% include teaching-work-links.liquid %}
 
-三类作品均可点赞，并支持匿名或署名评论。
+四类作品均可点赞，前两类与小游戏、应用同样支持匿名或署名评论；漫画作品在课程工作室内评论与回复。
 
 {% include coursework-usage-note.liquid %}
 

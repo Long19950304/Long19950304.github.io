@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Four comic panels with speech bubbles">
+  <rect width="960" height="540" fill="#eef1ee"/>
+  <g stroke="#2f6b4f" stroke-width="3" fill="#ffffff">
+    <rect x="42" y="42" width="426" height="216" rx="10"/>
+    <rect x="492" y="42" width="426" height="216" rx="10"/>
+    <rect x="42" y="282" width="426" height="216" rx="10"/>
+    <rect x="492" y="282" width="426" height="216" rx="10"/>
+  </g>
+  <g fill="#2f6b4f" opacity=".16">
+    <circle cx="176" cy="150" r="34"/>
+    <circle cx="626" cy="150" r="34"/>
+    <circle cx="176" cy="390" r="34"/>
+    <circle cx="626" cy="390" r="34"/>
+  </g>
+  <g fill="#ffffff" stroke="#2f6b4f" stroke-width="3">
+    <path d="M232 108h150a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12h-96l-30 26v-26h-24a12 12 0 0 1-12-12v-56a12 12 0 0 1 12-12z"/>
+    <path d="M682 108h150a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12h-96l-30 26v-26h-24a12 12 0 0 1-12-12v-56a12 12 0 0 1 12-12z"/>
+    <path d="M232 348h150a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12h-96l-30 26v-26h-24a12 12 0 0 1-12-12v-56a12 12 0 0 1 12-12z"/>
+    <path d="M682 348h150a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12h-96l-30 26v-26h-24a12 12 0 0 1-12-12v-56a12 12 0 0 1 12-12z"/>
+  </g>
+  <g fill="#2f6b4f" opacity=".55">
+    <rect x="252" y="128" width="96" height="8" rx="4"/>
+    <rect x="252" y="150" width="130" height="8" rx="4"/>
+    <rect x="702" y="128" width="108" height="8" rx="4"/>
+    <rect x="702" y="150" width="74" height="8" rx="4"/>
+    <rect x="252" y="368" width="88" height="8" rx="4"/>
+    <rect x="252" y="390" width="122" height="8" rx="4"/>
+    <rect x="702" y="368" width="118" height="8" rx="4"/>
+    <rect x="702" y="390" width="86" height="8" rx="4"/>
+  </g>
+</svg>

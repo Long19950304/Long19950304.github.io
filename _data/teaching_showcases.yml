@@ -28,6 +28,25 @@
   action:
     zh: 打开应用展
     en: Open the apps
+- id: comics
+  path: https://class.zhaozhilong.com/#gallery?course=modern-educational-technology&kind=image
+  external: true
+  image: /assets/img/teaching/comics-panels.svg
+  title:
+    zh: 英语四格漫画
+    en: English comics
+  label:
+    zh: 课堂创作 · 在课程工作室浏览
+    en: Classroom work · viewed in the course studio
+  description:
+    zh: 用 AI 辅助创作的幽默英语四格漫画，通过浏览器自动化发布到课程工作室。作品在工作室页面中浏览、点赞、评论和回复。
+    en: Humorous four-panel English comics made with AI assistance and published to the course studio through a browser-automation exercise. Browse, like, comment and reply in the studio.
+  action:
+    zh: 去工作室浏览
+    en: View in the studio
+  detail:
+    zh: 课程工作室
+    en: Course studio
 - id: digital-humans
   path: /teaching/digital-humans/
   image: /assets/video/student-digital-humans/dh-003.jpg

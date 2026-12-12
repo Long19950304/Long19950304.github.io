@@ -60,8 +60,17 @@ grep -q parent_id "$stage_dir/app.py"
 echo '== back up the application and the database =='
 install -d -m 0700 "$backup_dir"
 cp -a "$api_root/app.py" "$backup_dir/app.py"
-# A plain copy of a live WAL database can miss committed rows.
-sqlite3 "$database" ".backup '$backup_dir/likes.sqlite3'"
+# A plain copy of a live WAL database can miss committed rows, and the sqlite3
+# CLI is not installed on this host. sqlite3.Connection.backup() takes the same
+# consistent snapshot, and Python already ships on the server.
+python3 - "$database" "$backup_dir/likes.sqlite3" <<'PY'
+import sqlite3, sys
+source = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True)
+target = sqlite3.connect(sys.argv[2])
+source.backup(target)
+target.close()
+source.close()
+PY
 echo "database backup: $(stat -c '%s' "$backup_dir/likes.sqlite3") bytes"
 
 echo '== install and restart =='

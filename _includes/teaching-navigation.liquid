@@ -8,7 +8,7 @@
       <li aria-current="page">{% if course_nav_lang == 'zh' %}现代教育技术{% else %}Modern Educational Technology{% endif %}</li>
     {% else %}
       <li><a href="{{ course_nav_prefix | append: '/teaching/modern-educational-technology/' | relative_url }}">{% if course_nav_lang == 'zh' %}现代教育技术{% else %}Modern Educational Technology{% endif %}</a></li>
-      <li aria-current="page">{% if page.translation_key == 'teaching-games' %}{% if course_nav_lang == 'zh' %}学习小游戏{% else %}Learning games{% endif %}{% else %}{% if course_nav_lang == 'zh' %}数字人视频{% else %}Digital-human videos{% endif %}{% endif %}</li>
+      <li aria-current="page">{% if page.translation_key == 'teaching-games' %}{% if course_nav_lang == 'zh' %}学习小游戏{% else %}Learning games{% endif %}{% elsif page.translation_key == 'teaching-apps' %}{% if course_nav_lang == 'zh' %}学习应用{% else %}Learning apps{% endif %}{% else %}{% if course_nav_lang == 'zh' %}数字人视频{% else %}Digital-human videos{% endif %}{% endif %}</li>
     {% endif %}
   </ol>
 </nav>

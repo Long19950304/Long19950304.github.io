@@ -23,7 +23,7 @@ Modern Educational Technology connects educational theory with practical digital
 ## Student work
 {: #student-work }
 
-Two showcases explore interactive learning materials and virtual-presenter explanations. Open either collection to play or watch.
+Three showcases explore interactive learning materials, working learning apps, and virtual-presenter explanations. Open a collection to play, use an app, or watch.
 
 {% include teaching-work-links.liquid %}
 

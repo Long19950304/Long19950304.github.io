@@ -2,7 +2,7 @@
 {% if page.lang == 'zh' %}{% assign chinese = true %}{% endif %}
 <dialog class="game-comments" data-comments-dialog data-comments-kind="{{ include.kind | default: 'game' }}" aria-labelledby="game-comments-title">
   <div class="game-comments__heading">
-    <h2 id="game-comments-title">{% if chinese %}作品评论{% elsif include.kind == 'video' %}Video comments{% else %}Game comments{% endif %}</h2>
+    <h2 id="game-comments-title">{% if chinese %}作品评论{% elsif include.kind == 'video' %}Video comments{% elsif include.kind == 'app' %}App comments{% else %}Game comments{% endif %}</h2>
     <button type="button" data-comments-close aria-label="{% if chinese %}关闭评论{% else %}Close comments{% endif %}">×</button>
   </div>
   <p class="game-comments__game" data-comments-title></p>

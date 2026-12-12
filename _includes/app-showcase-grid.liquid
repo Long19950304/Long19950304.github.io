@@ -1,0 +1,31 @@
+{% assign chinese = false %}
+{% if page.lang == 'zh' %}{% assign chinese = true %}{% endif %}
+{% include coursework-usage-note.liquid %}
+<p class="game-showcase-results" data-game-results role="status" aria-live="polite"></p>
+<div class="game-showcase-grid" data-game-grid>
+  {% for app in site.data.app_showcases.modern_education_technology %}
+    <article class="game-card" id="app-{{ app.order }}" data-game-card data-genre="{{ app.feature | escape }} {{ app.feature_en | escape }}" data-single="true" data-multiplayer="false" data-title="{{ app.title | escape }}" data-student="{{ app.student | escape }}" data-order="{{ app.order }}" data-game-id="{{ app.id }}">
+      <a class="game-card__cover" href="{{ app.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener" aria-label="{% if chinese %}打开{% else %}Open{% endif %} {{ app.title | escape }}">
+        <img src="{{ app.cover | relative_url }}" alt="{{ app.title | escape }}{% if chinese %}应用内画面{% else %} app screenshot{% endif %}" width="960" height="600" {% if forloop.index > 3 %}loading="lazy"{% else %}loading="eager"{% endif %} decoding="async">
+        <span class="game-card__number">{{ app.order }}</span>
+        <span class="game-card__badge game-card__badge--new">{% if chinese %}2026 App 作业{% else %}App project 2026{% endif %}</span>
+        <span class="game-card__cover-play" aria-hidden="true">↗</span>
+      </a>
+      <div class="game-card__body">
+        <p class="game-card__genre">{% if chinese %}{{ app.feature }}{% else %}{{ app.feature_en }}{% endif %}</p>
+        <h2 class="game-card__title"><a href="{{ app.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{{ app.title }}</a></h2>
+        <p class="game-card__controls">{% if chinese %}{{ app.controls }}{% else %}{{ app.controls_en }}{% endif %}</p>
+        <p class="game-card__student">{{ app.student }}</p>
+        {% if app.updated %}<span class="game-card__note">{% if chinese %}2026 年 12 月提交的 App 作品。{% else %}App project handed in December 2026.{% endif %}</span>{% endif %}
+        <div class="game-card__actions">
+          <a class="btn btn-sm z-depth-0 game-card__play" href="{{ app.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{% if chinese %}打开应用{% else %}Open app{% endif %} <span aria-hidden="true">↗</span></a>
+          <button class="btn btn-sm z-depth-0 game-like" type="button" data-like-button data-game-id="{{ app.id }}" aria-label="{% if chinese %}喜欢{% else %}Like{% endif %} {{ app.title | escape }}" aria-pressed="false">♡ <span data-like-count>{% if chinese %}喜欢{% else %}Like{% endif %}</span></button>
+        </div>
+        <span class="game-like-feedback" data-like-feedback role="status" hidden></span>
+        <button class="game-comment-link" type="button" data-comments-open data-game-id="{{ app.id }}" data-game-title="{{ app.title | escape }}">{% if chinese %}评论{% else %}Comments{% endif %} <span data-comment-count>0</span> <span aria-hidden="true">↗</span></button>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+<p class="game-showcase-empty" data-game-empty hidden>{% if chinese %}没有找到这个作品，试试应用名称或同学姓名。{% else %}No projects found. Try an app title or student name.{% endif %}</p>
+{% include coursework-comments.liquid kind='app' %}

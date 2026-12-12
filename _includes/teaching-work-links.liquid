@@ -4,7 +4,7 @@
 {% if include.compact %}
   <ul class="teaching-work-links">
     {% for work in site.data.teaching_showcases %}
-      <li><a href="{{ teaching_prefix | append: work.path | relative_url }}">{{ work.title[teaching_lang] }} <span aria-hidden="true">→</span></a>{% if work.id == 'games' %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个可试玩原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} playable prototypes{% endif %}</span>{% else %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}可选作业，自愿展示{% else %}Optional, voluntarily shared work{% endif %}</span>{% endif %}</li>
+      <li><a href="{{ teaching_prefix | append: work.path | relative_url }}">{{ work.title[teaching_lang] }} <span aria-hidden="true">→</span></a>{% if work.id == 'games' %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个可试玩原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} playable prototypes{% endif %}</span>{% elsif work.id == 'apps' %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}{{ site.data.app_showcases.modern_education_technology.size }} 个可用应用{% else %}{{ site.data.app_showcases.modern_education_technology.size }} working apps{% endif %}</span>{% else %}<span class="teaching-work-links__detail">{% if teaching_lang == 'zh' %}可选作业，自愿展示{% else %}Optional, voluntarily shared work{% endif %}</span>{% endif %}</li>
     {% endfor %}
   </ul>
 {% else %}
@@ -16,7 +16,7 @@
           <p class="teaching-work__label">{{ work.label[teaching_lang] }}</p>
           <h3>{{ work.title[teaching_lang] }}</h3>
           <p>{{ work.description[teaching_lang] }}</p>
-          <span class="teaching-work__action">{{ work.action[teaching_lang] }} <span aria-hidden="true">→</span>{% if work.id == 'games' %}<span class="teaching-work__count">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} prototypes{% endif %}</span>{% endif %}</span>
+          <span class="teaching-work__action">{{ work.action[teaching_lang] }} <span aria-hidden="true">→</span>{% if work.id == 'games' %}<span class="teaching-work__count">{% if teaching_lang == 'zh' %}{{ site.data.game_showcases.modern_education_technology.size }} 个原型{% else %}{{ site.data.game_showcases.modern_education_technology.size }} prototypes{% endif %}</span>{% elsif work.id == 'apps' %}<span class="teaching-work__count">{% if teaching_lang == 'zh' %}{{ site.data.app_showcases.modern_education_technology.size }} 个应用{% else %}{{ site.data.app_showcases.modern_education_technology.size }} apps{% endif %}</span>{% endif %}</span>
         </div>
       </a>
     {% endfor %}

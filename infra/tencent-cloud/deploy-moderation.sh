@@ -82,11 +82,22 @@ echo
 
 echo '== which reviewers are configured and answering =='
 cd "$api_root"
-python3 - <<'PY'
-import os, sys
+# The service reads the keys from its systemd environment file, not from the
+# shell running this script, so load the same file before probing providers.
+python3 - "$env_file" <<'PY'
+import json, os, sys
 import moderation
 
+with open(sys.argv[1]) as handle:
+    for line in handle:
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        name, value = line.split('=', 1)
+        os.environ.setdefault(name.strip(), value.strip())
+
 sample = 'This is a friendly, on-topic comment about the student work.'
+used = []
 for label, call in (('minimax', moderation._minimax), ('deepseek', moderation._deepseek)):
     if not os.environ.get(label.upper() + '_MODERATION_KEY'):
         print(f'{label}: no key configured')
@@ -94,8 +105,10 @@ for label, call in (('minimax', moderation._minimax), ('deepseek', moderation._d
     decision = call(sample, moderation.SYSTEM)
     shown = {True: 'ACCEPT', False: 'REJECT', None: 'no usable answer'}[decision]
     print(f'{label}: {shown}')
-if not os.environ.get('MINIMAX_MODERATION_KEY') and not os.environ.get('DEEPSEEK_MODERATION_KEY'):
-    print('no reviewer configured at all', file=sys.stderr)
+    if decision is not None:
+        used.append(label)
+if not used:
+    print('no reviewer answered; new comments would be refused', file=sys.stderr)
     sys.exit(1)
 PY
 

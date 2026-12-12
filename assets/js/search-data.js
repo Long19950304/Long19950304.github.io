@@ -229,6 +229,28 @@
     
       
         {
+  url: "/zh/teaching/apps/",
+  lang: "zh",
+  title: "学习应用作品",
+  description: "现代教育技术课程学生的 App 设计作品。",
+  group: "pages",
+},
+
+      
+    
+      
+        {
+  url: "/teaching/apps/",
+  lang: "en",
+  title: "Learning Apps",
+  description: "Student-designed apps from the Modern Educational Technology course.",
+  group: "pages",
+},
+
+      
+    
+      
+        {
   url: "/zh/teaching/digital-humans/",
   lang: "zh",
   title: "数字人视频作品",

@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>词见 WordSight · 从发音到片场</title>
+<meta name="description" content="查发音、拆词源、看古义，再顺着兴趣找到真正想看的英文剧、电影、微剧和游戏。">
+<style>
+:root{
+  --bg:#f7f4ec; --surface:#fffdf7; --surface2:#f0ebdf; --ink:#141821; --ink2:#5d6472;
+  --line:#e2dbca; --accent:#cf4326; --accent-soft:#fbe6e0; --teal:#0f766e; --teal-soft:#d9f0eb;
+  --gold:#a5731b; --gold-soft:#f6ecd6; --bad:#b42318; --bad-soft:#fde8e6; --ok:#16794f; --ok-soft:#dcf3e7;
+  --shadow:0 1px 2px rgba(20,24,33,.05),0 10px 30px rgba(20,24,33,.07);
+  --radius:16px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","Noto Serif SC",serif;
+  --sans:ui-sans-serif,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0c0f14; --surface:#141922; --surface2:#1b212c; --ink:#e9ecf2; --ink2:#98a2b3;
+  --line:#242c39; --accent:#ff7a52; --accent-soft:#3a2119; --teal:#4fd1bd; --teal-soft:#122a27;
+  --gold:#e5b45c; --gold-soft:#2e2617; --bad:#ff8b7e; --bad-soft:#361a17; --ok:#5fd3a3; --ok-soft:#12291f;
+  --shadow:0 10px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.hide{display:none!important}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:baseline;gap:9px;text-decoration:none;white-space:nowrap}
+.brand b{font:600 21px/1 var(--serif);letter-spacing:.02em}
+.brand span{font-size:11px;letter-spacing:.22em;color:var(--ink2);text-transform:uppercase}
+.brand .ver{font:600 10.5px/1 var(--sans);letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:3px 6px;font-style:normal;transform:translateY(-3px)}
+.tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin-left:auto}
+.tabs button{border:0;background:transparent;padding:7px 18px;border-radius:999px;cursor:pointer;font-size:14.5px;color:var(--ink2);transition:.16s}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.tools{display:flex;align-items:center;gap:10px}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none;white-space:nowrap}
+.chk input{accent-color:var(--accent);width:15px;height:15px}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;font-size:15px}
+.iconbtn:hover{border-color:var(--ink2)}
+
+/* ---------- hero ---------- */
+.hero{padding:52px 0 30px;text-align:center}
+.kicker{font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1.display{font:600 clamp(30px,5.2vw,50px)/1.16 var(--serif);margin:14px 0 10px;letter-spacing:-.01em}
+h1.display em{font-style:normal;color:var(--accent)}
+.lede{color:var(--ink2);max-width:620px;margin:0 auto 28px;font-size:15.5px}
+.searchbar{display:flex;gap:10px;align-items:center;max-width:640px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 7px 7px 22px;box-shadow:var(--shadow)}
+.searchbar:focus-within{border-color:var(--accent)}
+.searchbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:500 22px/1.4 var(--serif);color:var(--ink);letter-spacing:.01em}
+.searchbar input::placeholder{color:var(--ink2);opacity:.6;font-size:19px}
+.btn{border:1px solid transparent;border-radius:999px;padding:11px 22px;cursor:pointer;font-weight:600;font-size:14.5px;transition:.16s;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--surface);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink2)}
+.btn.sm{padding:7px 13px;font-size:13px;border-radius:9px}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer;color:var(--ink2);transition:.15s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.card h3{margin:0 0 4px;font:600 13px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.span2{grid-column:1/-1}
+@media(max-width:820px){.cards{grid-template-columns:1fr}}
+
+/* ---------- word head ---------- */
+.whead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 22px}
+.whead .word{font:600 clamp(34px,6vw,54px)/1.05 var(--serif);letter-spacing:-.015em}
+.ipa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.ipa .k{font:14px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink2);border:1px dashed var(--line);border-radius:8px;padding:3px 9px}
+.say{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 11px 5px 8px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.say:hover{border-color:var(--accent);color:var(--accent)}
+.say svg{width:14px;height:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;letter-spacing:.02em;border-radius:6px;padding:3px 8px;border:1px solid transparent;white-space:nowrap}
+.badge.line{background:transparent;border-color:var(--line);color:var(--ink2)}
+.badge.teal{background:var(--teal-soft);color:var(--teal)}
+.badge.gold{background:var(--gold-soft);color:var(--gold)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* frequency */
+.freq{margin-top:16px;max-width:360px}
+.freq .bar{height:7px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.freq .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--accent));border-radius:99px}
+.freq .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-bottom:5px;letter-spacing:.04em}
+
+/* senses */
+.pos{margin-top:18px}
+.pos:first-child{margin-top:0}
+.pos .tag{display:inline-block;font:600 11.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 9px;border-radius:6px}
+ol.senses{margin:10px 0 0;padding-left:22px}
+ol.senses li{margin:0 0 10px;padding-left:2px}
+ol.senses li::marker{color:var(--ink2);font-size:13px}
+.def{font-size:15.5px}
+.ex{display:block;margin-top:5px;color:var(--ink2);font:italic 14.5px/1.55 var(--serif);padding-left:11px;border-left:2px solid var(--line)}
+.lbl{display:inline-block;font-size:11px;color:var(--ink2);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-right:6px;vertical-align:1px}
+
+/* etymology */
+.etym{font:15.5px/1.75 var(--serif);margin-top:6px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 2px}
+.chain .step{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.chain .arrow{color:var(--ink2);font-size:12px}
+.morph{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:6px}
+.morph .m{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface2);font-size:13px;line-height:1.35}
+.morph .m b{display:block;font:600 17px/1.3 var(--serif);color:var(--accent)}
+.morph .m small{color:var(--ink2);font-size:12px}
+.morph .plus{align-self:center;color:var(--ink2)}
+.old{margin-top:14px;background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 26%,transparent);border-radius:12px;padding:13px 16px}
+.old .t{font:600 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+.old p{margin:0;font-size:14.5px;line-height:1.6}
+.old p+p{margin-top:6px}
+
+/* scenario */
+.regs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.cols{margin-top:16px}
+.cols .t{font-size:12px;color:var(--ink2);letter-spacing:.06em;margin-bottom:7px}
+.cols .wrapc{display:flex;flex-wrap:wrap;gap:7px}
+.cw{background:var(--teal-soft);color:var(--teal);border-radius:7px;padding:4px 10px;font-size:13.5px;font-weight:600}
+.scenes{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.scene{display:block;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:11px 13px;transition:.15s;background:var(--surface)}
+.scene:hover{border-color:var(--accent);background:var(--accent-soft)}
+.scene .s1{font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.scene .s2{color:var(--ink2);font-size:13px;margin-top:3px;line-height:1.5}
+
+/* ---------- screen section ---------- */
+.screen-hero{padding:44px 0 8px}
+.screen-hero h2{font:600 clamp(26px,4vw,38px)/1.2 var(--serif);margin:8px 0 8px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px;margin-top:24px}
+.cat{position:relative;text-align:left;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:18px 18px 16px;cursor:pointer;transition:.18s;overflow:hidden}
+.cat:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--accent)}
+.cat .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cat .glyph{font-size:26px;filter:saturate(.9)}
+.cat .n{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.cat h4{margin:12px 0 2px;font:600 20px/1.25 var(--serif)}
+.cat .en{font-size:12px;color:var(--ink2);letter-spacing:.08em}
+.cat p{margin:9px 0 0;font-size:13px;color:var(--ink2);line-height:1.55;min-height:40px}
+.cat .foot{margin-top:12px;font-size:12px;color:var(--ink2);display:flex;gap:10px;border-top:1px dashed var(--line);padding-top:10px}
+.cat .foot b{color:var(--ink)}
+.cat .stripe{position:absolute;inset:0 0 auto;height:4px;background:var(--st,var(--accent))}
+
+.panelhead{display:flex;align-items:flex-start;gap:16px;margin:6px 0 8px}
+.backbtn{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:38px;height:38px;flex:none;cursor:pointer;font-size:16px}
+.backbtn:hover{border-color:var(--ink2)}
+.panelhead h2{margin:0;font:600 30px/1.2 var(--serif)}
+.panelhead .sub{color:var(--ink2);font-size:13.5px;margin-top:4px}
+.note{background:var(--teal-soft);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--ink);margin:14px 0 4px;line-height:1.6}
+.note b{color:var(--teal)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 0}
+.step{background:var(--surface2);border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.step b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:3px}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 4px}
+.filters .sp{flex:1}
+.itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px;margin-top:14px}
+.item{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;transition:.18s}
+.item:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--ink2)}
+.thumb{position:relative;aspect-ratio:16/9;background:var(--surface2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{font:600 40px/1 var(--serif);color:rgba(255,255,255,.92);text-shadow:0 2px 10px rgba(0,0,0,.2)}
+.thumb .tbadge{position:absolute;left:9px;top:9px;display:flex;gap:6px}
+.thumb .agebadge{position:absolute;right:9px;top:9px}
+.item .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.item h5{margin:0;font:600 16px/1.3 var(--serif);letter-spacing:.01em}
+.item .cn{font-size:12.5px;color:var(--ink2)}
+.item .why{font-size:13px;color:var(--ink2);line-height:1.55;flex:1}
+.item .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.lnk{text-decoration:none;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:7px;padding:5px 9px;color:var(--ink2);transition:.15s;display:inline-flex;gap:5px;align-items:center}
+.lnk:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.lnk.bili:hover{border-color:#fb7299;color:#fb7299;background:rgba(251,114,153,.1)}
+
+.livesearch{display:flex;gap:9px;margin-top:22px;max-width:560px}
+.livesearch input{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:11px 15px;font-size:14.5px;color:var(--ink);outline:none}
+.livesearch input:focus{border-color:var(--accent)}
+
+/* skeleton + misc */
+.skel{background:linear-gradient(90deg,var(--surface2) 25%,var(--line) 37%,var(--surface2) 63%);background-size:400% 100%;animation:sh 1.3s ease infinite;border-radius:8px;height:14px;margin:9px 0}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+.status{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px;margin-top:10px}
+.status .d{width:6px;height:6px;border-radius:50%;background:var(--ink2)}
+.status.ok .d{background:var(--ok)} .status.warn .d{background:var(--gold)} .status.err .d{background:var(--bad)}
+.empty{text-align:center;padding:34px 10px;color:var(--ink2);font-size:14px}
+.empty .big{font-size:38px;margin-bottom:8px}
+footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 44px;color:var(--ink2);font-size:12.5px;line-height:1.8}
+footer b{color:var(--ink)}
+.tip{font-size:12.5px;color:var(--ink2)}
+mark{background:linear-gradient(transparent 62%,var(--accent-soft) 0);color:inherit;font-weight:700}
+::selection{background:var(--accent);color:#fff}
+@media(max-width:760px){
+  .topbar .wrap{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap;gap:10px}
+  .tabs{margin-left:0;order:3;width:100%;justify-content:center}
+  .hero{padding:34px 0 22px}
+  .searchbar input{font-size:18px}
+  .card{padding:16px}
+}
+
+/* =================== v2 =================== */
+.tabs button .cnt{font-size:10.5px;opacity:.62;margin-left:4px}
+/* 中文释义大字 */
+.zhbox{margin-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px}
+.zhbox .zh{font:600 clamp(26px,3.4vw,34px)/1.35 var(--sans);letter-spacing:.01em}
+.zhbox .zh .p{font:600 13px/1 var(--sans);color:var(--accent);letter-spacing:.06em;margin-right:7px;vertical-align:3px}
+.zhbox .zhsrc{font-size:11.5px;color:var(--ink2)}
+.sensezh{display:block;font-size:16.5px;line-height:1.5;color:var(--ink);margin:2px 0 3px;font-weight:600}
+.zhall{background:var(--accent-soft);border-radius:10px;padding:10px 13px;font-size:15px;line-height:1.7;margin:2px 0 12px}
+.zhall b{color:var(--accent);font-size:11.5px;letter-spacing:.12em;margin-right:6px;text-transform:uppercase}
+.zhpos{background:var(--teal-soft);border-radius:8px;padding:7px 11px;font-size:14.5px;line-height:1.6;margin:6px 0 8px;color:var(--ink)}
+.zhpos b{color:var(--teal);font-size:11px;letter-spacing:.14em;margin-right:7px;text-transform:uppercase}
+.sensezh .lbl{font-weight:400;font-size:11.5px}
+.def{font-size:15px;color:var(--ink2)}
+/* 详情层 */
+.detail{position:fixed;inset:0;z-index:200;background:rgba(12,14,18,.6);display:flex;align-items:flex-start;justify-content:center;padding:34px 16px 60px;overflow:auto}
+.dcard{width:min(1000px,100%);background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.45);position:relative;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.99)}}
+.dhero{position:relative;aspect-ratio:16/6.4;background:var(--surface2);overflow:hidden}
+.dhero img{width:100%;height:100%;object-fit:cover;display:block}
+.dhero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.78))}
+.dhero .dt{position:absolute;left:26px;right:70px;bottom:20px;color:#fff}
+.dhero .dt h2{margin:0;font:600 clamp(22px,3vw,32px)/1.2 var(--serif);text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.dhero .dt .dsub{font-size:13px;opacity:.9;margin-top:6px;display:flex;flex-wrap:wrap;gap:8px}
+.dclose{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.dclose:hover{background:rgba(0,0,0,.7)}
+.dbody{padding:20px 26px 28px}
+.dsec{margin-top:22px}
+.dsec:first-child{margin-top:0}
+.dsec h4{margin:0 0 8px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dplot{font-size:15.5px;line-height:1.75}
+.dplot .en{color:var(--ink2);font-size:14px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gallery a{display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:var(--surface2)}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:.2s}
+.gallery a:hover img{transform:scale(1.04)}
+.castrow{display:flex;flex-wrap:wrap;gap:7px}
+.castrow span{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--ink2)}
+.castrow span b{color:var(--ink);font-weight:600}
+.vidrow{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.vid{display:flex;gap:10px;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:9px;transition:.15s;background:var(--surface)}
+.vid:hover{border-color:var(--accent);background:var(--accent-soft)}
+.vid .cov{width:78px;height:48px;border-radius:7px;flex:none;background:var(--surface2);overflow:hidden}
+.vid .cov img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .vim{flex:1;min-width:0}
+.vid .vt{font-size:12.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid .vu{font-size:11px;color:var(--ink2);margin-top:3px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+/* 分类页头部 */
+.catbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 2px}
+.catbar .hint{font-size:12px;color:var(--ink2);margin-left:auto;display:flex;align-items:center;gap:6px}
+.rw{display:flex;align-items:baseline;gap:10px;margin:26px 0 2px}
+.rw h3{margin:0;font:600 17px/1.3 var(--serif)}
+.rw .tag2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.loadline{display:flex;align-items:center;gap:9px;color:var(--ink2);font-size:13px;padding:16px 4px}
+.spin{width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* 导出页 */
+.expwrap{display:grid;grid-template-columns:1.35fr .65fr;gap:16px;margin-top:20px}
+@media(max-width:860px){.expwrap{grid-template-columns:1fr}}
+.exptable{width:100%;border-collapse:collapse;font-size:13.5px}
+.exptable th{text-align:left;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);padding:0 10px 9px 0;border-bottom:1px solid var(--line)}
+.exptable td{padding:9px 10px 9px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.exptable td.w{font:600 15px/1.3 var(--serif)}
+.exptable .ty{font-size:10.5px;border-radius:5px;padding:1px 6px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.statbox{display:flex;gap:18px;margin:14px 0 0;flex-wrap:wrap}
+.statbox div{background:var(--surface2);border-radius:12px;padding:12px 16px;min-width:96px}
+.statbox b{display:block;font:600 24px/1.2 var(--serif)}
+.statbox span{font-size:11.5px;color:var(--ink2)}
+.footnote{margin-top:18px;font-size:12px;color:var(--ink2);line-height:1.7}
+
+/* ===== v1.0：词头右侧片场面板 + 搜索建议 ===== */
+.whead{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:26px;align-items:start}
+@media(max-width:860px){.whead{grid-template-columns:1fr;gap:14px}}
+.wscene h4{margin:0 0 10px;font:600 11.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.wscene h4 .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.wscene .row{display:block;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px;transition:.15s;background:var(--surface)}
+.wscene .row:hover{border-color:var(--teal);background:var(--teal-soft)}
+.wscene .row .n{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+.wscene .row .why{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.5}
+.wscene .copy{margin-top:4px;width:100%;justify-content:center}
+.sbwrap{position:relative;max-width:640px;margin:0 auto}
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;z-index:60;text-align:left}
+.suggest .it{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:15px;border-bottom:1px solid var(--line)}
+.suggest .it:last-child{border-bottom:0}
+.suggest .it .w{font:600 16px/1.3 var(--serif)}
+.suggest .it .tag{margin-left:auto;font-size:11px;color:var(--ink2);letter-spacing:.06em}
+.suggest .it.on,.suggest .it:hover{background:var(--accent-soft)}
+.suggest .none{padding:10px 16px;color:var(--ink2);font-size:13px}
+
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#word"><b>词见</b><span>WordSight</span><em class="ver">v1.0</em></a>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="word" aria-selected="true">查词</button>
+      <button role="tab" data-view="screen" aria-selected="false">片场</button>
+      <button role="tab" data-view="export" aria-selected="false">导词卡<span class="cnt" id="expCount"></span></button>
+    </nav>
+    <div class="tools">
+      <label class="chk" title="隐藏建议年龄大于 12 岁的内容">
+        <input type="checkbox" id="ageFilter"> 只看适龄
+      </label>
+      <button class="iconbtn" id="themeBtn" title="切换深浅色">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== 查词 ===================== -->
+  <section id="view-word">
+    <div class="hero">
+      <div class="kicker">Pronunciation · Etymology · Screen</div>
+      <h1 class="display">一个词，有它的<em>来路</em>，也有它的<em>片场</em>。</h1>
+      <p class="lede">先听它怎么读，再看它是怎么被造出来的——然后去真实的剧里，听它被说出来。</p>
+      <div class="sbwrap">
+        <form class="searchbar" id="wordForm" autocomplete="off">
+          <input id="wordInput" placeholder="输入任意英文单词，如 brilliant" spellcheck="false" aria-label="输入英文单词">
+          <button class="btn primary" type="submit">查</button>
+        </form>
+        <div id="suggest" class="suggest hide"></div>
+      </div>
+      <div class="chiprow" id="chips"></div>
+    </div>
+    <div id="wordResult"></div>
+  </section>
+
+  <!-- ===================== 片场 ===================== -->
+  <section id="view-screen" class="hide">
+    <div class="screen-hero">
+      <div class="kicker">Interests → English</div>
+      <h2>按你喜欢的东西，去看英文。</h2>
+      <p class="lede" style="margin-left:0;text-align:left">点进任何一个栏目，它都会当场去网上找相关剧集和游戏——不是一张写死的清单。</p>
+      <div class="livesearch">
+        <input id="liveInput" placeholder="全网实时搜剧 / 电影 / 游戏，如 ghost、farm">
+        <button class="btn ghost" id="liveBtn">搜</button>
+      </div>
+    </div>
+    <div id="catGridWrap">
+      <div class="catgrid" id="catGrid"></div>
+    </div>
+    <div id="catPanel" class="hide"></div>
+    <div id="liveBox" class="hide"></div>
+  </section>
+
+  <!-- ===================== 导出 ===================== -->
+  <section id="view-export" class="hide">
+    <div class="screen-hero">
+      <div class="kicker">Teacher Export</div>
+      <h2>这一周查过的词，导成表格。</h2>
+      <p class="lede" style="margin-left:0;text-align:left">导出的是 CSV（Excel 直接打开）：单词、音标、中文释义、古义、词源，加上你点开过的剧集与游戏。</p>
+    </div>
+    <div id="expBody"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>词见 WordSight ver 1.0</b> · 释义来自 <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a>；中文来自有道 / 百度 / MyMemory；词源来自有道与 Wiktionary（自动翻成中文）；搭配来自 <a href="https://www.datamuse.com/api/" target="_blank" rel="noopener">Datamuse</a>；剧集来自 <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a>；游戏来自 <a href="https://www.cheapshark.com/api" target="_blank" rel="noopener">CheapShark</a>；电影来自豆瓣。<br>
+    <span id="modeHint"></span>所有"在哪看"跳转 B 站 / 腾讯视频 / 豆瓣搜索，版权内容请支持正版。适龄标注为教学建议，非官方分级。内置 111 张词源卡与 69 个词根不依赖网络。<br>
+    所有"在哪看"跳转 B 站 / 腾讯视频 / 豆瓣搜索，版权内容请支持正版。适龄标注为教学建议，非官方分级。词源与翻译在断网或地区受限时会自动降级，内置 100 张词源卡与 69 个词根不依赖网络。
+  </div>
+</footer>
+
+<div id="detailRoot"></div>
+
+<script>
+/* ==== src/lexicon.js ==== */
+/* 词根、词族、停用词（从 v1 迁移） */
+const MORPHEMES = [
+  ["un-", "不、相反", "prefix"], ["re-", "再、回", "prefix"], ["pre-", "在前、预先", "prefix"],
+  ["dis-", "不、分开", "prefix"], ["in-", "不（否定）", "prefix"], ["im-", "不（否定）", "prefix"],
+  ["mis-", "错误地", "prefix"], ["over-", "过度、在上", "prefix"], ["under-", "在下、不足", "prefix"],
+  ["sub-", "在下、次级", "prefix"], ["inter-", "之间、相互", "prefix"], ["trans-", "穿过、转变", "prefix"],
+  ["ex-", "向外、前任", "prefix"], ["con-", "共同、一起", "prefix"], ["com-", "共同、一起", "prefix"],
+  ["de-", "向下、去除", "prefix"], ["anti-", "反对", "prefix"], ["auto-", "自己", "prefix"],
+  ["tele-", "远", "prefix"], ["micro-", "微小", "prefix"], ["multi-", "多", "prefix"],
+  ["bio-", "生命", "prefix"], ["geo-", "地球、土地", "prefix"], ["phono-", "声音", "prefix"],
+  ["spect", "看", "root"], ["port", "搬运", "root"], ["duct", "引导", "root"], ["ject", "投掷", "root"],
+  ["script", "写", "root"], ["miss", "送、派", "root"], ["vers", "转", "root"], ["form", "形状", "root"],
+  ["struct", "建造", "root"], ["tract", "拉、拽", "root"], ["graph", "写、画", "root"], ["phon", "声音", "root"],
+  ["therm", "热", "root"], ["chron", "时间", "root"], ["cred", "相信", "root"], ["dict", "说", "root"],
+  ["fact", "做", "root"], ["cept", "拿、取", "root"], ["spir", "呼吸", "root"], ["vis", "看", "root"],
+  ["aud", "听", "root"], ["lingu", "语言", "root"], ["hydr", "水", "root"], ["mar", "海", "root"],
+  ["-tion", "名词：动作/状态", "suffix"], ["-sion", "名词：动作/状态", "suffix"], ["-ment", "名词：结果/状态", "suffix"],
+  ["-ness", "名词：性质", "suffix"], ["-ity", "名词：性质", "suffix"], ["-able", "形容词：能…的", "suffix"],
+  ["-ible", "形容词：能…的", "suffix"], ["-ful", "形容词：充满…的", "suffix"], ["-less", "形容词：没有…的", "suffix"],
+  ["-ous", "形容词：有…性质的", "suffix"], ["-al", "形容词：…的", "suffix"], ["-ic", "形容词：…的", "suffix"],
+  ["-ly", "副词：…地", "suffix"], ["-er", "名词：做…的人/物", "suffix"], ["-or", "名词：做…的人/物", "suffix"],
+  ["-ist", "名词：…者", "suffix"], ["-ism", "名词：…主义", "suffix"], ["-ize", "动词：使…化", "suffix"],
+  ["-ify", "动词：使…", "suffix"], ["-ing", "名词/形容词：进行", "suffix"], ["-ed", "形容词：被…的", "suffix"]
+];
+
+const FAMILIES = {
+  spect: ["inspect", "expect", "respect", "suspect", "spectacular"],
+  port: ["import", "export", "transport", "support", "report"],
+  duct: ["conduct", "produce", "reduce", "introduce"],
+  ject: ["reject", "inject", "project", "object"],
+  script: ["describe", "prescription", "manuscript", "subscribe"],
+  miss: ["mission", "dismiss", "admission", "promise"],
+  vers: ["reverse", "convert", "diverse", "universe"],
+  form: ["inform", "reform", "transform", "uniform"],
+  struct: ["construct", "instruct", "structure", "obstruct"],
+  tract: ["attract", "extract", "distract", "contract"],
+  graph: ["photograph", "biography", "autograph", "paragraph"],
+  phon: ["telephone", "microphone", "symphony", "phonetics"],
+  therm: ["thermometer", "thermal", "thermos"],
+  chron: ["chronic", "synchronize", "chronology", "anachronism"],
+  cred: ["credit", "incredible", "credential", "creed"],
+  dict: ["predict", "contradict", "dictionary", "verdict"],
+  fact: ["factory", "manufacture", "perfect", "artificial"],
+  cept: ["accept", "except", "intercept", "concept"],
+  spir: ["inspire", "respire", "spirit", "conspiracy"],
+  vis: ["vision", "visible", "television", "supervise"],
+  aud: ["audio", "audience", "audition", "inaudible"],
+  lingu: ["bilingual", "linguistics", "multilingual"],
+  bio: ["biology", "biography", "antibiotic", "biodiversity"],
+  geo: ["geography", "geology", "geometry", "geothermal"],
+  tele: ["telephone", "television", "telescope", "telegram"],
+  micro: ["microscope", "microphone", "microwave", "microbe"],
+  trans: ["transport", "translate", "transform", "transfer"],
+  con: ["connect", "construct", "contact", "contain"],
+  pre: ["preview", "predict", "prepare", "prevent"],
+  re: ["return", "review", "rebuild", "recall"],
+  un: ["unhappy", "unfair", "unlock", "unusual"],
+  sub: ["submarine", "subway", "subject", "subtract"],
+  inter: ["international", "internet", "interrupt", "interview"],
+  ex: ["exit", "export", "expand", "exclude"],
+  de: ["decrease", "depart", "destroy", "decode"],
+  over: ["overwork", "overcome", "overeat", "overlook"],
+  under: ["underground", "understand", "underline", "underestimate"],
+  dis: ["discover", "disagree", "disappear", "disconnect"],
+  mis: ["mistake", "misunderstand", "mislead", "misprint"],
+  auto: ["automatic", "automobile", "autograph", "autonomy"],
+  multi: ["multimedia", "multiple", "multilingual", "multitask"],
+  anti: ["antibiotic", "antifreeze", "antisocial"]
+};
+
+const STOPWORDS = new Set(("the a an and or but of to in on at for with from by as is was are were be been being it its this that these those " +
+  "his her their our your my you we they he she i not no do does did have has had will would can could should may might must very so too just " +
+  "more most much many some any all if then than there here what which who whom when where why how").split(/\s+/));;
+
+
+/* ==== src/curios-a.js ==== */
+/* 词源卡 A：v1 已有的 33 张 */
+const CURIOS_A = {
+  brilliant: {
+    ipa: "/ˈbrɪljənt/", pos: "adj.", now: "杰出的；明亮的",
+    old: "纯指「发光」——18 世纪前基本只形容光，不形容人聪明。",
+    story: "来自法语 briller「闪耀」。英语里有个规律：同一个意思常常有两套血统——bright 是本族古英语，brilliant 是法语借词，于是「亮」和「才华横溢」被分给了两个词。",
+    kin: ["bright（本族同义词，不同源）"],
+    scenes: [{ show: "The Grand Tour", cn: "伟大的旅程", note: "Clarkson 夸车最常用的词就是 brilliant，英式口语里约等于「绝了」。", q: "The Grand Tour 英语" }]
+  },
+  nice: {
+    ipa: "/naɪs/", pos: "adj.", now: "好的；友好的",
+    old: "愚蠢的、无知的（13 世纪）",
+    story: "来自拉丁 nescius「不知道」：ne-（不）+ scire（知道）。经古法语进英语时是「愚蠢」，后来变成「挑剔、讲究」，18 世纪才成了「令人愉快」。一个骂人的词，花五百年变成了好话。",
+    kin: ["science（知识）", "conscience（良心）", "prescient（预知的）"]
+  },
+  silly: {
+    ipa: "/ˈsɪli/", pos: "adj.", now: "傻的",
+    old: "有福的、幸福的（古英语 sǣlig）",
+    story: "古英语 sǣlig 是「蒙福的」，跟 sæl（幸福）同源。之后一路下滑：天真无辜 → 可怜 → 软弱 → 愚蠢。德语 selig 至今还是「有福的」——同一个词，两种命运。",
+    kin: ["德语 selig（有福的）"]
+  },
+  pretty: {
+    ipa: "/ˈprɪti/", pos: "adj./adv.", now: "漂亮的；相当",
+    old: "狡猾的、精明的（古英语 prættig）",
+    story: "古英语 prættig 来自 prætt「诡计」，本义是「狡猾」。中古英语转成「聪明、机灵」，再转成「精巧、好看」。所以 pretty 的老本行是骗术。",
+    kin: ["古英语 prætt（诡计）"]
+  },
+  deer: {
+    ipa: "/dɪə/", pos: "n.", now: "鹿",
+    old: "野兽、动物（古英语 dēor，泛指一切野生动物）",
+    story: "古英语 dēor 泛指「动物」，与德语 Tier（动物）同源。后来词义收窄，只剩「鹿」。也就是说，九百年前的 deer 等于今天的 animal——这是「词义窄化」最经典的例子。",
+    kin: ["德语 Tier（动物）"]
+  },
+  meat: {
+    ipa: "/miːt/", pos: "n.", now: "肉",
+    old: "食物（古英语 mete，泛指一切吃的东西）",
+    story: "古英语 mete 是「食物」，跟「肉」无关。后来它专指肉，「食物」的意思被 food 接走。sweetmeat（蜜饯）、mincemeat 里还留着古义。同源德语 Mett 指碎肉。",
+    kin: ["sweetmeat（蜜饯）", "德语 Mett（碎肉）"]
+  },
+  thing: {
+    ipa: "/θɪŋ/", pos: "n.", now: "东西；事情",
+    old: "集会、议事（古北欧语 þing）",
+    story: "维京人带来的 þing 指「议事大会」。从「会上讨论的事」→「事情」→「任何东西」。冰岛议会至今叫 Alþingi，是世界上还在运行的最古老议会。",
+    kin: ["德语 Ding（东西）", "冰岛语 Alþingi（议会）"]
+  },
+  window: {
+    ipa: "/ˈwɪndəʊ/", pos: "n.", now: "窗户",
+    old: "风眼（古北欧语 vindauga = vindr 风 + auga 眼）",
+    story: "维京人把 vindauga 带进英语，字面是「风之眼」：屋顶开个洞，让烟和风出去。所以 window 不是从拉丁 fenestra 来的，它是「风的眼睛」。",
+    kin: ["wind（风）", "eye（眼）"]
+  },
+  lord: {
+    ipa: "/lɔːd/", pos: "n.", now: "领主；老爷；上帝",
+    old: "看管面包的人（古英语 hlāfweard = hlāf 面包 + weard 看守）",
+    story: "给全家人分面包的人，就是一家之主。lady 同构：hlǣfdige，dige 是「揉面的人」，字面是「揉面包的人」。bread 的祖先在 lord 和 lady 里悄悄留着。",
+    kin: ["lady（揉面包的人）", "loaf（一条面包）"]
+  },
+  salary: {
+    ipa: "/ˈsæləri/", pos: "n.", now: "薪水",
+    old: "买盐的钱（拉丁 salarium，sal = 盐）",
+    story: "古罗马给士兵发「盐钱」，因为盐是防腐与调味的必需品，值钱。所以「工资」字面上是「盐钱」。",
+    kin: ["salt（盐）", "salad（盐腌的菜）"]
+  },
+  school: {
+    ipa: "/skuːl/", pos: "n.", now: "学校",
+    old: "闲暇（希腊 skholē，本义「不干活的时间」）",
+    story: "希腊人认为只有闲下来才能讨论学问，于是 skholē 从「闲暇」变成「讨论的地方」，再变成「学校」。所以「学术」和「闲」同源——这句话值得讲给学生听。",
+    kin: ["scholar（学者）", "德语 Schule"]
+  },
+  bank: {
+    ipa: "/bæŋk/", pos: "n.", now: "银行；河岸",
+    old: "长凳（意大利 banca）",
+    story: "文艺复兴时佛罗伦萨的钱商在长凳上摆摊换钱，banca 就是「长凳」。长凳被砸 = banca rotta（破产），就是 bankrupt。「河岸」义来自另一支日耳曼语，同形不同源。",
+    kin: ["bench（长凳）", "bankrupt（破产）"]
+  },
+  disaster: {
+    ipa: "/dɪˈzɑːstə/", pos: "n.", now: "灾难",
+    old: "星位不利（意大利 disastro = dis- 坏 + astro 星）",
+    story: "古人认为灾祸由星辰决定，所以「灾难」字面是「星星不吉利」。同一思路还造出了 influenza（流感），原义是「星的影响」。",
+    kin: ["star（星）", "astronomy（天文学）", "asteroid（小行星）"]
+  },
+  panic: {
+    ipa: "/ˈpænɪk/", pos: "n./adj.", now: "恐慌",
+    old: "潘神引起的恐惧（希腊 panikos）",
+    story: "牧神潘（Pan）在荒野里发出怪声，让旅人莫名惊恐，希腊人称之为「属于潘的」。所以 panic 是「被潘吓到」。",
+    kin: ["Pan（潘神）", "panpipe（排箫）"]
+  },
+  muscle: {
+    ipa: "/ˈmʌsl/", pos: "n.", now: "肌肉",
+    old: "小老鼠（拉丁 musculus，mus 老鼠的指小形式）",
+    story: "罗马人看肌肉在皮下鼓动，觉得像老鼠在跑，于是叫它「小老鼠」。同族有 mouse。",
+    kin: ["mouse（老鼠）", "mussel（贻贝，也是「小老鼠」）"]
+  },
+  candidate: {
+    ipa: "/ˈkændɪdət/", pos: "n.", now: "候选人",
+    old: "穿白袍的人（拉丁 candidatus）",
+    story: "古罗马竞选者要穿特意漂白的白袍（toga candida）以示清白，candidatus 就是「穿白的」。candid（坦白的）、candle（蜡烛）同族——都跟「白、亮」有关。",
+    kin: ["candid（坦白的）", "candle（蜡烛）", "incandescent（白炽的）"]
+  },
+  robot: {
+    ipa: "/ˈrəʊbɒt/", pos: "n.", now: "机器人",
+    old: "强制劳役（捷克 robota）",
+    story: "1920 年捷克作家恰佩克在剧本《R.U.R.》里造了这个词，取自 robota「苦役、强制劳动」。所以 robot 字面是「干苦力的」。",
+    kin: ["robota（斯拉夫语：劳役）"]
+  },
+  quarantine: {
+    ipa: "/ˈkwɒrəntiːn/", pos: "n.", now: "隔离检疫",
+    old: "四十天（意大利 quaranta giorni）",
+    story: "14 世纪威尼斯为防黑死病，要求船只在港外停四十天再靠岸，quaranta giorni 就是「四十天」。同族 four、quarter——都从「四」来。",
+    kin: ["four（四）", "quarter（四分之一）"]
+  },
+  clue: {
+    ipa: "/kluː/", pos: "n.", now: "线索",
+    old: "线团（古英语 cliwen / clew）",
+    story: "原拼 clew，是「一团线」。希腊神话里忒修斯靠线团走出弥诺陶洛斯的迷宫，于是「线团」变成「带你走出去的线索」。拼写受法语影响改成 clue。",
+    kin: ["clew（航海术语：帆角）"]
+  },
+  terrific: {
+    ipa: "/təˈrɪfɪk/", pos: "adj.", now: "极好的",
+    old: "令人恐惧的（拉丁 terrificus）",
+    story: "拉丁 terrificus 是「制造恐怖的」，与 terror 同源。19 世纪英语口语把它当「强烈」用，最后成了「极好」。规律：表示「强烈」的词，很容易被拿去做「非常」。",
+    kin: ["terror（恐怖）", "terrible（可怕的）", "terrify（使恐惧）"]
+  },
+  awful: {
+    ipa: "/ˈɔːfəl/", pos: "adj.", now: "糟糕的",
+    old: "令人敬畏的（古英语 egefull = awe 敬畏 + -ful 充满）",
+    story: "原义是「充满敬畏、令人敬畏」，18 世纪开始滑向「糟糕」。同族的 awesome 走了反方向：从「令人敬畏」到「棒极了」。所以 awful 和 awesome 本是兄弟，现在一个天一个地。",
+    kin: ["awe（敬畏）", "awesome（极好的）"]
+  },
+  brave: {
+    ipa: "/breɪv/", pos: "adj.", now: "勇敢的",
+    old: "野蛮的、凶猛的（意大利 bravo）",
+    story: "意大利语 bravo 最初是「凶野、未开化」，也可能是拉丁 barbarus「野蛮人」的变体。从「凶猛」→「勇猛」→「勇敢」。bravo 作为喝彩是另一条用法。",
+    kin: ["barbarous（野蛮的，可能同源）"]
+  },
+  sincere: {
+    ipa: "/sɪnˈsɪə/", pos: "adj.", now: "真诚的",
+    old: "（流行说法）不加蜡的",
+    story: "拉丁 sincerus 一般认为是「纯净、未掺假」。但「sine cera = 不加蜡」（陶器有裂缝就用蜡补）这个解释很可能是后人编的，没有可靠证据。这个词本身就是一堂课：听起来特别像真的词源，也可能只是故事。",
+    kin: ["—"]
+  },
+  island: {
+    ipa: "/ˈaɪlənd/", pos: "n.", now: "岛",
+    old: "水中的陆地（古英语 īegland = īeg 水/岛 + land 陆地）",
+    story: "16 世纪有人把它跟拉丁 insula「岛」联系，硬加了一个 s，拼成 island——这个 s 从来不发音。debt、doubt、receipt 的 b / p 也是同一波「向拉丁看齐」的改动。",
+    kin: ["isle（来自拉丁 insula，其实不同源）"]
+  },
+  debt: {
+    ipa: "/det/", pos: "n.", now: "债务",
+    old: "应还之物（拉丁 debitum）",
+    story: "进英语时拼作 dette，d 本来就不发音。16 世纪学者为了显示拉丁出身，把 b 加回去，于是有了不发音的 b。同批改动还有 doubt（dubitare）、receipt（recepta）。",
+    kin: ["debit（借方）", "due（应付的）"]
+  },
+  ghost: {
+    ipa: "/ɡəʊst/", pos: "n.", now: "鬼；幽灵",
+    old: "灵魂、气息（古英语 gāst，人皆有之，不是吓人的东西）",
+    story: "古英语 gāst 是「灵魂、精神」。中古英语受弗兰德斯排字工影响拼成 gh-，h 开始不发音。德语 Geist（精神）同源。",
+    kin: ["德语 Geist（精神）", "aghast（被吓住的）"]
+  },
+  harvest: {
+    ipa: "/ˈhɑːvɪst/", pos: "n./v.", now: "收获",
+    old: "秋天（古英语 hærfest，指季节）",
+    story: "古英语 hærfest 指「秋季」，与德语 Herbst（秋天）同源。后来季节义让位给 autumn，这个词专职指「秋收」。所以 harvest 的原义其实是「秋天」。",
+    kin: ["德语 Herbst（秋天）"]
+  },
+  engine: {
+    ipa: "/ˈendʒɪn/", pos: "n.", now: "引擎；发动机",
+    old: "才智、机巧（拉丁 ingenium「天生的才能」）",
+    story: "古法语 engin 是「聪明、计谋」，先指「巧妙的装置」（如攻城机），工业革命后才专指「发动机」。所以 engine 的老家是「脑子好使」。",
+    kin: ["ingenious（聪明的）", "gin（轧棉机）"]
+  },
+  tractor: {
+    ipa: "/ˈtræktə/", pos: "n.", now: "拖拉机",
+    old: "拉拽者（拉丁 trahere「拉」+ -tor「做这事的东西」）",
+    story: "trahere 是「拉」，所以 tractor 是「拉东西的」。同族一大串：attract（拉向）、distract（拉开）、extract（拉出）、contract（拉到一起）、train（原义「拖」）。一个词根，半个英语。",
+    kin: ["attract", "extract", "distract", "train"],
+    scenes: [{ show: "Clarkson's Farm", cn: "克拉克森的农场", note: "整部剧就是拖拉机与农机的词汇现场，Lamborghini 拖拉机是主角之一。", q: "克拉克森的农场 中英字幕" }]
+  },
+  adventure: {
+    ipa: "/ədˈventʃə/", pos: "n.", now: "冒险",
+    old: "将要发生的事（拉丁 adventura，advenire「来到」的将来分词）",
+    story: "字面是「即将到来之事」。中世纪指「运气、机遇」，后来才指「有风险的经历」。同族 event（发生的事）、prevent（先来挡住）、avenue（来路）。",
+    kin: ["event", "prevent", "avenue"]
+  },
+  mystery: {
+    ipa: "/ˈmɪstəri/", pos: "n.", now: "谜；神秘",
+    old: "闭口不说的秘密仪式（希腊 mystērion ← myein「闭上眼或嘴」）",
+    story: "古希腊的秘仪只有入门者能参加，且不得外传，所以 mystery 的字面是「闭着嘴的事」。同族 mystic（神秘的）。",
+    kin: ["mystic（神秘的）"],
+    scenes: [{ show: "Sherlock", cn: "神探夏洛克", note: "每一集都在解一个 mystery，这个词在台词里反复出现。", q: "神探夏洛克 中英字幕" }]
+  },
+  planet: {
+    ipa: "/ˈplænɪt/", pos: "n.", now: "行星",
+    old: "漫游者（希腊 planētēs）",
+    story: "希腊人把天上会移动的亮点叫「漫游者」，以区别于不动的大恒星。所以「行星」字面就是「流浪的」。",
+    kin: ["planetarium（天象馆）"]
+  },
+  museum: {
+    ipa: "/mjuˈziːəm/", pos: "n.", now: "博物馆",
+    old: "缪斯之地（希腊 mouseion）",
+    story: "缪斯（Muses）掌管艺术与学问，mouseion 是她们的场所，也是研究、吟诵的地方。英语 music 来自同一群女神。",
+    kin: ["music（音乐）"]
+  }
+};
+
+
+/* ==== src/curios-b.js ==== */
+/* 词源卡 B：补到 100+ 张，覆盖小初中高频词 */
+const CURIOS_B = {
+  animal: { pos: "n.", now: "动物",
+    old: "有呼吸的东西（拉丁 animalis，来自 anima「气息、灵魂」）",
+    story: "拉丁 anima 是「呼吸、气息」，古人认为会呼吸的就是活的，所以「动物」字面是「有气息的东西」。同一个词根还给了 animate（使有生气）和 inanimate（无生命的）。",
+    kin: ["animate（使有生气）", "inanimate（无生命的）"] },
+  arrive: { pos: "v.", now: "到达",
+    old: "靠岸（拉丁 ad ripam「到岸边」）",
+    story: "古法语 ariver 来自拉丁 ad ripam，「到岸边」。古代旅行多走水路，靠岸就是「到了」。同一个 ripa（岸）还造出了 river。",
+    kin: ["river（河）", "riparian（河岸的）"] },
+  book: { pos: "n.", now: "书",
+    old: "刻字的木板（古英语 bōc，与 beech「山毛榉」同源）",
+    story: "日耳曼人把字刻在山毛榉木板上，于是「山毛榉」和「书」共用一个词根。德语 Buch（书）与 Buche（山毛榉）至今还是一对。",
+    kin: ["beech（山毛榉）", "德语 Buch / Buche"] },
+  bread: { pos: "n.", now: "面包",
+    old: "一块、一片（古英语 brēad 指「碎块、一口食物」）",
+    story: "古英语里「面包」本来叫 hlāf（就是今天的 loaf），brēad 只是「一块食物」。后来 brēad 抢了 loaf 的活，hlāf 退到 lord（面包看守）和 lady（揉面包的人）里去了。",
+    kin: ["loaf（一条面包）", "lord", "lady"] },
+  brother: { pos: "n.", now: "兄弟",
+    old: "同母所生的人（原始印欧语 bhrāter）",
+    story: "这个词三千年几乎没变：梵语 bhrātar、拉丁 frāter、德语 Bruder、英语 brother，都从同一个原始印欧词来。它是「英语和别的语言是亲戚」最直观的证据。",
+    kin: ["德语 Bruder", "拉丁 frater（修士）"] },
+  car: { pos: "n.", now: "汽车；车厢",
+    old: "高卢人的战车（拉丁 carrus「带轮的车」）",
+    story: "carrus 本是高卢战车，进英语后先指「马车车厢」，19 世纪铁路时代指「火车车厢」，汽车出现后才指汽车。所以 car 的老本行是「带轮子的箱子」。",
+    kin: ["carry（运载）", "cargo（货物）", "cart（手推车）"] },
+  cheap: { pos: "adj.", now: "便宜的",
+    old: "交易、买卖（古英语 cēap）",
+    story: "cēap 是「交易」。中世纪商人说 good cheap 意思是「划算的买卖」，后来 cheap 单独就成了「便宜」。伦敦的 Cheapside 就是当年的市场街——不是「便宜街」。",
+    kin: ["chapman（商人）", "Cheapside（伦敦市场街）"] },
+  cloud: { pos: "n.", now: "云",
+    old: "岩石、土丘（古英语 clūd）",
+    story: "古英语 clūd 指「一块岩石、土堆」。云团堆在天上像石头堆，于是这个词被借去指云。今天的 cloud 里还藏着「石头」的影子。",
+    kin: ["clod（土块）", "cloth（原义「一块布」）"] },
+  computer: { pos: "n.", now: "计算机；电脑",
+    old: "做计算的人（1640 年代 compute + -er）",
+    story: "最初 computer 指的是「以计算为职业的人」，通常是女性计算员。1897 年才开始指机器，20 世纪中期才变成今天的电脑。",
+    kin: ["compute", "count（同源）"] },
+  daisy: { pos: "n.", now: "雏菊",
+    old: "白天的眼睛（古英语 dæges ēage = day's eye）",
+    story: "雏菊早上开、晚上合，古人觉得它像「白天的眼睛」，于是叫它 day's eye，念快了就变成 daisy。",
+    kin: ["day", "eye"] },
+  dream: { pos: "n./v.", now: "梦；梦想",
+    old: "欢乐、音乐（古英语 drēam）",
+    story: "古英语 drēam 是「欢乐、喧闹、音乐」，跟睡觉没关系。「睡梦」的意思是维京人带来的古诺斯语 draumr，两个词拼成了今天这一个。",
+    kin: ["古诺斯语 draumr"] },
+  egg: { pos: "n.", now: "蛋",
+    old: "鸟蛋（古诺斯语 egg，取代了古英语原词 ǣg）",
+    story: "英语本来有 ǣg，维京人带来了 egg，最后维京词赢了，只在 ey 这样的方言里留下痕迹。它和拉丁 ovum（卵）同源，但走的是日耳曼这一支。",
+    kin: ["拉丁 ovum（卵）", "oval（椭圆的）"] },
+  english: { pos: "n./adj.", now: "英语；英格兰的",
+    old: "盎格鲁人的语言（古英语 Englisċ）",
+    story: "来自公元 5 世纪渡海入侵不列颠的日耳曼部落 Angles（盎格鲁人）。他们的老家可能在今天的丹麦南部，England 就是「盎格鲁人的地」。",
+    kin: ["England", "Angles（盎格鲁人）"] },
+  family: { pos: "n.", now: "家庭",
+    old: "一家的仆人（拉丁 familia「家宅、仆从」）",
+    story: "拉丁 familia 主要指「宅子里的全体仆役」，不是血缘。后来才慢慢包括主人和亲属。今天说 family，其实继承了罗马人对「一户人家」的理解。",
+    kin: ["familiar（熟悉的）", "famulus（仆人）"] },
+  farm: { pos: "n./v.", now: "农场；耕种",
+    old: "固定的地租、租约（古法语 ferme，来自拉丁 firmare「确认」）",
+    story: "ferme 本义是「固定的租金」，农民租地要交 ferme，于是「租来的地」变成了 farm。同一个 firmare 还给了 firm（坚固的）和 confirm。",
+    kin: ["firm（坚固的）", "confirm（确认）"] },
+  fear: { pos: "n./v.", now: "恐惧",
+    old: "突然的袭击、危险（古英语 fǣr）",
+    story: "fǣr 是「突袭、灾祸」，指外面发生的事；后来才变成心里的感觉。所以 fear 的老家是「危险本身」，不是「害怕」。",
+    kin: ["德语 Gefahr（危险）"] },
+  friend: { pos: "n.", now: "朋友",
+    old: "爱着的人（古英语 frēond，原是 frēogan「爱」的现在分词）",
+    story: "frēond 字面是「正在爱的那个人」，是动词的分词形式。它和 free 同源——古英语里「自由」和「爱」共享一个根。",
+    kin: ["free（自由的）", "德语 Freund"] },
+  garden: { pos: "n.", now: "花园",
+    old: "围起来的地（日耳曼语 *garda「围栏」）",
+    story: "诺曼人把古法语 gardin 带进英语，根是日耳曼语的「围栏」。同一个根还给了 yard（院子）、guard（守卫）、ward（看护）——都是「围起来、看着」的意思。",
+    kin: ["yard（院子）", "guard（守卫）", "ward（看护）"] },
+  girl: { pos: "n.", now: "女孩",
+    old: "年轻人、孩子（中古英语 girle，不分男女）",
+    story: "中古英语 girle 指「年轻人」，性别不明；15 世纪才专指女孩。词源至今没有定论，这在英语里并不少见——不是每个词都有漂亮的故事。",
+    kin: ["—"] },
+  glass: { pos: "n.", now: "玻璃；玻璃杯",
+    old: "发亮的东西（古英语 glæs，与 glow、gleam 同源）",
+    story: "日耳曼语里 gl- 开头常和「光」有关：glow（发光）、gleam（闪光）、glitter（闪耀），glass 也是这一家——因为它反光。",
+    kin: ["glow", "gleam", "glitter"] },
+  gossip: { pos: "n./v.", now: "八卦；闲聊",
+    old: "教父教母（古英语 godsibb = god 神 + sibb 亲属）",
+    story: "godsibb 是「教父/教母」，算是属灵的亲属。后来指「产房里陪着的密友」，再指「爱闲聊的女人」，最后变成「闲聊」本身。一个宗教词，一路滑成了八卦。",
+    kin: ["sibling（兄弟姐妹，同出 sibb）"] },
+  happy: { pos: "adj.", now: "快乐的",
+    old: "走运的（中古英语 hap「运气」+ -y）",
+    story: "hap 是「运气、机遇」，来自古诺斯语 happ。所以 happy 原本是「运气好」，不是「心情好」。happen（发生）、mishap（倒霉事）都是这一家。",
+    kin: ["happen", "mishap", "perhaps"] },
+  holiday: { pos: "n.", now: "假日",
+    old: "圣日（古英语 hālig dæg = holy day）",
+    story: "本来是宗教节日，后来泛指「不用干活的日子」。拼写合成一个词后，holy 的痕迹还在里面——holiday 就是 holy day。",
+    kin: ["holy（神圣的）", "day"] },
+  hospital: { pos: "n.", now: "医院",
+    old: "招待客人的地方（拉丁 hospes「主人/客人」）",
+    story: "hospes 兼指「主人」和「客人」，派生出的 hospitalis 是「好客的」。中世纪的 hospital 是收容朝圣者、穷人和病人的地方，后来才专指医院。",
+    kin: ["hotel", "hostel", "hospitality", "host"] },
+  husband: { pos: "n.", now: "丈夫",
+    old: "房子的主人（古诺斯语 húsbóndi = hús 房子 + bóndi 住户）",
+    story: "维京人带来的词，字面是「管房子的人」。注意它和 husbandry（耕作、节俭经营）同源——都是「打理一个家」。",
+    kin: ["husbandry（耕作）", "house"] },
+  joke: { pos: "n./v.", now: "笑话",
+    old: "戏谑（拉丁 jocus）",
+    story: "拉丁 jocus 就是「玩笑」，17 世纪经法语进英语。同族的 jocular（爱开玩笑的）保留了更正式的样子。",
+    kin: ["jocular（诙谐的）"] },
+  kid: { pos: "n.", now: "小孩",
+    old: "小山羊（古诺斯语 kið）",
+    story: "kið 是「小山羊」，19 世纪美国俚语开始用它指小孩——大概因为小孩像小羊一样又蹦又闹。今天口语里 kid 已经完全盖过 child。",
+    kin: ["德语 Kitz（小鹿/小羊）"] },
+  king: { pos: "n.", now: "国王",
+    old: "家族之首（古英语 cyning，与 cynn「家族」同源）",
+    story: "cyning 来自 cynn（亲族），字面是「属于亲族的那个头」。所以 king 和 kin（亲属）、kind（同类）、kindred（血亲）是一家。",
+    kin: ["kin", "kind", "kindred"] },
+  language: { pos: "n.", now: "语言",
+    old: "舌头（拉丁 lingua）",
+    story: "拉丁 lingua 是「舌头」，也指「语言」——因为说话靠舌头。古法语 langage 进英语成了 language。linguistics（语言学）、bilingual（双语的）都从这里来。",
+    kin: ["linguistics", "bilingual", "lingua franca"] },
+  library: { pos: "n.", now: "图书馆",
+    old: "放书的地方（拉丁 liber「书」，原义「树的内皮」）",
+    story: "古人在树皮内侧写字，所以「书」和「树皮」是同一个词。librarian（图书管理员）同族；而 libel（诽谤）也来自 liber——原义是「小册子」。",
+    kin: ["librarian", "libel（小册子→诽谤）"] },
+  lunch: { pos: "n.", now: "午餐",
+    old: "一大块食物（16 世纪 luncheon，来源不明）",
+    story: "luncheon 原指「一大块（面包或肉）」，可能来自西班牙语 lonja（一片）。这个词的来源至今没有定论，属于英语里「说不清出身」的一类。",
+    kin: ["luncheon"] },
+  machine: { pos: "n.", now: "机器",
+    old: "装置、巧计（希腊 mēkhanē）",
+    story: "希腊 mēkhanē 是「装置、办法」，经拉丁 machina、法语 machine 进英语。同族的 mechanic（机械师）、mechanism（机制）都保留了「巧妙装置」的意思。",
+    kin: ["mechanic", "mechanism"] },
+  magic: { pos: "n./adj.", now: "魔法",
+    old: "波斯祭司的技艺（希腊 magikē，来自 magos）",
+    story: "magos 是波斯（琐罗亚斯德教）的祭司，希腊人觉得他们神秘，就把「他们的技艺」叫 magikē。所以 magic 的老家是「外国祭司」，不是「巫术」。",
+    kin: ["magician", "magi（东方三博士）"] },
+  market: { pos: "n.", now: "市场",
+    old: "做买卖（拉丁 mercatus，来自 merx「货物」）",
+    story: "merx 是「货物」，mercatus 是「交易」，于是 market 字面是「做买卖的地方」。merchant（商人）、commerce（商业）、merchandise（商品）都是这一家。",
+    kin: ["merchant", "commerce", "merchandise"] },
+  money: { pos: "n.", now: "钱",
+    old: "朱诺·摩涅塔的神庙（拉丁 moneta）",
+    story: "古罗马的铸币厂设在 Juno Moneta（「警告者朱诺」）神庙里，于是 moneta 既指神庙也指钱。法语 monoie 进英语成了 money。",
+    kin: ["mint（铸币厂）", "monetary"] },
+  music: { pos: "n.", now: "音乐",
+    old: "缪斯的艺术（希腊 mousikē）",
+    story: "希腊人把诗歌、音乐、舞蹈统称 mousikē tekhnē，「缪斯女神的技艺」。museum（缪斯之地）也是同一群女神。",
+    kin: ["museum", "muse（缪斯）"] },
+  neighbour: { pos: "n.", now: "邻居",
+    old: "住在附近的人（古英语 nēahgebūr = nēah 近 + gebūr 住户）",
+    story: "nēah 是「近」（就是 nigh），gebūr 是「住户、农夫」（就是 boor）。所以邻居字面是「近处的住户」。美式拼写 neighbor 省掉了 u。",
+    kin: ["nigh（近）", "boor（粗人，原指农夫）"] },
+  news: { pos: "n.", now: "新闻",
+    old: "新东西（中古英语 newes，new 的复数）",
+    story: "15 世纪说 newes 就是「新的事情」，字面是 new 的复数。它并不是 North-East-West-South 的首字母缩写——那是个流传很广的假词源。",
+    kin: ["new", "novel（新的）"] },
+  orange: { pos: "n./adj.", now: "橙子；橙色",
+    old: "来自东方的果子（阿拉伯语 nāranj）",
+    story: "阿拉伯语 nāranj 经波斯、梵语 nāraṅga 传来。英语先有果子、后有颜色——16 世纪之前英语里根本没有「橙色」这个词，大家叫它 yellow-red。",
+    kin: ["梵语 nāraṅga"] },
+  pen: { pos: "n.", now: "笔",
+    old: "羽毛（拉丁 penna）",
+    story: "古人用鹅毛管写字，所以「笔」就是「羽毛」。pencil（铅笔）是它的指小形式 penicillus，字面「小羽毛/小尾巴」——和 penis 同源，那个词本义也是「尾巴」。",
+    kin: ["pencil", "penne（笔管面）"] },
+  pencil: { pos: "n.", now: "铅笔",
+    old: "小尾巴、小刷子（拉丁 penicillus，penis「尾巴」的指小词）",
+    story: "penicillus 是「小尾巴」，也指画家用的小刷子。铅笔最初是一根石墨条，形状像小刷子，于是借了这个词。顺带一提：拉丁 penis 本义就是「尾巴」，本身不是一个脏词——脏的是后来的人。",
+    kin: ["pen", "penicillium（青霉菌，形似小刷子）"] },
+  people: { pos: "n.", now: "人们",
+    old: "民众（拉丁 populus）",
+    story: "拉丁 populus 是「人民」，经古法语 pueple 进英语。popular（受欢迎的）、population（人口）、populist（民粹的）都是这一家。",
+    kin: ["popular", "population", "public（同源）"] },
+  person: { pos: "n.", now: "人",
+    old: "面具（拉丁 persona）",
+    story: "persona 是罗马戏剧里的面具，演员戴着它说话（per-sonare，「透过它发声」）。从「面具」到「角色」再到「人」，这个词走了很长的路。",
+    kin: ["persona（人设）", "personality"] },
+  phone: { pos: "n.", now: "电话",
+    old: "声音（希腊 phōnē）",
+    story: "phōnē 是「声音、嗓音」。telephone（远处的声音）被截短成 phone；symphony（交响）、phonetics（语音学）也都是这一家。",
+    kin: ["telephone", "symphony", "phonetics"] },
+  picture: { pos: "n.", now: "图画；照片",
+    old: "画出来的东西（拉丁 pictura，来自 pingere「画」）",
+    story: "pingere 是「画、涂」，pictura 是「画出来的东西」。paint（颜料）和它同源——只是走了法语那条路。",
+    kin: ["paint", "depict（描绘）"] },
+  police: { pos: "n.", now: "警察",
+    old: "城邦的管理（希腊 polis「城邦」→ 拉丁 politia「治理」）",
+    story: "polis 是「城邦」，politia 是「城邦的治理」。法语 police 指「公共秩序的管理」，18 世纪进英语才指执行它的人。politics、policy、metropolis 都是这一家。",
+    kin: ["politics", "policy", "metropolis"] },
+  pork: { pos: "n.", now: "猪肉",
+    old: "猪（拉丁 porcus，经诺曼法语 porc）",
+    story: "诺曼人统治英格兰后，餐桌上的肉用法语词，养在圈里的牲畜用英语词：pig（活猪）/ pork（猪肉），cow / beef，sheep / mutton。这一组词是「谁在养、谁在吃」的阶级化石。",
+    kin: ["pig（本族词）", "porcine（猪的）"] },
+  beef: { pos: "n.", now: "牛肉",
+    old: "牛（拉丁 bos「牛」，经古法语 buef）",
+    story: "同 pork：养牛的是说英语的农民，吃牛肉的是说法语的主人。所以 cow 是活牛，beef 是端上桌的牛肉。bug（甲虫）和 bovine（牛的）同源。",
+    kin: ["cow（本族词）", "bovine（牛的）"] },
+  price: { pos: "n.", now: "价格",
+    old: "价值、报酬（拉丁 pretium）",
+    story: "pretium 是「值多少」。praise（赞扬）和 precious（珍贵的）同源——「称赞」和「定价」在古代是同一件事：给它一个价值。",
+    kin: ["praise", "precious", "appreciate"] },
+  question: { pos: "n./v.", now: "问题",
+    old: "寻求（拉丁 quaerere「寻找、询问」）",
+    story: "quaestio 是「探问」，来自 quaerere（寻找）。query（询问）、inquire（调查）、require（要求）都是这一家——它们共享「找」这个动作。",
+    kin: ["query", "inquire", "require", "quest"] },
+  radio: { pos: "n.", now: "收音机；无线电",
+    old: "射线（拉丁 radius「辐条、光线」）",
+    story: "20 世纪初科学家说「辐射传信」，用 radius（射线）造了 radiotelegraphy，后来截短成 radio。同一个词还给了 radar（雷达）和 radiant（发光的）。",
+    kin: ["radius", "radiant", "radar"] },
+  river: { pos: "n.", now: "河",
+    old: "有岸的水（拉丁 ripa「岸」→ 古法语 riviere）",
+    story: "罗马人用 ripa（河岸）指「有岸的那片水」，于是 river 字面是「岸」。arrive（靠岸）用的是同一个 ripa。",
+    kin: ["arrive", "riparian（河岸的）"] },
+  road: { pos: "n.", now: "路",
+    old: "骑马旅行（古英语 rād，来自 rīdan「骑」）",
+    story: "rād 是「骑行、旅程」，不是「路面」。所以 road 字面是「骑一趟」。同族的 ride（骑）还留着原义。",
+    kin: ["ride", "raid（原义「骑马突袭」）"] },
+  sad: { pos: "adj.", now: "难过的",
+    old: "吃饱的、厌倦的（古英语 sæd「满足、厌倦」）",
+    story: "sæd 是「吃饱了、腻了」，和拉丁 satis（足够）、德语 satt（饱）同源。从「腻」到「厌倦」再到「难过」，词义一路往心里走。",
+    kin: ["satisfy（使满足）", "saturate（饱和）"] },
+  science: { pos: "n.", now: "科学",
+    old: "知道（拉丁 scientia，来自 scire「知道」）",
+    story: "scire 是「知道」，scientia 是「知识」。conscious（有意识的）、conscience（良心）、nice（来自 nescius「不知道」）都是这一家。",
+    kin: ["conscious", "conscience", "omniscient"] },
+  shop: { pos: "n./v.", now: "商店；购物",
+    old: "摊位、棚子（古英语 sceoppa）",
+    story: "sceoppa 是「搭起来的摊位」，所以 shop 本来是「棚子」，后来指棚子里的买卖。和它同源的是 schopf（德语「棚」）。",
+    kin: ["德语 Schuppen（棚）"] },
+  sky: { pos: "n.", now: "天空",
+    old: "云（古诺斯语 ský「云」）",
+    story: "维京人用 ský（云）指头顶那片东西，慢慢取代了古英语的 wolcen。所以 sky 的老本是「云」，不是「天空」。",
+    kin: ["古英语 wolcen（已消失）"] },
+  soldier: { pos: "n.", now: "士兵",
+    old: "领金币的人（古法语 soldier，来自拉丁 solidus「一种金币」）",
+    story: "罗马用 solidus 金币发军饷，于是「拿饷的人」成了士兵。solid（坚固的）、consolidate（巩固）同源——因为这种金币成色足。",
+    kin: ["solid", "consolidate"] },
+  sport: { pos: "n.", now: "运动",
+    old: "消遣、娱乐（中古英语，缩短自古法语 desport）",
+    story: "desport 是「消遣、娱乐」，进英语后缩成 sport。今天说 sport 是「竞技」，但它原本只是「打发时间」。",
+    kin: ["disport（嬉戏）", "port（举止，同源）"] },
+  station: { pos: "n.", now: "车站；站点",
+    old: "站立的地方（拉丁 statio，来自 stare「站」）",
+    story: "stare 是「站」，statio 是「站的地方」。stable（马厩）、statue（雕像）、stand（站）都是这一家。车站就是「车停站的地方」。",
+    kin: ["stable", "statue", "stand", "static"] },
+  story: { pos: "n.", now: "故事",
+    old: "记载（古法语 estorie，来自拉丁 historia）",
+    story: "story 和 history 本是同一个词：historia 既指「探究」也指「记述」。后来 story 偏向「虚构的叙述」，history 偏向「真实的记录」——但界线一直很模糊。",
+    kin: ["history", "historian"] },
+  strange: { pos: "adj.", now: "奇怪的",
+    old: "外来的（古法语 estrange，来自拉丁 extraneus「外面的」）",
+    story: "extraneus 是「外面的、不属于这里的」。对外人来说陌生，所以「外来的」变成了「奇怪的」。stranger（陌生人）保留了更原始的意思。",
+    kin: ["stranger", "extraneous（无关的）"] },
+  street: { pos: "n.", now: "街道",
+    old: "铺好的路（古英语 strǣt，来自拉丁 strata via「铺过的路」）",
+    story: "罗马人修路，路面是铺石（strata，字面「铺开的」）。英语从拉丁借来指「罗马式的大路」。stratum（地层）、stratify（分层）同源。",
+    kin: ["stratum", "stratify"] },
+  sugar: { pos: "n.", now: "糖",
+    old: "来自印度的甜东西（阿拉伯语 sukkar，源自梵语 śarkarā）",
+    story: "糖从印度传到波斯、阿拉伯，再传到欧洲，词也跟着走了一路：梵语 śarkarā → 阿拉伯 sukkar → 古法语 çucre → 英语 sugar。一个词就是一条贸易路线。",
+    kin: ["sucrose（蔗糖）"] },
+  telephone: { pos: "n.", now: "电话",
+    old: "远处的声音（希腊 tēle「远」+ phōnē「声音」）",
+    story: "1830 年代有人用希腊词根造了这个词，指「远距离传声的装置」。tēle 还给了 television、telescope、telegraph——都是「远」。",
+    kin: ["television", "telescope", "telegraph"] },
+  television: { pos: "n.", now: "电视",
+    old: "远处的景象（希腊 tēle「远」+ 拉丁 visio「看」）",
+    story: "1907 年造词时，前半用希腊语、后半用拉丁语——一个「混血词」。语言纯粹主义者当年很反对，但它活下来了，还缩成了 TV。",
+    kin: ["vision", "visible", "telephone"] },
+  theatre: { pos: "n.", now: "剧院；戏剧",
+    old: "观看的地方（希腊 theatron，来自 theasthai「看」）",
+    story: "theatron 是「看的地方」，观众席，不是舞台。美式拼写 theater 是 Webster 简化拼写运动的产物。",
+    kin: ["theory（同源，原义「观看」）"] },
+  town: { pos: "n.", now: "城镇",
+    old: "围起来的地方（古英语 tūn「围栏、农庄」）",
+    story: "tūn 本来是「围起来的农庄」，后来指「有围栏的聚落」，再变成「镇」。英国地名里的 -ton（如 Kingston）就是它，与德语 Zaun（篱笆）同源。",
+    kin: ["-ton（地名后缀）", "德语 Zaun（篱笆）"] },
+  university: { pos: "n.", now: "大学",
+    old: "整体、共同体（拉丁 universitas「全体」）",
+    story: "中世纪 universitas 指「一群人的联合体」——师生组成的行会。所以大学的本义是「社团」，不是「学全部知识的地方」（那是个流行的误会）。",
+    kin: ["universe", "universal"] },
+  village: { pos: "n.", now: "村庄",
+    old: "乡间宅邸（古法语 village，来自拉丁 villa）",
+    story: "villa 是罗马贵族的乡间大宅，围着它住下的人形成了 village。所以村庄的本义是「大宅旁边的那一片」。",
+    kin: ["villa", "-ville（地名后缀）"] },
+  war: { pos: "n.", now: "战争",
+    old: "混乱、争斗（法兰克语 *werra，经北法语 werre）",
+    story: "werre 原义是「混乱、争吵」，不是「有组织的战争」。它替换了古英语的 gewin。德语 Wirren（混乱）还留着这个词根。",
+    kin: ["德语 Wirren（混乱）", "warrior（同源）"] },
+  weather: { pos: "n.", now: "天气",
+    old: "空气、天空、风暴（古英语 weder）",
+    story: "weder 指「天空的状态」，也指「风暴」。wind（风）与它同源。所以 weather 的老家是「风」，不是「天气」这个抽象概念。",
+    kin: ["wind（风）", "德语 Wetter"] },
+  week: { pos: "n.", now: "星期",
+    old: "轮转、交替（古英语 wice）",
+    story: "wice 来自「转、交替」的意思——一周就是一轮。同族的 weak（弱）不是它亲戚，别混。",
+    kin: ["德语 Woche"] },
+  wine: { pos: "n.", now: "葡萄酒",
+    old: "葡萄汁（拉丁 vinum）",
+    story: "拉丁 vinum 经日耳曼语进英语，和德语 Wein、法语 vin 同源。vine（藤）、vineyard（葡萄园）都是它的亲戚。",
+    kin: ["vine", "vineyard", "德语 Wein"] },
+  woman: { pos: "n.", now: "女人",
+    old: "女人+人（古英语 wīfmann = wīf「女性」+ mann「人」）",
+    story: "古英语 mann 是「人」，不分男女；wīf 是「女性」。wīfmann 就是「女性的人」，念快了变成 woman。man 后来才专指男人——这是词义窄化。",
+    kin: ["wife（wīf 的直系后代）", "man（原义「人」）"] },
+  world: { pos: "n.", now: "世界",
+    old: "人的时代（古英语 weorold = wer「人」+ eald「时代」）",
+    story: "wer 是「人」（werewolf 狼人里的 wer 就是它），eald 是「时代」。所以 world 字面是「人的时代」——古人用时间来理解世界，不是用空间。",
+    kin: ["werewolf（狼人）", "old（同源）"] },
+  write: { pos: "v.", now: "写",
+    old: "刻、划（古英语 wrītan）",
+    story: "wrītan 是「刻划」，因为最早的字是刻在木头和石头上的。w 至今不发音，是古英语拼写的化石。",
+    kin: ["德语 ritzen（刻划）"] },
+  zoo: { pos: "n.", now: "动物园",
+    old: "动物（希腊 zōion）",
+    story: "zoological garden（动物学的园子）被缩成 zoo。zōion 是「动物」，protozoa（原生动物）、zodiac（动物 circle）都是这一家。",
+    kin: ["zoology", "zodiac"] }
+};
+
+
+/* ==== src/data.js ==== */
+/* =========================================================
+   栏目与片单：全部英文原声；plot 是"它讲了什么"，不是学习理由
+   ========================================================= */
+const CATEGORIES = [
+  {
+    id: "mystery", cn: "悬疑推理", en: "Mystery & Crime", glyph: "🕵️", color: "#5b67d8",
+    insight: "证据、盘问、推理链——最密集的「因为所以」，练逻辑连词最快。",
+    tv: ["detective", "sherlock", "murder mystery"],
+    games: ["ace attorney", "sherlock holmes", "la noire"],
+    genres: ["Mystery", "Crime", "Thriller"],
+    films: [
+      { t: "Witness for the Prosecution", cn: "控方证人", y: 1957, age: 10, type: "film", plot: "伦敦法庭上，一个老律师替杀妻嫌疑人辩护，证人一个个翻供，最后的反转让所有人闭嘴。" },
+      { t: "12 Angry Men", cn: "十二怒汉", y: 1957, age: 10, type: "film", plot: "十二个陪审员在一间闷热的屋子里决定一个男孩的生死，只有一个人说「先聊聊」。" },
+      { t: "Inception", cn: "盗梦空间", y: 2010, age: 13, type: "film", plot: "一群人钻进别人的梦里偷想法，这次要做的相反——在梦里种一个念头进去。" },
+      { t: "Memento", cn: "记忆碎片", y: 2000, age: 13, type: "film", plot: "主角记不住十分钟前的任何事，只能靠拍立得和纹身追凶，而电影是倒着放的。" },
+      { t: "Se7en", cn: "七宗罪", y: 1995, age: 16, type: "film", plot: "两个警探追一个按「七宗罪」设计命案的凶手，结局在纸箱里。" },
+      { t: "Gone Girl", cn: "消失的爱人", y: 2014, age: 16, type: "film", plot: "妻子失踪当天，丈夫成了全民公敌；而她的日记，是写给所有人看的。" },
+      { t: "Knives Out", cn: "利刃出鞘", y: 2019, age: 13, type: "film", plot: "一个写推理小说的富豪死在自家书房，全家都有动机。侦探要在满屋子谎言里找出那个最不可能的人。" },
+      { t: "Enola Holmes", cn: "福尔摩斯小姐", y: 2020, age: 10, type: "film", plot: "福尔摩斯的妹妹不服气只当「某人的妹妹」，逃出寄宿学校，独自去查一桩侯爵失踪案。" }
+    ],
+    picks: [
+      { t: "Sherlock", cn: "神探夏洛克", y: 2010, age: 14, type: "series", plot: "现代的福尔摩斯在伦敦用手机和化学实验破案，华生负责记录、吐槽和被使唤。" },
+      { t: "Only Murders in the Building", cn: "公寓大楼里的谋杀案", y: 2021, age: 13, type: "series", plot: "三个爱听真实犯罪播客的邻居，在自家楼里真遇上一桩命案，于是自己开了档播客查案。" },
+      { t: "Person of Interest", cn: "疑犯追踪", y: 2011, age: 14, type: "series", plot: "一个前特工和一个神秘亿万富翁靠一台机器提前知道暴力犯罪，在事发前阻止它。" },
+      { t: "Phoenix Wright: Ace Attorney Trilogy", cn: "逆转裁判 123", y: 2019, age: 10, type: "game", plot: "你是辩护律师，在法庭上靠盘问证人、抓出矛盾来翻案，一句「异议！」就是全部玩法。" },
+      { t: "Sherlock Holmes: Crimes and Punishments", cn: "福尔摩斯：罪与罚", y: 2014, age: 12, type: "game", plot: "六个独立案件，你可以自己指认凶手——指错了也能结案，只是后果不同。" },
+      { t: "L.A. Noire", cn: "黑色洛城", y: 2011, age: 16, type: "game", plot: "1947 年的洛杉矶，你靠观察嫌疑人的微表情判断他在撒谎，再决定怎么审。" }
+    ]
+  },
+  {
+    id: "paranormal", cn: "灵异 · 超自然", en: "Paranormal & Supernatural", glyph: "👻", color: "#8b5cf6",
+    insight: "恐惧、传说、鬼怪——英语文化里最老的一层想象，也是大量习语的来源。",
+    tv: ["haunted", "supernatural", "ghost"],
+    games: ["resident evil", "silent hill"],
+    genres: ["Horror", "Supernatural", "Fantasy"],
+    films: [
+      { t: "The Sixth Sense", cn: "第六感", y: 1999, age: 13, type: "film", plot: "一个儿童心理医生接手一个说「我能看见死人」的男孩，结局让所有人回头重看。" },
+      { t: "Beetlejuice", cn: "阴间大法师", y: 1988, age: 10, type: "film", plot: "一对刚死的新婚夫妇想赶走搬进他们房子的一家人，只好请出个不靠谱的驱魔师。" },
+      { t: "Coraline", cn: "鬼妈妈", y: 2009, age: 9, type: "film", plot: "女孩在墙里发现另一扇门，门后有个更完美的妈妈——只是她的眼睛是纽扣。" },
+      { t: "The Others", cn: "小岛惊魂", y: 2001, age: 13, type: "film", plot: "二战刚结束，一位母亲带着两个怕光的孩子住在孤岛大宅，屋里不断出现陌生人的痕迹。" }
+    ],
+    picks: [
+      { t: "Ghosts", cn: "古宅老友记", y: 2019, age: 12, type: "series", plot: "一对年轻夫妇继承了一栋闹鬼老宅，鬼们来自不同年代，各有各的死法和执念。" },
+      { t: "Stranger Things", cn: "怪奇物语", y: 2016, age: 13, type: "series", plot: "小镇男孩失踪，几个孩子发现镇子底下有另一个世界，还有个剃了头的女孩会用意念。" },
+      { t: "What Remains of Edith Finch", cn: "艾迪芬奇的记忆", y: 2017, age: 14, type: "game", plot: "这个家族每一代都有人离奇死去，最后活着的女儿回到老宅，一间房一间房地听他们的故事。" }
+    ]
+  },
+  {
+    id: "action", cn: "动作 · 冒险", en: "Action & Adventure", glyph: "🏍️", color: "#e2542b",
+    insight: "命令句、方向词、速度感——动作片是「动词」最密集的地方。",
+    tv: ["adventure", "spy", "heist"],
+    games: ["grand theft auto", "assassins creed", "red dead"],
+    genres: ["Action", "Adventure", "Espionage"],
+    films: [
+      { t: "Die Hard", cn: "虎胆龙威", y: 1988, age: 16, type: "film", plot: "一个纽约警察去洛杉矶找老婆，正撞上一伙人劫持整栋大楼。" },
+      { t: "Mad Max: Fury Road", cn: "疯狂的麦克斯4", y: 2015, age: 16, type: "film", plot: "末世沙漠里，一个哑巴和一群女人开着一辆油罐车逃命，全片几乎不停车。" },
+      { t: "The Dark Knight", cn: "蝙蝠侠：黑暗骑士", y: 2008, age: 13, type: "film", plot: "小丑用一场场选择题逼整座城市选边站，蝙蝠侠第一次不知道该怎么办。" },
+      { t: "Mission: Impossible – Fallout", cn: "碟中谍6", y: 2018, age: 13, type: "film", plot: "三颗钚弹落入他人之手，伊森·亨特必须在三天内追回，而他的队友里可能有内鬼。" },
+      { t: "Indiana Jones and the Last Crusade", cn: "圣战奇兵", y: 1989, age: 10, type: "film", plot: "琼斯博士为了救失踪的父亲去找圣杯，纳粹也在找，父子俩一路吵一路逃。" }
+    ],
+    picks: [
+      { t: "The Grand Tour", cn: "伟大的旅程", y: 2016, age: 12, type: "series", plot: "三个中年男人开着各种车满世界跑，比谁的车更烂、谁的主意更蠢。" },
+      { t: "Reacher", cn: "侠探杰克", y: 2022, age: 16, type: "series", plot: "一个流浪的前军警路过小镇就被当成杀人犯抓起来，然后他决定把整个镇的秘密翻出来。" },
+      { t: "Person of Interest", cn: "疑犯追踪", y: 2011, age: 14, type: "series", plot: "一个前特工和一个神秘亿万富翁靠一台机器提前知道暴力犯罪，在事发前阻止它。" },
+      { t: "Grand Theft Auto VI", cn: "侠盗猎车手 6", y: 2026, age: 18, type: "game", plot: "一对亡命情侣在佛罗里达式的阳光州抢劫、逃亡，整个州都在通缉他们。18+，只建议取电台和预告片段。" }
+    ]
+  },
+  {
+    id: "scifi", cn: "科幻", en: "Science Fiction", glyph: "🚀", color: "#0e7490",
+    insight: "假设、推测、因果——科幻天生是虚拟语气和条件句的温床。",
+    tv: ["space", "robot", "future"],
+    games: ["star wars", "portal"],
+    genres: ["Science-Fiction"],
+    films: [
+      { t: "The Matrix", cn: "黑客帝国", y: 1999, age: 16, type: "film", plot: "程序员发现自己活在一套模拟系统里，红色药丸和蓝色药丸摆在面前。" },
+      { t: "Interstellar", cn: "星际穿越", y: 2014, age: 10, type: "film", plot: "地球快种不出粮食了，父亲穿过虫洞去找新家园，代价是女儿的时间。" },
+      { t: "Blade Runner 2049", cn: "银翼杀手2049", y: 2017, age: 16, type: "film", plot: "复制人警探追查一桩三十年前的旧案，查到自己的出身。" },
+      { t: "Arrival", cn: "降临", y: 2016, age: 13, type: "film", plot: "十二艘外星飞船悬在地球上空，语言学家被派去破译它们的语言——她发现这门语言会改写人对时间的感受。" },
+      { t: "The Martian", cn: "火星救援", y: 2015, age: 12, type: "film", plot: "宇航员被误判死亡留在火星，只能靠种土豆和算数撑到下一次任务来救他。" }
+    ],
+    picks: [
+      { t: "Doctor Who", cn: "神秘博士", y: 2005, age: 10, type: "series", plot: "一个开着蓝色电话亭穿越时间的外星人，每次都带一个普通人去看历史现场。" },
+      { t: "Black Mirror", cn: "黑镜", y: 2011, age: 16, type: "series", plot: "每集一个独立的近未来故事，讲科技怎么把人性的小毛病放大成灾难。" },
+      { t: "Person of Interest", cn: "疑犯追踪", y: 2011, age: 14, type: "series", plot: "一个前特工和一个神秘亿万富翁靠一台机器提前知道暴力犯罪，在事发前阻止它。" },
+      { t: "Portal 2", cn: "传送门 2", y: 2011, age: 10, type: "game", plot: "你拿着一把能开空间门的枪在废弃实验室里解谜，一个 AI 全程嘲讽你。" }
+    ]
+  },
+  {
+    id: "travel", cn: "地理 · 旅行", en: "Geography & Travel", glyph: "🌍", color: "#12805c",
+    insight: "方位、路线、风土、比较级——旅行节目把「描述一个地方」教得最自然。",
+    tv: ["travel", "journey", "island"],
+    games: ["uncharted", "journey"],
+    genres: [],
+    films: [
+      { t: "The Secret Life of Walter Mitty", cn: "白日梦想家", y: 2013, age: 10, type: "film", plot: "杂志社的底片丢了，一个从不出门的职员被迫跑去格陵兰、冰岛和喜马拉雅把它找回来。" },
+      { t: "Into the Wild", cn: "荒野生存", y: 2007, age: 16, type: "film", plot: "名校毕业生烧掉身份证，一个人走进阿拉斯加的荒野，想靠自然活一次。" },
+      { t: "Lost in Translation", cn: "迷失东京", y: 2003, age: 16, type: "film", plot: "两个睡不着觉的美国人在东京的酒店里撞见彼此，用几个夜晚聊完了各自的人生。" }
+    ],
+    picks: [
+      { t: "Rick Steves' Europe", cn: "里克·史蒂夫斯的欧洲", y: 2000, age: 6, type: "series", plot: "一个美国大叔每集逛一个欧洲城市，讲它的历史、建筑和当地人怎么过日子。" },
+      { t: "Travel Man", cn: "48 小时游", y: 2015, age: 12, type: "series", plot: "主持人带一个客人，用 48 小时把一个城市玩完，全程冷幽默和互相拆台。" },
+      { t: "Long Way Round", cn: "万里骑行", y: 2004, age: 12, type: "series", plot: "两个演员骑着摩托从伦敦一路开到纽约，穿过东欧、中亚和西伯利亚。" },
+      { t: "GeoGuessr", cn: "地理猜猜看", y: 2013, age: 8, type: "game", plot: "随机把你丢到世界某个街角，你要靠路牌、车牌、植被猜出自己在哪个国家。" }
+    ]
+  },
+  {
+    id: "cars", cn: "汽车 · 机械", en: "Cars & Machines", glyph: "🔧", color: "#b45309",
+    insight: "零件名、马力、扭矩、故障描述——机械词汇是「具体名词」的富矿。",
+    tv: ["car", "racing", "mechanic"],
+    games: ["forza", "need for speed"],
+    genres: [],
+    films: [
+      { t: "Ford v Ferrari", cn: "极速车王", y: 2019, age: 12, type: "film", plot: "福特要在勒芒打败法拉利，工程师和车手互相看不顺眼，却得一起造出一辆能赢的车。" },
+      { t: "Rush", cn: "极速风流", y: 2013, age: 16, type: "film", plot: "1976 年 F1 赛季，两个性格完全相反的赛车手把彼此逼到极限，也逼到生死边缘。" },
+      { t: "Fast & Furious", cn: "速度与激情", y: 2001, age: 13, type: "film", plot: "卧底警察混进洛杉矶的地下飙车团伙，结果跟头目成了兄弟——后面十几部都从这里开始。" },
+      { t: "Need for Speed", cn: "极品飞车", y: 2014, age: 12, type: "film", plot: "被冤枉入狱的赛车手出狱后开着一辆野马横穿美国，去参加一场地下终极比赛。" },
+      { t: "Cars", cn: "赛车总动员", y: 2006, age: 4, type: "film", plot: "一辆自大的新秀赛车被困在废弃的 66 号公路小镇，被迫重新学怎么和人相处。" }
+    ],
+    picks: [
+      { t: "The Grand Tour", cn: "伟大的旅程", y: 2016, age: 12, type: "series", plot: "三个主持人开着各种车横穿国家，途中互相整蛊、互相救援。" },
+      { t: "Top Gear", cn: "最高档", y: 2002, age: 12, type: "series", plot: "同一批人的早期节目，车评、挑战和冷笑话更密集。" },
+      { t: "Clarkson's Farm", cn: "克拉克森的农场", y: 2021, age: 16, type: "series", plot: "一个汽车节目主持人买下农场自己种地，第一年就撞上疫情、坏天气和一群不听指挥的羊。" },
+      { t: "Forza Horizon 6", cn: "极限竞速：地平线 6", y: 2026, age: 7, type: "game", plot: "地平线系列最新一作，开放世界赛车，车辆改装界面就是一本汽车词典。" },
+      { t: "Forza Horizon 5", cn: "极限竞速：地平线 5", y: 2021, age: 7, type: "game", plot: "在墨西哥的开放世界里开车、比赛、拍照。" },
+      { t: "Need for Speed Heat", cn: "极品飞车：热度", y: 2019, age: 12, type: "game", plot: "白天跑正规赛事，夜里跟警察飙车，改装和通缉等级是核心玩法。" },
+      { t: "Grand Theft Auto V", cn: "侠盗猎车手 5", y: 2013, age: 18, type: "game", plot: "三个罪犯在洛圣都策划抢银行，电台和路人对话是海量真实口语。18+。" }
+    ]
+  },
+  {
+    id: "food", cn: "美食 · 厨房", en: "Food & Cooking", glyph: "🍳", color: "#e11d48",
+    insight: "命令句、顺序词、量词——食谱是天然的祈使句教材。",
+    tv: ["cooking", "chef", "baking"],
+    games: ["overcooked", "cooking simulator"],
+    genres: [],
+    films: [
+      { t: "Chef", cn: "落魄大厨", y: 2014, age: 12, type: "film", plot: "被餐厅开除的主厨带着儿子开餐车横穿美国，边做古巴三明治边修补父子关系。" },
+      { t: "Ratatouille", cn: "料理鼠王", y: 2007, age: 6, type: "film", plot: "一只会做饭的老鼠躲在巴黎餐厅的厨师帽里，操纵一个毫无天赋的年轻人。" },
+      { t: "Julie & Julia", cn: "朱莉与朱莉娅", y: 2009, age: 10, type: "film", plot: "一个纽约小职员用一年时间做完一本法国菜谱，和菜谱作者的人生交叉剪辑。" },
+      { t: "The Hundred-Foot Journey", cn: "米其林情缘", y: 2014, age: 8, type: "film", plot: "印度移民家庭在法国小镇开了家咖喱店，正对面就是米其林一星餐厅。" }
+    ],
+    picks: [
+      { t: "The Great British Bake Off", cn: "英国家庭烘焙大赛", y: 2010, age: 6, type: "series", plot: "一群业余选手在帐篷里烤蛋糕，比的是手艺，也是英式礼貌和自嘲。" },
+      { t: "Somebody Feed Phil", cn: "菲尔来蹭饭", y: 2018, age: 8, type: "series", plot: "一个表情夸张的美国人满世界吃街头小吃，边吃边讲这座城市的故事。" },
+      { t: "Overcooked! 2", cn: "胡闹厨房 2", y: 2018, age: 7, type: "game", plot: "四个人在一个不断变形的厨房里切菜、上菜、救火，全程靠喊。" }
+    ]
+  },
+  {
+    id: "history", cn: "历史 · 文明", en: "History & Civilization", glyph: "🏛️", color: "#8a6d3b",
+    insight: "过去时、被动语态、制度词汇——历史叙述是「正式英语」的骨架。",
+    tv: ["history", "royal", "war"],
+    games: ["civilization", "total war"],
+    genres: ["History"],
+    films: [
+      { t: "Schindler's List", cn: "辛德勒的名单", y: 1993, age: 16, type: "film", plot: "一个德国商人用工厂名单救下上千名犹太人，黑白画面里只有一个红衣小女孩是彩色的。" },
+      { t: "Saving Private Ryan", cn: "拯救大兵瑞恩", y: 1998, age: 16, type: "film", plot: "诺曼底登陆之后，八个人深入敌后去找一个伞兵，只因为他三个哥哥都战死了。" },
+      { t: "The King's Speech", cn: "国王的演讲", y: 2010, age: 12, type: "film", plot: "有口吃的英国国王必须在二战爆发时发表全国广播，一个澳洲治疗师用怪办法逼他开口。" },
+      { t: "The Imitation Game", cn: "模仿游戏", y: 2014, age: 13, type: "film", plot: "图灵在布莱切利园破解德军的恩尼格玛密码，同时拼命藏住自己是同性恋这件事。" }
+    ],
+    picks: [
+      { t: "Horrible Histories", cn: "糟糕历史", y: 2009, age: 8, type: "series", plot: "用喜剧、歌曲和屎尿屁笑话讲英国史，双关极多，小学生能笑着看完。" },
+      { t: "The Crown", cn: "王冠", y: 2016, age: 14, type: "series", plot: "从伊丽莎白二世登基讲起，王室、内阁和媒体三方怎么互相拉扯。" },
+      { t: "Cunk on Earth", cn: "露丝·库克讲文明史", y: 2022, age: 12, type: "series", plot: "一个煞有介事的女主持用一本正经的蠢问题采访历史学家，把文明史讲成段子。" },
+      { t: "Cunk on Cinema", cn: "露丝·库克讲电影", y: 2022, age: 12, type: "series", plot: "同样一本正经地胡说八道，这次的对象是电影史和电影人。" },
+      { t: "Civilization VI", cn: "文明 6", y: 2016, age: 10, type: "game", plot: "从石器时代玩到太空时代，每个领袖的台词和每项科技的名字都是文明词汇。" }
+    ]
+  },
+  {
+    id: "nature", cn: "自然 · 动物", en: "Nature & Animals", glyph: "🌿", color: "#15803d",
+    insight: "描述、比较、因果——自然纪录片是「客观描述」的标准腔。",
+    tv: ["wildlife", "nature", "ocean"],
+    games: ["planet zoo", "stardew valley"],
+    genres: [],
+    films: [
+      { t: "March of the Penguins", cn: "帝企鹅日记", y: 2005, age: 6, type: "film", plot: "南极帝企鹅每年走几百公里去繁殖地，把唯一的蛋交给爸爸孵两个月。" },
+      { t: "My Octopus Teacher", cn: "我的章鱼老师", y: 2020, age: 8, type: "film", plot: "一个潜水员每天下海看同一只章鱼，看了一年，也重新学会怎么看待野生世界。" },
+      { t: "Chasing Coral", cn: "追逐珊瑚", y: 2017, age: 8, type: "film", plot: "一群潜水员用延时摄影记录珊瑚白化的全过程，拍给不看科学报告的人看。" }
+    ],
+    picks: [
+      { t: "Planet Earth II", cn: "地球脉动 2", y: 2016, age: 6, type: "series", plot: "BBC 用最贵的镜头拍动物怎么在城市、沙漠、丛林里活下去。" },
+      { t: "Our Planet", cn: "我们的星球", y: 2019, age: 6, type: "series", plot: "讲气候变化怎么一点点改变每个生态系统，画面极美，结论很重。" },
+      { t: "Blue Planet II", cn: "蓝色星球 2", y: 2017, age: 6, type: "series", plot: "海洋版的 Planet Earth，从珊瑚礁拍到深海热泉。" },
+      { t: "Planet Zoo", cn: "动物园之星", y: 2019, age: 7, type: "game", plot: "自己建一座动物园，每种动物的习性说明都是一篇小科普。" }
+    ]
+  },
+  {
+    id: "comedy", cn: "喜剧 · 日常", en: "Comedy & Slice of Life", glyph: "😂", color: "#ca8a04",
+    insight: "反问、反讽、客套、玩笑——文化意识真正藏在这些「不直说」里。",
+    tv: ["comedy", "sitcom", "family"],
+    games: ["untitled goose game", "overcooked"],
+    genres: ["Comedy"],
+    films: [
+      { t: "The Grand Budapest Hotel", cn: "布达佩斯大饭店", y: 2014, age: 13, type: "film", plot: "一个门房和一个小门童在战争前夕卷进一桩遗产命案，画面像糖果盒。" },
+      { t: "Groundhog Day", cn: "土拨鼠之日", y: 1993, age: 10, type: "film", plot: "一个气象播报员被困在同一天，怎么作死都会在第二天早上六点醒来。" },
+      { t: "Paddington 2", cn: "帕丁顿熊 2", y: 2017, age: 6, type: "film", plot: "一只来自秘鲁的熊想在伦敦给婶婶买生日礼物，却被当成小偷关进监狱，还在里面交到朋友。" },
+      { t: "The Truman Show", cn: "楚门的世界", y: 1998, age: 12, type: "film", plot: "一个人从出生起就活在一个巨大的摄影棚里，全世界都在看他的真人秀，只有他不知道。" }
+    ],
+    picks: [
+      { t: "Friends", cn: "老友记", y: 1994, age: 12, type: "series", plot: "六个纽约年轻人十年里的恋爱、失业和咖啡店闲聊。" },
+      { t: "Modern Family", cn: "摩登家庭", y: 2009, age: 10, type: "series", plot: "三个互相看不顺眼的家庭，用伪纪录片的方式拍他们的日常。" },
+      { t: "Untitled Goose Game", cn: "捣蛋鹅", y: 2019, age: 7, type: "game", plot: "你是一只鹅，任务清单上写着「让园丁生气」「把东西偷走」。" }
+    ]
+  },
+  {
+    id: "sports", cn: "体育 · 竞技", en: "Sports & Competition", glyph: "🏆", color: "#1d4ed8",
+    insight: "数据、排名、赛后采访——体育英语是「数字 + 评价」的固定搭配。",
+    tv: ["football", "racing", "basketball"],
+    games: ["football manager", "nba"],
+    genres: ["Sports"],
+    films: [
+      { t: "Rocky", cn: "洛奇", y: 1976, age: 10, type: "film", plot: "一个费城拳馆的陪练被世界冠军随手挑中当对手，他只想撑满十五回合。" },
+      { t: "Coach Carter", cn: "卡特教练", y: 2005, age: 13, type: "film", plot: "一个高中篮球教练要求队员成绩达标才能上场，为此跟整个社区对着干。" },
+      { t: "Cool Runnings", cn: "冰上轻驰", y: 1993, age: 10, type: "film", plot: "四个牙买加短跑选手改练雪车，真闯进了冬奥会，还成了全场最爱的一队。" },
+      { t: "Moneyball", cn: "点球成金", y: 2011, age: 13, type: "film", plot: "棒球队经理用数据挑别人不要的球员，跟整个行业的直觉对着干。" }
+    ],
+    events: [
+      { t: "Premier League", cn: "英超", y: "1992–", age: 6, slot: "tv", plot: "20 支球队、38 轮，几乎每个周末都有比赛。英语解说里全是战术词：press（逼抢）、counter（反击）、set piece（定位球）。" },
+      { t: "NBA", cn: "NBA", y: "1946–", age: 6, slot: "event", plot: "82 场常规赛加季后赛，解说话密、术语多：pick and roll（挡拆）、fast break（快攻）。" },
+      { t: "UEFA Champions League", cn: "欧冠", y: "1955–", age: 6, slot: "event", plot: "欧洲俱乐部最高舞台，赛前赛后采访密集，是练听力最真实的材料。" },
+      { t: "Formula 1", cn: "F1", y: "1950–", age: 8, slot: "event", plot: "车队无线电和赛后采访是两种极端语域，和「汽车·机械」栏目互通。" },
+      { t: "NFL Super Bowl", cn: "超级碗", y: "1967–", age: 8, slot: "event", plot: "美国收视最高的单场比赛，中场秀和广告本身就是一整年的文化话题。" },
+      { t: "Wimbledon", cn: "温网", y: "1877–", age: 6, slot: "event", plot: "草地网球大满贯，英式礼貌、观众礼仪和「安静」的规矩全在场上。" }
+    ],
+    picks: [
+      { t: "Formula 1: Drive to Survive", cn: "一级方程式：疾速争胜", y: 2019, age: 13, type: "series", plot: "一个赛季的车队政治、换人和内斗，赛车只是背景。" },
+      { t: "Welcome to Wrexham", cn: "欢迎来到雷克瑟姆", y: 2022, age: 13, type: "series", plot: "两个好莱坞演员买下一支威尔士小镇球队，拍它和这座没落工业城的关系。" },
+      { t: "Ted Lasso", cn: "足球教练", y: 2020, age: 13, type: "series", plot: "一个完全不懂足球的美国大学教练，跑去英超执教一支烂队。" }
+    ]
+  },
+  {
+    id: "micro", cn: "微剧 · 短剧", en: "Short-Form Drama", glyph: "📱", color: "#db2777",
+    insight: "一集三分钟、冲突立刻发生——短剧是为碎片时间造的，但语言套路化，只当入口。",
+    tv: [], games: [], genres: [],
+    films: [],
+    picks: [
+      { t: "EXTRA English", cn: "英语学习情景剧", y: 2002, age: 10, type: "micro", plot: "四个年轻人合租一套公寓，每集一个小误会，语速慢、句子短，专为学习者拍。" },
+      { t: "The Flatmates", cn: "BBC 合租室友", y: 2008, age: 12, type: "micro", plot: "BBC 学习频道的情景剧，一集几分钟，配语言点讲解，适合精听。" },
+      { t: "ReelShort", cn: "英文竖屏短剧平台", y: 2022, age: 16, type: "platform", plot: "一集一两分钟的竖屏短剧，剧情钩子极强，内容多为成人言情。" },
+      { t: "英语短剧合集", cn: "B 站英语短剧合集", y: 2024, age: 10, type: "platform", plot: "B 站上大量带中英字幕的英语短剧与情景剧合集，是找资源的起点。" }
+    ]
+  }
+];
+
+/* 微剧·短剧栏目已移除 */
+for (let i = CATEGORIES.length - 1; i >= 0; i--) {
+  if (CATEGORIES[i].id === "micro") CATEGORIES.splice(i, 1);
+}
+
+const CURATED = {};
+CATEGORIES.forEach(c => c.films.concat(c.picks).forEach(it => {
+  CURATED[it.t.toLowerCase()] = it;
+}));
+
+const WORDS_SEED = ["brilliant", "tractor", "ghost", "mystery", "window", "salary", "nice", "island", "engine", "planet"];
+
+
+/* ==== src/app.js ==== */
+/* =========================================================
+   词见 v0.2 · 应用逻辑
+   ========================================================= */
+const CURIOS = Object.assign({}, CURIOS_A, CURIOS_B);
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const enc = encodeURIComponent;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uniq = a => Array.from(new Set(a.filter(Boolean)));
+const hash = s => { s = String(s == null ? "" : s); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+const stripTags = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const WEEK = 7 * 24 * 3600 * 1000;
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem("ws_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("ws_" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+async function fetchJSON(url, ms = 9000, opt) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, Object.assign({ signal: ctl.signal, mode: "cors", credentials: "omit" }, opt || {}));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+/* 用本地服务时走 /proxy，绕过豆瓣/有道/必站不返回 CORS 头的问题；
+   已经开放 CORS 的接口（TVmaze / CheapShark / 词典 / Datamuse）直连优先，少一次中转 */
+/* 本机服务(serve.py)只在 127.0.0.1/localhost 上提供 /proxy；
+   放到公开站点时没有这个中转，直连能用的接口照常直连，取不到的部分降级。 */
+const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+const HOSTED = (location.protocol === "http:" || location.protocol === "https:") && !LOCAL_HOST;
+const PROXY_BASE = LOCAL_HOST ? location.origin + "/proxy?url=" : null;
+const imgSrc = u => (PROXY_BASE && /^https?:/i.test(u || "")) ? PROXY_BASE + encodeURIComponent(u) : (u || "");
+function corsOpen(url) {
+  try {
+    const h = new URL(url).hostname;
+    return /(^|\.)(tvmaze\.com|cheapshark\.com|dictionaryapi\.dev|datamuse\.com)$/.test(h);
+  } catch (e) { return false; }
+}
+async function fetchSmart(url, ms, opt) {
+  if (PROXY_BASE && !corsOpen(url)) {
+    try { return await fetchJSON(PROXY_BASE + encodeURIComponent(url), ms, opt); } catch (e) {}
+  }
+  try {
+    return await fetchJSON(url, ms, opt);
+  } catch (e) {
+    if (PROXY_BASE) return fetchJSON(PROXY_BASE + encodeURIComponent(url), ms, opt);
+    throw e;
+  }
+}
+const settled = p => p.then(v => ({ ok: true, v })).catch(e => ({ ok: false, e }));
+
+/* =========================================================
+   状态
+   ========================================================= */
+const state = {
+  view: "word", word: "", cat: null, type: "all",
+  ageFilter: LS.get("ageFilter", false),
+  history: LS.get("history", []).filter(x => x && x.w),   // [{w, ts}]
+  watch: LS.get("watch", []).filter(x => x && x.t),       // [{t, cn, type, y, ts}]
+  dictAudio: { uk: [], us: [] },
+  liveTv: {}, liveGame: {}
+};
+
+function pushHistory(w) {
+  const now = Date.now();
+  state.history = [{ w, ts: now }].concat(state.history.filter(x => x.w !== w)).slice(0, 300);
+  LS.set("history", state.history);
+  updateExpCount();
+}
+function pushWatch(item) {
+  const now = Date.now();
+  state.watch = [{ t: item.t, cn: item.cn || "", type: item.type || "series", y: item.y || "", ts: now }]
+    .concat(state.watch.filter(x => x.t !== item.t)).slice(0, 300);
+  LS.set("watch", state.watch);
+  updateExpCount();
+}
+function weekWords() { const cut = Date.now() - WEEK; return state.history.filter(x => x.ts >= cut); }
+function weekShows() { const cut = Date.now() - WEEK; return state.watch.filter(x => x.ts >= cut); }
+function updateExpCount() {
+  const el = $("#expCount");
+  if (el) el.textContent = weekWords().length ? String(weekWords().length) : "";
+}
+
+/* =========================================================
+   中文释义：百度 → 有道 → MyMemory → 内置卡
+   ========================================================= */
+function parsePos(s) {
+  const m = String(s).match(/^(n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int|aux)\.\s*/i);
+  return m ? { pos: m[1].toLowerCase() + ".", tr: s.slice(m[0].length).trim() } : { pos: "", tr: String(s).trim() };
+}
+const hasCJK = s => /[\u4e00-\u9fa5]/.test(String(s || ""));
+async function zhBaidu(w) {
+  const d = await fetchJSON("https://fanyi.baidu.com/sug", 4500, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "kw=" + enc(w)
+  });
+  const arr = (d && d.data) || [];
+  const out = [];
+  arr.forEach(it => {
+    const v = it && it.v;
+    if (!v) return;
+    v.split(/[；;]/).map(s => s.trim()).filter(Boolean).forEach((s, i) => {
+      const p = parsePos(s);
+      if (p.tr && hasCJK(p.tr)) out.push({ pos: i === 0 ? p.pos : "", tr: p.tr });
+    });
+  });
+  return out.length ? { list: out.slice(0, 6), src: "百度" } : null;
+}
+async function zhYoudao(w) {
+  const d = await fetchSmart("https://dict.youdao.com/jsonapi?q=" + enc(w), 6000);
+  const words = d && d.ec && d.ec.word;
+  if (!Array.isArray(words)) return null;
+  const out = [];
+  words.forEach(wd => (wd.trs || []).forEach(t => {
+    const items = (t.tr || []).map(x => {
+      const raw = x.l && x.l.i;
+      return Array.isArray(raw) ? raw.join(" ") : String(raw || "");
+    }).join(" ");
+    const isName = /人名/.test(items);
+    (t.tr || []).forEach(x => {
+      const raw = x.l && x.l.i;
+      const s = Array.isArray(raw) ? raw.join(" ") : String(raw || "");
+      if (!s) return;
+      let lastPos = "";
+      s.split(/[；;]/).map(v => v.trim()).filter(Boolean).forEach(part => {
+        const p = parsePos(part);
+        if (p.pos) lastPos = p.pos;
+        const tr = p.tr.replace(/^\[[^\]]{1,8}\]\s*/, "").replace(/^（[^）]{1,8}）\s*/, "").trim();
+        if (tr && hasCJK(tr)) out.push({ pos: p.pos || lastPos, tr: tr, name: isName || /人名/.test(tr) });
+      });
+    });
+  }));
+  /* 常用义在前，人名义项沉到后面但保留（人名也是一种意思） */
+  out.sort((a, b) => (a.name ? 1 : 0) - (b.name ? 1 : 0));
+  return out.length ? { list: out.slice(0, 12), src: "有道" } : null;
+}
+async function zhMymemory(w) {
+  const d = await fetchJSON("https://api.mymemory.translated.net/get?q=" + enc(w) + "&langpair=" + enc("en|zh-CN"), 6500);
+  const t = d && d.responseData && d.responseData.translatedText;
+  if (!t || !hasCJK(t) || /MYMEMORY WARNING/i.test(t)) return null;
+  return { list: [{ pos: "", tr: t }], src: "MyMemory" };
+}
+async function zhYoudaoSuggest(w) {
+  const d = await fetchSmart("https://dict.youdao.com/suggest?num=5&ver=3.0&doctype=json&cache=false&le=en&q=" + enc(w), 6000);
+  const arr = (d && d.data && d.data.entries) || [];
+  const out = [];
+  arr.forEach(e => {
+    if (!e || !e.explain) return;
+    String(e.explain).split(/[;；]/).map(s => s.trim()).filter(Boolean).forEach((s, i) => {
+      const p = parsePos(s);
+      if (p.tr && hasCJK(p.tr)) out.push({ pos: i === 0 ? p.pos : "", tr: p.tr });
+    });
+  });
+  return out.length ? { list: out.slice(0, 6), src: "有道" } : null;
+}
+
+const ZHCACHE = LS.get("zhcache", {});
+const DCACHE = LS.get("dcache", {});
+const DAY = 24 * 3600 * 1000;
+function cacheGet(w) {
+  const c = DCACHE[w];
+  if (!c || (Date.now() - (c.t || 0)) > DAY) return null;
+  return c;
+}
+function cacheSet(w, d, m, z) {
+  DCACHE[w] = { t: Date.now(), d: d || null, m: m || null, z: z || null };
+  const keys = Object.keys(DCACHE);
+  if (keys.length > 120) keys.slice(0, keys.length - 120).forEach(k => { delete DCACHE[k]; });
+  try { LS.set("dcache", DCACHE); } catch (e) {}
+}
+async function fetchZh(w) {
+  if (ZHCACHE[w] && ZHCACHE[w].list && ZHCACHE[w].list.length && ZHCACHE[w].v === 2) return ZHCACHE[w];
+  /* 按可信度取，不赛跑：有道词典 > 百度 > MyMemory。
+     有道 suggest 之前会返回拉丁植物名（semen → 胡桃仁），已弃用。 */
+  const fns = [zhYoudao, zhBaidu, zhMymemory];
+  for (let i = 0; i < fns.length; i++) {
+    const r = await settled(fns[i](w));
+    if (r.ok && r.v && r.v.list && r.v.list.length) {
+      r.v.v = 2;
+      ZHCACHE[w] = r.v;
+      try { LS.set("zhcache", ZHCACHE); } catch (e) {}
+      return r.v;
+    }
+  }
+  return null;
+}
+
+/* =========================================================
+   查词：数据源
+   ========================================================= */
+async function fetchDict(w) {
+  const d = await fetchJSON("https://api.dictionaryapi.dev/api/v2/entries/en/" + enc(w));
+  if (!Array.isArray(d) || !d.length) throw new Error("not found");
+  return d;
+}
+async function fetchDatamuse(w) {
+  const base = "https://api.datamuse.com/words?";
+  const [f, fw, bw] = await Promise.all([
+    settled(fetchJSON(base + "sp=" + enc(w) + "&md=f&max=1", 7000)),
+    settled(fetchJSON(base + "rel_bga=" + enc(w) + "&max=10", 7000)),
+    settled(fetchJSON(base + "rel_bgb=" + enc(w) + "&max=10", 7000))
+  ]);
+  let freq = null;
+  if (f.ok && f.v && f.v[0] && f.v[0].tags) {
+    const t = f.v[0].tags.find(x => x.startsWith("f:"));
+    if (t) freq = parseFloat(t.slice(2));
+  }
+  return { freq, after: fw.ok ? (fw.v || []).map(x => x.word) : [], before: bw.ok ? (bw.v || []).map(x => x.word) : [] };
+}
+async function fetchWiktionary(w) {
+  const api = "https://en.wiktionary.org/w/api.php";
+  const s = await fetchSmart(api + "?action=parse&page=" + enc(w) + "&prop=sections&format=json&origin=*&redirects=1", 8000);
+  const secs = (s && s.parse && s.parse.sections) || [];
+  const en = secs.find(x => x.line === "English" && String(x.level) === "2") || secs.find(x => x.line === "English");
+  const idx = en ? en.index : 0;
+  const t = await fetchSmart(api + "?action=parse&page=" + enc(w) + "&prop=text&section=" + idx + "&format=json&origin=*&redirects=1", 10000);
+  const html = t && t.parse && t.parse.text && t.parse.text["*"];
+  if (!html) throw new Error("empty");
+  return parseWiktionary(html);
+}
+function collectAfter(heading) {
+  let start = heading;
+  if (heading.parentElement && /mw-heading/.test(heading.parentElement.className || "")) start = heading.parentElement;
+  const parts = [];
+  let n = start.nextElementSibling, guard = 0;
+  while (n && guard++ < 40) {
+    if (/^H[1-6]$/.test(n.tagName)) break;
+    if (n.classList && n.classList.contains("mw-heading")) break;
+    parts.push(n.textContent || "");
+    n = n.nextElementSibling;
+  }
+  return parts.join(" ").replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
+}
+function parseWiktionary(html) {
+  const doc = new DOMParser().parseFromString('<div id="__r">' + html + "</div>", "text/html");
+  const root = doc.getElementById("__r");
+  if (!root) return { etym: "", obsolete: [] };
+  $$(".mw-editsection, style, script, sup.reference, .reference", root).forEach(n => n.remove());
+  const heads = $$("h2,h3,h4,h5", root);
+  const etymHead = heads.find(h => /etymology/i.test(h.id || "") || /^Etymology/i.test((h.textContent || "").trim()));
+  const etym = etymHead ? collectAfter(etymHead) : "";
+  const obsolete = [];
+  $$("li", root).forEach(li => {
+    const t = (li.textContent || "").replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
+    if (/\((obsolete|archaic|dated|historical|rare)\)/i.test(t) && t.length < 400 && !obsolete.includes(t)) obsolete.push(t);
+  });
+  return { etym, obsolete: obsolete.slice(0, 4) };
+}
+
+/* =========================================================
+   查词：展示
+   ========================================================= */
+const POS_CN = { noun: "名词", verb: "动词", adjective: "形容词", adverb: "副词", pronoun: "代词", preposition: "介词", conjunction: "连词", interjection: "感叹词", determiner: "限定词", numeral: "数词", phrase: "短语", abbreviation: "缩写", exclamation: "感叹词", "proper noun": "专有名词", article: "冠词", particle: "小品词", auxiliary: "助动词" };
+const REG_CN = { informal: "口语", slang: "俚语", formal: "正式", literary: "文学", archaic: "古语", obsolete: "已废弃", technical: "技术", british: "英式", american: "美式", vulgar: "粗俗", humorous: "幽默", figuratively: "比喻", dated: "过时", rare: "罕用", military: "军事", law: "法律" };
+const POS_KEY = { "n.": "noun", "v.": "verb", "vt.": "verb", "vi.": "verb", "adj.": "adjective", "adv.": "adverb" };
+const LANGS = [["Proto-Indo-European", "原始印欧语"], ["PIE", "原始印欧语"], ["Proto-Germanic", "原始日耳曼语"], ["Old English", "古英语"], ["Middle English", "中古英语"], ["Old Norse", "古诺斯语"], ["Old French", "古法语"], ["Anglo-Norman", "盎格鲁-诺曼语"], ["Norman", "诺曼法语"], ["French", "法语"], ["Latin", "拉丁语"], ["Ancient Greek", "古希腊语"], ["Greek", "希腊语"], ["Italian", "意大利语"], ["Spanish", "西班牙语"], ["Dutch", "荷兰语"], ["German", "德语"], ["Arabic", "阿拉伯语"], ["Hebrew", "希伯来语"], ["Sanskrit", "梵语"], ["Persian", "波斯语"], ["Turkish", "土耳其语"], ["Czech", "捷克语"], ["Norse", "诺斯语"], ["Celtic", "凯尔特语"], ["Chinese", "汉语"], ["Japanese", "日语"]];
+
+function detectChain(etym) {
+  if (!etym) return [];
+  const found = [];
+  LANGS.forEach(([en, cn]) => { const pos = etym.indexOf(en); if (pos >= 0) found.push({ pos, cn }); });
+  const seen = new Set();
+  return found.sort((a, b) => a.pos - b.pos).filter(x => (seen.has(x.cn) ? false : (seen.add(x.cn), true)));
+}
+function morphemeBreakdown(word) {
+  const w = word.toLowerCase();
+  const hits = [];
+  MORPHEMES.forEach(([seg, gloss, type]) => {
+    const s = seg.replace(/-/g, "").toLowerCase();
+    if (!s) return;
+    const at = w.indexOf(s);
+    if (type === "prefix" && w.startsWith(s) && w.length > s.length + 2) hits.push({ seg, gloss, type, pos: 0 });
+    else if (type === "suffix" && w.endsWith(s) && w.length > s.length + 2) hits.push({ seg, gloss, type, pos: 1 });
+    else if (type === "root" && s.length >= 4 && at >= 0 && w.length >= s.length + 2) hits.push({ seg, gloss, type, pos: 0.5, at });
+  });
+  const order = { prefix: 0, root: 1, suffix: 2 };
+  return hits.sort((a, b) => (order[a.type] - order[b.type]) || ((a.at || 0) - (b.at || 0))).slice(0, 4);
+}
+/* 按词义猜它常出现在哪类剧集里 */
+const GENRE_HINTS = [
+  { re: /(car|engine|gear|drive|wheel|speed|motor|road|race|truck)/i, cn: "汽车 · 机械", why: "车评、改装、机械类节目里高频" },
+  { re: /(food|cook|meal|eat|taste|kitchen|bake|chef|flavou?r|delicious|hungry)/i, cn: "美食 · 厨房", why: "烹饪节目和美食纪录片里高频" },
+  { re: /(animal|wild|nature|forest|ocean|species|habitat|bird|fish)/i, cn: "自然 · 动物", why: "自然纪录片旁白里高频" },
+  { re: /(space|planet|star|robot|machine|future|scien|technolog|alien)/i, cn: "科幻 · 科技", why: "科幻剧和科技纪录片里高频" },
+  { re: /(crime|murder|detective|police|guilt|suspect|evidence|thief)/i, cn: "悬疑 · 犯罪", why: "罪案剧和法庭剧里高频" },
+  { re: /(money|business|company|market|office|boss|employ|trade)/i, cn: "职场 · 商业", why: "职场剧和商战片里高频" },
+  { re: /(war|soldier|battle|army|weapon|enemy)/i, cn: "战争 · 历史", why: "战争片和历史剧里高频" },
+  { re: /(love|heart|marry|kiss|romance|wedding)/i, cn: "爱情 · 都市", why: "爱情剧和都市剧里高频" },
+  { re: /(sport|team|score|match|coach|player|league)/i, cn: "体育 · 竞技", why: "体育解说和运动题材里高频" },
+  { re: /(school|student|teacher|class|homework)/i, cn: "校园 · 青春", why: "校园剧和青少年题材里高频" }
+];
+function genreAdviceHTML(word, dict, cur) {
+  let text = "";
+  const regs = [];
+  (dict || []).forEach(e => (e.meanings || []).forEach(m => (m.definitions || []).forEach(d => {
+    text += " " + (d.definition || "") + " " + (d.example || "");
+    const mm = (d.definition || "").match(/^\(([^)]{2,30})\)/);
+    if (mm) regs.push(mm[1].toLowerCase());
+  })));
+  if (cur && cur.story) text += " " + cur.story;
+  const hits = GENRE_HINTS.filter(h => h.re.test(text)).slice(0, 3);
+  const formal = regs.some(r => /formal|literary|technical|law/.test(r));
+  const slang = regs.some(r => /slang|informal|vulgar/.test(r));
+  if (!hits.length && !formal && !slang) hits.push({ cn: "日常对话剧", why: "通用词，几乎任何剧种都会出现" });
+  const items = hits.map(h =>
+    '<a class="scene" href="https://search.bilibili.com/all?keyword=' + enc(word + " " + h.cn.replace(/ · /g, " ")) + '" target="_blank" rel="noopener">' +
+      '<div class="s1">' + esc(h.cn) + '<span class="badge acc">B站搜</span></div>' +
+      '<div class="s2">' + esc(h.why) + "</div></a>").join("");
+  const extra = [];
+  if (slang) extra.push('<span class="badge teal">俚语多 · 喜剧 / 青春剧</span>');
+  if (formal) extra.push('<span class="badge line">书面语 · 纪录片 / 新闻 / 法庭剧</span>');
+  return '<div class="card"><h3><span class="dot"></span>它常出现在哪类剧里</h3>' +
+    '<p class="tip" style="margin:2px 0 10px">按词义自动推断，不是语料统计——当个选片方向用。</p>' +
+    (extra.length ? '<div class="regs">' + extra.join("") + "</div>" : "") +
+    '<div class="scenes">' + items + "</div></div>";
+}
+
+function countSenses(dict) {
+  if (!dict) return 0;
+  const g = new Map();
+  dict.forEach(e => (e.meanings || []).forEach(m => {
+    const k = m.partOfSpeech || "—";
+    if (!g.has(k)) g.set(k, []);
+    (m.definitions || []).forEach(d => {
+      const t = (d.definition || "").trim();
+      if (t && !g.get(k).some(x => x.definition === t)) g.get(k).push(d);
+    });
+  }));
+  let n = 0;
+  g.forEach(v => { n += Math.min(v.length, 5); });
+  return n;
+}
+function statusDot(ok, text, id) {
+  return '<span class="status ' + (ok ? "ok" : "warn") + '"' + (id ? ' id="' + id + '"' : "") + '><span class="d"></span>' + esc(text) + "</span>";
+}
+
+function findEtym(obj, depth, inside) {
+  depth = depth || 0;
+  if (depth > 5 || obj == null) return null;
+  if (typeof obj === "string") return (inside && hasCJK(obj) && obj.length > 12) ? obj : null;
+  if (Array.isArray(obj)) {
+    for (let i = 0; i < obj.length; i++) { const r = findEtym(obj[i], depth + 1, inside); if (r) return r; }
+    return null;
+  }
+  if (typeof obj === "object") {
+    const keys = Object.keys(obj);
+    for (let i = 0; i < keys.length; i++) {
+      const sub = inside || /^etym/i.test(keys[i]);
+      const r = findEtym(obj[keys[i]], depth + 1, sub);
+      if (r) return r;
+    }
+  }
+  return null;
+}
+function localEtymNote(word) {
+  const m = morphemeBreakdown(word);
+  if (!m.length) return "";
+  const hasCore = m.some(x => x.type !== "suffix");
+  if (!hasCore) {
+    /* 只匹配到后缀时，把词干也写出来，避免只显示一个 "-ic" */
+    const suf = m[0].seg.replace(/-/g, "");
+    const base = word.slice(0, Math.max(0, word.length - suf.length));
+    if (base.length < 3) return "";
+    const fam = FAMILIES[suf];
+    return "这个词可以看成 " + base + " + " + m[0].seg + "（" + m[0].gloss + "）" +
+      (fam ? "；" + suf + " 这一族还有：" + fam.slice(0, 4).join("、") : "") +
+      "。这只是构词线索，不是词源。";
+  }
+  const parts = m.map(x => x.seg + "（" + x.gloss + "）").join(" + ");
+  let s = "先把词拆开看：" + parts + "。";
+  const fams = m.map(x => FAMILIES[x.seg.replace(/-/g, "")]).filter(Boolean);
+  if (fams.length && fams[0]) s += "同一家族的词还有：" + fams[0].slice(0, 4).join("、") + "。";
+  s += "拆解只能帮你猜意思；要确切的来历，需要联网词源。";
+  return s;
+}
+async function fetchEtymLive(word) {
+  const yd = await settled(fetchSmart("https://dict.youdao.com/jsonapi?q=" + enc(word), 8000));
+  if (yd.ok) {
+    const zh = findEtym(yd.v && yd.v.etym && yd.v.etym.etyms && yd.v.etym.etyms.zh, 0, true);
+    if (zh) return { text: zh, src: "有道词典" };
+    const en = findEtym(yd.v && yd.v.etym && yd.v.etym.etyms && yd.v.etym.etyms.en, 0, false);
+    if (en) {
+      const t = await translateText(en.slice(0, 460));
+      if (t && hasCJK(t)) return { text: t, src: "Wiktionary(有道) · 机器翻译" };
+    }
+    /* 有道没有词源条目时，用它的「同根词」兜底，这也算词的来路 */
+    const rels = (yd.v && yd.v.rel_word && yd.v.rel_word.rels) || [];
+    const fams = [];
+    rels.forEach(r => ((r.rel && r.rel.words) || []).forEach(w => {
+      if (w && w.word && w.tran) {
+        const item = w.word + "（" + String(w.tran).trim() + "）";
+        if (fams.indexOf(item) < 0) fams.push(item);
+      }
+    }));
+    if (fams.length) {
+      return {
+        text: "词源库没有收这个词，但它的词族是这样的：" + fams.slice(0, 6).join("、") +
+          "。这些词共享同一个词根，看到其中一个就能猜到另一个的意思。",
+        src: "有道词典 · 同根词"
+      };
+    }
+  }
+  return null;
+}
+function etymFallbackHTML(word) {
+  const note = localEtymNote(word);
+  const yd = "https://dict.youdao.com/result?word=" + enc(word) + "&lang=en";
+  const hint = PROXY_BASE
+    ? "这次没连上词源库（有道没有返回这个词的词源）。"
+    : HOSTED
+      ? "在线版没有本地中转服务，联网词源取不到；下载用「启动词见.bat」打开可解锁。"
+      : "联网词源需要本地服务：双击「启动词见.bat」，再用 http://127.0.0.1:8765 打开。";
+  return (note ? '<p class="etym">' + esc(note) + '</p><p class="tip">来源：本地词根拆解（离线）</p>' : '<p class="etym" style="color:var(--ink2)">' + esc(hint) + "</p>") +
+    '<div class="btnrow" style="margin-top:10px">' +
+      '<a class="lnk" href="' + yd + '" target="_blank" rel="noopener">去有道词典看中文词源 ↗</a>' +
+    "</div>";
+}
+
+function etymInner(word, wikt, cur) {
+  const chain = detectChain(wikt && wikt.etym);
+  const chainHTML = chain.length
+    ? '<div class="chain">' + chain.map(c => '<span class="step">' + esc(c.cn) + "</span>").join('<span class="arrow">→</span>') +
+      '<span class="arrow">→</span><span class="step" style="background:var(--accent-soft);border-color:transparent;color:var(--accent)">现代英语</span></div>'
+    : "";
+  let storyHTML;
+  if (cur && cur.story) storyHTML = '<p class="etym">' + esc(cur.story) + "</p>";
+  else if (wikt && wikt.etym) storyHTML = '<p class="etym">' + esc(wikt.etym.slice(0, 900)) + "</p>";
+  else storyHTML = '<div id="etymLive"><p class="etym" style="color:var(--ink2)">正在联网查这个词的词源，并翻成中文…</p></div>';
+
+  const oldLines = [];
+  if (cur && cur.old) oldLines.push(cur.old);
+  (wikt && wikt.obsolete ? wikt.obsolete : []).forEach(t => { if (!oldLines.some(x => x.includes(t.slice(0, 20)))) oldLines.push(t); });
+  const oldHTML = oldLines.length
+    ? '<div class="old"><div class="t">古老释义 · 它以前是这个意思</div>' + oldLines.slice(0, 3).map(t => "<p>" + esc(t) + "</p>").join("") + "</div>"
+    : "";
+  const kinHTML = cur && cur.kin && cur.kin.length
+    ? '<div class="cols"><div class="t">词族 · 同根或同一条意思路上的一家人</div><div class="wrapc">' + cur.kin.map(k => '<span class="cw">' + esc(k) + "</span>").join("") + "</div></div>"
+    : "";
+  const detailsHTML = (wikt && wikt.etym && cur)
+    ? '<details style="margin-top:12px"><summary class="tip" style="cursor:pointer">看英文原始词源</summary><p class="etym" style="font-size:14px;color:var(--ink2)">' + esc(wikt.etym.slice(0, 1200)) + "</p></details>"
+    : "";
+  return chainHTML + storyHTML + kinHTML + oldHTML + detailsHTML +
+    '<div style="margin-top:14px"><a class="lnk" href="https://www.etymonline.com/word/' + enc(word) + '" target="_blank" rel="noopener">Etymonline 词源词典 ↗</a></div>';
+}
+
+function morphCardHTML(word) {
+  const morphs = morphemeBreakdown(word);
+  let body;
+  if (morphs.length) {
+    body = '<div class="morph">' + morphs.map(m => '<div class="m"><b>' + esc(m.seg) + "</b><small>" + esc(m.gloss) + "</small></div>").join('<span class="plus">+</span>') + "</div>";
+    const fams = [];
+    morphs.forEach(m => {
+      const key = m.seg.replace(/-/g, "");
+      if (FAMILIES[key] && !fams.some(f => f.key === key)) fams.push({ key, list: FAMILIES[key] });
+    });
+    if (fams.length) {
+      body += fams.map(f =>
+        '<div class="cols"><div class="t">' + esc(f.key) + " 这一家 · 点一个看它怎么拆</div><div class=\"wrapc\">" +
+        f.list.map(w => '<button type="button" class="cw" data-look="' + esc(w) + '" style="border:0;cursor:pointer;font-family:inherit">' + esc(w) + "</button>").join("") +
+        "</div></div>").join("");
+    }
+  } else {
+    body = '<p class="tip">这个词没有常见的词根词缀可拆——它多半是整体借进来的（借词），或者本来就短。这类词靠「故事」记，比靠「拆解」记更有效。</p>' +
+      '<div class="cols"><div class="t">先试三个能拆的，感受一下「拆」是什么感觉</div><div class="wrapc">' +
+      ["unhappy", "translation", "tractor"].map(w => '<button type="button" class="cw" data-look="' + w + '" style="border:0;cursor:pointer;font-family:inherit">' + w + "</button>").join("") +
+      "</div></div>";
+  }
+  return '<div class="card"><h3><span class="dot"></span>构词拆解 · 别背它，拆它</h3>' + body +
+    '<p class="tip" style="margin:14px 0 0">拆解只是线索，不是证明：真正的答案是词源。词根表共 ' + MORPHEMES.length + " 个部件，全部离线可用。</p></div>";
+}
+
+function zhInner(word, zh, cur) {
+  const list = (zh && zh.list) || [];
+  const render = (l, src) => '<div class="zhbox">' + l.map(z =>
+    '<span class="zh">' + (z.pos ? '<span class="p">' + esc(z.pos) + "</span>" : "") + esc(z.tr) + "</span>").join("") +
+    '<span class="zhsrc">中文来源：' + esc(src) + "</span></div>";
+  if (list.some(z => z.pos)) return render(list.slice(0, 3), zh.src);   // 常见义，最多三条
+  if (cur && cur.now) return render([{ pos: "", tr: cur.now }], "内置词源卡");
+  if (list.length) return render(list.slice(0, 3), zh.src);
+  return '<div class="zhbox"><span class="zh" style="color:var(--ink2);font-size:20px">中文释义没拿到</span>' +
+    '<button class="btn ghost sm" data-retryzh="' + esc(word) + '">重试翻译</button></div>';
+}
+
+function adviceHits(dict, cur) {
+  let text = "";
+  (dict || []).forEach(e => (e.meanings || []).forEach(m => (m.definitions || []).forEach(d => {
+    text += " " + (d.definition || "") + " " + (d.example || "");
+  })));
+  if (cur && cur.story) text += " " + cur.story;
+  return GENRE_HINTS.filter(h => h.re.test(text));
+}
+/* 词头右侧：这个词常出现在哪些片场（每个词都有） */
+function scenePanelHTML(word, dict, cur) {
+  const rows = [];
+  (cur && cur.scenes ? cur.scenes : []).forEach(s => rows.push({ n: s.show, why: s.note, q: s.q }));
+  adviceHits(dict, cur).slice(0, 3).forEach(h =>
+    rows.push({ n: h.cn, why: h.why, q: word + " " + h.cn.replace(/ · /g, " ") }));
+  if (!rows.length) rows.push({ n: "日常对话剧", why: "通用词，几乎任何剧种都会出现", q: word });
+  const list = rows.slice(0, 3).map(r =>
+    '<a class="row" href="https://search.bilibili.com/all?keyword=' + enc(r.q) + '" target="_blank" rel="noopener">' +
+      '<div class="n">' + esc(r.n) + '<span class="badge acc">B站</span></div>' +
+      '<div class="why">' + esc(r.why) + "</div></a>").join("");
+  return '<aside class="wscene"><h4><span class="dot"></span>常出现在这些片场</h4>' + list +
+    '<button class="btn ghost sm copy" id="copyCard">复制词卡</button></aside>';
+}
+
+function renderResult(word, dict, dm, zh, wikt) {
+  const cur = CURIOS[word];
+  const okDict = !!(dict && dict.length);
+  const okWikt = !!(wikt && (wikt.etym || wikt.obsolete.length));
+  const okDm = !!(dm && (dm.freq !== null || dm.after.length || dm.before.length));
+  const okZh = !!(zh && zh.list && zh.list.length);
+  if (!okDict && !cur && !okZh) {
+    return '<div class="card" id="wordEmpty"><div class="empty"><div class="big">⏳</div>英文词典里没有 <b>' + esc(word) + "</b>，正在用中文词典补…</div></div>";
+  }
+
+  const audios = { uk: [], us: [] };
+  const ipas = [];
+  (dict || []).forEach(e => {
+    if (e.phonetic) ipas.push(e.phonetic);
+    (e.phonetics || []).forEach(p => {
+      if (p.text) ipas.push(p.text);
+      if (p.audio) {
+        if (/-uk\.mp3$/i.test(p.audio) || /_uk\//i.test(p.audio)) audios.uk.push(p.audio);
+        else audios.us.push(p.audio);
+      }
+    });
+  });
+  state.dictAudio = audios;
+  const ipa = (cur && cur.ipa) || uniq(ipas).find(x => /\//.test(x)) || uniq(ipas)[0] || "";
+  const pos = (cur && cur.pos) || (dict && dict[0] && dict[0].meanings && dict[0].meanings[0] && dict[0].meanings[0].partOfSpeech) || "";
+
+  /* 中文大字 */
+  const zhHTML = '<div id="zhBox">' + zhInner(word, zh, cur) + "</div>";
+
+  let freqHTML = "";
+  if (dm && dm.freq !== null) {
+    const pct = Math.max(6, Math.min(100, Math.round((Math.log10(dm.freq + 0.1) + 2) / 5 * 100)));
+    freqHTML = '<div class="freq"><div class="lab"><span>使用频率</span><span>每百万词约 ' + dm.freq.toFixed(1) + " 次</span></div><div class=\"bar\"><i style=\"width:" + pct + '%"></i></div></div>';
+  }
+
+  const head =
+    '<section class="card" style="margin-bottom:14px">' +
+      '<div class="whead">' +
+        '<div>' +
+          '<div class="word">' + esc(word) + "</div>" +
+          '<div class="ipa">' +
+            (ipa ? '<span class="k">' + esc(ipa) + "</span>" : "") +
+            '<button class="say" data-say="uk">▶ 英音</button>' +
+            '<button class="say" data-say="us">▶ 美音</button>' +
+            (cur ? '<span class="badge acc">内置词源卡</span>' : "") +
+          "</div>" +
+          zhHTML +
+          '<div class="meta">' +
+            (pos ? '<span class="badge line">' + esc(pos) + "</span>" : "") +
+            (okDict ? '<span class="badge line">' + countSenses(dict) + " 条释义</span>" : "") +
+            (cur && cur.old ? '<span class="badge gold">有古义</span>' : "") +
+          "</div>" +
+          freqHTML +
+        "</div>" +
+        scenePanelHTML(word, dict, cur) +
+      "</div>" +
+      '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px">' +
+        statusDot(okDict, okDict ? "词典" : "词典不可达") +
+        statusDot(okZh || !!cur, okZh ? "中文·" + zh.src : (cur ? "中文·内置" : "中文不可达"), "statZh") +
+        statusDot(okWikt || !!cur, okWikt ? "词源·在线" : (cur ? "词源·内置" : "词源不可达"), "statEtym") +
+        statusDot(okDm, okDm ? "搭配" : "搭配不可达") +
+      "</div>" +
+    "</section>";
+
+  /* 释义 */
+  let sensesHTML = "";
+  if (okDict) {
+    const groups = new Map();
+    dict.forEach(e => (e.meanings || []).forEach(m => {
+      const k = m.partOfSpeech || "—";
+      if (!groups.has(k)) groups.set(k, []);
+      (m.definitions || []).forEach(d => {
+        const t = (d.definition || "").trim();
+        if (t && !groups.get(k).some(x => x.definition === t)) groups.get(k).push(d);
+      });
+    }));
+    const want = cur ? POS_KEY[cur.pos] : null;
+    const isOld = t => /\((obsolete|archaic|dated|historical)\)/i.test(t || "");
+    const ordered = Array.from(groups.entries()).sort((a, b) => {
+      const wa = a[0] === want ? 1 : 0, wb = b[0] === want ? 1 : 0;
+      if (wa !== wb) return wb - wa;
+      const ma = a[1].filter(d => !isOld(d.definition)).length;
+      const mb = b[1].filter(d => !isOld(d.definition)).length;
+      return mb - ma;
+    });
+    let total = 0;
+    const blocks = [];
+    ordered.forEach(([k, defs]) => {
+      /* 现代义在前，古旧义沉到最后 */
+      const sorted = defs.slice().sort((a, b) => (isOld(a.definition) ? 1 : 0) - (isOld(b.definition) ? 1 : 0));
+      const list = sorted.slice(0, 10);
+      total += list.length;
+      const z = okZh ? zh.list.find(x => x.pos && POS_KEY[x.pos] === k) : null;
+      const zp = okZh ? zh.list.filter(x => x.pos && POS_KEY[x.pos] === k) : [];
+      const zpHTML = zp.length ? '<div class="zhpos"><b>中文</b>' + zp.map(x => esc(x.tr)).join("；") + "</div>" : "";
+      blocks.push(
+        '<div class="pos" data-pos="' + esc(k) + '"><span class="tag">' + esc(POS_CN[k] || k) + "</span>" +
+        zpHTML +
+        '<ol class="senses">' + list.map(d => {
+          let txt = d.definition || "", lbl = "";
+          const m = txt.match(/^\(([^)]{2,50})\)\s*/);
+          if (m) { lbl = m[1]; txt = txt.slice(m[0].length); }
+          return "<li><span class=\"def\">" + (lbl ? '<span class="lbl">' + esc(lbl) + "</span>" : "") + esc(txt) + "</span>" +
+            (d.example ? '<span class="ex">' + esc(d.example) + "</span>" : "") + "</li>";
+        }).join("") + "</ol></div>"
+      );
+    });
+    const orphan = okZh ? zh.list.filter(z => !z.pos) : [];
+    const zhAll = orphan.length ? '<div class="zhall"><b>其他中文义项</b> ' +
+      orphan.map(z => z.tr).join("；") + "</div>" : "";
+    sensesHTML = '<div class="card"><h3><span class="dot"></span>多种释义<span class="tip" style="margin-left:auto;font-weight:400;letter-spacing:0">' + total + " 条</span></h3>" + zhAll + blocks.join("") + "</div>";
+  } else if (okZh) {
+    /* 英文词典没收录（月份、专名这类），就用中文词典兜底 */
+    sensesHTML = '<div class="card"><h3><span class="dot"></span>中文释义<span class="tip" style="margin-left:auto;font-weight:400;letter-spacing:0">英文词典未收录</span></h3>' +
+      '<ol class="senses">' + zh.list.map((z, i) => '<li><span class="sensezh">' + (z.pos ? esc(z.pos) + " " : "") + esc(z.tr) + "</span></li>").join("") + "</ol>" +
+      '<p class="tip">这个词在英文词典里通常作为专有名词（月份、人名、地名）收录，所以没有英文释义卡片。</p></div>';
+  } else {
+    sensesHTML = '<div class="card"><h3><span class="dot"></span>多种释义</h3><div class="empty">在线词典没连上。<br>词源与结构仍然可用，先往下看。</div></div>';
+  }
+
+  const etymCard = '<div class="card" id="etymCard"><h3><span class="dot"></span>词源 · 它是怎么被造出来的</h3><div id="etymBody">' + etymInner(word, wikt, cur) + "</div></div>";
+  const morphCard = morphCardHTML(word);
+
+  /* 场景 */
+  const regs = new Set();
+  (dict || []).forEach(e => (e.meanings || []).forEach(m => (m.definitions || []).forEach(d => {
+    const s = (d.definition || "") + " " + (d.example || "");
+    const re = /\(([a-zA-Z][a-zA-Z\s\-]{2,24})\)/g;
+    let m2;
+    while ((m2 = re.exec(s))) { const key = m2[1].toLowerCase().trim(); if (REG_CN[key]) regs.add(REG_CN[key]); }
+  })));
+  const regHTML = regs.size
+    ? '<div class="regs">' + Array.from(regs).map(r => '<span class="badge teal">' + esc(r) + "</span>").join("") + "</div>"
+    : '<p class="tip">没有特别标注语域：属于中性、通用表达。</p>';
+  const cleanColl = arr => uniq((arr || []).map(w => String(w).toLowerCase().replace(/[^a-z'\-]/g, "")).filter(w => w.length > 1 && w !== word && !STOPWORDS.has(w)));
+  const collAfter = dm ? cleanColl(dm.after).slice(0, 6) : [];
+  const collBefore = dm ? cleanColl(dm.before).slice(0, 6) : [];
+  const collocHTML = (collAfter.length || collBefore.length)
+    ? (collAfter.length ? '<div class="cols"><div class="t">常后接（这个词后面常跟什么）</div><div class="wrapc">' + collAfter.map(w => '<span class="cw">' + esc(word) + " " + esc(w) + "</span>").join("") + "</div></div>" : "") +
+      (collBefore.length ? '<div class="cols"><div class="t">常前接（这个词前面常是什么）</div><div class="wrapc">' + collBefore.map(w => '<span class="cw">' + esc(w) + " " + esc(word) + "</span>").join("") + "</div></div>" : "")
+    : '<p class="tip">这个词没有稳定的固定搭配——说明它常被单独使用，或者搭配太自由。</p>';
+
+  const sceneCard =
+    '<div class="card"><h3><span class="dot"></span>场景 · 它在什么场合出现</h3>' + regHTML + collocHTML +
+      '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:16px">' +
+        '<a class="lnk bili" href="https://search.bilibili.com/all?keyword=' + enc(word + " 英语") + '" target="_blank" rel="noopener">在 B 站搜这个词 ↗</a>' +
+        '<a class="lnk" href="https://www.playphrase.me/#/search?q=' + enc(word) + '&language=en" target="_blank" rel="noopener">Playphrase 电影片段 ↗</a>' +
+      "</div>" +
+    "</div>";
+
+  /* 片场 */
+  const scenes = (cur && cur.scenes) ? cur.scenes : [];
+  const sceneCards = scenes.map(s =>
+    '<a class="scene" href="https://search.bilibili.com/all?keyword=' + enc(s.q) + '" target="_blank" rel="noopener">' +
+      '<div class="s1">' + esc(s.show) + '<span class="badge line">' + esc(s.cn) + "</span><span class='badge acc'>B站看</span></div>" +
+      '<div class="s2">' + esc(s.note) + "</div></a>"
+  ).join("");
+  const screenCard =
+    '<div class="card span2"><h3><span class="dot"></span>片场 · 谁在用它</h3>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:7px">' +
+        '<a class="lnk" href="https://www.playphrase.me/#/search?q=' + enc(word) + '&language=en" target="_blank" rel="noopener">Playphrase：这个词出现在哪些电影里 ↗</a>' +
+        '<a class="lnk bili" href="https://search.bilibili.com/all?keyword=' + enc(word + " 中英字幕") + '" target="_blank" rel="noopener">B 站：带字幕的片段 ↗</a>' +
+      "</div>" +
+      (sceneCards ? '<div class="scenes">' + sceneCards + "</div>" : '<p class="tip" style="margin:14px 0 0">这个词还没有人工精选的片场。用上面两个工具直接看真实语料——比任何例句都真实。</p>') +
+    "</div>";
+
+  setTimeout(() => {
+    if (state.word !== word) return;
+    const btn = $("#copyCard");
+    if (btn) btn.onclick = () => {
+      const lines = ["【" + word + "】" + (ipa ? " " + ipa : "")];
+      if (okZh) lines.push("中文：" + zh.list.map(z => (z.pos ? z.pos + " " : "") + z.tr).join("；"));
+      if (cur && cur.old) lines.push("古义：" + cur.old);
+      if (cur && cur.story) lines.push("词源：" + cur.story);
+      if (okDict && dict[0].meanings && dict[0].meanings[0]) (dict[0].meanings[0].definitions || []).slice(0, 2).forEach((d, i) => lines.push((i + 1) + ". " + d.definition));
+      if (collAfter.length) lines.push("常后接：" + collAfter.slice(0, 5).join(", "));
+      if (!navigator.clipboard) { btn.textContent = "请用 http(s) 打开"; setTimeout(() => (btn.textContent = "复制词卡"), 1800); return; }
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        btn.textContent = "已复制 ✓"; setTimeout(() => (btn.textContent = "复制词卡"), 1600);
+      }).catch(() => { btn.textContent = "复制失败"; });
+    };
+  }, 0);
+
+  return head + '<div class="cards">' + sensesHTML + etymCard + morphCard + sceneCard + screenCard + "</div>";
+}
+
+/* 发音 */
+let playToken = 0;
+function playWord(word, accent) {
+  const token = ++playToken;
+  const urls = (state.dictAudio[accent] || []).concat([
+    "https://dict.youdao.com/dictvoice?audio=" + enc(word) + "&type=" + (accent === "uk" ? 1 : 2)
+  ]);
+  const tryNext = i => {
+    if (token !== playToken) return;
+    if (i >= urls.length) return tts(word, accent);
+    const a = new Audio(urls[i]);
+    let done = false;
+    a.addEventListener("error", () => { if (!done) { done = true; tryNext(i + 1); } });
+    a.play().then(() => { done = true; }).catch(() => { if (!done) { done = true; tryNext(i + 1); } });
+  };
+  tryNext(0);
+}
+function tts(w, accent) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(w);
+  u.lang = accent === "uk" ? "en-GB" : "en-US";
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+/* 查词主流程 */
+let lookupSeq = 0;
+async function lookup(raw) {
+  const typed = String(raw || "").trim();
+  const word = typed.toLowerCase().replace(/[^a-z'\- ]/g, "").trim();
+  if (!word) {
+    if (typed) $("#wordResult").innerHTML = '<div class="card"><div class="empty"><div class="big">🅰️</div>这里只查英文单词。<br>试试 <b>ghost</b> 或 <b>tractor</b>。</div></div>';
+    return;
+  }
+  const seq = ++lookupSeq;
+  state.word = word;
+  pushHistory(word);
+  renderChips();
+  $("#wordResult").innerHTML = '<div class="card" style="margin-bottom:14px"><div class="skel" style="width:30%;height:44px"></div><div class="skel" style="width:52%;height:26px"></div><div class="skel" style="width:22%"></div></div>';
+  try { location.hash = "word/" + enc(word); } catch (e) {}
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  /* 词源只走有道（Wiktionary 在国内连不上，之前会让整页卡住） */
+  const wiktPromise = Promise.resolve({ ok: false, v: null });
+  const hit = cacheGet(word);
+  const zhPromise = hit && hit.z ? Promise.resolve({ ok: true, v: hit.z }) : settled(fetchZh(word));
+  let d, m;
+  if (hit && hit.d) {
+    d = { ok: true, v: hit.d };
+    m = { ok: true, v: hit.m };
+  } else {
+    const arr = await Promise.all([settled(fetchDict(word)), settled(fetchDatamuse(word))]);
+    d = arr[0]; m = arr[1];
+  }
+  if (seq !== lookupSeq) return;
+  $("#wordResult").innerHTML = renderResult(word, d.ok ? d.v : null, m.ok ? m.v : null, null, null);
+  $$("[data-say]").forEach(b => b.addEventListener("click", () => playWord(word, b.dataset.say)));
+
+  /* 中文与词源都在后台补，不阻塞首屏 */
+  zhPromise.then(z => {
+    if (seq !== lookupSeq) return;
+    const zz = (z.ok && z.v) ? z.v : null;
+    /* 英文词典没这个词（月份、专名）：等中文回来再决定渲染哪一种 */
+    const empty = $("#wordEmpty");
+    if (empty) {
+      if (zz) {
+        $("#wordResult").innerHTML = renderResult(word, d.ok ? d.v : null, m.ok ? m.v : null, zz, null);
+        $$("[data-say]").forEach(b => b.addEventListener("click", () => playWord(word, b.dataset.say)));
+      } else {
+        empty.outerHTML = '<div class="card"><div class="empty"><div class="big">🔍</div>没有查到 <b>' + esc(word) + "</b>。<br>检查拼写，或者换个词试试。</div></div>";
+      }
+      cacheSet(word, d.ok ? d.v : null, m.ok ? m.v : null, zz);
+      return;
+    }
+    const cur2 = CURIOS[word];
+    const box = $("#zhBox");
+    if (box) box.innerHTML = zhInner(word, zz, cur2);
+    const dot = $("#statZh");
+    const hasPos = !!(zz && zz.list.some(x => x.pos));
+    const label = hasPos ? "中文·" + zz.src : (cur2 && cur2.now ? "中文·内置" : (zz ? "中文·" + zz.src : "中文不可达"));
+    if (dot) dot.outerHTML = statusDot(hasPos || !!(cur2 && cur2.now) || !!zz, label, "statZh");
+    cacheSet(word, d.ok ? d.v : null, m.ok ? m.v : null, zz);
+    if (!zz) return;
+    $$("#wordResult .pos").forEach(el => {
+      const k = el.dataset.pos;
+      if (el.querySelector(".zhpos")) return;
+      const zp = zz.list.filter(x => x.pos && POS_KEY[x.pos] === k);
+      if (!zp.length) return;
+      const tag = el.querySelector(".tag");
+      if (tag) tag.insertAdjacentHTML("afterend", '<div class="zhpos"><b>中文</b>' + zp.map(x => esc(x.tr)).join("；") + "</div>");
+    });
+    const rec = state.history.find(x => x.w === word);
+    if (rec) { rec.zh = zz.list.map(x => (x.pos ? x.pos + " " : "") + x.tr).join("；"); LS.set("history", state.history); }
+    paintSenseZh();
+  });
+
+  if (!CURIOS[word]) {
+    fetchEtymLive(word).then(live => {
+      if (seq !== lookupSeq) return;
+      const box = $("#etymLive");
+      if (!box) return;
+      box.innerHTML = live
+        ? '<p class="etym">' + esc(live.text) + '</p><p class="tip">来源：' + esc(live.src) + "</p>"
+        : etymFallbackHTML(word);
+      const dot = $("#statEtym");
+      if (dot && live) dot.outerHTML = statusDot(true, "词源·中文", "statEtym");
+    });
+  }
+
+  const r = await wiktPromise;
+  if (seq !== lookupSeq) return;
+  const cur = CURIOS[word], body = $("#etymBody");
+  if (r.ok && r.v && (r.v.etym || (r.v.obsolete || []).length)) {
+    if (body) body.innerHTML = etymInner(word, r.v, cur);
+    const dot2 = $("#statEtym");
+    if (dot2) dot2.outerHTML = statusDot(true, cur ? "词源·内置+在线" : "词源·在线", "statEtym");
+  }
+}
+
+async function paintSenseZh() {
+  const lis = $$("#wordResult ol.senses li").slice(0, 6);
+  if (!lis.length) return;
+  const pairs = lis.map(li => ({ li, el: li.querySelector(".def") })).filter(p => p.el);
+  await Promise.all(pairs.map(async p => {
+    if (p.li.querySelector(".sensezh")) return;
+    const txt = p.el.textContent.replace(/^\([^)]{1,30}\)\s*/, "").slice(0, 120);
+    if (!txt) return;
+    const tr = await translateText(txt);
+    if (!tr || !hasCJK(tr)) return;
+    p.el.insertAdjacentHTML("beforebegin", '<span class="sensezh">' + esc(tr) + "</span>");
+  }));
+}
+
+function renderChips() {
+  const recent = state.history.map(x => x.w).slice(0, 6);
+  const list = uniq(recent.concat(WORDS_SEED)).slice(0, 12);
+  $("#chips").innerHTML = list.map(w => '<button class="chip" data-w="' + esc(w) + '">' + esc(w) + "</button>").join("") +
+    '<button class="chip" data-rand="1">随便来一个 ⟳</button>';
+  $$("#chips .chip").forEach(c => c.addEventListener("click", () => {
+    if (c.dataset.rand) { const w = WORDS_SEED[Math.floor(Math.random() * WORDS_SEED.length)]; $("#wordInput").value = w; lookup(w); }
+    else { $("#wordInput").value = c.dataset.w; lookup(c.dataset.w); }
+  }));
+}
+
+
+/* ==== src/app2.js ==== */
+/* =========================================================
+   片场：栏目 + 实时搜索 + 详情
+   ========================================================= */
+const TYPE_CN = { series: "剧集", film: "电影", micro: "微剧", game: "游戏", platform: "平台" };
+const TYPE_COLOR = { series: "teal", film: "acc", micro: "gold", game: "ok", platform: "line" };
+const TVID = new Map();
+const GID = new Map();
+
+const bili = q => "https://search.bilibili.com/all?keyword=" + enc(q);
+const douban = (q, kind) => "https://search.douban.com/" + (kind === "game" ? "game" : "movie") + "/subject_search?search_text=" + enc(q);
+const tencent = q => "https://v.qq.com/x/search/?q=" + enc(q);
+const steamSearch = q => "https://store.steampowered.com/search/?term=" + enc(q);
+const steamHeader = id => "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/header.jpg";
+
+function ageBadge(age) {
+  const cls = age <= 10 ? "ok" : age <= 14 ? "gold" : "bad";
+  return '<span class="badge ' + cls + '" title="教学建议年龄，非官方分级">' + (age <= 6 ? "全年龄" : age + "+") + "</span>";
+}
+function guessTvAge(show) {
+  const g = (show.genres || []).join(" ");
+  if (/Horror/i.test(g)) return 16;
+  if (/Thriller|Crime|War/i.test(g)) return 14;
+  return 12;
+}
+function gradientFor(key) {
+  const h = hash(key) % 360;
+  return "linear-gradient(135deg,hsl(" + h + " 58% 56%),hsl(" + ((h + 42) % 360) + " 52% 38%))";
+}
+
+/* --------- 卡片 --------- */
+function eventCard(e) {
+  return '<article class="item">' +
+    '<div class="thumb" style="background:' + gradientFor(e.t) + '">' +
+      '<span class="ph">' + esc(String(e.cn).slice(0, 2)) + "</span>" +
+      '<div class="tbadge"><span class="badge teal">赛事</span></div>' +
+      '<div class="agebadge">' + ageBadge(e.age) + "</div>" +
+    "</div>" +
+    '<div class="body"><h5>' + esc(e.t) + "</h5>" +
+      '<div class="cn">' + esc(e.cn) + "</div>" +
+      '<div class="meta" style="margin:0;gap:6px"><span class="badge line">' + esc(e.y) + "</span></div>" +
+      '<p class="why">' + esc(e.plot) + "</p>" +
+      '<div class="links">' +
+        '<a class="lnk bili" href="' + bili(e.cn) + '" target="_blank" rel="noopener">B站 ▶</a>' +
+        '<a class="lnk" href="https://sports.qq.com/" target="_blank" rel="noopener">腾讯体育</a>' +
+        '<a class="lnk" href="https://www.miguvideo.com/" target="_blank" rel="noopener">咪咕</a>' +
+      "</div></div></article>";
+}
+
+function curCard(it) {
+  return '<article class="item" data-cur="' + esc(it.t) + '">' +
+    '<div class="thumb" data-poster="' + esc(it.t) + '" data-pcn="' + esc(it.cn || "") + '" data-ptype="' + esc(it.type) + '" style="background:' + gradientFor(it.t) + '">' +
+      '<span class="ph">' + esc(it.t.slice(0, 1).toUpperCase()) + "</span>" +
+      '<div class="tbadge"><span class="badge ' + (TYPE_COLOR[it.type] || "line") + '">' + (TYPE_CN[it.type] || it.type) + "</span></div>" +
+      '<div class="agebadge">' + ageBadge(it.age) + "</div>" +
+    "</div>" +
+    '<div class="body"><h5>' + esc(it.t) + "</h5>" +
+      (it.cn ? '<div class="cn">' + esc(it.cn) + "</div>" : "") +
+      '<div class="meta" style="margin:0;gap:6px"><span class="badge line">' + it.y + "</span></div>" +
+      '<p class="why">' + esc(it.plot) + "</p>" +
+      '<div class="links"><button class="lnk" data-detail="cur" data-key="' + esc(it.t) + '">看详情</button>' +
+      '<a class="lnk bili" href="' + bili(it.cn || it.t) + '" target="_blank" rel="noopener">B站 ▶</a></div>' +
+    "</div></article>";
+}
+/* 给没有封面的卡片联网补图：电影走豆瓣，剧集走 TVmaze，游戏走 Steam */
+async function hydratePosters() {
+  const list = $$(".thumb[data-poster]").filter(t => !t.dataset.done);
+  await Promise.all(list.map(async t => {
+    t.dataset.done = "1";
+    const title = t.dataset.poster, type = t.dataset.ptype, cn = t.dataset.pcn || "";
+    let url = "";
+    try {
+      if (type === "film") {
+        for (const q of [cn, title].filter(Boolean)) {
+          const r = await settled(fetchSmart("https://movie.douban.com/j/subject_suggest?q=" + enc(q), 7000));
+          if (r.ok && Array.isArray(r.v)) {
+            const hit = r.v.find(x => x && x.img);
+            if (hit) { url = hit.img; break; }
+          }
+        }
+      } else if (type === "series") {
+        const r = await settled(fetchSmart("https://api.tvmaze.com/singlesearch/shows?q=" + enc(title), 7000));
+        if (r.ok && r.v && r.v.image) url = r.v.image.medium || r.v.image.original;
+      } else if (type === "game") {
+        /* Steam 商店接口在部分网络下会挂死，改用 CheapShark 拿图（同源 Steam 图床） */
+        const r = await settled(fetchSmart("https://www.cheapshark.com/api/1.0/games?title=" + enc(title), 7000));
+        const arr = (r.ok && Array.isArray(r.v)) ? r.v : [];
+        const hit = arr[0];
+        if (hit) url = hit.thumb || (hit.steamAppID ? "https://cdn.cloudflare.steamstatic.com/steam/apps/" + hit.steamAppID + "/header.jpg" : "");
+      }
+    } catch (e) {}
+    if (!url) return;
+    const src = imgSrc(url);
+    const img = new Image();
+    img.onload = () => {
+      const p = t.querySelector(".ph");
+      if (p) p.remove();
+      t.insertAdjacentHTML("afterbegin", '<img src="' + esc(src) + '" alt="">');
+    };
+    img.src = src;
+  }));
+}
+
+function tvCard(show) {
+  const cur = CURATED[(show.name || "").toLowerCase()];
+  const plot = (cur && cur.plot) || stripTags(show.summary).slice(0, 120) || "（暂无简介）";
+  const age = (cur && cur.age) || guessTvAge(show);
+  const img = show.image && (show.image.medium || show.image.original);
+  const year = (show.premiered || "").slice(0, 4);
+  return '<article class="item">' +
+    '<div class="thumb" style="background:' + gradientFor(show.name) + '">' +
+      (img ? '<img src="' + img + '" alt="" loading="lazy">' : '<span class="ph">' + esc((show.name || "?").slice(0, 1)) + "</span>") +
+      '<div class="tbadge"><span class="badge teal">剧集</span></div>' +
+      '<div class="agebadge">' + ageBadge(age) + "</div>" +
+    "</div>" +
+    '<div class="body"><h5>' + esc(show.name) + "</h5>" +
+      '<div class="meta" style="margin:0;gap:6px">' + (year ? '<span class="badge line">' + year + "</span>" : "") +
+        (show.genres || []).slice(0, 2).map(g => '<span class="badge line">' + esc(g) + "</span>").join("") + "</div>" +
+      '<p class="why">' + esc(plot) + "</p>" +
+      '<div class="links"><button class="lnk" data-tvid="' + show.id + '">看详情</button>' +
+      '<a class="lnk bili" href="' + bili(show.name) + '" target="_blank" rel="noopener">B站 ▶</a></div>' +
+    "</div></article>";
+}
+
+function gameCard(g) {
+  const title = g.title || g.external || "未命名游戏";
+  const cur = CURATED[title.toLowerCase()];
+  const plot = (cur && cur.plot) || "Steam 商店页有完整介绍、截图和预告片。";
+  const img = g.thumb || (g.steamAppID ? steamHeader(g.steamAppID) : "");
+  return '<article class="item">' +
+    '<div class="thumb" style="background:' + gradientFor(title) + '">' +
+      (img ? '<img src="' + img + '" alt="" loading="lazy">' : '<span class="ph">' + esc(title.slice(0, 1)) + "</span>") +
+      '<div class="tbadge"><span class="badge ok">游戏</span></div>' +
+      '<div class="agebadge">' + (cur ? ageBadge(cur.age) : '<span class="badge gold">分级未标</span>') + "</div>" +
+    "</div>" +
+    '<div class="body"><h5>' + esc(title) + "</h5>" +
+      (cur && cur.cn ? '<div class="cn">' + esc(cur.cn) + "</div>" : "") +
+      '<div class="meta" style="margin:0;gap:6px">' +
+        (g.cheapest ? '<span class="badge line">$' + esc(g.cheapest) + "</span>" : "") +
+        (g.steamAppID ? '<span class="badge line">Steam</span>' : "") + "</div>" +
+      '<p class="why">' + esc(plot) + "</p>" +
+      '<div class="links"><button class="lnk" data-gid="' + esc(g.gameID) + '">看详情</button>' +
+      '<a class="lnk" href="' + steamSearch(title) + '" target="_blank" rel="noopener">Steam ↗</a></div>' +
+    "</div></article>";
+}
+
+/* --------- 栏目 --------- */
+function renderCatGrid() {
+  $("#catGrid").innerHTML = CATEGORIES.map(c => {
+    const n = c.films.length + c.picks.length;
+    return '<button class="cat" data-cat="' + c.id + '" style="--st:' + c.color + '">' +
+      '<span class="stripe"></span>' +
+      '<div class="top"><span class="glyph">' + c.glyph + '</span><span class="n">实时</span></div>' +
+      "<h4>" + esc(c.cn) + "</h4>" +
+      '<div class="en">' + esc(c.en) + "</div>" +
+      "<p>" + esc(c.insight) + "</p>" +
+      '<div class="foot"><span>剧集 <b>联网</b></span><span>游戏 <b>联网</b></span><span>电影 <b>' + c.films.length + "</b></span></div>" +
+    "</button>";
+  }).join("");
+  $$("#catGrid .cat").forEach(b => b.addEventListener("click", () => openCategory(b.dataset.cat)));
+}
+
+function openCategory(id) {
+  const cat = CATEGORIES.find(c => c.id === id);
+  if (!cat) return;
+  state.cat = id;
+  $("#catGridWrap").classList.add("hide");
+  $("#liveBox").classList.add("hide");
+  const p = $("#catPanel");
+  p.classList.remove("hide");
+  try { location.hash = "screen/" + id; } catch (e) {}
+
+  const isSports = cat.id === "sports" && Array.isArray(cat.events) && cat.events.length;
+  const isCurated = !isSports && cat.id !== "micro" && (!cat.genres || !cat.genres.length);
+  const evTV = isSports ? cat.events.filter(e => e.slot === "tv") : [];
+  const evOther = isSports ? cat.events.filter(e => e.slot !== "tv") : [];
+  const pickSeries = cat.picks.filter(i => i.type === "series");
+  const pickGames = cat.picks.filter(i => i.type === "game");
+  const hasGenreTV = !!(cat.genres && cat.genres.length);
+
+  const rowTVHTML = isSports
+    ? '<div class="itemgrid">' + evTV.map(eventCard).join("") + "</div>"
+    : (pickSeries.length
+      ? '<div class="itemgrid">' + pickSeries.map(curCard).join("") + "</div>"
+      : (hasGenreTV ? '<div class="loadline"><span class="spin"></span>正在网上找相关剧集…</div>' : ""));
+  const rowGameHTML = isSports
+    ? '<div class="itemgrid">' + evOther.map(eventCard).join("") + "</div>"
+    : (pickGames.length
+      ? '<div class="itemgrid">' + pickGames.map(curCard).join("") + "</div>"
+      : '<div class="loadline"><span class="spin"></span>正在网上找相关游戏…</div>');
+  const tag1 = isSports ? "顶级联赛 · 中文介绍" : (pickSeries.length ? "编辑精选 + 下面联网补充" : "实时 · TVmaze");
+  const tag2 = isSports ? "NBA / 欧冠 / F1 / 超级碗" : (pickGames.length ? "编辑精选 + 下面联网补充" : "实时 · CheapShark");
+
+  p.innerHTML =
+    '<div class="panelhead"><button class="backbtn" id="backCat" aria-label="返回"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><div>' +
+      "<h2>" + cat.glyph + " " + esc(cat.cn) + "</h2>" +
+      '<div class="sub">' + esc(cat.en) + " · 点进任意一部看简介、截图、在哪看</div>" +
+    "</div></div>" +
+    '<div class="note"><b>你会学到：</b>' + esc(cat.insight) + "</div>" +
+    '<div class="rw"><h3>' + (isSports ? "英超" : "剧集") + '</h3><span class="tag2">' + tag1 + '</span><span style="flex:1"></span>' +
+      (isSports ? "" : '<button class="btn ghost sm" id="refreshTV">换一批 ⟳</button>') + "</div>" +
+    '<div id="rowTV">' + rowTVHTML + "</div>" +
+    '<div class="rw"><h3>' + (isSports ? "顶级赛事" : "游戏") + '</h3><span class="tag2">' + tag2 + '</span><span style="flex:1"></span>' +
+      (isSports ? "" : '<button class="btn ghost sm" id="refreshGame">换一批 ⟳</button>') + "</div>" +
+    '<div id="rowGame">' + rowGameHTML + "</div>" +
+    (cat.films && cat.films.length
+      ? '<div class="rw"><h3>电影</h3><span class="tag2">' + (FILM_GENRE[cat.id] ? "编辑精选 + 下面联网补充 · 只要英语片" : "编辑精选 · 英语片") + '</span><span style="flex:1"></span><button class="btn ghost sm" id="refreshFilm">换一批 ⟳</button></div>' +
+        '<div id="rowFilm"><div class="itemgrid">' + cat.films.map(curCard).join("") + "</div></div>"
+      : '<div class="rw"><h3>电影</h3><span class="tag2">实时 · 豆瓣</span></div><div id="rowFilm"><div class="loadline"><span class="spin"></span>正在网上找相关电影…</div></div>');
+
+  $("#backCat").addEventListener("click", closeCategory);
+  if ($("#refreshTV")) $("#refreshTV").addEventListener("click", () => { $$(".live-more").forEach(n => n.remove()); loadTV(cat, true, true); });
+  if ($("#refreshGame")) $("#refreshGame").addEventListener("click", () => { $$(".live-more").forEach(n => n.remove()); loadGames(cat, true, true); });
+  if ($("#refreshFilm")) $("#refreshFilm").addEventListener("click", () => { $$(".live-more").forEach(n => n.remove()); loadFilms(cat, true, pickHas(cat)); });
+  if (!isSports) {
+    if (hasGenreTV) loadTV(cat, false, true);
+    if (cat.games && cat.games.length) loadGames(cat, false, true);
+  }
+  if (FILM_GENRE[cat.id]) loadFilms(cat, false, !!(cat.films && cat.films.length));
+  hydratePosters();
+}
+function pickHas(cat) { return !!(cat.films && cat.films.length); }
+
+function closeCategory() {
+  state.cat = null;
+  $("#catPanel").classList.add("hide");
+  $("#catPanel").innerHTML = "";
+  $("#catGridWrap").classList.remove("hide");
+  const lb = $("#liveBox");
+  if (lb) lb.classList.add("hide");
+  try { history.replaceState(null, "", "#screen"); } catch (e) {}
+}
+
+let tvRot = 0, gameRot = 0;
+
+/* 分类关键词：用于在总索引里按片名/类型筛选 */
+const HINTS = {
+  mystery: ["detective", "mystery", "murder", "crime", "sherlock", "poirot", "vera", "bosch"],
+  paranormal: ["ghost", "haunt", "supernatural", "vampire", "witch", "demon", "wolf", "zombie"],
+  action: ["action", "adventure", "spy", "agent", "mission", "warrior", "strike"],
+  scifi: ["star", "space", "future", "robot", "sci-fi", "alien", "cyber"],
+  travel: ["travel", "journey", "planet", "world", "expedition", "tour"],
+  cars: ["car", "motor", "garage", "gear", "wheeler", "drive"],
+  food: ["food", "cook", "chef", "bake", "kitchen", "restaurant"],
+  history: ["history", "crown", "war", "empire", "king", "dynasty", "victoria"],
+  nature: ["planet", "wild", "nature", "animal", "ocean", "earth"],
+  comedy: ["comedy", "funny", "family", "friends", "office", "neighbour"],
+  sports: ["sport", "football", "racing", "basketball", "survivor", "league", "coach"],
+  micro: []
+};
+
+const IDX_KEY = "ws_index_v2";
+const IDX_TTL = 6 * 3600 * 1000;
+let INDEX = null, INDEX_P = null;
+async function ensureIndex() {
+  if (INDEX_P) return INDEX_P;
+  const cached = LS.get(IDX_KEY, null);
+  if (cached && cached.t && (Date.now() - cached.t) < IDX_TTL && Array.isArray(cached.list) && cached.list.length) {
+    INDEX = cached.list;
+    INDEX_P = Promise.resolve(INDEX);
+    return INDEX_P;
+  }
+  const pages = [0, 40, 80, 120, 160, 200];
+  INDEX_P = (async () => {
+    const rs = await Promise.all(pages.map(p => settled(fetchSmart("https://api.tvmaze.com/shows?page=" + p, 20000))));
+    const all = [];
+    rs.forEach(r => { if (r.ok && Array.isArray(r.v)) all.push.apply(all, r.v); });
+    INDEX = all.filter(s => s && /^english$/i.test(s.language || "") && s.image).map(s => ({
+      id: s.id, name: s.name, genres: s.genres, weight: s.weight,
+      rating: s.rating, image: s.image, premiered: s.premiered,
+      language: s.language, summary: String(s.summary || "").slice(0, 220)
+    }));
+    try { LS.set(IDX_KEY, { t: Date.now(), list: INDEX }); } catch (e) {}
+    return INDEX;
+  })();
+  return INDEX_P;
+}
+const TV_BLOCK = /^(Reality|Game Show|Talk Show|News|Sports|Award Show|Adult|Anime)$/;
+const TV_NAME_BLOCK = /amazing race|survivor|big brother|american idol|got talent|bachelor|shark tank|the voice|dancing with|love island|top model/i;
+function scoreShow(cat, s) {
+  const genres = s.genres || [];
+  if (TV_NAME_BLOCK.test(s.name || "")) return -1;
+  let score = 0;
+  if (cat.genres && cat.genres.length) genres.forEach(g => { if (cat.genres.indexOf(g) >= 0) score += 3; });
+  const hints = HINTS[cat.id] || [];
+  const name = (s.name || "").toLowerCase();
+  /* 整词匹配，避免 car 命中 Cards 这种 */
+  hints.forEach(h => {
+    const re = new RegExp("\\b" + h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(s|es)?\\b", "i");
+    if (re.test(name)) score += 2;
+  });
+  return score;
+}
+async function loadTV(cat, rotate, append) {
+  const box = $("#rowTV");
+  if (!box) return;
+  if (!HINTS[cat.id] || !HINTS[cat.id].length) return;
+  if (rotate) tvRot++;
+  const first = !INDEX;
+  if (!append) {
+    box.innerHTML = '<div class="loadline"><span class="spin"></span>' +
+      (first ? "第一次要先下载一次剧集索引（约 2 MB），之后都很快…" : "正在筛选相关剧集…") + "</div>";
+  }
+  await ensureIndex();
+  const popular = s => (s.weight || 0) >= 80 && (!s.rating || !s.rating.average || s.rating.average >= 7);
+  let base = (INDEX || []).filter(s => !(s.genres || []).some(g => TV_BLOCK.test(g)));
+  let pool = base.filter(s => popular(s) && scoreShow(cat, s) > 0);
+  if (pool.length < 6) pool = base.filter(s => (s.weight || 0) >= 60 && scoreShow(cat, s) > 0);
+  pool = pool.map(s => ({ s: s, score: scoreShow(cat, s) }))
+    .sort((a, b) => (b.score - a.score) || ((b.s.weight || 0) - (a.s.weight || 0)))
+    .map(x => x.s);
+  const seen = new Set();
+  pool = pool.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; }).slice(0, 60);
+  if (state.ageFilter) pool = pool.filter(s => guessTvAge(s) <= 12);
+  if (!pool.length) {
+    const fb = cat.picks.filter(i => i.type === "series");
+    box.innerHTML = fb.length
+      ? '<div class="note" style="background:var(--gold-soft)"><b style="color:var(--gold)">索引里没筛到</b>，先给你这几部编辑挑的。</div><div class="itemgrid">' + fb.map(curCard).join("") + "</div>"
+      : '<div class="empty">没找到相关剧集，换个栏目试试。</div>';
+    return;
+  }
+  const start = (tvRot * 8) % pool.length;
+  let shows = pool.slice(start).concat(pool.slice(0, start)).slice(0, 12);
+  if (append) {
+    const flat = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const have = new Set(cat.picks.filter(i => i.type === "series").map(i => flat(i.t).slice(0, 10)));
+    shows = shows.filter(s => !have.has(flat(s.name).slice(0, 10))).slice(0, 8);
+    if (!shows.length) return;
+    shows.forEach(s => TVID.set(String(s.id), s));
+    const wrap = document.createElement("div");
+    wrap.className = "live-more";
+    wrap.innerHTML = '<div class="rw"><h3 style="font-size:15px">联网再找几部</h3><span class="tag2">实时 · TVmaze</span></div>' +
+      '<div class="itemgrid">' + shows.map(tvCard).join("") + "</div>";
+    box.parentNode.insertBefore(wrap, box.nextSibling);
+    return;
+  }
+  shows.forEach(s => TVID.set(String(s.id), s));
+  try {
+    box.innerHTML = '<div class="itemgrid">' + shows.map(tvCard).join("") + "</div>";
+  } catch (e) {
+    box.innerHTML = '<div class="empty">剧集卡片渲染失败：' + esc(e && e.message || e) + "</div>";
+  }
+}
+
+async function loadGames(cat, rotate, append) {
+  const box = $("#rowGame");
+  if (!box) return;
+  if (!cat.games.length) { if (!append) box.innerHTML = '<div class="tip" style="padding:10px 2px">这个栏目暂无游戏条目。</div>'; return; }
+  if (rotate) gameRot++;
+  if (!append) box.innerHTML = '<div class="loadline"><span class="spin"></span>正在网上找相关游戏…</div>';
+  const qs = cat.games.map((_, i) => cat.games[(gameRot + i) % cat.games.length]).slice(0, 3);
+  const buckets = [];
+  const flat = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const fetched = await Promise.all(qs.map(async (q, i) => {
+    const qn = flat(q);
+    const r = await settled(fetchSmart("https://www.cheapshark.com/api/1.0/games?title=" + enc(q), 9000));
+    const arr = (r.ok && Array.isArray(r.v)) ? r.v : [];
+    return arr.filter(g => flat(g.external || g.title || "").indexOf(qn) >= 0).slice(0, 3);
+  }));
+  fetched.forEach(b => buckets.push(b));
+  /* 轮转合并，避免一个关键词的结果把整行占满 */
+  const raw = [];
+  let moved = true;
+  while (moved) {
+    moved = false;
+    buckets.forEach(b => { if (b.length) { raw.push(b.shift()); moved = true; } });
+  }
+  const BAD = /bundle|card|pack|dlc|season pass|upgrade|soundtrack|expansion/i;
+  const norm = t => String(t).toLowerCase().replace(/\b(the|definitive|enhanced|edition|complete|premium|online|remastered|goty|and|of)\b/g, "").replace(/[^a-z0-9]/g, "");
+  const seenG = new Set();
+  let list = raw.filter(g => {
+    if (!g) return false;
+    const title = g.title || g.external || "";
+    if (!title || BAD.test(title)) return false;
+    /* 按系列去重：Silent Hill 2 / SILENT HILL f 只留一个 */
+    const key = flat(title).slice(0, 10);
+    if (seenG.has(key)) return false;
+    seenG.add(key);
+    return true;
+  });
+  list.forEach(g => GID.set(String(g.gameID), g));
+  list = list.slice(0, 12);
+  if (append) {
+    const have = new Set(cat.picks.filter(i => i.type === "game").map(i => flat(i.t).slice(0, 10)));
+    list = list.filter(g => !have.has(flat(g.external || g.title || "").slice(0, 10))).slice(0, 8);
+    if (!list.length) return;
+    const wrap = document.createElement("div");
+    wrap.className = "live-more";
+    wrap.innerHTML = '<div class="rw"><h3 style="font-size:15px">联网再找几款</h3><span class="tag2">实时 · CheapShark</span></div>' +
+      '<div class="itemgrid">' + list.map(gameCard).join("") + "</div>";
+    box.parentNode.insertBefore(wrap, box.nextSibling);
+    return;
+  }
+  if (!list.length) {
+    const fb = cat.picks.filter(i => i.type === "game");
+    box.innerHTML = fb.length
+      ? '<div class="note" style="background:var(--gold-soft)"><b style="color:var(--gold)">实时源没连上</b>，先给你这几款编辑挑的。</div><div class="itemgrid">' + fb.map(curCard).join("") + "</div>"
+      : '<div class="empty">没找到相关游戏，换个关键词试试。</div>';
+    return;
+  }
+  try {
+    box.innerHTML = '<div class="itemgrid">' + list.map(gameCard).join("") + "</div>";
+  } catch (e) {
+    box.innerHTML = '<div class="empty">游戏卡片渲染失败：' + esc(e && e.message || e) + "</div>";
+  }
+}
+const filmPage = {};
+/* 只要英语片：用豆瓣的「美国」标签 + 类型；没有对应类型的栏目用编辑精选 */
+const FILM_GENRE = {
+  mystery: "悬疑", paranormal: "恐怖", action: "动作", scifi: "科幻",
+  history: "历史", comedy: "喜剧", sports: "运动"
+};
+const TV_TITLE = /第[一二三四五六七八九十0-9]+季|季$|剧场版|动画版|OVA|真人版|特别篇/;
+function filmCard(f) {
+  const url = f.url || ("https://movie.douban.com/subject/" + (f.id || "") + "/");
+  return '<article class="item">' +
+    '<a class="thumb" style="background:' + gradientFor(f.title) + '" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+      (f.cover ? '<img src="' + esc(imgSrc(f.cover)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      '<span class="ph" style="position:' + (f.cover ? "absolute" : "static") + '">' + esc(String(f.title).slice(0, 1)) + "</span>" +
+      '<div class="tbadge"><span class="badge acc">电影</span></div>' +
+    "</a>" +
+    '<div class="body"><h5>' + esc(f.title) + "</h5>" +
+      '<div class="meta" style="margin:0;gap:6px">' +
+        (f.rate && f.rate !== "0" ? '<span class="badge gold">豆瓣 ' + esc(f.rate) + "</span>" : "") +
+      "</div>" +
+      '<p class="why">豆瓣实时结果：点进去看简介、评分和剧照。</p>' +
+      '<div class="links"><a class="lnk" href="' + esc(url) + '" target="_blank" rel="noopener">豆瓣详情 ↗</a>' +
+      '<a class="lnk bili" href="' + bili(f.title) + '" target="_blank" rel="noopener">B站 ▶</a></div>' +
+    "</div></article>";
+}
+function renderCuratedFilms(cat) {
+  const box = $("#rowFilm");
+  if (!box) return;
+  const list = (cat.films || []).slice(0, 8);
+  box.innerHTML = '<div class="note" style="background:var(--surface2)">这类片子豆瓣没有对应类型，给的是编辑挑的英文片（封面联网补）。</div>' +
+    '<div class="itemgrid">' + list.map(curCard).join("") + "</div>";
+  hydratePosters();
+}
+async function fetchFilmsLive(cat, start) {
+  const key = "films4_" + cat.id + "_" + start;
+  const c = LS.get(key, null);
+  if (c && c.t && (Date.now() - c.t) < 6 * 3600 * 1000 && Array.isArray(c.list) && c.list.length) return c.list;
+  const genre = FILM_GENRE[cat.id];
+  const sub = tag => "https://movie.douban.com/j/search_subjects?type=movie&tag=" + enc(tag) + "&page_limit=20&page_start=" + start;
+  /* 三个源并行：类型检索 + 美国热片 + 欧美热片，谁快谁先有，最后合并去重 */
+  const tasks = [
+    genre ? settled(fetchSmart("https://movie.douban.com/j/new_search_subjects?sort=S&range=0,20&tags=" + enc("美国") + "&start=" + start + "&genres=" + enc(genre), 9000))
+          : Promise.resolve({ ok: false }),
+    settled(fetchSmart(sub("美国"), 9000)),
+    settled(fetchSmart(sub("欧美"), 9000))
+  ];
+  const rs = await Promise.all(tasks);
+  let list = [];
+  if (rs[0].ok && rs[0].v && Array.isArray(rs[0].v.data)) list = list.concat(rs[0].v.data);
+  [rs[1], rs[2]].forEach(r => {
+    if (r.ok && r.v && Array.isArray(r.v.subjects)) {
+      list = list.concat(r.v.subjects.map(s => ({ title: s.title, rate: s.rate, cover: s.cover, url: s.url })));
+    }
+  });
+  const seen = {};
+  list = list.filter(x => {
+    if (!x || !x.title) return false;
+    const k = String(x.title).replace(/\s/g, "");
+    if (seen[k]) return false;
+    seen[k] = 1;
+    return true;
+  });
+  if (list.length) {
+    try { LS.set(key, { t: Date.now(), list: list.slice(0, 40) }); } catch (e) {}
+    return list;
+  }
+  return null;
+}
+async function loadFilms(cat, rotate, append) {
+  const box = $("#rowFilm");
+  if (!box) return;
+  filmPage[cat.id] = (filmPage[cat.id] || 0) + (rotate ? 20 : 0);
+  const start = filmPage[cat.id];
+  if (!append) box.innerHTML = '<div class="loadline"><span class="spin"></span>正在豆瓣找英语片…</div>';
+  let list = await fetchFilmsLive(cat, start);
+  if (!list) {
+    if (append) {
+      const wrap = document.createElement("div");
+      wrap.className = "live-more";
+      wrap.innerHTML = '<div class="note" style="background:var(--gold-soft)"><b style="color:var(--gold)">豆瓣暂时限流</b>（它检测到请求太频繁），过一会儿会自动恢复；先看上面的编辑精选。</div>';
+      box.parentNode.insertBefore(wrap, box.nextSibling);
+      return;
+    }
+    box.innerHTML = '<div class="itemgrid">' + (cat.films || []).map(curCard).join("") + "</div>";
+    return;
+  }
+  list = list.filter(x => x && x.title && !TV_TITLE.test(x.title));
+  const flat = t => String(t).replace(/\s/g, "");
+  if (append) {
+    const have = new Set((cat.films || []).map(f => flat(f.cn || f.t)));
+    list = list.filter(x => !have.has(flat(x.title)));
+  }
+  const seen = new Set();
+  list = list.filter(x => { const k = flat(x.title); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 12);
+  if (!list.length) {
+    if (append) {
+      const wrap = document.createElement("div");
+      wrap.className = "live-more";
+      wrap.innerHTML = '<div class="note" style="background:var(--surface2)">豆瓣这一页和上面的精选重合了，点「换一批」看下一批。</div>';
+      box.parentNode.insertBefore(wrap, box.nextSibling);
+    }
+    return;
+  }
+  if (append) {
+    const wrap = document.createElement("div");
+    wrap.className = "live-more";
+    wrap.innerHTML = '<div class="rw"><h3 style="font-size:15px">联网再找几部</h3><span class="tag2">实时 · 豆瓣 · 只要英语片</span></div>' +
+      '<div class="itemgrid">' + list.slice(0, 8).map(filmCard).join("") + "</div>";
+    box.parentNode.insertBefore(wrap, box.nextSibling);
+    return;
+  }
+  box.innerHTML = '<div class="itemgrid">' + list.map(filmCard).join("") + "</div>";
+}
+
+/* --------- 详情层 --------- */
+function closeDetail() {
+  $("#detailRoot").innerHTML = "";
+  document.body.style.overflow = "";
+}
+function shellDetail(inner) {
+  $("#detailRoot").innerHTML = '<div class="detail" id="detailMask"><div class="dcard">' +
+    '<button class="dclose" id="dclose" aria-label="关闭">✕</button>' + inner + "</div></div>";
+  document.body.style.overflow = "hidden";
+  $("#dclose").onclick = closeDetail;
+  $("#detailMask").addEventListener("click", e => { if (e.target.id === "detailMask") closeDetail(); });
+  document.addEventListener("keydown", function esc2(e) {
+    if (e.key === "Escape") { closeDetail(); document.removeEventListener("keydown", esc2); }
+  });
+}
+
+async function openDetail(kind, key) {
+  if (kind === "tv") {
+    const s = TVID.get(String(key));
+    if (!s) return;
+    pushWatch({ t: s.name, type: "series", y: (s.premiered || "").slice(0, 4) });
+    shellDetail('<div class="dbody"><div class="loadline"><span class="spin"></span>正在加载剧集详情…</div></div>');
+    const [full, imgs, vids] = await Promise.all([
+      settled(fetchSmart("https://api.tvmaze.com/shows/" + s.id + "?embed[]=cast", 9000)),
+      settled(fetchSmart("https://api.tvmaze.com/shows/" + s.id + "/images", 9000)),
+      settled(biliVideos(s.name))
+    ]);
+    const show = (full.ok && full.v) || s;
+    const images = (imgs.ok && Array.isArray(imgs.v)) ? imgs.v : [];
+    renderTVDetail(show, images, vids.ok ? vids.v : []);
+  } else if (kind === "game") {
+    const g = GID.get(String(key));
+    if (!g) return;
+    pushWatch({ t: g.title || g.external || "游戏", type: "game" });
+    shellDetail('<div class="dbody"><div class="loadline"><span class="spin"></span>正在加载游戏详情…</div></div>');
+    const [info, vids, steam] = await Promise.all([
+      settled(fetchSmart("https://www.cheapshark.com/api/1.0/games?id=" + enc(g.gameID), 9000)),
+      settled(biliVideos(g.title || g.external || "")),
+      g.steamAppID ? settled(fetchSmart("https://store.steampowered.com/api/appdetails?appids=" + g.steamAppID + "&l=english", 12000)) : Promise.resolve({ ok: false })
+    ]);
+    const sd = steam.ok && steam.v && steam.v[g.steamAppID] && steam.v[g.steamAppID].data;
+    renderGameDetail(g, info.ok ? info.v : null, vids.ok ? vids.v : [], sd || null);
+  } else {
+    const it = CURATED[String(key).toLowerCase()];
+    if (!it) return;
+    pushWatch({ t: it.t, cn: it.cn, type: it.type, y: it.y });
+    shellDetail('<div class="dbody"><div class="loadline"><span class="spin"></span>正在找相关视频…</div></div>');
+    const vids = await settled(biliVideos(it.cn || it.t));
+    renderCurDetail(it, vids.ok ? vids.v : []);
+  }
+}
+
+function whereRow(it) {
+  const q = it.cn || it.t;
+  const isGame = it.type === "game";
+  return '<div class="btnrow">' +
+    '<a class="lnk bili" href="' + bili(q) + '" target="_blank" rel="noopener">B 站搜「' + esc(q) + "」↗</a>" +
+    (isGame ? '<a class="lnk" href="' + steamSearch(it.t) + '" target="_blank" rel="noopener">Steam 商店 ↗</a>' : "") +
+    '<a class="lnk" href="' + douban(q, isGame ? "game" : "movie") + '" target="_blank" rel="noopener">豆瓣 ↗</a>' +
+    (!isGame ? '<a class="lnk" href="' + tencent(q) + '" target="_blank" rel="noopener">腾讯视频 ↗</a>' : "") +
+    (it.officialSite ? '<a class="lnk" href="' + esc(it.officialSite) + '" target="_blank" rel="noopener">官方站 ↗</a>' : "") +
+    "</div>";
+}
+
+function vidBlock(vids) {
+  if (!vids || !vids.length) return "";
+  const first = vids[0];
+  return '<div class="dsec"><h4>相关视频 · B 站</h4>' +
+    '<div style="aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px">' +
+      '<iframe src="//player.bilibili.com/player.html?bvid=' + esc(first.bvid) + '&autoplay=0&danmaku=0" scrolling="no" frameborder="0" allowfullscreen style="width:100%;height:100%;border:0"></iframe>' +
+    "</div>" +
+    '<div class="vidrow">' + vids.slice(0, 4).map(v =>
+      '<a class="vid" href="https://www.bilibili.com/video/' + esc(v.bvid) + '" target="_blank" rel="noopener">' +
+        '<div class="cov">' + (v.pic ? '<img src="' + esc(v.pic) + '" alt="" loading="lazy">' : "") + "</div>" +
+        '<div class="vim"><div class="vt">' + esc(v.title) + '</div><div class="vu">' + esc(v.author) + "</div></div></a>").join("") +
+    "</div></div>";
+}
+
+function transBlock(text, id) {
+  const isEnglish = /^[A-Za-z]/.test(String(text).trim());
+  return '<div class="dplot" id="' + id + '">' + esc(text) + "</div>" +
+    (isEnglish ? '<div class="btnrow"><button class="btn ghost sm" data-trans="' + id + '">译成中文</button></div>' : "");
+}
+
+function renderTVDetail(show, images, vids) {
+  const cur = CURATED[(show.name || "").toLowerCase()];
+  const plot = (cur && cur.plot) || stripTags(show.summary) || "（TVmaze 暂无简介）";
+  const bgs = images.filter(i => i.type === "background");
+  const heroImg = (bgs[0] && bgs[0].resolutions && (bgs[0].resolutions.original || bgs[0].resolutions.medium) || {}).url ||
+    (show.image && (show.image.original || show.image.medium)) || "";
+  const hero = heroImg;
+  const cast = (show._embedded && show._embedded.cast) || [];
+  const shots = (bgs.length ? bgs : images.filter(i => i.type !== "poster")).slice(0, 6);
+  const year = (show.premiered || "").slice(0, 4);
+
+  shellDetail(
+    '<div class="dhero" style="background:' + gradientFor(show.name) + '">' +
+      (hero ? '<img src="' + hero + '" alt="">' : "") +
+      '<div class="scrim"></div>' +
+      '<div class="dt"><h2>' + esc(show.name) + "</h2>" +
+        '<div class="dsub"><span>' + esc([year, (show.genres || []).join(" / "), show.runtime ? show.runtime + " 分钟" : "", show.network && show.network.name].filter(Boolean).join(" · ")) + "</span></div>" +
+      "</div></div>" +
+    '<div class="dbody">' +
+      '<div class="dsec"><h4>它讲了什么</h4>' + transBlock(plot, "plotTv") + "</div>" +
+      (cast.length ? '<div class="dsec"><h4>演职员</h4><div class="castrow">' + cast.slice(0, 10).map(c =>
+        "<span><b>" + esc(c.person && c.person.name || "") + "</b>" + (c.character && c.character.name ? " · " + esc(c.character.name) : "") + "</span>").join("") + "</div></div>" : "") +
+      (shots.length ? '<div class="dsec"><h4>剧照</h4><div class="gallery">' + shots.map(i => {
+        const u = (i.resolutions && (i.resolutions.original || i.resolutions.medium)) ? (i.resolutions.original || i.resolutions.medium).url : i.url;
+        return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" loading="lazy"></a>';
+      }).join("") + "</div></div>" : "") +
+      vidBlock(vids) +
+      '<div class="dsec"><h4>在哪看</h4>' + whereRow({ t: show.name, cn: cur && cur.cn, type: "series", officialSite: show.officialSite }) + "</div>" +
+      (show.rating && show.rating.average ? '<p class="footnote">TVmaze 评分 ' + show.rating.average + " / 10 · 分级未标，建议年龄为教学估算</p>" : "") +
+    "</div>"
+  );
+  bindDetail(plot);
+}
+
+function renderGameDetail(g, info, vids, data) {
+  const title = g.title || g.external || "未命名游戏";
+  const cur = CURATED[title.toLowerCase()];
+  const appid = g.steamAppID;
+  const plot = (cur && cur.plot) || (data && stripTags(data.short_description)) || "这款游戏还没有中文简介。点下面的 Steam 商店页，有完整介绍、截图和预告片。";
+  const shots = (data && data.screenshots ? data.screenshots.map(s => s.path_full) : []).slice(0, 6);
+  const movies = (data && data.movies ? data.movies : []).slice(0, 2);
+  const hero = (data && data.header_image) || (appid ? steamHeader(appid) : "");
+  shellDetail(
+    '<div class="dhero" style="background:' + gradientFor(g.title) + '">' +
+      (hero ? '<img src="' + hero + '" alt="">' : "") +
+      '<div class="scrim"></div>' +
+      '<div class="dt"><h2>' + esc(g.title) + "</h2><div class=\"dsub\"><span>" +
+        esc([cur && cur.cn, g.cheapest ? "最低 $" + g.cheapest : "", data && data.release_date && data.release_date.date].filter(Boolean).join(" · ")) +
+      "</span></div></div></div>" +
+    '<div class="dbody">' +
+      '<div class="dsec"><h4>它讲了什么</h4>' + transBlock(plot, "plotGame") + "</div>" +
+      (movies.length ? '<div class="dsec"><h4>预告片</h4><div class="btnrow">' + movies.map(m =>
+        '<a class="lnk" href="' + esc(m.mp4 && m.mp4.max ? m.mp4.max : (m.webm && m.webm.max ? m.webm.max : "#")) + '" target="_blank" rel="noopener">▶ ' + esc(m.name || "预告片") + "</a>").join("") + "</div></div>" : "") +
+      (shots.length ? '<div class="dsec"><h4>截图</h4><div class="gallery">' + shots.map(u =>
+        '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" loading="lazy"></a>').join("") + "</div></div>" : "") +
+      vidBlock(vids) +
+      '<div class="dsec"><h4>在哪玩 / 在哪看</h4>' +
+        '<div class="btnrow">' +
+          (appid ? '<a class="lnk" href="https://store.steampowered.com/app/' + appid + '" target="_blank" rel="noopener">Steam 商店页 ↗</a>' : "") +
+          '<a class="lnk bili" href="' + bili(g.title) + '" target="_blank" rel="noopener">B 站搜实况 ↗</a>' +
+          '<a class="lnk" href="' + douban(g.title, "game") + '" target="_blank" rel="noopener">豆瓣 ↗</a>' +
+        "</div></div>" +
+      '<p class="footnote">截图与预告来自 Steam 商店数据；若没显示，说明这次没能连上 Steam 接口，点「Steam 商店页」仍可查看。</p>' +
+    "</div>"
+  );
+  bindDetail(plot);
+}
+
+function renderCurDetail(it, vids) {
+  shellDetail(
+    '<div class="dhero" style="background:' + gradientFor(it.t) + '">' +
+      '<div class="scrim"></div><div class="dt"><h2>' + esc(it.t) + "</h2>" +
+      '<div class="dsub"><span>' + esc([it.cn, it.y, TYPE_CN[it.type]].filter(Boolean).join(" · ")) + "</span></div></div></div>" +
+    '<div class="dbody">' +
+      '<div class="dsec"><h4>它讲了什么</h4><div class="dplot">' + esc(it.plot) + "</div></div>" +
+      vidBlock(vids) +
+      '<div class="dsec"><h4>在哪看</h4>' + whereRow(it) + "</div>" +
+      '<p class="footnote">这部电影/剧没有可直接抓取的封面，用上面的搜索链接看剧照和正片。</p>' +
+    "</div>"
+  );
+}
+
+function bindDetail(plot) {
+  $$("[data-trans]").forEach(b => {
+    b.onclick = async () => {
+      b.textContent = "翻译中…";
+      const t = await translateText(plot);
+      const box = $("#" + b.dataset.trans);
+      if (box && t) box.innerHTML = esc(t) + '<div class="tip" style="margin-top:6px">机器翻译 · MyMemory</div>';
+      b.remove();
+    };
+  });
+}
+
+/* B 站相关视频 */
+async function biliVideos(q) {
+  const d = await fetchSmart("https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=" + enc(q), 8000);
+  const arr = (d && d.data && d.data.result) || [];
+  return arr.filter(v => v && v.bvid).slice(0, 4).map(v => ({
+    title: stripTags(v.title), bvid: v.bvid,
+    pic: "https:" + String(v.pic || "").replace(/^https?:/, "").replace(/^\/\//, "//"),
+    author: v.author || ""
+  }));
+}
+
+/* Steam 详情：先试 JSONP，绕过跨域 */
+function steamJsonp(appid) {
+  return new Promise(resolve => {
+    const cb = "__steamCb" + Math.random().toString(36).slice(2);
+    let done = false;
+    const finish = v => { if (done) return; done = true; delete window[cb]; try { s.remove(); } catch (e) {} resolve(v || {}); };
+    window[cb] = d => finish(d && d[appid] && d[appid].data);
+    const s = document.createElement("script");
+    s.src = "https://store.steampowered.com/api/appdetails?appids=" + appid + "&l=english&jsonp=" + cb;
+    s.onerror = () => finish(null);
+    document.head.appendChild(s);
+    setTimeout(() => finish(null), 4000);
+  });
+}
+
+/* 翻译 */
+async function translateText(text) {
+  const t = String(text || "").slice(0, 480);
+  const r = await settled(fetchJSON("https://api.mymemory.translated.net/get?q=" + enc(t) + "&langpair=en|zh-CN", 9000));
+  return r.ok && r.v && r.v.responseData ? r.v.responseData.translatedText : "";
+}
+
+/* 实时搜索 */
+async function liveSearch() {
+  const q = ($("#liveInput").value || "").trim();
+  if (!q) return;
+  $("#catGridWrap").classList.add("hide");
+  $("#catPanel").classList.add("hide");
+  const box = $("#liveBox");
+  box.classList.remove("hide");
+  box.innerHTML = '<div class="rw"><h3>🔎 ' + esc(q) + '</h3><span class="tag2">实时 · TVmaze</span></div><div class="loadline"><span class="spin"></span>搜索中…</div>';
+  const [tv, gm] = await Promise.all([
+    settled(fetchSmart("https://api.tvmaze.com/search/shows?q=" + enc(q), 9000)),
+    settled(fetchSmart("https://www.cheapshark.com/api/1.0/games?title=" + enc(q), 8000))
+  ]);
+  const shows = tv.ok && Array.isArray(tv.v) ? tv.v.map(x => x.show).filter(s => s && /^english$/i.test(s.language || "")).slice(0, 12) : [];
+  const games = gm.ok && Array.isArray(gm.v) ? gm.v.slice(0, 8) : [];
+  shows.forEach(s => TVID.set(String(s.id), s));
+  games.forEach(g => GID.set(String(g.gameID), g));
+  let html = '<div class="rw"><h3>🔎 ' + esc(q) + '</h3><span class="tag2">实时结果</span></div>';
+  if (shows.length) html += '<div class="itemgrid">' + shows.map(tvCard).join("") + "</div>";
+  if (games.length) html += '<div class="rw"><h3>游戏</h3></div><div class="itemgrid">' + games.map(gameCard).join("") + "</div>";
+  if (!shows.length && !games.length) html = '<div class="empty"><div class="big">🌐</div>没搜到英语内容。换个英文关键词试试（如 farm、ghost、car）。<br><a class="lnk bili" style="margin-top:10px" href="' + bili(q) + '" target="_blank" rel="noopener">直接去 B 站搜 ↗</a></div>';
+  box.innerHTML = html;
+}
+
+/* =========================================================
+   导出
+   ========================================================= */
+function fmtTime(ts) {
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, "0");
+  return (d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function renderExport() {
+  const ws = weekWords(), ss = weekShows();
+  const rows = ws.map(x => {
+    const cur = CURIOS[x.w];
+    return { ty: "单词", name: x.w, zh: x.zh || (cur && cur.now) || "", note: (cur && cur.old ? "古义：" + String(cur.old).slice(0, 40) + "…" : ""), ts: x.ts };
+  }).concat(ss.map(x => ({
+    ty: TYPE_CN[x.type] || "剧集", name: x.t, zh: x.cn || "", note: (CURATED[(x.t || "").toLowerCase()] || {}).plot || "", ts: x.ts
+  }))).sort((a, b) => b.ts - a.ts);
+
+  const table = rows.length
+    ? '<table class="exptable"><thead><tr><th>类型</th><th>名称</th><th>中文 / 简介</th><th>时间</th></tr></thead><tbody>' +
+      rows.slice(0, 80).map(r => '<tr><td><span class="ty">' + esc(r.ty) + "</span></td><td class=\"w\">" + esc(r.name) +
+        '</td><td style="color:var(--ink2)">' + esc(r.zh || "—") + "</td><td class=\"tip\">" + fmtTime(r.ts) + "</td></tr>").join("") +
+      "</tbody></table>"
+    : '<div class="empty"><div class="big">📄</div>这周还没有记录。<br>去查几个词、点开几部剧，这里就会长出来。</div>';
+
+  $("#expBody").innerHTML =
+    '<div class="statbox"><div><b>' + ws.length + "</b><span>本周查词</span></div>" +
+    "<div><b>" + ss.length + "</b><span>本周片单</span></div>" +
+    "<div><b>" + uniq(ws.map(x => new Date(x.ts).toDateString())).length + "</b><span>学习天数</span></div></div>" +
+    '<div class="expwrap"><div class="card">' + table + "</div>" +
+    '<div class="card" style="align-self:start"><h3><span class="dot"></span>导出</h3>' +
+      '<p class="tip" style="margin:8px 0 14px">CSV 文件，Excel / WPS / Numbers 都能直接打开。含单词、中文、古义与片单。</p>' +
+      '<button class="btn primary" id="btnCsv" style="width:100%;justify-content:center">下载 CSV</button>' +
+      '<button class="btn ghost" id="btnCopy" style="width:100%;justify-content:center;margin-top:8px">复制成表格文本</button>' +
+      '<button class="btn ghost" id="btnClear" style="width:100%;justify-content:center;margin-top:8px">清空记录</button>' +
+      '<p class="footnote">只在本地浏览器保存，不上传任何地方。清空后「本周」重新计算。</p>' +
+    "</div></div>";
+
+  $("#btnCsv").onclick = () => downloadCSV(rows);
+  $("#btnCopy").onclick = () => {
+    const txt = "类型\t名称\t中文/简介\t时间\n" + rows.map(r => [r.ty, r.name, r.zh, fmtTime(r.ts)].join("\t")).join("\n");
+    if (!navigator.clipboard) return alert("当前环境不支持剪贴板，请用下载 CSV。");
+    navigator.clipboard.writeText(txt).then(() => alert("已复制，可直接粘进 Excel。"));
+  };
+  $("#btnClear").onclick = () => {
+    if (!confirm("清空本地的查词与片单记录？")) return;
+    state.history = []; state.watch = [];
+    LS.set("history", []); LS.set("watch", []);
+    updateExpCount(); renderExport(); renderChips();
+  };
+}
+
+function csvCell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+function downloadCSV(rows) {
+  const head = ["类型", "名称", "中文/简介", "备注", "时间"];
+  const body = rows.map(r => [r.ty, r.name, r.zh, r.note, fmtTime(r.ts)].map(csvCell).join(","));
+  const csv = "\ufeff" + head.map(csvCell).join(",") + "\r\n" + body.join("\r\n");
+  const d = new Date();
+  const name = "词见词卡_" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".csv";
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* =========================================================
+   视图 / 路由 / 初始化
+   ========================================================= */
+function setView(v) {
+  state.view = v;
+  $("#view-word").classList.toggle("hide", v !== "word");
+  $("#view-screen").classList.toggle("hide", v !== "screen");
+  $("#view-export").classList.toggle("hide", v !== "export");
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  if (v === "export") renderExport();
+  if (v === "word" && !state.word) { try { history.replaceState(null, "", "#word"); } catch (e) {} }
+}
+
+/* 输入即建议：前缀补全 + 读音相近（拼错也能找到） */
+let sgTimer = null, sgSeq = 0, sgIdx = -1, sgItems = [];
+function hideSuggest() {
+  const box = $("#suggest");
+  if (box) { box.classList.add("hide"); box.innerHTML = ""; }
+  sgItems = []; sgIdx = -1;
+}
+function renderSuggest(items) {
+  const box = $("#suggest");
+  if (!box) return;
+  sgItems = items;
+  sgIdx = -1;
+  if (!items.length) {
+    box.innerHTML = '<div class="none">没有相近的词，试着换个拼法</div>';
+    box.classList.remove("hide");
+    return;
+  }
+  box.innerHTML = items.map((it, i) =>
+    '<div class="it" data-i="' + i + '"><span class="w">' + esc(it.w) + "</span>" +
+    (it.zh ? '<span class="tip">' + esc(it.zh) + "</span>" : "") +
+    '<span class="tag">' + esc(it.tag) + "</span></div>").join("");
+  box.classList.remove("hide");
+  $$("#suggest .it").forEach(el => el.addEventListener("mousedown", e => {
+    e.preventDefault();
+    const it = sgItems[+el.dataset.i];
+    if (!it) return;
+    $("#wordInput").value = it.w;
+    hideSuggest();
+    lookup(it.w);
+  }));
+}
+async function suggestFor(q) {
+  const seq = ++sgSeq;
+  const seen = {};
+  const out = [];
+  const push = (w, tag, zh) => {
+    if (!w || seen[w]) return;
+    seen[w] = 1;
+    out.push({ w: w, tag: tag, zh: zh || "" });
+  };
+  state.history.map(x => x.w).filter(w => w && w.indexOf(q) === 0).slice(0, 3).forEach(w => push(w, "查过"));
+  Object.keys(CURIOS).forEach(w => {
+    if (w.indexOf(q) === 0 && out.length < 5) push(w, "内置", (CURIOS[w].now || "").slice(0, 8));
+  });
+  const rs = await Promise.all([
+    settled(fetchJSON("https://api.datamuse.com/words?sp=" + enc(q) + "*&max=8", 5000)),
+    settled(fetchJSON("https://api.datamuse.com/words?sl=" + enc(q) + "&max=5", 5000))
+  ]);
+  if (seq !== sgSeq) return;
+  (rs[0].ok && rs[0].v ? rs[0].v : []).forEach(x => push(x.word, "补全"));
+  (rs[1].ok && rs[1].v ? rs[1].v : []).forEach(x => push(x.word, "读音相近"));
+  renderSuggest(out.slice(0, 9));
+}
+function bindSuggest() {
+  const input = $("#wordInput");
+  if (!input) return;
+  input.addEventListener("input", () => {
+    clearTimeout(sgTimer);
+    const q = input.value.trim().toLowerCase();
+    if (q.length < 2 || /[^a-z'\- ]/.test(q)) return hideSuggest();
+    sgTimer = setTimeout(() => suggestFor(q), 160);
+  });
+  input.addEventListener("keydown", e => {
+    const box = $("#suggest");
+    if (!box || box.classList.contains("hide")) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      sgIdx += (e.key === "ArrowDown" ? 1 : -1);
+      if (sgIdx < 0) sgIdx = sgItems.length - 1;
+      if (sgIdx >= sgItems.length) sgIdx = 0;
+      $$("#suggest .it").forEach((el, i) => el.classList.toggle("on", i === sgIdx));
+    } else if (e.key === "Enter" && sgIdx >= 0) {
+      e.preventDefault();
+      const it = sgItems[sgIdx];
+      if (it) { input.value = it.w; hideSuggest(); lookup(it.w); }
+    } else if (e.key === "Escape") {
+      hideSuggest();
+    }
+  });
+  input.addEventListener("blur", () => setTimeout(hideSuggest, 120));
+}
+
+function init() {
+  const initialHash = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+  document.documentElement.dataset.theme = LS.get("theme", "light");
+  $("#themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    LS.set("theme", next);
+  });
+  const af = $("#ageFilter");
+  af.checked = !!state.ageFilter;
+  af.addEventListener("change", () => { state.ageFilter = af.checked; LS.set("ageFilter", af.checked); if (state.cat) openCategory(state.cat); });
+
+  document.addEventListener("click", e => {
+    const look = e.target.closest("[data-look]");
+    if (look) { setView("word"); $("#wordInput").value = look.dataset.look; lookup(look.dataset.look); return; }
+    const rz = e.target.closest("[data-retryzh]");
+    if (rz) { lookup(rz.dataset.retryzh); return; }
+    const tv = e.target.closest("[data-tvid]");
+    if (tv) { openDetail("tv", tv.dataset.tvid); return; }
+    const gm = e.target.closest("[data-gid]");
+    if (gm) { openDetail("game", gm.dataset.gid); return; }
+    const dt = e.target.closest("[data-detail='cur']");
+    if (dt) { openDetail("cur", dt.dataset.key); return; }
+    const card = e.target.closest("[data-cur]");
+    if (card && !e.target.closest("a,button")) { openDetail("cur", card.dataset.cur); }
+  });
+
+  $("#wordForm").addEventListener("submit", e => { e.preventDefault(); lookup($("#wordInput").value); });
+  $$(".tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  $("#liveBtn").addEventListener("click", liveSearch);
+  $("#liveInput").addEventListener("keydown", e => { if (e.key === "Enter") liveSearch(); });
+
+  renderCatGrid();
+  renderChips();
+  bindSuggest();
+  updateExpCount();
+  /* 空闲时预热剧集索引，等真点进栏目时就是秒开 */
+  if (PROXY_BASE) setTimeout(() => { ensureIndex().catch(() => {}); }, 1200);
+  const mh = $("#modeHint");
+  if (mh) {
+    mh.innerHTML = PROXY_BASE
+      ? '<span style="color:var(--ok)">● 本地代理已连接</span>：联网词源、豆瓣实时电影、B 站相关视频都可用。 '
+      : HOSTED
+        ? '<span style="color:var(--gold)">● 在线试玩版</span>：查词、词源卡、片场剧集与游戏都可正常使用；豆瓣实时电影与联网词源需要本地服务，下载后用 <b>启动词见.bat</b> 打开即可全部解锁。 '
+        : '<span style="color:var(--gold)">● 当前以 file:// 直开</span>：浏览器不允许网页直接抓豆瓣/有道，联网词源与实时电影会降级。双击 <b>启动词见.bat</b> 用本地服务打开即可全部解锁。 ';
+  }
+  setView("word");
+
+  if (initialHash.startsWith("word/")) {
+    const w = initialHash.slice(5);
+    if (w) { $("#wordInput").value = w; lookup(w); return; }
+  }
+  if (initialHash.startsWith("screen/")) {
+    const id = initialHash.slice(7);
+    setView("screen");
+    if (CATEGORIES.some(c => c.id === id)) { openCategory(id); return; }
+  }
+  if (initialHash === "screen") setView("screen");
+  if (initialHash === "export") setView("export");
+  if (/^show\/\d+$/.test(initialHash)) {
+    const id = initialHash.split("/")[1];
+    setView("screen");
+    fetchSmart("https://api.tvmaze.com/shows/" + id, 9000).then(s => {
+      if (!s || !s.id) return;
+      TVID.set(String(s.id), s);
+      openDetail("tv", id);
+    }).catch(() => {});
+    return;
+  }
+  $("#wordInput").value = "brilliant";
+  lookup("brilliant");
+}
+
+document.addEventListener("DOMContentLoaded", init);
+
+</script>
+</body>
+</html>

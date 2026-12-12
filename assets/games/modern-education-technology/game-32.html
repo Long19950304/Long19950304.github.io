@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F1FAF7">
+<meta name="color-scheme" content="light dark">
+<title>Article Ace · 冠词大师</title>
+<meta name="application-name" content="冠词大师">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="冠词大师">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="专攻英语冠词 a / an / the / 零冠词 的图解与闯关训练，离线可用。">
+<style>
+:root{
+  --bg:#F1FAF7; --bg-2:#E4F4EE; --card:#FFFFFF; --card-2:#F7FCFA;
+  --ink:#10312B; --ink-2:#33544C; --muted:#4F6C64;
+  --line:#D9EBE4; --line-2:#C4DED5;
+  --mint:#0FA678; --mint-deep:#06704F; --mint-soft:#DCF5EC;
+  --coral:#C93E1F; --coral-deep:#A63017; --coral-soft:#FFE6DE; --on-coral:#FFFFFF;
+  --sky-deep:#1D4ED8; --sky-soft:#E4EFFE;
+  --amber-deep:#92400E; --amber-soft:#FFF1D6; --star:#F0A32A;
+  --shadow:0 10px 28px rgba(16,49,43,.09);
+  --shadow-sm:0 4px 12px rgba(16,49,43,.07);
+  --r-lg:24px; --r-md:18px; --r-sm:12px;
+}
+html[data-theme="dark"]{
+  --bg:#08110F; --bg-2:#0D1A17; --card:#12211D; --card-2:#162924;
+  --ink:#E9F6F1; --ink-2:#C3DAD3; --muted:#A0BAB3;
+  --line:#223832; --line-2:#2C4741;
+  --mint:#2BD9A0; --mint-deep:#7BEBC7; --mint-soft:#153329;
+  --coral:#E4552E; --coral-deep:#FF8A66; --coral-soft:#33190F; --on-coral:#101815;
+  --sky-deep:#9CC3FF; --sky-soft:#132437;
+  --amber-deep:#F5C577; --amber-soft:#2C2113; --star:#F5B84B;
+  --shadow:0 12px 30px rgba(0,0,0,.45);
+  --shadow-sm:0 4px 12px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]){
+    --bg:#08110F; --bg-2:#0D1A17; --card:#12211D; --card-2:#162924;
+    --ink:#E9F6F1; --ink-2:#C3DAD3; --muted:#A0BAB3;
+    --line:#223832; --line-2:#2C4741;
+    --mint:#2BD9A0; --mint-deep:#7BEBC7; --mint-soft:#153329;
+    --coral:#E4552E; --coral-deep:#FF8A66; --coral-soft:#33190F; --on-coral:#101815;
+    --sky-deep:#9CC3FF; --sky-soft:#132437;
+    --amber-deep:#F5C577; --amber-soft:#2C2113; --star:#F5B84B;
+    --shadow:0 12px 30px rgba(0,0,0,.45);
+    --shadow-sm:0 4px 12px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overscroll-behavior-y:none}
+body{
+  min-height:100dvh;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(15,166,120,.16), transparent 42%),
+    radial-gradient(circle at 100% 8%, rgba(201,62,31,.10), transparent 38%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Nunito","Quicksand","Avenir Next Rounded","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+:focus-visible{outline:3px solid var(--mint-deep);outline-offset:3px;border-radius:8px}
+.app{width:100%;max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:96px}
+.page{display:none;padding:0 18px 12px;animation:pageIn .26s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 顶部 */
+.top{padding:18px 2px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.top h1{font-size:26px;font-weight:900;letter-spacing:.01em;line-height:1.2}
+.top .sub{margin-top:4px;color:var(--muted);font-size:12.5px;font-weight:700}
+.top .sub b{color:var(--mint-deep)}
+.avatar{width:44px;height:44px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  background:var(--mint-soft);border:2px solid var(--line-2);font-size:21px}
+
+/* 首页打卡卡 */
+.checkin{
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;
+  padding:16px;border-radius:var(--r-lg);background:var(--card);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.checkin::after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;
+  background:var(--mint-soft);opacity:.7}
+.ring{position:relative;width:96px;height:96px;flex:0 0 auto}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring .track{stroke:var(--line);stroke-width:9;fill:none}
+.ring .bar{stroke:var(--mint);stroke-width:9;fill:none;stroke-linecap:round;
+  transition:stroke-dashoffset .7s cubic-bezier(.2,.9,.3,1)}
+.ring .txt{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.ring .txt b{font-size:22px;font-weight:900}
+.ring .txt span{font-size:10px;color:var(--muted);font-weight:800}
+.checkin-body{position:relative;z-index:1;min-width:0;flex:1}
+.checkin-body h3{font-size:16px;font-weight:900}
+.checkin-body p{margin-top:4px;font-size:12px;color:var(--muted);font-weight:700;line-height:1.55}
+.streak{margin-top:8px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+  background:var(--amber-soft);color:var(--amber-deep);font-size:11.5px;font-weight:900}
+
+/* 通用卡片 */
+.section{margin-top:20px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.section-head h2{font-size:16.5px;font-weight:900}
+.section-head span{font-size:11.5px;color:var(--muted);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+
+/* 图解卡片 */
+.fig{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;
+  padding:14px 16px;border-radius:var(--r-md);background:var(--mint-soft);
+  border:1px dashed var(--line-2);min-height:92px}
+.fig .art{font-size:40px;font-weight:900;line-height:1;letter-spacing:-.02em;color:var(--mint-deep)}
+.fig .word{padding:5px 9px;border-radius:8px;background:var(--card);color:var(--ink-2);
+  font-size:13px;font-weight:900;box-shadow:var(--shadow-sm)}
+.fig .motif{position:absolute;right:10px;bottom:6px;font-size:30px;opacity:.92;transform:rotate(-8deg)}
+.fig .dot{position:absolute;right:-18px;top:-18px;width:74px;height:74px;border-radius:50%;
+  background:rgba(255,255,255,.35)}
+.fig .vs{font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.02em}
+.fig.has-alt{flex-wrap:wrap;row-gap:6px;padding-bottom:26px}
+.fig.has-alt .art{font-size:32px}
+.fig.has-alt .word{font-size:12px}
+.fig.lg.has-alt .art{font-size:46px}
+.fig.lg.has-alt .word{font-size:13.5px}
+html[data-theme="dark"] .fig .dot{background:rgba(255,255,255,.05)}
+.fig.sky{background:var(--sky-soft)}.fig.sky .art{color:var(--sky-deep)}
+.fig.amber{background:var(--amber-soft)}.fig.amber .art{color:var(--amber-deep)}
+.fig.coral{background:var(--coral-soft)}.fig.coral .art{color:var(--coral-deep)}
+.fig.lg{min-height:132px;padding:18px}
+.fig.lg .art{font-size:60px}
+.fig.lg .word{font-size:15px}
+.fig.lg .motif{font-size:38px;right:14px;bottom:10px}
+
+/* 今日推荐 */
+.today{padding:14px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.today .fig{border-radius:14px}
+.today h3{margin-top:12px;font-size:17px;font-weight:900}
+.today .desc{margin-top:5px;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.6}
+.today .row{display:flex;gap:9px;margin-top:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:46px;padding:0 18px;border-radius:14px;font-size:14px;font-weight:900;
+  border:1px solid transparent;transition:transform .12s ease,filter .15s ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--coral);color:var(--on-coral);box-shadow:0 4px 0 var(--coral-deep)}
+.btn-primary:active{box-shadow:0 2px 0 var(--coral-deep)}
+.btn-ghost{background:var(--card-2);color:var(--ink-2);border-color:var(--line-2)}
+.btn-mint{background:var(--mint-soft);color:var(--mint-deep);border-color:var(--line-2)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* 数据小条 */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{padding:12px 8px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-size:19px;font-weight:900;line-height:1.2}
+.stat span{font-size:10.5px;color:var(--muted);font-weight:800}
+.stat b.mint{color:var(--mint-deep)}
+.stat b.amber{color:var(--amber-deep)}
+.stat b.coral{color:var(--coral-deep)}
+
+/* 学习页 */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);
+  background:var(--card);color:var(--muted);font-size:12.5px;font-weight:900}
+.chip.on{background:var(--mint-deep);border-color:var(--mint-deep);color:var(--card)}
+.rule-list{display:flex;flex-direction:column;gap:10px}
+.rule-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px;text-align:left;
+  border-radius:var(--r-md);background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);transition:transform .14s ease}
+.rule-card:active{transform:scale(.985)}
+.rule-card .thumb{width:78px;flex:0 0 auto;min-height:64px;padding:10px;border-radius:12px;
+  display:flex;align-items:center;gap:6px;background:var(--mint-soft);position:relative;overflow:hidden}
+.rule-card .thumb .a{font-size:24px;font-weight:900;color:var(--mint-deep);line-height:1}
+.rule-card .thumb .m{position:absolute;right:5px;bottom:3px;font-size:18px;opacity:.9}
+.rule-card .thumb.sky{background:var(--sky-soft)}.rule-card .thumb.sky .a{color:var(--sky-deep)}
+.rule-card .thumb.amber{background:var(--amber-soft)}.rule-card .thumb.amber .a{color:var(--amber-deep)}
+.rule-card .thumb.coral{background:var(--coral-soft)}.rule-card .thumb.coral .a{color:var(--coral-deep)}
+.rule-card .txt{min-width:0;flex:1}
+.rule-card h3{font-size:14px;font-weight:900;line-height:1.35}
+.rule-card p{margin-top:3px;font-size:11.5px;color:var(--muted);font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rule-card .go{flex:0 0 auto;color:var(--line-2);font-size:18px;font-weight:900}
+.cat-title{margin:16px 2px 8px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;color:var(--muted)}
+.cat-title i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+
+/* 闯关地图 */
+.tier{margin-bottom:18px;padding:14px;border-radius:var(--r-lg);background:var(--card);
+  border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.tier-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tier-head h3{font-size:15px;font-weight:900}
+.tier-head p{margin-top:2px;font-size:11px;color:var(--muted);font-weight:700}
+.tier-pill{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:var(--mint-soft);
+  color:var(--mint-deep);font-size:11px;font-weight:900}
+.nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 8px;justify-items:center}
+.node{position:relative;width:52px;height:52px;border-radius:16px;display:grid;place-content:center;
+  gap:1px;background:var(--card-2);border:1.5px solid var(--line-2);color:var(--muted);
+  font-weight:900;transition:transform .14s ease}
+.node .n-num{font-size:14px;line-height:1}
+.node .n-star{font-size:8px;line-height:1;color:var(--star);letter-spacing:.5px;height:8px}
+.node.done{background:var(--mint-soft);border-color:var(--mint);color:var(--mint-deep)}
+.node.cur{background:var(--coral);border-color:var(--coral);color:var(--on-coral);
+  box-shadow:0 0 0 4px var(--coral-soft);animation:curPulse 2s ease-in-out infinite}
+.node.cur .n-star{color:rgba(255,255,255,.85)}
+.node.lock{opacity:.55}
+.node.boss{width:58px;height:58px;border-radius:18px}
+.node.boss::after{content:"👑";position:absolute;top:-9px;right:-6px;font-size:14px}
+.node:active{transform:scale(.94)}
+@keyframes curPulse{0%,100%{box-shadow:0 0 0 4px var(--coral-soft)}50%{box-shadow:0 0 0 8px transparent}}
+.node:nth-child(10n+2),.node:nth-child(10n+4){margin-top:10px}
+
+/* 我的 */
+.profile{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r-lg);
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.profile .pic{width:64px;height:64px;flex:0 0 auto;border-radius:22px;display:grid;place-items:center;
+  background:var(--mint-soft);font-size:32px;border:1px solid var(--line-2)}
+.profile h2{font-size:19px;font-weight:900}
+.profile p{margin-top:3px;font-size:12px;color:var(--muted);font-weight:700}
+.badges{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.badges::-webkit-scrollbar{display:none}
+.badge{flex:0 0 auto;width:100px;padding:12px 8px;border-radius:16px;text-align:center;
+  background:var(--card);border:1px solid var(--line)}
+.badge .ic{font-size:26px;line-height:1.2}
+.badge b{display:block;margin-top:5px;font-size:11px;font-weight:900}
+.badge span{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.badge.off{opacity:.42;filter:grayscale(1)}
+.wrong-item{border-bottom:1px solid var(--line)}
+.wrong-item:last-child{border-bottom:0}
+.wrong-item summary{list-style:none;padding:13px 2px;display:flex;gap:10px;align-items:flex-start}
+.wrong-item summary::-webkit-details-marker{display:none}
+.wrong-item .q{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.5}
+.wrong-item .q em{font-style:normal;color:var(--coral-deep);text-decoration:underline;text-underline-offset:3px}
+.wrong-body{padding:0 2px 14px;font-size:12px;color:var(--ink-2);line-height:1.7}
+.wrong-body .line{display:flex;gap:8px;margin-top:5px}
+.wrong-body .k{flex:0 0 64px;color:var(--muted);font-weight:800;font-size:11.5px}
+.wrong-body .v{flex:1;font-weight:800}
+.wrong-body .why{margin-top:9px;padding:10px 12px;border-radius:12px;background:var(--mint-soft);
+  color:var(--ink-2);font-weight:700;line-height:1.65}
+.wrong-body .why b{color:var(--mint-deep)}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.7}
+.empty .e{font-size:34px;display:block;margin-bottom:8px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;
+  border-bottom:1px solid var(--line)}
+.setting:last-child{border-bottom:0}
+.setting .lb{font-size:13.5px;font-weight:800}
+.setting .lb small{display:block;margin-top:2px;color:var(--muted);font-size:11px;font-weight:700}
+.seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)}
+.seg button{min-height:34px;padding:0 10px;border-radius:9px;font-size:11.5px;font-weight:900;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--mint-deep);box-shadow:var(--shadow-sm)}
+
+/* 底部 Tab */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
+  padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.tabbar-inner{pointer-events:auto;width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);
+  gap:2px;padding:7px;border-radius:22px;background:color-mix(in srgb,var(--card) 92%,transparent);
+  border:1px solid var(--line);box-shadow:0 -6px 24px rgba(16,49,43,.10);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tab{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border-radius:16px;color:var(--muted);font-size:10.5px;font-weight:900}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--mint-deep);background:var(--mint-soft)}
+@media (min-width: 760px){
+  body{padding:18px 0 0}
+  .app{min-height:calc(100dvh - 18px);border-radius:26px 26px 0 0;
+    box-shadow:0 0 0 1px var(--line), 0 26px 70px rgba(16,49,43,.14);background:var(--bg)}
+  .tabbar{bottom:12px}
+}
+@media (max-height: 720px){
+  .ring,.ring svg{width:80px;height:80px}
+  .checkin{padding:13px}
+}
+@media (display-mode: standalone){
+  body{padding-top:calc(12px + env(safe-area-inset-top))}
+  .tabbar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+
+/* 弹层 */
+.backdrop{position:fixed;inset:0;z-index:60;background:rgba(9,30,26,.42);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s ease}
+.backdrop.show{opacity:1}
+.backdrop[hidden]{display:none}
+.sheet{position:fixed;left:50%;bottom:0;z-index:70;width:100%;max-width:480px;transform:translate(-50%,102%);
+  max-height:92dvh;display:flex;flex-direction:column;background:var(--card);
+  border-radius:26px 26px 0 0;border:1px solid var(--line);border-bottom:0;
+  box-shadow:0 -14px 40px rgba(9,30,26,.22);transition:transform .28s cubic-bezier(.2,.9,.25,1)}
+.sheet.show{transform:translate(-50%,0)}
+.sheet[hidden]{display:none}
+.sheet.full{height:94dvh;max-height:94dvh}
+.handle{flex:0 0 auto;padding:10px 0 4px;display:grid;place-items:center}
+.handle i{width:40px;height:4px;border-radius:99px;background:var(--line-2)}
+.sheet-scroll{overflow-y:auto;overscroll-behavior:contain;padding:4px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet-close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;background:var(--card-2);border:1px solid var(--line);color:var(--muted);
+  font-size:16px;font-weight:900;z-index:2}
+
+/* 规则详情 */
+.rd-tag{display:inline-flex;align-items:center;gap:5px;margin-top:14px;padding:4px 10px;border-radius:999px;
+  background:var(--mint-soft);color:var(--mint-deep);font-size:10.5px;font-weight:900}
+.rd h2{margin-top:9px;font-size:22px;font-weight:900;line-height:1.3}
+.rd .sub{margin-top:5px;color:var(--muted);font-size:12.5px;font-weight:800}
+.rd-block{margin-top:16px}
+.rd-block h4{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.06em}
+.rd-block p{margin-top:7px;font-size:13.5px;line-height:1.75;color:var(--ink-2);font-weight:700}
+.formula{margin-top:12px;padding:14px;border-radius:16px;background:var(--mint-soft);
+  color:var(--mint-deep);font-size:13px;font-weight:900;line-height:1.7;text-align:center}
+.ex{padding:12px 0;border-bottom:1px dashed var(--line)}
+.ex:last-child{border-bottom:0}
+.ex .en{font-size:14.5px;font-weight:800;line-height:1.65}
+.ex .en mark{background:var(--mint-soft);color:var(--mint-deep);padding:0 3px;border-radius:4px}
+.ex .zh{margin-top:3px;font-size:11.5px;color:var(--muted);font-weight:700}
+.err{margin-top:16px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.err .row{display:flex;gap:9px;padding:11px 13px;font-size:13px;font-weight:800;line-height:1.6}
+.err .row.bad{background:var(--coral-soft);color:var(--coral-deep)}
+.err .row.good{background:var(--mint-soft);color:var(--mint-deep)}
+.err .ic{flex:0 0 auto;font-weight:900}
+.err .why{padding:11px 13px;background:var(--card-2);color:var(--ink-2);font-size:12px;font-weight:700;line-height:1.7}
+
+/* 答题 */
+.quiz{flex:1;display:flex;flex-direction:column;min-height:0}
+.quiz-head{flex:0 0 auto;padding:16px 18px 10px;display:flex;align-items:center;gap:12px}
+.quiz-head .lv{flex:1;min-width:0}
+.quiz-head .lv b{font-size:14px;font-weight:900}
+.quiz-head .lv span{display:block;font-size:11px;color:var(--muted);font-weight:800}
+.dots{display:flex;gap:5px;margin-top:7px}
+.dots i{height:5px;border-radius:99px;background:var(--line);flex:1;transition:background .2s ease}
+.dots i.done{background:var(--mint)}
+.dots i.now{background:var(--coral)}
+.dots i.bad{background:var(--coral)}
+.quiz-body{flex:1;overflow-y:auto;padding:6px 18px 12px}
+.q-type{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+  background:var(--card-2);border:1px solid var(--line);color:var(--muted);font-size:10.5px;font-weight:900}
+.q-text{margin-top:12px;font-size:20px;font-weight:800;line-height:1.65;letter-spacing:.01em}
+.q-text .blank{display:inline-block;min-width:64px;padding:0 8px;margin:0 2px;border-bottom:3px solid var(--coral);
+  text-align:center;color:var(--coral-deep);font-weight:900;vertical-align:baseline}
+.q-text .blank.filled{border-bottom-color:var(--mint)}
+.q-text .blank.ok{color:var(--mint-deep);border-bottom-color:var(--mint)}
+.q-text .blank.no{color:var(--coral-deep);border-bottom-color:var(--coral)}
+.q-hint{margin-top:9px;font-size:12px;color:var(--muted);font-weight:700;line-height:1.6}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.opts.sentence{grid-template-columns:1fr}
+.opt{min-height:56px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line-2);
+  background:var(--card);color:var(--ink);font-size:16px;font-weight:900;line-height:1.5;text-align:left;
+  display:flex;align-items:center;gap:10px;transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.opts.sentence .opt{font-size:14px;font-weight:800}
+.opt .k{flex:0 0 auto;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  background:var(--card-2);border:1px solid var(--line);font-size:11px;color:var(--muted)}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--mint);background:var(--mint-soft);color:var(--mint-deep)}
+.opt.ok .k{background:var(--mint);border-color:var(--mint);color:#fff}
+.opt.no{border-color:var(--coral);background:var(--coral-soft);color:var(--coral-deep)}
+.opt.no .k{background:var(--coral);border-color:var(--coral);color:#fff}
+.opt[disabled]{pointer-events:none}
+.opt[disabled]:not(.ok):not(.no){opacity:.55}
+.feedback{margin-top:16px;padding:14px;border-radius:16px;border:1px solid var(--line);
+  background:var(--card-2);animation:fbIn .26s ease}
+.feedback.good{border-color:var(--mint);background:var(--mint-soft)}
+.feedback.bad{border-color:var(--coral);background:var(--coral-soft)}
+.feedback h4{font-size:13.5px;font-weight:900;display:flex;align-items:center;gap:6px}
+.feedback.good h4{color:var(--mint-deep)}
+.feedback.bad h4{color:var(--coral-deep)}
+.feedback p{margin-top:6px;font-size:12.5px;line-height:1.7;font-weight:700;color:var(--ink-2)}
+.feedback .ref{margin-top:8px;font-size:10.5px;font-weight:900;color:var(--muted)}
+@keyframes fbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.quiz-foot{flex:0 0 auto;padding:10px 18px calc(16px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:var(--card)}
+.quiz-foot .btn{width:100%}
+
+/* 结算 */
+.finish{padding:24px 22px 26px;text-align:center}
+.finish .ic{font-size:56px;line-height:1;animation:pop .5s cubic-bezier(.2,1.3,.4,1)}
+.finish h2{margin-top:10px;font-size:24px;font-weight:900}
+.finish .ws{margin-top:6px;color:var(--muted);font-size:13px;font-weight:800}
+.stars{display:flex;justify-content:center;gap:8px;margin-top:12px;font-size:34px}
+.stars span{color:var(--star);animation:pop .45s cubic-bezier(.2,1.3,.4,1) both}
+.stars span:nth-child(2){animation-delay:.1s}
+.stars span:nth-child(3){animation-delay:.2s}
+.stars span.off{opacity:.22;filter:grayscale(1)}
+.finish .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
+.finish .grid3 div{padding:10px 6px;border-radius:14px;background:var(--card-2);border:1px solid var(--line)}
+.finish .grid3 b{display:block;font-size:17px;font-weight:900}
+.finish .grid3 span{font-size:10px;color:var(--muted);font-weight:800}
+.finish .acts{display:flex;gap:9px;margin-top:20px}
+.finish .acts .btn{flex:1}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
+
+/* 确认框 */
+.confirm{padding:24px 22px calc(22px + env(safe-area-inset-bottom));text-align:center}
+.confirm .ic{font-size:40px}
+.confirm h3{margin-top:8px;font-size:19px;font-weight:900}
+.confirm p{margin-top:6px;font-size:13px;color:var(--muted);font-weight:700;line-height:1.65}
+.confirm .acts{display:flex;gap:9px;margin-top:20px}
+.confirm .acts .btn{flex:1}
+
+/* Toast / 彩纸 */
+.toast-root{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);
+  z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);
+  font-size:12.5px;font-weight:800;box-shadow:var(--shadow);animation:toastIn .22s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.confetti{position:fixed;inset:0;z-index:130;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:-16px;animation:cfFall var(--d,2.4s) cubic-bezier(.2,.7,.4,1) var(--delay,0s) forwards}
+@keyframes cfFall{to{transform:translate3d(var(--x,0),110vh,0) rotate(var(--r,540deg));opacity:.9}}
+
+@media (max-width:380px){
+  .top h1{font-size:23px}
+  .ring,.ring svg{width:84px;height:84px}
+  .node{width:46px;height:46px;border-radius:14px}
+  .node.boss{width:52px;height:52px}
+  .q-text{font-size:18px}
+  .opts{gap:8px}
+  .opt{min-height:52px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="main">
+    <section class="page active" id="page-home" aria-labelledby="homeTitle"></section>
+    <section class="page" id="page-learn" aria-labelledby="learnTitle"></section>
+    <section class="page" id="page-map" aria-labelledby="mapTitle"></section>
+    <section class="page" id="page-me" aria-labelledby="meTitle"></section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabbar-inner">
+    <button class="tab on" data-act="tab" data-tab="home" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-4.5v-6h-6v6H4.5a1 1 0 0 1-1-1z"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab" data-act="tab" data-tab="learn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+      <span>学习</span>
+    </button>
+    <button class="tab" data-act="tab" data-tab="map" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.5h11l-2 4 2 4H6"/></svg>
+      <span>闯关</span>
+    </button>
+    <button class="tab" data-act="tab" data-tab="me" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
+      <span>我的</span>
+    </button>
+  </div>
+</nav>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="详情面板" hidden></section>
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<script>
+"use strict";
+
+const CATS = {
+  "a-an": { name: "a / an", full: "不定冠词", tone: "mint", mark: "a" },
+  "the": { name: "the", full: "定冠词", tone: "sky", mark: "the" },
+  "zero": { name: "零冠词", full: "不用冠词", tone: "amber", mark: "∅" },
+  "mix": { name: "易混对比", full: "特殊情况", tone: "coral", mark: "a/the" }
+};
+
+const CAT_ORDER = ["a-an", "the", "zero", "mix"];
+
+const RULES = [
+  {
+    id: "aa1", cat: "a-an", tier: 1,
+    title: "a + 辅音音素开头", sub: "听发音，不看字母",
+    fig: { art: "a", word: "university", motif: "🎓" },
+    rule: "单词的第一个音是辅音音素时用 a。university 虽然以元音字母 u 开头，但读 /juː/，开头是辅音 /j/，所以用 a。",
+    tip: "辅音前用 a，元音前用 an，不看字母听发音",
+    examples: [
+      { en: "He studies at {a} university in Beijing.", zh: "他在北京读大学。" },
+      { en: "She lives on {a} one-way street.", zh: "她住在一条单行道上。" },
+      { en: "This is {a} useful dictionary.", zh: "这是一本有用的词典。" }
+    ],
+    error: { bad: "He studies at an university.", good: "He studies at a university.", why: "university 读 /juːnɪˈvɜːsəti/，开头是辅音 /j/，要用 a。" }
+  },
+  {
+    id: "aa2", cat: "a-an", tier: 1,
+    title: "an + 元音音素开头", sub: "h 不发音时要留心",
+    fig: { art: "an", word: "hour", motif: "🕐" },
+    rule: "第一个音是元音音素时用 an。hour、honest 的 h 不发音，开头是元音，所以用 an。",
+    tip: "元音音素前用 an：an hour, an honest man",
+    examples: [
+      { en: "It takes {an} hour to get there.", zh: "到那里要一个小时。" },
+      { en: "He is {an} honest man.", zh: "他是个诚实的人。" },
+      { en: "She bought {an} English book.", zh: "她买了一本英语书。" }
+    ],
+    error: { bad: "He waited for a hour.", good: "He waited for an hour.", why: "hour 的 h 不发音，开头是元音 /aʊ/，要用 an。" }
+  },
+  {
+    id: "aa3", cat: "a-an", tier: 1,
+    title: "表示泛指某一类", sub: "用一只狗代表所有狗",
+    fig: { art: "a", word: "dog", motif: "🐕" },
+    rule: "a/an + 单数可数名词可以表示「这一类中的任何一个」，用来说明这类事物的共同特点。",
+    tip: "A + 单数名词 = 这一类都这样",
+    examples: [
+      { en: "{A} dog is a loyal animal.", zh: "狗是忠诚的动物。" },
+      { en: "{An} apple a day keeps the doctor away.", zh: "一天一个苹果，医生远离我。" },
+      { en: "{A} child needs love and attention.", zh: "孩子需要爱和关注。" }
+    ],
+    error: { bad: "Dog is a loyal animal.", good: "A dog is a loyal animal.", why: "单数可数名词不能单独使用，泛指一类要加 a/an，或改用复数 Dogs。" }
+  },
+  {
+    id: "aa4", cat: "a-an", tier: 1,
+    title: "表示数量「一」", sub: "等于 one，但语气更轻",
+    fig: { art: "a", word: "minute", motif: "⏱️" },
+    rule: "a/an 也表示数量「一」，相当于 one，只是语气更弱。表示「一分钟、一杯茶」这类数量时用它。",
+    tip: "a minute = 一分钟，比 one 更自然",
+    examples: [
+      { en: "I need {a} minute, please.", zh: "请给我一分钟。" },
+      { en: "She ordered {a} cup of tea.", zh: "她点了一杯茶。" },
+      { en: "Give me {an} example, please.", zh: "请给我举个例子。" }
+    ],
+    error: { bad: "I need minute, please.", good: "I need a minute, please.", why: "可数名词单数前必须有限定词，这里用 a 表示「一分钟」。" }
+  },
+  {
+    id: "aa5", cat: "a-an", tier: 1,
+    title: "表示职业 / 身份", sub: "她是老师，不是「老师」",
+    fig: { art: "a", word: "teacher", motif: "👩‍🏫" },
+    rule: "说明某人的职业、身份时，职业名词前用 a/an。这是中式英语最常漏掉冠词的地方。",
+    tip: "职业身份前别漏冠词：She is a teacher.",
+    examples: [
+      { en: "She is {a} teacher.", zh: "她是一名老师。" },
+      { en: "He is {an} engineer.", zh: "他是一名工程师。" },
+      { en: "My brother is {a} college student.", zh: "我哥哥是一名大学生。" }
+    ],
+    error: { bad: "She is teacher.", good: "She is a teacher.", why: "英语里单数可数名词不能「裸奔」，职业前要加 a/an。" }
+  },
+  {
+    id: "th1", cat: "the", tier: 2,
+    title: "特指双方都知道的事物", sub: "就是「那个」",
+    fig: { art: "the", word: "door", motif: "🚪" },
+    rule: "说话双方都清楚指的是哪一个，用 the，相当于「那个」。常见于身边的事物、双方共知的情境。",
+    tip: "双方都知道是哪个，就用 the",
+    examples: [
+      { en: "Open {the} door, please.", zh: "请把门打开。" },
+      { en: "Pass me {the} salt, please.", zh: "请把盐递给我。" },
+      { en: "{The} keys are on the table.", zh: "钥匙在桌上。" }
+    ],
+    error: { bad: "Open a door, please.", good: "Open the door, please.", why: "双方都知道是哪扇门，是特指，要用 the。" }
+  },
+  {
+    id: "th2", cat: "the", tier: 2,
+    title: "上文提到过的事物", sub: "第二次出现就用 the",
+    fig: { art: "the", word: "cat", motif: "🐈" },
+    rule: "第一次提到用 a/an，再次提到同一个事物时用 the。这是阅读和写作中最常见的冠词线索。",
+    tip: "先 a 后 the，同一个东西第二次用 the",
+    examples: [
+      { en: "I saw a cat. {The} cat was black.", zh: "我看见一只猫，那只猫是黑色的。" },
+      { en: "She bought a book. {The} book is about space.", zh: "她买了一本书，那本书讲太空。" },
+      { en: "There is a park near my home. {The} park is very big.", zh: "我家附近有个公园，那个公园很大。" }
+    ],
+    error: { bad: "I saw a cat. A cat was black.", good: "I saw a cat. The cat was black.", why: "第二句指的还是同一只猫，要用 the。" }
+  },
+  {
+    id: "th3", cat: "the", tier: 2,
+    title: "独一无二的事物", sub: "太阳、月亮、地球",
+    fig: { art: "the", word: "sun", motif: "☀️" },
+    rule: "世界上独一无二的事物前用 the：the sun, the moon, the earth, the sky, the world。",
+    tip: "独一无二加 the：the sun, the moon",
+    examples: [
+      { en: "{The} sun rises in the east.", zh: "太阳从东方升起。" },
+      { en: "{The} earth goes around the sun.", zh: "地球绕着太阳转。" },
+      { en: "Look at {the} moon tonight.", zh: "看看今晚的月亮。" }
+    ],
+    error: { bad: "Sun rises in the east.", good: "The sun rises in the east.", why: "太阳独一无二，必须用 the。" }
+  },
+  {
+    id: "th4", cat: "the", tier: 2,
+    title: "序数词和最高级前", sub: "first / best 都加 the",
+    fig: { art: "the", word: "first", motif: "🥇" },
+    rule: "序数词（first, second…）和形容词最高级（best, tallest…）前用 the。",
+    tip: "序数最高级，前面要加 the",
+    examples: [
+      { en: "This is {the} first time I come here.", zh: "这是我第一次来这里。" },
+      { en: "He is {the} tallest boy in our class.", zh: "他是我们班最高的男生。" },
+      { en: "She is {the} best singer here.", zh: "她是这里最好的歌手。" }
+    ],
+    error: { bad: "This is first time I come here.", good: "This is the first time I come here.", why: "序数词前要用 the。" }
+  },
+  {
+    id: "th5", cat: "the", tier: 2,
+    title: "乐器前用 the", sub: "钢琴、小提琴、吉他",
+    fig: { art: "the", word: "piano", motif: "🎹" },
+    rule: "play + the + 乐器。注意球类运动前反而不用冠词：play basketball。",
+    tip: "乐器加 the，球类不加冠词",
+    examples: [
+      { en: "He plays {the} piano very well.", zh: "他钢琴弹得很好。" },
+      { en: "She practices {the} violin every day.", zh: "她每天练小提琴。" },
+      { en: "Can you play {the} guitar?", zh: "你会弹吉他吗？" }
+    ],
+    error: { bad: "He plays piano very well.", good: "He plays the piano very well.", why: "乐器前用 the；但 play basketball 不加冠词。" }
+  },
+  {
+    id: "th6", cat: "the", tier: 2,
+    title: "姓氏复数表示一家人", sub: "the Smiths = 史密斯一家",
+    fig: { art: "the", word: "Smiths", motif: "👨‍👩‍👧" },
+    rule: "the + 姓氏复数，表示「某某一家人」或「某某夫妇」。",
+    tip: "the + 姓氏加 s，指一家人",
+    examples: [
+      { en: "{The} Smiths live next door.", zh: "史密斯一家住在隔壁。" },
+      { en: "{The} Wangs are having dinner.", zh: "王家正在吃晚饭。" },
+      { en: "{The} Greens invited us to their home.", zh: "格林一家邀请我们去他们家。" }
+    ],
+    error: { bad: "Smiths live next door.", good: "The Smiths live next door.", why: "姓氏复数前加 the，表示一家人。" }
+  },
+  {
+    id: "th7", cat: "the", tier: 2,
+    title: "江河湖海山脉前", sub: "the Yangtze River",
+    fig: { art: "the", word: "Yangtze", motif: "🏞️" },
+    rule: "河流、海洋、湖泊、山脉、群岛名前用 the。单个湖泊和山峰通常不加。",
+    tip: "江河湖海山脉，统统加上 the",
+    examples: [
+      { en: "{The} Yangtze River is the longest river in China.", zh: "长江是中国最长的河。" },
+      { en: "{The} Pacific Ocean is the largest ocean.", zh: "太平洋是最大的海洋。" },
+      { en: "{The} Himalayas are in Asia.", zh: "喜马拉雅山脉在亚洲。" }
+    ],
+    error: { bad: "Yangtze River is the longest river in China.", good: "The Yangtze River is the longest river in China.", why: "河流名前要加 the。" }
+  },
+  {
+    id: "z1", cat: "zero", tier: 3,
+    title: "泛指的不可数名词", sub: "water / music / honesty",
+    fig: { art: "∅", word: "water", motif: "💧" },
+    rule: "不可数名词表示泛指时，前面不加冠词。一旦被限定（the water in the bottle），就要用 the。",
+    tip: "不可数泛指不加冠，一旦限定就加 the",
+    examples: [
+      { en: "{Water} is essential for life.", zh: "水对生命必不可少。" },
+      { en: "{Honesty} is the best policy.", zh: "诚实是上策。" },
+      { en: "I like {music} very much.", zh: "我很喜欢音乐。" }
+    ],
+    error: { bad: "The water is essential for life.", good: "Water is essential for life.", why: "这里泛指水这种物质，不加冠词；the water 指特定的水。" }
+  },
+  {
+    id: "z2", cat: "zero", tier: 3,
+    title: "泛指的复数名词", sub: "Dogs are friendly",
+    fig: { art: "∅", word: "dogs", motif: "🐕‍🦺" },
+    rule: "复数名词泛指一类时，不加冠词。如果要特指某一些，才用 the。",
+    tip: "复数泛指不加 the",
+    examples: [
+      { en: "{Dogs} are friendly animals.", zh: "狗是友好的动物。" },
+      { en: "{Apples} are good for your health.", zh: "苹果对健康有益。" },
+      { en: "{Pandas} are in danger.", zh: "熊猫濒临灭绝。" }
+    ],
+    error: { bad: "The dogs are friendly animals.", good: "Dogs are friendly animals.", why: "泛指所有狗，不加 the；the dogs 指特定的那些狗。" }
+  },
+  {
+    id: "z3", cat: "zero", tier: 3,
+    title: "专有名词前不加冠词", sub: "China / Beijing / Tom",
+    fig: { art: "∅", word: "China", motif: "🌏" },
+    rule: "国家、城市、人名等专有名词前一般不加冠词。由普通名词构成的名称除外，如 the USA, the UK。",
+    tip: "国名人名城市名，前面不戴「帽子」",
+    examples: [
+      { en: "{China} is a big country.", zh: "中国是个大国。" },
+      { en: "{Beijing} is the capital of China.", zh: "北京是中国的首都。" },
+      { en: "{Tom} lives in Shanghai.", zh: "汤姆住在上海。" }
+    ],
+    error: { bad: "The China is a big country.", good: "China is a big country.", why: "国家名前不加 the；the USA / the UK 属于特例。" }
+  },
+  {
+    id: "z4", cat: "zero", tier: 3,
+    title: "一日三餐", sub: "have breakfast",
+    fig: { art: "∅", word: "breakfast", motif: "🍳" },
+    rule: "have breakfast / lunch / dinner，三餐前不加冠词。但三餐前有形容词修饰时可用 a：a quick breakfast。",
+    tip: "三餐球类学科名，交通方式 by 开头",
+    examples: [
+      { en: "I have {breakfast} at seven.", zh: "我七点吃早饭。" },
+      { en: "We had {dinner} together.", zh: "我们一起吃了晚饭。" },
+      { en: "He had a quick breakfast and ran to school.", zh: "他匆匆吃了早饭就跑去了学校。" }
+    ],
+    error: { bad: "I have the breakfast at seven.", good: "I have breakfast at seven.", why: "三餐前不加冠词；被形容词修饰时才可用 a。" }
+  },
+  {
+    id: "z5", cat: "zero", tier: 3,
+    title: "球类运动", sub: "play basketball",
+    fig: { art: "∅", word: "basketball", motif: "🏀" },
+    rule: "play + 球类运动，不加冠词；play + the + 乐器。这两条经常一起考。",
+    tip: "球类不加，乐器加 the",
+    examples: [
+      { en: "They play {basketball} after school.", zh: "他们放学后打篮球。" },
+      { en: "Let us play {football}.", zh: "我们去踢足球吧。" },
+      { en: "He plays {tennis} well.", zh: "他网球打得不错。" }
+    ],
+    error: { bad: "They play the basketball after school.", good: "They play basketball after school.", why: "球类前不加冠词，乐器前才加 the。" }
+  },
+  {
+    id: "z6", cat: "zero", tier: 3,
+    title: "学科名称", sub: "study mathematics",
+    fig: { art: "∅", word: "mathematics", motif: "📐" },
+    rule: "学科、语言名称前不加冠词。",
+    tip: "学科语言不加冠",
+    examples: [
+      { en: "She studies {mathematics}.", zh: "她学数学。" },
+      { en: "He is good at {English}.", zh: "他擅长英语。" },
+      { en: "I like {history} best.", zh: "我最喜欢历史。" }
+    ],
+    error: { bad: "She studies the mathematics.", good: "She studies mathematics.", why: "学科名前不加冠词。" }
+  },
+  {
+    id: "z7", cat: "zero", tier: 3,
+    title: "by + 交通工具", sub: "by bus / by train",
+    fig: { art: "∅", word: "bus", motif: "🚌" },
+    rule: "by + 交通工具表示出行方式，不加冠词：by bus, by train, by bike, by car；步行是 on foot。",
+    tip: "交通方式 by 开头，中间不加冠词",
+    examples: [
+      { en: "He goes to school by {bus}.", zh: "他坐公交车上学。" },
+      { en: "We went there by {train}.", zh: "我们坐火车去那里。" },
+      { en: "She goes to work on foot.", zh: "她步行上班。" }
+    ],
+    error: { bad: "He goes to school by the bus.", good: "He goes to school by bus.", why: "by 后面直接跟交通工具，不加冠词。" }
+  },
+  {
+    id: "mx1", cat: "mix", tier: 5,
+    title: "go to school vs go to the school", sub: "上学，还是去那所学校",
+    fig: { art: "∅", word: "school", alt: "the school", motif: "🏫" },
+    rule: "go to school 指「上学」这个目的，不加冠词；go to the school 指「到那所学校去」（接孩子、开会等）。",
+    tip: "带 the 是去那个地方，不带 the 是做那件事",
+    examples: [
+      { en: "He goes to {school} by bike.", zh: "他骑车上学。" },
+      { en: "His mother went to {the} school to see his teacher.", zh: "他妈妈去学校见老师。" },
+      { en: "She is at {school} now.", zh: "她现在在学校上课。" }
+    ],
+    error: { bad: "His mother went to school to see his teacher.", good: "His mother went to the school to see his teacher.", why: "去学校办事（不是上学）要加 the。" }
+  },
+  {
+    id: "mx2", cat: "mix", tier: 5,
+    title: "in hospital vs in the hospital", sub: "住院，还是在医院里",
+    fig: { art: "∅", word: "hospital", alt: "the hospital", motif: "🏥" },
+    rule: "英式英语中 in hospital 表示「住院」，in the hospital 表示「在医院里」（工作、探病）。",
+    tip: "be in hospital 住院；in the hospital 在那家医院",
+    examples: [
+      { en: "He was ill and stayed in {hospital} for a week.", zh: "他生病住院一周。" },
+      { en: "My uncle works in {the} hospital near my home.", zh: "我叔叔在我家附近那家医院工作。" },
+      { en: "She is in {the} hospital, visiting her aunt.", zh: "她在医院里探望姑妈。" }
+    ],
+    error: { bad: "My uncle works in hospital.", good: "My uncle works in the hospital.", why: "指在那家医院工作，要用 the。" }
+  },
+  {
+    id: "mx3", cat: "mix", tier: 5,
+    title: "a few vs few / a little vs little", sub: "有一些，还是几乎没有",
+    fig: { art: "few", word: "friends", alt: "a few", motif: "👥" },
+    rule: "a few / a little 表示「有一些」，语气肯定；few / little 表示「几乎没有」，语气否定。",
+    tip: "有 a 是「还有一些」，没 a 是「几乎没了」",
+    examples: [
+      { en: "He has {a few} good friends, and he is happy.", zh: "他有几个好朋友，很开心。" },
+      { en: "He has {few} friends, so he often feels lonely.", zh: "他几乎没有朋友，常常感到孤独。" },
+      { en: "There is {little} water left, so we must hurry.", zh: "水几乎没了，我们得快点。" }
+    ],
+    error: { bad: "We have a little time, so we must hurry.", good: "We have little time, so we must hurry.", why: "must hurry 说明时间「几乎没有」，要用 little。" }
+  },
+  {
+    id: "mx4", cat: "mix", tier: 5,
+    title: "most vs the most", sub: "大多数，还是最……",
+    fig: { art: "most", word: "people", alt: "the most", motif: "📊" },
+    rule: "most + 名词 = 大多数；the most + 形容词 = 最高级。",
+    tip: "most 后接名词不加 the，接形容词最高级要加 the",
+    examples: [
+      { en: "{Most} students like music.", zh: "大多数学生喜欢音乐。" },
+      { en: "She is {the} most beautiful girl in our class.", zh: "她是我们班最漂亮的女孩。" },
+      { en: "{Most} people enjoy traveling.", zh: "大多数人喜欢旅行。" }
+    ],
+    error: { bad: "The most students like music.", good: "Most students like music.", why: "表示「大多数学生」时，most 前不加 the。" }
+  }
+];
+
+const TIERS = [
+  { n: 1, name: "Lv1 基础", desc: "a / an 的发音选择", total: 20 },
+  { n: 2, name: "Lv2 入门", desc: "a / the 泛指与特指", total: 20 },
+  { n: 3, name: "Lv3 进阶", desc: "the / 零冠词", total: 20 },
+  { n: 4, name: "Lv4 综合", desc: "四种冠词混合判断", total: 30 },
+  { n: 5, name: "Lv5 高手", desc: "易混对比与特殊情况", total: 30 }
+];
+
+const O = ["a", "an", "the", "∅"];
+
+const TIER_Q = {
+  1: [
+    { q: "I have ___ apple in my bag.", a: 1, why: "apple 读 /ˈæp.əl/，以元音音素开头，用 an。", r: "aa2" },
+    { q: "He is ___ honest boy.", a: 1, why: "honest 的 h 不发音，开头是元音音素 /ɒ/，用 an。", r: "aa2" },
+    { q: "She studies at ___ university.", a: 0, why: "university 读 /ˌjuːnɪˈvɜːsəti/，开头是辅音 /j/，用 a。", r: "aa1" },
+    { q: "It takes ___ hour to get there.", a: 1, why: "hour 的 h 不发音，开头是元音音素 /aʊ/，用 an。", r: "aa2" },
+    { q: "He is ___ European writer.", a: 0, why: "European 读 /ˌjʊərəˈpiːən/，开头是辅音 /j/，用 a。", r: "aa1" },
+    { q: "My father is ___ engineer.", a: 1, why: "engineer 以元音音素 /e/ 开头，用 an。", r: "aa2" },
+    { q: "I need ___ minute, please.", a: 0, why: "minute 以辅音音素 /m/ 开头，用 a，表示「一分钟」。", r: "aa4" },
+    { q: "There is ___ “u” in the word “sun”.", a: 0, why: "字母 u 读 /juː/，开头是辅音音素 /j/，用 a。", r: "aa1" },
+    { q: "There is ___ “h” in the word “hour”.", a: 1, why: "字母 h 读 /eɪtʃ/，以元音音素开头，用 an。", r: "aa2" },
+    { q: "She wants to be ___ artist.", a: 1, why: "artist 以元音音素 /ɑː/ 开头，用 an。", r: "aa2" },
+    { q: "We saw ___ one-eyed cat.", a: 0, why: "one 读 /wʌn/，开头是辅音音素 /w/，用 a。", r: "aa1" },
+    { q: "He bought ___ umbrella yesterday.", a: 1, why: "umbrella 以元音音素 /ʌ/ 开头，用 an。", r: "aa2" },
+    { q: "It is ___ useful book.", a: 0, why: "useful 读 /ˈjuːsfl/，开头是辅音音素 /j/，用 a。", r: "aa1" },
+    { q: "Tom is ___ NBA player.", a: 1, why: "字母 N 读 /en/，以元音音素开头，用 an。", r: "aa2" },
+    { q: "She had ___ egg for breakfast.", a: 1, why: "egg 以元音音素 /e/ 开头，用 an。", r: "aa2" },
+    { q: "This is ___ old photo.", a: 1, why: "old 以元音音素 /əʊ/ 开头，用 an。", r: "aa2" },
+    { q: "He is ___ teacher in a middle school.", a: 0, why: "职业前用 a/an；teacher 以辅音音素 /t/ 开头，用 a。", r: "aa5" },
+    { q: "A dog is ___ loyal animal.", a: 0, why: "泛指「狗这一类动物」中的任意一只，用 a。", r: "aa3" },
+    { q: "Wait ___ moment, I will be right back.", a: 0, why: "moment 以辅音音素 /m/ 开头，用 a，表示「一会儿」。", r: "aa4" },
+    { q: "She is ___ nurse at this hospital.", a: 0, why: "职业名词前用 a/an；nurse 以辅音音素开头，用 a。", r: "aa5" }
+  ],
+  2: [
+    { q: "I saw a cat. ___ cat was black.", a: 2, why: "上文提到过的名词再次出现，用 the 特指。", r: "th2" },
+    { q: "Please close ___ door. It is cold here.", a: 2, why: "说话双方都知道是哪扇门，用 the。", r: "th1" },
+    { q: "She is ___ doctor in our town.", a: 0, why: "职业前用 a；doctor 以辅音音素开头。", r: "aa5" },
+    { q: "___ sun rises in the east.", a: 2, why: "太阳是独一无二的事物，用 the。", r: "th3" },
+    { q: "He is ___ best student in our class.", a: 2, why: "形容词最高级前用 the。", r: "th4" },
+    { q: "I want ___ cup of tea.", a: 0, why: "表示「一杯」，泛指，用 a。", r: "aa4" },
+    { q: "Look at ___ moon! It is so bright.", a: 2, why: "月亮独一无二，用 the。", r: "th3" },
+    { q: "My mother is ___ nurse.", a: 0, why: "职业前用不定冠词 a。", r: "aa5" },
+    { q: "This is ___ first time I come here.", a: 2, why: "序数词 first 前用 the。", r: "th4" },
+    { q: "He plays ___ guitar very well.", a: 2, why: "乐器前用 the。", r: "th5" },
+    { q: "She bought a dress. ___ dress is red.", a: 2, why: "第二次提到同一件连衣裙，用 the。", r: "th2" },
+    { q: "___ earth goes around the sun.", a: 2, why: "地球独一无二，用 the。", r: "th3" },
+    { q: "I have ___ good idea.", a: 0, why: "泛指「一个好主意」，用 a。", r: "aa4" },
+    { q: "He is ___ tallest boy in the class.", a: 2, why: "最高级前用 the。", r: "th4" },
+    { q: "Can you pass me ___ salt?", a: 2, why: "餐桌上双方都知道的那瓶盐，用 the。", r: "th1" },
+    { q: "She is ___ actress.", a: 1, why: "actress 以元音音素 /æ/ 开头，用 an。", r: "aa2" },
+    { q: "I need ___ new phone.", a: 0, why: "泛指一部新手机，用 a。", r: "aa4" },
+    { q: "___ Great Wall is in China.", a: 2, why: "长城是独一无二的建筑，用 the。", r: "th3" },
+    { q: "He is ___ honest man.", a: 1, why: "honest 的 h 不发音，元音音素开头，用 an。", r: "aa2" },
+    { q: "She is ___ only child in her family.", a: 2, why: "the only 表示「唯一的」，用 the。", r: "th4" }
+  ],
+  3: [
+    { q: "___ water is essential for life.", a: 3, why: "不可数名词泛指，不加冠词。", r: "z1" },
+    { q: "___ dogs are friendly animals.", a: 3, why: "复数名词泛指，不加冠词。", r: "z2" },
+    { q: "He goes to school by ___ bus.", a: 3, why: "by + 交通工具，不加冠词。", r: "z7" },
+    { q: "I have ___ breakfast at seven.", a: 3, why: "一日三餐前不加冠词。", r: "z4" },
+    { q: "She studies ___ mathematics at university.", a: 3, why: "学科名前不加冠词。", r: "z6" },
+    { q: "They play ___ basketball after school.", a: 3, why: "球类运动前不加冠词。", r: "z5" },
+    { q: "___ China is a big country.", a: 3, why: "专有名词（国家名）前不加冠词。", r: "z3" },
+    { q: "___ Yangtze River is the longest river in China.", a: 2, why: "江河名前用 the。", r: "th7" },
+    { q: "___ Smiths live next door.", a: 2, why: "姓氏复数前用 the，表示「一家人」。", r: "th6" },
+    { q: "He can play ___ piano.", a: 2, why: "乐器前用 the。", r: "th5" },
+    { q: "___ second lesson is math.", a: 2, why: "序数词前用 the。", r: "th4" },
+    { q: "___ milk in the fridge is sour.", a: 2, why: "后有 in the fridge 限定，特指那瓶牛奶，用 the。", r: "th1" },
+    { q: "I like ___ music very much.", a: 3, why: "不可数名词泛指，不加冠词。", r: "z1" },
+    { q: "___ moon looks bright tonight.", a: 2, why: "月亮独一无二，用 the。", r: "th3" },
+    { q: "We go to work by ___ car.", a: 3, why: "by + 交通工具，不加冠词。", r: "z7" },
+    { q: "She is good at ___ English.", a: 3, why: "语言（学科）名前不加冠词。", r: "z6" },
+    { q: "___ Pacific is the largest ocean.", a: 2, why: "海洋名前用 the。", r: "th7" },
+    { q: "___ apples are good for your health.", a: 3, why: "复数名词泛指，不加冠词。", r: "z2" },
+    { q: "He had ___ lunch with his friends.", a: 3, why: "三餐名前不加冠词。", r: "z4" },
+    { q: "___ Himalayas are in Asia.", a: 2, why: "山脉名前用 the。", r: "th7" }
+  ],
+  4: [
+    { q: "My sister is ___ university student.", a: 0, why: "university 开头是辅音 /j/，用 a。", r: "aa1" },
+    { q: "___ honesty is the best policy.", a: 3, why: "抽象名词泛指，不加冠词。", r: "z1" },
+    { q: "I bought ___ umbrella and a raincoat.", a: 1, why: "umbrella 元音音素开头，用 an。", r: "aa2" },
+    { q: "___ Pacific Ocean is the largest ocean.", a: 2, why: "海洋名前用 the。", r: "th7" },
+    { q: "We usually have ___ dinner at seven.", a: 3, why: "三餐前不加冠词。", r: "z4" },
+    { q: "We visited ___ Great Wall last summer.", a: 2, why: "长城独一无二，用 the。", r: "th3" },
+    { q: "She plays ___ violin in the school band.", a: 2, why: "乐器前用 the。", r: "th5" },
+    { q: "___ breakfast I had was delicious.", a: 2, why: "后有定语从句限定，特指那顿早餐，用 the。", r: "th1" },
+    { q: "He is ___ one-eyed man.", a: 0, why: "one 读 /wʌn/，辅音 /w/ 开头，用 a。", r: "aa1" },
+    { q: "I spent ___ hour on my homework.", a: 1, why: "hour 的 h 不发音，元音音素开头，用 an。", r: "aa2" },
+    { q: "___ Nile is in Africa.", a: 2, why: "河流名前用 the。", r: "th7" },
+    { q: "He is ___ most careful driver I know.", a: 2, why: "最高级前用 the。", r: "th4" },
+    { q: "She likes ___ flowers in the garden.", a: 2, why: "后有 in the garden 限定，特指那些花，用 the。", r: "th1" },
+    { q: "___ life is short, enjoy it.", a: 3, why: "抽象名词泛指，不加冠词。", r: "z1" },
+    { q: "We had ___ wonderful dinner last night.", a: 0, why: "三餐前有形容词修饰时可用 a，表示「一顿……的晚餐」。", r: "z4" },
+    { q: "___ book on the desk is mine.", a: 2, why: "on the desk 限定，特指那本书，用 the。", r: "th1" },
+    { q: "She wants to be ___ actress.", a: 1, why: "职业前用 a/an；actress 元音音素开头，用 an。", r: "aa5" },
+    { q: "I go to school by ___ bike.", a: 3, why: "by + 交通工具，不加冠词。", r: "z7" },
+    { q: "___ Spring Festival is important in China.", a: 2, why: "传统节日名前用 the。", r: "th3" },
+    { q: "He has ___ few friends, so he often feels lonely.", a: 3, why: "few 表示「几乎没有」，不加冠词。", r: "mx3" },
+    { q: "He is ___ tallest in his class.", a: 2, why: "最高级前用 the。", r: "th4" },
+    { q: "___ water in this bottle is clean.", a: 2, why: "in this bottle 限定，特指，用 the。", r: "th1" },
+    { q: "They arrived at ___ school gate at eight.", a: 2, why: "特指学校的校门，用 the。", r: "th1" },
+    { q: "Tom is ___ NBA player.", a: 1, why: "字母 N 读 /en/，元音音素开头，用 an。", r: "aa2" },
+    { q: "___ pandas are in danger.", a: 3, why: "复数名词泛指，不加冠词。", r: "z2" }
+  ],
+  5: [
+    { q: "He went to ___ school to pick up his son.", a: 2, why: "去学校接孩子是「到那所学校去」，用 the。", r: "mx1" },
+    { q: "He was ill and stayed in ___ hospital for a week.", a: 3, why: "英式英语 in hospital 表示「住院」，不加冠词。", r: "mx2" },
+    { q: "My uncle works in ___ hospital near my home.", a: 2, why: "在医院工作指具体那家医院，用 the。", r: "mx2" },
+    { q: "He has ___ few good friends, and he is happy.", a: 0, why: "a few 表示「有一些」，语气肯定。", r: "mx3" },
+    { q: "___ most students like music.", a: 3, why: "most 表示「大多数」，不加冠词。", r: "mx4" },
+    { q: "She is ___ most beautiful girl in our class.", a: 2, why: "the most 构成最高级，用 the。", r: "mx4" },
+    { q: "He goes to ___ school by bike every day.", a: 3, why: "go to school 表示「上学」这一目的，不加冠词。", r: "mx1" },
+    { q: "They went to ___ school to attend a parents' meeting.", a: 2, why: "去学校开会是「到那所学校」，用 the。", r: "mx1" },
+    { q: "She is in ___ hospital, visiting her aunt.", a: 2, why: "去医院探病指具体那家医院，用 the。", r: "mx2" },
+    { q: "We have ___ little time, so let's take a taxi.", a: 0, why: "a little 表示「有一点」，语气肯定。", r: "mx3" },
+    { q: "There is ___ little water left, so we must hurry.", a: 3, why: "little 表示「几乎没有」，不加冠词。", r: "mx3" },
+    { q: "___ most people enjoy traveling.", a: 3, why: "most people = 大多数人，不加冠词。", r: "mx4" },
+    { q: "This is ___ most interesting book I have read.", a: 2, why: "the most 构成最高级，用 the。", r: "mx4" },
+    { q: "He is ___ most interesting person to talk with.", a: 0, why: "a most + 形容词 = 非常……，不是最高级，用 a。", r: "mx4" },
+    { q: "___ Smiths invited us to dinner.", a: 2, why: "姓氏复数前用 the，表示「史密斯一家」。", r: "th6" },
+    { q: "Mr. Smith is ___ Smith I told you about.", a: 2, why: "特指我提过的那位史密斯先生，用 the。", r: "th1" },
+    { q: "She has ___ few chances to practice, so she values them.", a: 3, why: "few 表示「很少、几乎没有」，不加冠词。", r: "mx3" },
+    { q: "He had ___ quick breakfast and ran to school.", a: 0, why: "三餐前有形容词修饰时可用 a。", r: "z4" },
+    { q: "She plays ___ piano for an hour every day.", a: 2, why: "乐器前用 the。", r: "th5" },
+    { q: "I go to school by ___ subway.", a: 3, why: "by + 交通工具，不加冠词。", r: "z7" }
+  ]
+};
+
+const RULE_BY_ID = {};
+RULES.forEach(function (r) { RULE_BY_ID[r.id] = r; });
+
+const $ = function (sel, root) { return (root || document).querySelector(sel); };
+const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+const KEY = "articleAce.v1";
+const DAILY_GOAL = 8;
+const DAY_MS = 86400000;
+
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function todayStr(d) {
+  const t = d || new Date();
+  return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+}
+function yesterdayStr() {
+  const t = new Date(Date.now() - DAY_MS);
+  return todayStr(t);
+}
+
+function defaultState() {
+  return {
+    v: 1,
+    stars: {},
+    wrong: [],
+    daily: { date: todayStr(), answered: 0, correct: 0 },
+    lastDay: "",
+    streak: 0,
+    xp: 0,
+    theme: "auto",
+    fav: []
+  };
+}
+
+let storageOK = true;
+let state = defaultState();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return;
+    state = Object.assign(defaultState(), data);
+    state.stars = data.stars && typeof data.stars === "object" ? data.stars : {};
+    state.wrong = Array.isArray(data.wrong) ? data.wrong : [];
+    state.fav = Array.isArray(data.fav) ? data.fav : [];
+    state.daily = data.daily && data.daily.date === todayStr()
+      ? data.daily
+      : { date: todayStr(), answered: 0, correct: 0 };
+  } catch (e) {
+    storageOK = false;
+    state = defaultState();
+  }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOK = false; }
+}
+
+function totalStars() {
+  return Object.keys(state.stars).reduce(function (sum, k) { return sum + (state.stars[k] || 0); }, 0);
+}
+function clearedCount() {
+  return Object.keys(state.stars).filter(function (k) { return state.stars[k] > 0; }).length;
+}
+function accuracy() {
+  const d = state.daily;
+  if (!d.answered) return 0;
+  return Math.round((d.correct / d.answered) * 100);
+}
+function allAccuracy() {
+  if (!state.daily.answered && !state.xp) return 0;
+  return accuracy();
+}
+
+/* ---------------- 主题 ---------------- */
+function applyTheme() {
+  const root = document.documentElement;
+  const t = state.theme;
+  if (t === "auto") {
+    root.removeAttribute("data-theme");
+  } else {
+    root.setAttribute("data-theme", t);
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const dark = t === "dark" || (t === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  if (meta) meta.setAttribute("content", dark ? "#08110F" : "#F1FAF7");
+}
+
+/* ---------------- 通用 UI ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const root = $("#toastRoot");
+  const node = document.createElement("div");
+  node.className = "toast";
+  node.textContent = msg;
+  root.appendChild(node);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    Array.prototype.forEach.call(root.children, function (c) { c.remove(); });
+  }, 2000);
+}
+
+let lastFocus = null;
+let sheetToken = 0;
+function openSheet(html, opts) {
+  const sheet = $("#sheet");
+  const backdrop = $("#backdrop");
+  const token = (sheetToken += 1);
+  lastFocus = document.activeElement;
+  sheet.className = "sheet" + (opts && opts.full ? " full" : "");
+  sheet.innerHTML = html;
+  sheet.hidden = false;
+  backdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(function () {
+    if (token !== sheetToken) return;
+    sheet.classList.add("show");
+    backdrop.classList.add("show");
+    const focusTarget = sheet.querySelector("[data-autofocus]") || sheet.querySelector("button");
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+  });
+  const scroller = sheet.querySelector(".sheet-scroll");
+  if (scroller) scroller.scrollTop = 0;
+}
+function closeSheet() {
+  const sheet = $("#sheet");
+  const backdrop = $("#backdrop");
+  sheetToken += 1;
+  sheet.classList.remove("show");
+  backdrop.classList.remove("show");
+  document.body.style.overflow = "";
+  setTimeout(function () {
+    if (!sheet.classList.contains("show")) {
+      sheet.hidden = true;
+      sheet.innerHTML = "";
+      backdrop.hidden = true;
+    }
+  }, 260);
+  if (lastFocus && document.contains(lastFocus) && lastFocus.focus) {
+    try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+  lastFocus = null;
+}
+
+function esc(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function markSentence(text) {
+  return esc(text).replace(/\{([^}]*)\}/g, "<mark>$1</mark>");
+}
+
+function figHTML(rule, size) {
+  const cat = CATS[rule.cat];
+  const hasAlt = Boolean(rule.fig.alt);
+  const alt = hasAlt
+    ? '<span class="vs">vs</span><span class="word">' + esc(rule.fig.alt) + "</span>"
+    : "";
+  return '<div class="fig ' + cat.tone + (size === "lg" ? " lg" : "") + (hasAlt ? " has-alt" : "") + '">' +
+    '<span class="dot"></span>' +
+    '<span class="art">' + esc(rule.fig.art) + "</span>" +
+    '<span class="word">' + esc(rule.fig.word) + "</span>" +
+    alt +
+    '<span class="motif">' + rule.fig.motif + "</span>" +
+    "</div>";
+}
+
+/* ---------------- 关卡模型 ---------------- */
+const LEVELS = [];
+(function buildLevels() {
+  let idx = 0;
+  TIERS.forEach(function (tier) {
+    for (let i = 1; i <= tier.total; i += 1) {
+      LEVELS.push({
+        id: "t" + tier.n + "-" + i,
+        tier: tier.n,
+        no: i,
+        idx: idx,
+        boss: i % 10 === 0,
+        qCount: i % 10 === 0 ? 5 : 3
+      });
+      idx += 1;
+    }
+  });
+})();
+
+function levelById(id) {
+  for (let i = 0; i < LEVELS.length; i += 1) if (LEVELS[i].id === id) return LEVELS[i];
+  return null;
+}
+function isCleared(level) { return (state.stars[level.id] || 0) > 0; }
+function isUnlocked(level) {
+  if (level.idx === 0) return true;
+  const prev = LEVELS[level.idx - 1];
+  return isCleared(prev);
+}
+function currentLevel() {
+  for (let i = 0; i < LEVELS.length; i += 1) {
+    if (!isCleared(LEVELS[i]) && isUnlocked(LEVELS[i])) return LEVELS[i];
+  }
+  return LEVELS[LEVELS.length - 1];
+}
+
+function seededQuestions(level) {
+  const pool = TIER_Q[level.tier];
+  let h = 7;
+  for (let i = 0; i < level.id.length; i += 1) h = (h * 31 + level.id.charCodeAt(i)) % 9973;
+  const out = [];
+  const stride = pool.length % 2 === 0 ? 2 : 3;
+  for (let i = 0; i < level.qCount; i += 1) {
+    out.push(pool[(h + i * stride) % pool.length]);
+  }
+  return out;
+}
+
+/* ---------------- 首页 ---------------- */
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 6) return "夜深了";
+  if (h < 9) return "早上好";
+  if (h < 12) return "上午好";
+  if (h < 14) return "中午好";
+  if (h < 18) return "下午好";
+  return "晚上好";
+}
+
+function weekLabel() {
+  const d = new Date();
+  const names = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  return (d.getMonth() + 1) + " 月 " + d.getDate() + " 日 · " + names[d.getDay()];
+}
+
+function renderHome() {
+  const done = Math.min(state.daily.answered, DAILY_GOAL);
+  const pct = Math.min(state.daily.answered / DAILY_GOAL, 1);
+  const C = 2 * Math.PI * 44;
+  const offset = C * (1 - pct);
+  const dayIdx = Math.floor(Date.now() / DAY_MS);
+  const rec = RULES[dayIdx % RULES.length];
+  const cur = currentLevel();
+  const tier = TIERS[cur.tier - 1];
+
+  $("#page-home").innerHTML =
+    '<div class="top">' +
+      '<div><h1 id="homeTitle">' + greeting() + "，小语法家</h1>" +
+      '<div class="sub">' + weekLabel() + " · 今天也来攻克 <b>冠词</b> 吧</div></div>" +
+      '<div class="avatar" aria-hidden="true">🎓</div>' +
+    "</div>" +
+    '<div class="checkin">' +
+      '<div class="ring">' +
+        '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+          '<circle class="track" cx="50" cy="50" r="44"></circle>' +
+          '<circle class="bar" cx="50" cy="50" r="44" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '"></circle>' +
+        "</svg>" +
+        '<div class="txt"><b>' + done + "/" + DAILY_GOAL + "</b><span>今日已练</span></div>" +
+      "</div>" +
+      '<div class="checkin-body">' +
+        "<h3>" + (done >= DAILY_GOAL ? "今日目标已完成 🎉" : "今日学习进度") + "</h3>" +
+        "<p>已答 " + state.daily.answered + " 题 · 正确率 " + accuracy() + "%</p>" +
+        '<div class="streak">🔥 连续打卡 ' + state.streak + " 天</div>" +
+      "</div>" +
+    "</div>" +
+    '<div class="stats3">' +
+      '<div class="stat"><b class="amber">' + totalStars() + "</b><span>累计星星</span></div>" +
+      '<div class="stat"><b class="mint">' + clearedCount() + "</b><span>通关数</span></div>" +
+      '<div class="stat"><b class="coral">' + state.wrong.length + "</b><span>待复习错题</span></div>" +
+    "</div>" +
+    '<div class="section">' +
+      '<div class="section-head"><h2>今日推荐规则</h2><span>每天换一条</span></div>' +
+      '<div class="today">' +
+        figHTML(rec) +
+        "<h3>" + esc(rec.title) + "</h3>" +
+        '<p class="desc">' + esc(rec.rule) + "</p>" +
+        '<div class="row">' +
+          '<button class="btn btn-primary" type="button" data-act="open-rule" data-id="' + rec.id + '">看图解 →</button>' +
+          '<button class="btn btn-ghost" type="button" data-act="practice-rule" data-id="' + rec.id + '">直接练习</button>' +
+        "</div>" +
+      "</div>" +
+    "</div>" +
+    '<div class="section">' +
+      '<div class="section-head"><h2>继续闯关</h2><span>' + tier.name + " · 第 " + cur.no + " 关</span></div>" +
+      '<div class="card" style="padding:14px">' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--mint-soft);font-size:22px">' +
+            (cur.boss ? "👑" : "🚩") +
+          "</div>" +
+          '<div style="flex:1;min-width:0">' +
+            "<h3 style=\"font-size:15px;font-weight:900\">第 " + cur.no + " 关 · " + esc(tier.desc) + "</h3>" +
+            '<p style="margin-top:3px;font-size:11.5px;color:var(--muted);font-weight:700">' +
+              (cur.boss ? "Boss 关：5 题，正确率 ≥ 80% 才能通关" : "3 道题，答对 2 题即可通关") +
+            "</p>" +
+          "</div>" +
+        "</div>" +
+        '<button class="btn btn-primary block" style="margin-top:12px" type="button" data-act="start-level" data-id="' + cur.id + '">' +
+          "开始第 " + cur.no + " 关</button>" +
+      "</div>" +
+    "</div>";
+}
+
+/* ---------------- 学习页 ---------------- */
+let filterCat = "all";
+
+function renderLearn() {
+  const counts = {};
+  CAT_ORDER.forEach(function (c) { counts[c] = 0; });
+  RULES.forEach(function (r) { counts[r.cat] += 1; });
+
+  let chips = '<button class="chip' + (filterCat === "all" ? " on" : "") + '" type="button" data-act="filter" data-cat="all">全部 ' + RULES.length + "</button>";
+  CAT_ORDER.forEach(function (c) {
+    chips += '<button class="chip' + (filterCat === c ? " on" : "") + '" type="button" data-act="filter" data-cat="' + c + '">' +
+      CATS[c].name + " " + counts[c] + "</button>";
+  });
+
+  let body = "";
+  CAT_ORDER.forEach(function (c) {
+    if (filterCat !== "all" && filterCat !== c) return;
+    const list = RULES.filter(function (r) { return r.cat === c; });
+    body += '<div class="cat-title"><i></i>' + CATS[c].name + " · " + CATS[c].full + "</div>";
+    body += '<div class="rule-list">';
+    list.forEach(function (r) {
+      body += '<button class="rule-card" type="button" data-act="open-rule" data-id="' + r.id + '">' +
+        '<span class="thumb ' + CATS[r.cat].tone + '"><span class="a">' + esc(r.fig.art) + '</span><span class="m">' + r.fig.motif + "</span></span>" +
+        '<span class="txt"><h3>' + esc(r.title) + "</h3><p>" + esc(r.sub) + "</p></span>" +
+        '<span class="go" aria-hidden="true">›</span>' +
+      "</button>";
+    });
+    body += "</div>";
+  });
+
+  $("#page-learn").innerHTML =
+    '<div class="top">' +
+      "<div><h1 id=\"learnTitle\">冠词图解库</h1>" +
+      '<div class="sub">' + RULES.length + " 条规则 · 四大类 · 点开看例句和易错点</div></div>" +
+      '<div class="avatar" aria-hidden="true">📚</div>' +
+    "</div>" +
+    '<div class="filters" role="group" aria-label="按类别筛选">' + chips + "</div>" +
+    body;
+}
+
+/* ---------------- 规则详情 ---------------- */
+function openRule(id) {
+  const rule = RULE_BY_ID[id];
+  if (!rule) return;
+  const cat = CATS[rule.cat];
+  let exHtml = "";
+  rule.examples.forEach(function (ex) {
+    exHtml += '<div class="ex"><div class="en">' + markSentence(ex.en) + '</div><div class="zh">' + esc(ex.zh) + "</div></div>";
+  });
+
+  const html =
+    '<div class="handle"><i></i></div>' +
+    '<button class="sheet-close" type="button" data-act="close-sheet" aria-label="关闭">✕</button>' +
+    '<div class="sheet-scroll"><div class="rd">' +
+      figHTML(rule, "lg") +
+      '<span class="rd-tag">' + cat.name + " · " + cat.full + "</span>" +
+      "<h2>" + esc(rule.title) + "</h2>" +
+      '<div class="sub">' + esc(rule.sub) + "</div>" +
+      '<div class="rd-block"><h4>规则说明</h4><p>' + esc(rule.rule) + "</p></div>" +
+      '<div class="formula">口诀：' + esc(rule.tip) + "</div>" +
+      '<div class="rd-block"><h4>3 个例句</h4>' + exHtml + "</div>" +
+      '<div class="rd-block"><h4>常见错误</h4>' +
+        '<div class="err">' +
+          '<div class="row bad"><span class="ic">✕</span><span>' + esc(rule.error.bad) + "</span></div>" +
+          '<div class="row good"><span class="ic">✓</span><span>' + esc(rule.error.good) + "</span></div>" +
+          '<div class="why">' + esc(rule.error.why) + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<button class="btn btn-primary block" style="margin-top:18px" type="button" data-act="practice-rule" data-id="' + rule.id + '">去闯关练这条例</button>' +
+    "</div></div>";
+  openSheet(html);
+}
+
+/* ---------------- 闯关地图 ---------------- */
+function nodeGrade(level) {
+  const s = state.stars[level.id] || 0;
+  if (s > 0) return "done";
+  if (isUnlocked(level)) return "cur";
+  return "lock";
+}
+
+function renderMap() {
+  let html =
+    '<div class="top">' +
+      "<div><h1 id=\"mapTitle\">闯关地图</h1>" +
+      '<div class="sub">5 个难度 · 120 关 · 每 10 关一个 Boss</div></div>' +
+      '<div class="avatar" aria-hidden="true">🗺️</div>' +
+    "</div>";
+
+  TIERS.forEach(function (tier) {
+    const levels = LEVELS.filter(function (l) { return l.tier === tier.n; });
+    const cleared = levels.filter(isCleared).length;
+    const cur = currentLevel();
+    html += '<div class="tier">' +
+      '<div class="tier-head"><div><h3>' + tier.name + "</h3><p>" + esc(tier.desc) + "</p></div>" +
+        '<span class="tier-pill">' + cleared + "/" + tier.total + "</span></div>" +
+      '<div class="nodes">';
+
+    levels.forEach(function (level) {
+      const grade = nodeGrade(level);
+      const s = state.stars[level.id] || 0;
+      const starTxt = grade === "done" ? new Array(s + 1).join("★") : (level.boss ? "BOSS" : "");
+      const label = "第 " + level.no + " 关" + (level.boss ? "，Boss 关" : "") +
+        (grade === "done" ? "，已通关，" + s + " 星" : grade === "lock" ? "，未解锁" : "，可挑战");
+      html += '<button class="node ' + grade + (level.boss ? " boss" : "") + '" type="button"' +
+        ' data-act="start-level" data-id="' + level.id + '" aria-label="' + label + '">' +
+        '<span class="n-num">' + (level.no) + "</span>" +
+        '<span class="n-star">' + starTxt + "</span>" +
+      "</button>";
+    });
+
+    html += "</div></div>";
+  });
+
+  $("#page-map").innerHTML = html;
+}
+
+/* ---------------- 关卡入口 ---------------- */
+function openLevel(id) {
+  const level = levelById(id);
+  if (!level) return;
+  if (!isUnlocked(level)) {
+    const prev = LEVELS[level.idx - 1];
+    toast(prev ? "先通过第 " + prev.no + " 关才能解锁哦" : "先通过前面的关卡吧");
+    return;
+  }
+  if (level.boss) {
+    const tier = TIERS[level.tier - 1];
+    openSheet(
+      '<div class="handle"><i></i></div>' +
+      '<button class="sheet-close" type="button" data-act="close-sheet" aria-label="关闭">✕</button>' +
+      '<div class="sheet-scroll"><div class="confirm">' +
+        '<div class="ic">👑</div>' +
+        "<h3>" + tier.name + " · 第 " + level.no + " 关 Boss</h3>" +
+        "<p>本关共 5 道题，正确率达到 80%（答对 4 题）才能通关。准备好了吗？</p>" +
+        '<div class="acts">' +
+          '<button class="btn btn-ghost" type="button" data-act="close-sheet">再练练</button>' +
+          '<button class="btn btn-primary" type="button" data-act="begin-quiz" data-id="' + level.id + '">开始挑战</button>' +
+        "</div>" +
+      "</div></div>"
+    );
+    return;
+  }
+  startQuiz(level);
+}
+
+function practiceRule(id) {
+  const rule = RULE_BY_ID[id];
+  if (!rule) return;
+  const pool = LEVELS.filter(function (l) { return l.tier === rule.tier && isUnlocked(l) && !isCleared(l); });
+  const target = pool[0] || LEVELS.filter(function (l) { return l.tier === rule.tier; })[0];
+  if (!target) return;
+  closeSheet();
+  setTimeout(function () { startQuiz(target); }, 220);
+}
+
+/* ---------------- 答题引擎 ---------------- */
+let quiz = null;
+
+function ensureTotals() {
+  if (!state.totals || typeof state.totals !== "object") state.totals = { answered: 0, correct: 0 };
+  return state.totals;
+}
+
+function dailyTick() {
+  const today = todayStr();
+  if (!state.daily || state.daily.date !== today) {
+    state.daily = { date: today, answered: 0, correct: 0 };
+  }
+  if (state.lastDay !== today) {
+    state.streak = state.lastDay === yesterdayStr() ? (state.streak || 0) + 1 : 1;
+    state.lastDay = today;
+  }
+}
+
+function optLabel(i) {
+  if (i === 3) return "∅（不加冠词）";
+  return O[i];
+}
+function optShort(i) {
+  return O[i];
+}
+
+function startQuiz(level) {
+  quiz = {
+    level: level,
+    qs: seededQuestions(level),
+    i: 0,
+    answered: false,
+    chosen: -1,
+    correct: 0
+  };
+  paintQuiz(true);
+}
+
+function quizHTML() {
+  const level = quiz.level;
+  const q = quiz.qs[quiz.i];
+  const total = quiz.qs.length;
+  const tier = TIERS[level.tier - 1];
+  const chosenText = quiz.answered ? optShort(quiz.chosen) : "?";
+  const ok = quiz.answered && quiz.chosen === q.a;
+
+  let dots = "";
+  for (let i = 0; i < total; i += 1) {
+    const cls = i < quiz.i ? "done" : (i === quiz.i ? "now" : "");
+    dots += '<i class="' + cls + '"></i>';
+  }
+
+  const parts = q.q.split("___");
+  const blankCls = quiz.answered ? (ok ? " filled ok" : " filled no") : "";
+  const qText = esc(parts[0]) +
+    '<span class="blank' + blankCls + '">' + esc(chosenText) + "</span>" +
+    esc(parts[1] || "");
+
+  let optHtml = "";
+  O.forEach(function (label, i) {
+    let cls = "opt";
+    if (quiz.answered) {
+      if (i === q.a) cls += " ok";
+      else if (i === quiz.chosen) cls += " no";
+    }
+    optHtml += '<button class="' + cls + '" type="button"' + (quiz.answered ? " disabled" : "") +
+      ' data-act="answer" data-i="' + i + '" aria-label="选项 ' + esc(label) + '">' +
+      '<span class="k">' + "ABCD".charAt(i) + "</span>" +
+      "<span>" + esc(label) + "</span>" +
+    "</button>";
+  });
+
+  let feedback = "";
+  if (quiz.answered) {
+    const rule = RULE_BY_ID[q.r];
+    feedback = '<div class="feedback ' + (ok ? "good" : "bad") + '" id="feedbackBox">' +
+      "<h4>" + (ok ? "✓ 答对了！" : "✕ 再想想") + "</h4>" +
+      "<p>" + esc(q.why) + "</p>" +
+      '<div class="ref">' + (ok ? "" : "正确答案：" + esc(optLabel(q.a)) + " · ") +
+        "规则：" + esc(rule ? rule.title : "冠词用法") + "</div>" +
+    "</div>";
+  }
+
+  return '<div class="handle"><i></i></div>' +
+    '<button class="sheet-close" type="button" data-act="close-sheet" aria-label="退出本关">✕</button>' +
+    '<div class="quiz">' +
+      '<div class="quiz-head">' +
+        '<div class="lv"><b>' + tier.name + " · 第 " + level.no + " 关" + (level.boss ? " 👑" : "") + "</b>" +
+          "<span>第 " + (quiz.i + 1) + " / " + total + " 题 · 已答对 " + quiz.correct + " 题</span>" +
+          '<div class="dots" aria-hidden="true">' + dots + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="quiz-body">' +
+        '<span class="q-type">✏️ 补全冠词</span>' +
+        '<div class="q-text">' + qText + "</div>" +
+        '<div class="q-hint">提示：∅ 表示这里不需要冠词。</div>' +
+        '<div class="opts" role="group" aria-label="选择正确的冠词">' + optHtml + "</div>" +
+        feedback +
+      "</div>" +
+      '<div class="quiz-foot">' +
+        (quiz.answered
+          ? '<button class="btn btn-primary" type="button" data-act="quiz-next" data-autofocus>' +
+            (quiz.i === total - 1 ? "查看结果" : "下一题 →") + "</button>"
+          : '<button class="btn btn-ghost" type="button" disabled>选择上面的答案</button>') +
+      "</div>" +
+    "</div>";
+}
+
+function paintQuiz(reset) {
+  const sheet = $("#sheet");
+  const backdrop = $("#backdrop");
+  const body = sheet.querySelector(".quiz-body");
+  const keep = body && !reset ? body.scrollTop : 0;
+  const wasHidden = sheet.hidden;
+  const token = wasHidden ? (sheetToken += 1) : sheetToken;
+
+  sheet.className = "sheet full";
+  sheet.innerHTML = quizHTML();
+  sheet.hidden = false;
+  backdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+
+  const nb = sheet.querySelector(".quiz-body");
+  if (nb) nb.scrollTop = keep;
+
+  if (wasHidden) {
+    requestAnimationFrame(function () {
+      if (token !== sheetToken) return;
+      sheet.classList.add("show");
+      backdrop.classList.add("show");
+    });
+  } else {
+    sheet.classList.add("show");
+    backdrop.classList.add("show");
+  }
+}
+
+function answerQuiz(i) {
+  if (!quiz || quiz.answered) return;
+  const q = quiz.qs[quiz.i];
+  quiz.answered = true;
+  quiz.chosen = i;
+  const ok = i === q.a;
+
+  dailyTick();
+  const totals = ensureTotals();
+  state.daily.answered += 1;
+  totals.answered += 1;
+  if (ok) {
+    quiz.correct += 1;
+    state.daily.correct += 1;
+    totals.correct += 1;
+    state.xp += 10;
+  } else {
+    addWrong(q, i);
+  }
+  save();
+  paintQuiz(false);
+
+  setTimeout(function () {
+    const fb = $("#feedbackBox");
+    if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, 60);
+}
+
+function addWrong(q, chosen) {
+  const idx = state.wrong.findIndex(function (w) { return w.q === q.q; });
+  const item = {
+    q: q.q,
+    opts: O.slice(),
+    a: q.a,
+    chosen: chosen,
+    why: q.why,
+    r: q.r,
+    ts: Date.now()
+  };
+  if (idx >= 0) state.wrong.splice(idx, 1);
+  state.wrong.unshift(item);
+  if (state.wrong.length > 80) state.wrong.length = 80;
+}
+
+function nextQuiz() {
+  if (!quiz || !quiz.answered) return;
+  if (quiz.i < quiz.qs.length - 1) {
+    quiz.i += 1;
+    quiz.answered = false;
+    quiz.chosen = -1;
+    paintQuiz(true);
+    const body = $("#sheet .quiz-body");
+    if (body) body.scrollTop = 0;
+    return;
+  }
+  finishQuiz();
+}
+
+function finishQuiz() {
+  const level = quiz.level;
+  const total = quiz.qs.length;
+  const ratio = quiz.correct / total;
+  const need = level.boss ? 0.8 : 0.6;
+  const pass = ratio >= need - 0.0001;
+  let earned = 0;
+  if (pass) earned = ratio === 1 ? 3 : 2;
+  const prev = state.stars[level.id] || 0;
+  if (earned > prev) state.stars[level.id] = earned;
+  if (pass) state.xp += 20;
+  save();
+
+  const shownStars = Math.max(earned, prev);
+  const nextLevel = LEVELS[level.idx + 1] || null;
+  const pct = Math.round(ratio * 100);
+
+  let starHtml = "";
+  for (let s = 0; s < 3; s += 1) {
+    starHtml += '<span class="' + (s < shownStars ? "" : "off") + '">★</span>';
+  }
+
+  const title = pass ? (ratio === 1 ? "完美通关！" : "过关！") : "再试一次吧";
+  const sub = pass
+    ? "第 " + level.no + " 关 · 正确率 " + pct + "%"
+    : "答对 " + quiz.correct + "/" + total + " 题，还差一点点，" + (level.boss ? "Boss 关需要 80%" : "再答对一题就过关");
+
+  const html = '<div class="handle"><i></i></div>' +
+    '<div class="sheet-scroll"><div class="finish">' +
+      '<div class="ic">' + (pass ? (ratio === 1 ? "🏆" : "🎉") : "💪") + "</div>" +
+      "<h2>" + title + "</h2>" +
+      '<div class="ws">' + sub + "</div>" +
+      '<div class="stars" aria-label="获得 ' + shownStars + ' 颗星">' + starHtml + "</div>" +
+      '<div class="grid3">' +
+        "<div><b>" + pct + "%</b><span>正确率</span></div>" +
+        "<div><b>+" + (pass ? 20 + quiz.correct * 10 : quiz.correct * 10) + "</b><span>经验值</span></div>" +
+        "<div><b>" + shownStars + "</b><span>本关星星</span></div>" +
+      "</div>" +
+      '<div class="acts">' +
+        '<button class="btn btn-ghost" type="button" data-act="retry-level" data-id="' + level.id + '">再来一次</button>' +
+        (pass && nextLevel
+          ? '<button class="btn btn-primary" type="button" data-autofocus data-act="next-level" data-id="' + nextLevel.id + '">下一关 →</button>'
+          : '<button class="btn btn-primary" type="button" data-autofocus data-act="back-map">返回地图</button>') +
+      "</div>" +
+    "</div></div>";
+
+  openSheet(html);
+  renderHome();
+  renderMap();
+  renderMe();
+  if (pass) confetti(ratio === 1 ? 90 : 60);
+}
+
+/* ---------------- 我的 ---------------- */
+function titleByStars() {
+  const s = totalStars();
+  if (s >= 100) return "冠词达人";
+  if (s >= 50) return "语法熟练生";
+  if (s >= 20) return "进阶学习者";
+  return "冠词初学者";
+}
+
+function renderMe() {
+  const totals = ensureTotals();
+  const acc = totals.answered ? Math.round((totals.correct / totals.answered) * 100) : 0;
+  const badges = [
+    { ic: "🌱", name: "初次通关", desc: "通关 1 关", on: clearedCount() >= 1 },
+    { ic: "⭐", name: "收集 20 星", desc: "累计星星", on: totalStars() >= 20 },
+    { ic: "🔥", name: "坚持 3 天", desc: "连续打卡", on: (state.streak || 0) >= 3 },
+    { ic: "🎯", name: "完美一关", desc: "单关 3 星", on: Object.keys(state.stars).some(function (k) { return state.stars[k] === 3; }) },
+    { ic: "🧹", name: "错题清零", desc: "复习完错题", on: clearedCount() >= 1 && state.wrong.length === 0 }
+  ];
+
+  let badgeHtml = "";
+  badges.forEach(function (b) {
+    badgeHtml += '<div class="badge' + (b.on ? "" : " off") + '"><div class="ic">' + b.ic + "</div><b>" + b.name + "</b><span>" + b.desc + "</span></div>";
+  });
+
+  let wrongHtml = "";
+  if (!state.wrong.length) {
+    wrongHtml = '<div class="empty"><span class="e">🎈</span>还没有错题，继续保持！<br>做错的题会自动收集到这里。</div>';
+  } else {
+    state.wrong.forEach(function (w, i) {
+      const parts = w.q.split("___");
+      const sentence = esc(parts[0]) + "<em>" + esc(optShort(w.chosen)) + "</em>" + esc(parts[1] || "");
+      const rule = RULE_BY_ID[w.r];
+      wrongHtml += '<details class="wrong-item">' +
+        '<summary><span class="q">' + sentence + '</span><span style="color:var(--muted);font-size:12px">▾</span></summary>' +
+        '<div class="wrong-body">' +
+          '<div class="line"><span class="k">你的答案</span><span class="v" style="color:var(--coral-deep)">' + esc(optLabel(w.chosen)) + "</span></div>" +
+          '<div class="line"><span class="k">正确答案</span><span class="v" style="color:var(--mint-deep)">' + esc(optLabel(w.a)) + "</span></div>" +
+          '<div class="why"><b>为什么错：</b>' + esc(w.why) + "</div>" +
+          (rule ? '<button class="btn btn-mint" style="margin-top:10px;min-height:40px;font-size:12.5px" type="button" data-act="open-rule" data-id="' + rule.id + '">查看规则图解 · ' + esc(rule.title) + "</button>" : "") +
+        "</div>" +
+      "</details>";
+    });
+  }
+
+  const theme = state.theme || "auto";
+  const seg = '<div class="seg" role="group" aria-label="外观模式">' +
+    ["auto", "light", "dark"].map(function (t) {
+      const label = t === "auto" ? "跟随系统" : t === "light" ? "浅色" : "深色";
+      return '<button type="button" class="' + (theme === t ? "on" : "") + '" data-act="theme" data-theme="' + t + '">' + label + "</button>";
+    }).join("") + "</div>";
+
+  $("#page-me").innerHTML =
+    '<div class="top">' +
+      "<div><h1 id=\"meTitle\">我的</h1>" +
+      '<div class="sub">学习记录自动保存在本机，离线也能用</div></div>' +
+      '<div class="avatar" aria-hidden="true">🙂</div>' +
+    "</div>" +
+    '<div class="profile">' +
+      '<div class="pic" aria-hidden="true">🎓</div>' +
+      "<div><h2>" + titleByStars() + "</h2>" +
+        '<p>累计 ' + totalStars() + " 颗星 · 已通关 " + clearedCount() + " 关 · " + state.xp + " 经验</p></div>" +
+    "</div>" +
+    '<div class="stats3">' +
+      '<div class="stat"><b class="amber">' + totalStars() + "</b><span>星星</span></div>" +
+      '<div class="stat"><b class="mint">' + clearedCount() + "</b><span>通关</span></div>" +
+      '<div class="stat"><b class="coral">' + acc + "%</b><span>总正确率</span></div>" +
+    "</div>" +
+    '<div class="section"><div class="section-head"><h2>成就徽章</h2><span>' +
+      badges.filter(function (b) { return b.on; }).length + " / " + badges.length + "</span></div>" +
+      '<div class="badges">' + badgeHtml + "</div></div>" +
+    '<div class="section"><div class="section-head"><h2>错题本</h2><span>' + state.wrong.length + " 条</span></div>" +
+      '<div class="card" style="padding:2px 14px">' + wrongHtml + "</div>" +
+      (state.wrong.length
+        ? '<button class="btn btn-ghost block" style="margin-top:10px" type="button" data-act="wrong-clear">清空错题本</button>'
+        : "") +
+    "</div>" +
+    '<div class="section"><div class="section-head"><h2>设置</h2><span>本机存储</span></div>' +
+      '<div class="card" style="padding:2px 14px">' +
+        (storageOK ? "" : '<div class="setting"><div class="lb">进度保存<small>当前打开方式无法写入本地存储，进度仅本次有效</small></div><span class="tier-pill">仅本次</span></div>') +
+        '<div class="setting"><div class="lb">外观模式<small>深色模式可自动跟随系统</small></div>' + seg + "</div>" +
+        '<div class="setting"><div class="lb">学习进度<small>重置后星星、错题与打卡都会清空</small></div>' +
+          '<button class="btn btn-ghost" style="min-height:38px;padding:0 14px;font-size:12.5px" type="button" data-act="reset-ask">重置</button>' +
+        "</div>" +
+      "</div>" +
+    "</div>";
+}
+
+/* ---------------- 彩纸 ---------------- */
+function confetti(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root = $("#confetti");
+  const colors = ["#0FA678", "#C93E1F", "#F0A32A", "#1D4ED8", "#2BD9A0", "#FFE6DE"];
+  for (let i = 0; i < count; i += 1) {
+    const p = document.createElement("i");
+    p.className = "cf";
+    p.style.left = (Math.random() * 100) + "%";
+    p.style.width = (6 + Math.random() * 7).toFixed(0) + "px";
+    p.style.height = (9 + Math.random() * 8).toFixed(0) + "px";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.borderRadius = Math.random() > 0.6 ? "50%" : "2px";
+    p.style.setProperty("--d", (1.9 + Math.random() * 1.2).toFixed(2) + "s");
+    p.style.setProperty("--delay", (Math.random() * 0.25).toFixed(2) + "s");
+    p.style.setProperty("--x", (Math.random() * 200 - 100).toFixed(0) + "px");
+    p.style.setProperty("--r", (Math.random() * 720 - 360).toFixed(0) + "deg");
+    root.appendChild(p);
+    setTimeout(function () { p.remove(); }, 3600);
+  }
+}
+
+/* ---------------- 确认弹窗 ---------------- */
+function openConfirm() {
+  openSheet(
+    '<div class="handle"><i></i></div>' +
+    '<div class="sheet-scroll"><div class="confirm">' +
+      '<div class="ic">🧹</div>' +
+      "<h3>重置学习进度？</h3>" +
+      "<p>已获得的星星、错题记录和连续打卡都会被清空，且无法恢复。</p>" +
+      '<div class="acts">' +
+        '<button class="btn btn-ghost" type="button" data-act="close-sheet">取消</button>' +
+        '<button class="btn btn-primary" type="button" data-act="reset-confirm">确认重置</button>' +
+      "</div>" +
+    "</div></div>"
+  );
+}
+
+function openConfirmClear() {
+  openSheet(
+    '<div class="handle"><i></i></div>' +
+    '<div class="sheet-scroll"><div class="confirm">' +
+      '<div class="ic">🗂️</div>' +
+      "<h3>清空错题本？</h3>" +
+      "<p>所有错题记录会被删除，建议先复习完再清空。</p>" +
+      '<div class="acts">' +
+        '<button class="btn btn-ghost" type="button" data-act="close-sheet">取消</button>' +
+        '<button class="btn btn-primary" type="button" data-act="wrong-clear-confirm">确认清空</button>' +
+      "</div>" +
+    "</div></div>"
+  );
+}
+
+function resetProgress() {
+  state = defaultState();
+  applyTheme();
+  save();
+  closeSheet();
+  renderHome();
+  renderLearn();
+  renderMap();
+  renderMe();
+  toast("学习进度已重置");
+}
+
+/* ---------------- 导航 ---------------- */
+function switchTab(name) {
+  $$(".tab").forEach(function (b) {
+    const on = b.dataset.tab === name;
+    b.classList.toggle("on", on);
+    if (on) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  $$(".page").forEach(function (p) {
+    p.classList.toggle("active", p.id === "page-" + name);
+  });
+  if (name === "home") renderHome();
+  if (name === "learn") renderLearn();
+  if (name === "map") renderMap();
+  if (name === "me") renderMe();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+/* ---------------- 事件 ---------------- */
+document.addEventListener("click", function (e) {
+  const target = e.target.closest ? e.target.closest("[data-act]") : null;
+  if (!target) return;
+  const act = target.dataset.act;
+  const id = target.dataset.id;
+
+  switch (act) {
+    case "tab":
+      switchTab(target.dataset.tab);
+      break;
+    case "filter":
+      filterCat = target.dataset.cat;
+      renderLearn();
+      break;
+    case "open-rule":
+      openRule(id);
+      break;
+    case "practice-rule":
+      practiceRule(id);
+      break;
+    case "close-sheet":
+      closeSheet();
+      break;
+    case "start-level":
+      openLevel(id);
+      break;
+    case "begin-quiz": {
+      const level = levelById(id);
+      if (level) startQuiz(level);
+      break;
+    }
+    case "answer":
+      answerQuiz(Number(target.dataset.i));
+      break;
+    case "quiz-next":
+      nextQuiz();
+      break;
+    case "retry-level": {
+      const level = levelById(id);
+      if (level) startQuiz(level);
+      break;
+    }
+    case "next-level": {
+      const level = levelById(id);
+      if (!level) break;
+      if (!isUnlocked(level)) { toast("先完成当前关卡吧"); break; }
+      startQuiz(level);
+      break;
+    }
+    case "back-map":
+      closeSheet();
+      switchTab("map");
+      break;
+    case "theme":
+      state.theme = target.dataset.theme;
+      applyTheme();
+      save();
+      renderMe();
+      break;
+    case "reset-ask":
+      openConfirm();
+      break;
+    case "reset-confirm":
+      resetProgress();
+      break;
+    case "wrong-clear":
+      openConfirmClear();
+      break;
+    case "wrong-clear-confirm":
+      state.wrong = [];
+      save();
+      closeSheet();
+      renderMe();
+      toast("错题本已清空");
+      break;
+    default:
+      break;
+  }
+});
+
+$("#backdrop").addEventListener("click", closeSheet);
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("#sheet").hidden) {
+    e.preventDefault();
+    closeSheet();
+  }
+});
+
+if (window.matchMedia) {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onChange = function () { if (state.theme === "auto") applyTheme(); };
+  if (mq.addEventListener) mq.addEventListener("change", onChange);
+  else if (mq.addListener) mq.addListener(onChange);
+}
+
+/* ---------------- 启动 ---------------- */
+load();
+ensureTotals();
+applyTheme();
+renderHome();
+renderLearn();
+renderMap();
+renderMe();
+
+const startTab = new URLSearchParams(location.search).get("tab");
+if (startTab && ["home", "learn", "map", "me"].indexOf(startTab) >= 0) {
+  switchTab(startTab);
+}
+
+</script>
+</body>
+</html>

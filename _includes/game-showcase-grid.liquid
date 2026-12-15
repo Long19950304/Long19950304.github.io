@@ -12,10 +12,10 @@
     {% assign featured = original | default: game %}
     <article class="game-card" id="game-{{ game.order }}" data-game-card data-pinned="{% if game.pinned %}true{% else %}false{% endif %}" data-genre="{{ game.genre | escape }} {{ game.genre_en | escape }} {{ featured.genre | escape }} {{ featured.genre_en | escape }}" data-single="{{ game.single }}" data-multiplayer="{{ game.multiplayer }}" data-title="{{ featured.title | escape }}" data-versions="{{ game.title | escape }} {{ game.versions | map: 'label' | join: ' ' | escape }}" data-student="{{ game.student | escape }}" data-order="{{ game.order }}" data-game-id="{{ game.id }}">
       {% for alias in game.aliases %}<span id="game-{{ alias }}" data-game-alias="{{ game.order }}" class="game-card__anchor" aria-hidden="true"></span>{% endfor %}
-      <a class="game-card__cover" href="{{ featured.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener" aria-label="{% if chinese %}试玩原版{% else %}Play original{% endif %} {{ featured.title | escape }}">
-        <img src="{{ featured.cover | relative_url }}" alt="{{ featured.title | escape }}{% if chinese %}游戏内画面{% else %} gameplay screenshot{% endif %}" width="960" height="600" {% if forloop.index > 3 %}loading="lazy"{% else %}loading="eager"{% endif %} decoding="async">
+      <a class="game-card__cover" href="{{ game.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener" aria-label="{% if original %}{% if chinese %}试玩最新版{% else %}Play latest{% endif %}{% else %}{% if chinese %}试玩{% else %}Play{% endif %}{% endif %} {{ game.title | escape }}">
+        <img src="{{ game.cover | relative_url }}" alt="{{ game.title | escape }}{% if chinese %}游戏内画面{% else %} gameplay screenshot{% endif %}" width="960" height="600" {% if forloop.index > 3 %}loading="lazy"{% else %}loading="eager"{% endif %} decoding="async">
         <span class="game-card__number">{{ game.order }}</span>
-        {% if game.versions %}<span class="game-card__badge">{% if chinese %}已更新{% else %}Updated{% endif %}</span>{% elsif game.updated %}<span class="game-card__badge game-card__badge--new">{% if chinese %}2026 新作{% else %}New 2026{% endif %}</span>{% endif %}
+        {% if original %}<span class="game-card__badge game-card__badge--latest">{% if chinese %}最新版游戏封面{% else %}Latest version preview{% endif %}</span>{% elsif game.updated %}<span class="game-card__badge game-card__badge--new">{% if chinese %}2026 新作{% else %}New 2026{% endif %}</span>{% endif %}
         <span class="game-card__cover-play" aria-hidden="true">▶</span>
       </a>
       <div class="game-card__body">

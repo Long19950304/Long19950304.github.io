@@ -799,6 +799,7 @@ h1 {
 .game-card__student, .game-showcase-note { color: var(--global-text-color-light); font-size: .85rem; }
 .game-card__student { margin: 0 0 .8rem; }
 .game-card__badge { position: absolute; top: 8px; right: 8px; padding: 2px 7px; border-radius: 5px; background: #2d6a4fdd; color: #fff; font-size: .7rem; letter-spacing: .02em; }
+.game-card__badge--latest { padding: 3px 8px; background: #214d3b; color: #fff; font-weight: 700; line-height: 1.4; }
 .game-card__versions { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .55rem; }
 .game-card__version { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: .3rem; min-height: 44px; padding: .38rem .5rem; border: 1px solid var(--global-theme-color); border-radius: 7px; color: var(--global-text-color); font-size: .82rem; font-weight: 600; white-space: nowrap; }
 .game-card__version:hover { text-decoration: underline; }

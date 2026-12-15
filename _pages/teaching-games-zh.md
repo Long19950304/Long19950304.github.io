@@ -11,7 +11,7 @@ translation_key: teaching-games
 {% include teaching-navigation.liquid %}
 
 <div class="game-showcase-page" data-game-language="zh">
-  <p class="lead">这里展示《现代教育技术》课程 240501 班的 <strong>{{ site.data.game_showcases.modern_education_technology.size }} 件小游戏作品</strong>，每位同学一张卡。点击封面试玩原版，已更新的作品可直接点「试玩最新版」。</p>
+  <p class="lead">这里展示《现代教育技术》课程 240501 班的 <strong>{{ site.data.game_showcases.modern_education_technology.size }} 件小游戏作品</strong>，每位同学一张卡。已更新的作品使用最新版游戏画面，点击封面即可试玩最新版，也可以用卡片上的「试玩原版」回看原版。</p>
   <p class="small game-showcase-note">卡片的点赞和评论属于原版。曾单独展示的改版保留各自的历史讨论。横向游戏建议用电脑或横屏体验。</p>
 
   <div class="game-showcase-toolbar" data-game-toolbar>

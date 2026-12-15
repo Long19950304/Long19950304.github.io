@@ -11,7 +11,7 @@ translation_key: teaching-games
 {% include teaching-navigation.liquid %}
 
 <div class="game-showcase-page" data-game-language="en">
-  <p class="lead">Explore <strong>{{ site.data.game_showcases.modern_education_technology.size }} student projects</strong> from Modern Educational Technology, class 240501. Open a cover to play the original, or select “Play latest” on an updated card.</p>
+  <p class="lead">Explore <strong>{{ site.data.game_showcases.modern_education_technology.size }} student projects</strong> from Modern Educational Technology, class 240501. On updated games, the cover shows and opens the latest version. Choose “Play original” to revisit the first version.</p>
   <p class="small game-showcase-note">Card likes and comments belong to the original game. Versions once listed separately keep their own discussions. Use a computer or landscape screen for wide games.</p>
 
   <div class="game-showcase-toolbar" data-game-toolbar>

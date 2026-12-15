@@ -799,11 +799,16 @@ h1 {
 .game-card__student, .game-showcase-note { color: var(--global-text-color-light); font-size: .85rem; }
 .game-card__student { margin: 0 0 .8rem; }
 .game-card__badge { position: absolute; top: 8px; right: 8px; padding: 2px 7px; border-radius: 5px; background: #2d6a4fdd; color: #fff; font-size: .7rem; letter-spacing: .02em; }
-.game-card__versions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 0 .5rem; font-size: .74rem; }
-.game-card__versions-label { color: var(--global-text-color-light); }
-.game-card__version { padding: .16rem .5rem; border: 1px solid var(--global-divider-color); border-radius: 999px; color: var(--global-text-color-light); white-space: nowrap; }
-.game-card__version:hover { border-color: var(--global-theme-color); color: var(--global-theme-color); }
-.game-card__version.is-current { border-color: var(--global-theme-color); background: color-mix(in srgb, var(--global-theme-color) 10%, transparent); color: var(--global-theme-color); font-weight: 600; }
+.game-card__versions { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .55rem; }
+.game-card__version { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: .3rem; min-height: 44px; padding: .38rem .5rem; border: 1px solid var(--global-theme-color); border-radius: 7px; color: var(--global-text-color); font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.game-card__version:hover { text-decoration: underline; }
+.game-card__version.is-current { border-color: #285b48; background: #285b48; color: #fff; }
+.game-card__version:focus-visible, .game-card__earlier a:focus-visible { outline: 2px solid var(--global-theme-color); outline-offset: 2px; }
+.game-card__earlier { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin: 0 0 .5rem; font-size: .77rem; }
+.game-card__earlier a { display: inline-flex; align-items: center; min-height: 34px; text-decoration: underline; }
+.game-showcase-page .game-card__actions { border-top: 1px solid var(--global-divider-color); padding-top: .55rem; }
+.game-showcase-page .game-card__actions .game-comment-link { padding: .55rem .3rem; margin: 0; border: 0; }
+.game-card__archived { align-self: flex-start; border: 0; background: none; color: var(--global-text-color-light); cursor: pointer; font: inherit; font-size: .77rem; padding: .45rem 0; text-align: left; text-decoration: underline; }
 .game-card__note { display: block; color: var(--global-text-color-light); font-size: .72rem; line-height: 1.55; margin: 0 0 .6rem; }
 .game-card__actions { display: flex; justify-content: space-between; align-items: center; gap: .4rem; margin-top: auto; }
 .game-card__actions .btn { margin: 0; padding: .55rem .65rem; font-size: .76rem; border-radius: 6px; }

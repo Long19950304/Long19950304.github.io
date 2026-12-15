@@ -8,34 +8,45 @@
 <p class="game-showcase-results" data-game-results role="status" aria-live="polite"></p>
 <div class="game-showcase-grid" data-game-grid>
   {% for game in ordered_games %}
-    <article class="game-card" id="game-{{ game.order }}" data-game-card data-pinned="{% if game.pinned %}true{% else %}false{% endif %}" data-genre="{{ game.genre | escape }} {{ game.genre_en | escape }}" data-single="{{ game.single }}" data-multiplayer="{{ game.multiplayer }}" data-title="{{ game.title | escape }}" data-versions="{{ game.versions | map: 'label' | join: ' ' | escape }}" data-student="{{ game.student | escape }}" data-order="{{ game.order }}" data-game-id="{{ game.id }}">
+    {% assign original = game.versions | first %}
+    {% assign featured = original | default: game %}
+    <article class="game-card" id="game-{{ game.order }}" data-game-card data-pinned="{% if game.pinned %}true{% else %}false{% endif %}" data-genre="{{ game.genre | escape }} {{ game.genre_en | escape }} {{ featured.genre | escape }} {{ featured.genre_en | escape }}" data-single="{{ game.single }}" data-multiplayer="{{ game.multiplayer }}" data-title="{{ featured.title | escape }}" data-versions="{{ game.title | escape }} {{ game.versions | map: 'label' | join: ' ' | escape }}" data-student="{{ game.student | escape }}" data-order="{{ game.order }}" data-game-id="{{ game.id }}">
       {% for alias in game.aliases %}<span id="game-{{ alias }}" data-game-alias="{{ game.order }}" class="game-card__anchor" aria-hidden="true"></span>{% endfor %}
-      <a class="game-card__cover" href="{{ game.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener" aria-label="{% if chinese %}试玩{% else %}Play{% endif %} {{ game.title | escape }}">
-        <img src="{{ game.cover | relative_url }}" alt="{{ game.title | escape }}{% if chinese %}游戏内画面{% else %} gameplay screenshot{% endif %}" width="960" height="600" {% if forloop.index > 3 %}loading="lazy"{% else %}loading="eager"{% endif %} decoding="async">
+      <a class="game-card__cover" href="{{ featured.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener" aria-label="{% if chinese %}试玩原版{% else %}Play original{% endif %} {{ featured.title | escape }}">
+        <img src="{{ featured.cover | relative_url }}" alt="{{ featured.title | escape }}{% if chinese %}游戏内画面{% else %} gameplay screenshot{% endif %}" width="960" height="600" {% if forloop.index > 3 %}loading="lazy"{% else %}loading="eager"{% endif %} decoding="async">
         <span class="game-card__number">{{ game.order }}</span>
         {% if game.versions %}<span class="game-card__badge">{% if chinese %}已更新{% else %}Updated{% endif %}</span>{% elsif game.updated %}<span class="game-card__badge game-card__badge--new">{% if chinese %}2026 新作{% else %}New 2026{% endif %}</span>{% endif %}
         <span class="game-card__cover-play" aria-hidden="true">▶</span>
       </a>
       <div class="game-card__body">
-        <p class="game-card__genre">{% if chinese %}{{ game.genre }}{% else %}{{ game.genre_en }}{% endif %}</p>
-        <h2 class="game-card__title"><a href="{{ game.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{{ game.title }}</a></h2>
-        <p class="game-card__controls">{% if chinese %}{{ game.controls }}{% else %}{{ game.controls_en }}{% endif %}</p>
+        <p class="game-card__genre">{% if chinese %}{{ featured.genre }}{% else %}{{ featured.genre_en }}{% endif %}</p>
+        <h2 class="game-card__title"><a href="{{ featured.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{{ featured.title }}</a></h2>
+        <p class="game-card__controls">{% if chinese %}{{ featured.controls }}{% else %}{{ featured.controls_en }}{% endif %}</p>
         <p class="game-card__student">{{ game.student }}</p>
-        {% if game.versions %}
-        <div class="game-card__versions" role="group" aria-label="{% if chinese %}版本{% else %}Version{% endif %}">
-          <span class="game-card__versions-label">{% if chinese %}版本{% else %}Version{% endif %}</span>
-          {% for v in game.versions %}
-          <a class="game-card__version{% if forloop.last %} is-current{% endif %}" href="{{ v.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{% if chinese %}{{ v.label }}{% else %}{{ v.label_en | default: v.label }}{% endif %}{% if forloop.last %}{% if chinese %} · 默认{% endif %}{% endif %}</a>
+        <div class="game-card__versions" role="group" aria-label="{% if chinese %}试玩版本{% else %}Play a version{% endif %}">
+          <a class="game-card__version is-current" data-play-original href="{{ featured.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{% if chinese %}试玩原版{% else %}Play original{% endif %} <span aria-hidden="true">↗</span></a>
+          {% if original %}
+          <a class="game-card__version" data-play-latest href="{{ game.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{% if chinese %}试玩最新版{% else %}Play latest{% endif %} <span aria-hidden="true">↗</span></a>
+          {% endif %}
+        </div>
+        {% if original and game.title != featured.title %}<p class="game-card__note">{% if chinese %}最新版：{% else %}Latest: {% endif %}{{ game.title }}</p>{% endif %}
+        {% if game.versions.size > 2 %}
+        <div class="game-card__earlier" role="group" aria-label="{% if chinese %}其他版本{% else %}Other versions{% endif %}">
+          {% for v in game.versions offset:1 %}
+          {% unless forloop.last %}<a href="{{ v.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{% if chinese %}{{ v.label }}{% else %}{{ v.label_en | default: v.label }}{% endif %} <span aria-hidden="true">↗</span></a>{% endunless %}
           {% endfor %}
         </div>
         {% endif %}
-        {% if game.updated %}<span class="game-card__note">{% if game.versions %}{% if chinese %}本页为 2026 年 12 月改进版；初版链接保留在版本栏。{% else %}Current link is the December 2026 revision; the first version stays available above.{% endif %}{% else %}{% if chinese %}2026 年 12 月新增作品。{% else %}Added December 2026.{% endif %}{% endif %}</span>{% endif %}
         <div class="game-card__actions">
-          <a class="btn btn-sm z-depth-0 game-card__play" href="{{ game.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener">{% if chinese %}开始游戏{% else %}Play game{% endif %} <span aria-hidden="true">↗</span></a>
-          <button class="btn btn-sm z-depth-0 game-like" type="button" data-like-button data-game-id="{{ game.id }}" aria-label="{% if chinese %}喜欢{% else %}Like{% endif %} {{ game.title | escape }}" aria-pressed="false">♡ <span data-like-count>{% if chinese %}喜欢{% else %}Like{% endif %}</span></button>
+          <button class="btn btn-sm z-depth-0 game-like" type="button" data-like-button data-game-id="{{ game.id }}" aria-label="{% if chinese %}点赞原版{% else %}Like original{% endif %} {{ featured.title | escape }}" aria-pressed="false">♡ <span data-like-count>—</span></button>
+          <button class="game-comment-link" type="button" data-comments-open data-game-id="{{ game.id }}" data-game-title="{{ featured.title | escape }}{% if chinese %} · 原版{% else %} · Original{% endif %}">{% if chinese %}原版评论{% else %}Original comments{% endif %} <span data-comment-count>—</span> <span aria-hidden="true">↗</span></button>
         </div>
         <span class="game-like-feedback" data-like-feedback role="status" hidden></span>
-        <button class="game-comment-link" type="button" data-comments-open data-game-id="{{ game.id }}" data-game-title="{{ game.title | escape }}">{% if chinese %}评论{% else %}Comments{% endif %} <span data-comment-count>0</span> <span aria-hidden="true">↗</span></button>
+        {% for v in game.versions %}
+          {% if v.discussion_id %}
+          <button class="game-card__archived" type="button" data-comments-open data-game-id="{{ v.discussion_id }}" data-game-title="{{ v.discussion_title | escape }}" data-archived-like>{% if chinese %}{{ v.label }}的历史互动{% else %}{{ v.label_en | default: v.label }}: past feedback{% endif %} · ♡ <span data-historical-likes>—</span> · {% if chinese %}评论{% else %}Comments{% endif %} <span data-comment-count>—</span></button>
+          {% endif %}
+        {% endfor %}
       </div>
     </article>
   {% endfor %}

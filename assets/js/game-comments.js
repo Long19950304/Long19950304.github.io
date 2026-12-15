@@ -16,6 +16,7 @@
   var replyLabel = replyBar ? replyBar.querySelector('[data-replyto-name]') : null;
   var replyCancel = replyBar ? replyBar.querySelector('[data-replyto-cancel]') : null;
   var active = null, next = null, generation = 0, replyTo = null;
+  var loadedComments = new Map();
   // Replies and comment likes need the newer API. Detect it from the payload
   // itself so an older deployment hides the controls instead of offering
   // buttons that would fail, and a newer one shows them without a code change.
@@ -87,6 +88,7 @@
     function paint() {
       like.textContent = (liked ? '♥ ' : '♡ ') + (count || message('赞', 'Like'));
       like.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      like.setAttribute('aria-label', liked ? message('取消点赞这条评论', 'Unlike this comment') : message('点赞这条评论', 'Like this comment'));
       like.classList.toggle('is-liked', liked);
     }
     paint();
@@ -101,12 +103,14 @@
         var data = await request(endpoint(id) + '/' + item.id + '/like', { method: wanted ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' });
         liked = !!data.liked;
         count = Number(data.likes || 0);
+        item.liked = liked;
+        item.likes = count;
         paint();
       } catch (error) {
         liked = !wanted;
         count = Math.max(0, count + (wanted ? -1 : 1));
         paint();
-        status.textContent = message('这条评论的点赞未保存，请重试。', 'The like on this comment was not saved. Please try again.');
+        if (active === id) status.textContent = message('这条评论的点赞未保存，请重试。', 'The like on this comment was not saved. Please try again.');
       } finally { like.disabled = false; }
     });
     return like;
@@ -182,19 +186,25 @@
       if (version !== generation) return;
       var items = data.comments.slice();
       detectFeatures(items);
-      if (!append) list.replaceChildren();
+      if (!append) loadedComments.clear();
+      items.forEach(function (item) { loadedComments.set(item.id, item); });
+      list.replaceChildren();
+      items = Array.from(loadedComments.values());
       var roots = Object.create(null);
-      list.querySelectorAll('[data-comment-id]').forEach(function (node) { roots[node.dataset.commentId] = node; });
-      // Replies may arrive on a later page than their parent; those whose
-      // parent is not on screen are shown at the top level with a marker.
       var rows = items.filter(function (item) { return !item.parent_id; });
       var replies = items.filter(function (item) { return item.parent_id; });
       rows.forEach(function (item) { roots[String(item.id)] = render(item, false); });
       replies.sort(function (a, b) { return a.id - b.id; }).forEach(function (item) {
         var parent = roots[String(item.parent_id)];
         if (parent) render(item, false, parent);
-        else roots[String(item.id)] = render(item, false);
+        else {
+          var orphan = render(item, false);
+          var note = document.createElement('small');
+          note.textContent = message('回复较早的评论', 'Reply to an earlier comment');
+          orphan.prepend(note);
+        }
       });
+      if (replyTo && !loadedComments.has(replyTo)) setReplyTo(null);
       next = data.next;
       more.hidden = !next;
       more.textContent = message('查看更早评论', 'Load earlier comments');
@@ -236,12 +246,11 @@
     try {
       await request(endpoint(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (version === generation) {
-        generation++;
-        text.value = '';
-        var wasReply = !!replyTo;
+        if (text.value.trim() === payload.text) text.value = '';
+        var wasReply = !!payload.parent_id;
         setReplyTo(null);
         await load(false);
-        status.textContent = wasReply ? message('回复已发布。', 'Reply posted.') : message('评论已发布，谢谢你的反馈。', 'Comment posted. Thank you for your feedback.');
+        if (version === generation) status.textContent = wasReply ? message('回复已发布。', 'Reply posted.') : message('评论已发布，谢谢你的反馈。', 'Comment posted. Thank you for your feedback.');
       }
       refreshCounts();
     } catch (error) { if (version === generation) status.textContent = errorText(error); }
@@ -261,7 +270,10 @@
     }
     if (!card) return;
     if (match || work || alias || id.startsWith('work-')) card.scrollIntoView({ block: 'center' });
-    if (match || work) card.querySelector('[data-comments-open]').click();
+    if ((match || work) && !dialog.open) {
+      var button = match && alias ? card.querySelector('[data-comments-open][data-game-id="game-' + match[1] + '"]') : null;
+      (button || card.querySelector('[data-comments-open]')).click();
+    }
   }
   window.addEventListener('hashchange', openLinkedComments);
   openLinkedComments();

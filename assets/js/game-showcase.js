@@ -49,6 +49,9 @@
     if (empty) empty.hidden = count > 0;
   }
   function applyCounts(counts) {
+    document.querySelectorAll('[data-archived-like]').forEach(function (button) {
+      button.querySelector('[data-historical-likes]').textContent = counts[button.dataset.gameId] || 0;
+    });
     cards.forEach(function (card) {
       var id = card.dataset.gameId;
       var count = counts && counts[id];

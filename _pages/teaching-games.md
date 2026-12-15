@@ -11,8 +11,8 @@ translation_key: teaching-games
 {% include teaching-navigation.liquid %}
 
 <div class="game-showcase-page" data-game-language="en">
-  <p class="lead">Explore <strong>{{ site.data.game_showcases.modern_education_technology.size }} student projects</strong> from Modern Educational Technology, class 240501. Each student has one card. Open the cover to play the latest version or choose an earlier version on the card.</p>
-  <p class="small game-showcase-note">Play directly in your browser. Use a computer or landscape screen for games with a wide layout.</p>
+  <p class="lead">Explore <strong>{{ site.data.game_showcases.modern_education_technology.size }} student projects</strong> from Modern Educational Technology, class 240501. Open a cover to play the original, or select “Play latest” on an updated card.</p>
+  <p class="small game-showcase-note">Card likes and comments belong to the original game. Versions once listed separately keep their own discussions. Use a computer or landscape screen for wide games.</p>
 
   <div class="game-showcase-toolbar" data-game-toolbar>
     <input class="game-showcase-search" type="search" placeholder="Search title, game type or student" aria-label="Search games" data-game-search>

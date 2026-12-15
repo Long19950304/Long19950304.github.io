@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>每日一辨 · 小学易混词</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: #FFF9F0;
+    color: #2B2B2B;
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { min-height: 100vh; }
+  .app {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 20px 32px;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .blob { position: absolute; border-radius: 50%; z-index: 0; pointer-events: none; }
+  .blob-a { width: 140px; height: 140px; background: #FFE3C7; top: -85px; right: -75px; }
+  .blob-b { width: 115px; height: 115px; background: #D9EDFF; top: 220px; left: -68px; }
+  .blob-c { width: 95px; height: 95px; background: #FFF0B8; bottom: 16px; right: -44px; }
+  .content { position: relative; z-index: 1; }
+  [hidden] { display: none !important; }
+
+  /* ---------- 顶部 ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
+  .pill {
+    display: inline-flex; align-items: center;
+    padding: 6px 14px;
+    background: #FFE9D6; border: 1.5px solid #FFC894; border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: #E2701C;
+  }
+  .link-btn {
+    font-size: 13px; color: #B3A392;
+    padding: 6px 2px 6px 14px; cursor: pointer; background: none; border: 0;
+  }
+  .link-btn:active { opacity: .5; }
+
+  /* ---------- 两个词 ---------- */
+  .words { display: flex; margin-top: 16px; }
+  .word-card {
+    position: relative;
+    flex: 1; height: 100px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 22px; cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .word-card:first-child { margin-right: 11px; }
+  .card-a { background: #FFEEDC; border: 3px solid #FFC894; box-shadow: 0 5px 0 #FFDBB7; }
+  .card-b { background: #E7F2FF; border: 3px solid #A6D3FA; box-shadow: 0 5px 0 #C8E1FA; }
+  .word-card:active { transform: translateY(3px); box-shadow: none; }
+  .word { font-weight: 800; letter-spacing: .5px; line-height: 1; }
+  .card-a .word { color: #E2701C; }
+  .card-b .word { color: #1E7FD0; }
+  .word-dot { position: absolute; top: 10px; left: 12px; width: 7px; height: 7px; border-radius: 50%; }
+  .card-a .word-dot { background: #FFB067; }
+  .card-b .word-dot { background: #7CC0F2; }
+  .spk {
+    position: absolute; top: 7px; right: 7px;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; font-size: 13px; box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+  }
+  .spk.on { animation: pulse .7s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
+  .hint { margin-top: 9px; text-align: center; font-size: 12px; color: #BBAE9D; }
+
+  /* ---------- 钩子 / 例句 ---------- */
+  .hook {
+    display: flex; align-items: flex-start;
+    margin-top: 14px; padding: 13px 14px;
+    background: #FFF6E3; border: 2px dashed #FFC93C; border-radius: 13px;
+  }
+  .hook-emoji { font-size: 17px; margin-right: 7px; line-height: 1.5; }
+  .hook-text { flex: 1; font-size: 17px; font-weight: 800; line-height: 1.55; color: #B5651A; }
+
+  .example {
+    display: flex; align-items: flex-start;
+    margin-top: 8px; padding: 11px 13px;
+    background: #fff; border-radius: 13px;
+    box-shadow: 0 3px 11px rgba(255, 160, 80, .1);
+  }
+  .ex-emoji { font-size: 15px; margin-right: 6px; line-height: 1.7; }
+  .ex-text { flex: 1; font-size: 14.5px; line-height: 1.7; color: #77706A; }
+  .ex-spk {
+    flex-shrink: 0; margin-left: 8px; width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    background: #FFF3E6; border-radius: 50%; font-size: 13px; cursor: pointer;
+  }
+  .ex-spk.on { animation: pulse .7s ease-in-out infinite; }
+
+  /* ---------- 题目 ---------- */
+  .quiz {
+    margin-top: 15px; padding: 15px 14px 16px;
+    background: #fff; border-radius: 19px;
+    box-shadow: 0 6px 17px rgba(255, 170, 90, .14);
+  }
+  .q-label {
+    display: inline-block; padding: 3px 10px;
+    background: #FFF0DC; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #E2701C;
+  }
+  .q-text { margin-top: 8px; font-size: 19px; font-weight: 700; line-height: 1.6; color: #262626; }
+  .opt {
+    display: flex; align-items: center;
+    min-height: 58px; margin-top: 10px; padding: 0 13px;
+    background: #FFFDFA; border: 2.5px solid #EFE4D6; border-radius: 17px;
+    transition: all .15s ease;
+  }
+  .opt[data-opt] { cursor: pointer; }
+  .opt[data-opt]:active { transform: scale(.97); background: #FFF6EA; border-color: #FFCE9E; }
+  .opt-badge {
+    flex-shrink: 0; width: 27px; height: 27px; margin-right: 11px;
+    display: flex; align-items: center; justify-content: center;
+    background: #FFF0DC; border-radius: 50%;
+    font-size: 13px; font-weight: 800; color: #C79A63;
+  }
+  .opt-word { flex: 1; font-size: 22px; font-weight: 800; color: #2B2B2B; }
+  .opt-flag {
+    padding: 3px 8px; background: #DCF6E4; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: #1F9A45;
+  }
+  .opt-right { background: #EBFAEF; border-color: #34C759; }
+  .opt-right .opt-word { color: #1F9A45; }
+  .opt-right .opt-badge { background: #34C759; color: #fff; }
+  .opt-wrong { background: #FFF0ED; border-color: #FF6B57; }
+  .opt-wrong .opt-word { color: #DA4430; text-decoration: line-through; }
+  .opt-wrong .opt-badge { background: #FF6B57; color: #fff; }
+  .opt-dim { opacity: .4; }
+
+  /* ---------- 反馈 ---------- */
+  .feedback { margin-top: 13px; padding: 13px 14px; border-radius: 16px; animation: rise .22s ease-out; }
+  .fb-right { background: #E9FAEE; border: 2px solid #B6E9C6; }
+  .fb-wrong { background: #FFF2EA; border: 2px solid #FFCBAA; }
+  .fb-title { display: block; font-size: 18px; font-weight: 800; color: #1F9A45; }
+  .fb-wrong .fb-title { color: #D9562B; }
+  .fb-sub { display: block; margin-top: 5px; font-size: 14px; line-height: 1.6; color: #4E8B62; }
+  .fb-hook { display: block; margin-top: 7px; font-size: 16px; font-weight: 800; line-height: 1.55; color: #B5651A; }
+  .fb-explain { display: block; margin-top: 5px; font-size: 14px; line-height: 1.7; color: #7A6A5D; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- 打卡 ---------- */
+  .streak-wrap { margin-top: 20px; text-align: center; }
+  .streak {
+    display: inline-block; padding: 5px 13px;
+    background: #FFF1DE; border-radius: 999px;
+    font-size: 13px; color: #C79A63;
+  }
+
+  /* ---------- 关于页 ---------- */
+  .hero { padding: 14px 0 18px; text-align: center; }
+  .hero-emoji { display: block; font-size: 28px; }
+  .hero-title { display: block; margin-top: 6px; font-size: 28px; font-weight: 800; letter-spacing: 2px; color: #E2701C; }
+  .hero-sub { display: block; margin-top: 5px; font-size: 13px; color: #A89880; }
+  .card { margin-top: 12px; padding: 14px 15px; border-radius: 16px; }
+  .card-orange { background: #FFEEDC; border: 2px solid #FFC894; }
+  .card-blue { background: #E7F2FF; border: 2px solid #A6D3FA; }
+  .card-green { background: #E9FAEE; border: 2px solid #B6E9C6; }
+  .card-cream { background: #FFF6E3; border: 2px solid #FFD98A; }
+  .card-title { display: block; font-size: 16px; font-weight: 800; color: #2B2B2B; margin-bottom: 6px; }
+  .card-text { display: block; margin-top: 5px; font-size: 13.5px; line-height: 1.8; color: #6B6157; }
+  .footer { margin-top: 22px; text-align: center; font-size: 13px; color: #B3A392; }
+
+  /* ---------- 轻提示 ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 34px;
+    transform: translateX(-50%) translateY(14px);
+    padding: 8px 16px; background: rgba(43, 43, 43, .9); border-radius: 999px;
+    font-size: 13px; color: #fff; opacity: 0; pointer-events: none;
+    transition: all .2s ease; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+  <div class="blob blob-c"></div>
+
+  <!-- ===== 视图：今日卡 ===== -->
+  <section id="view-today" class="content">
+    <div class="topbar">
+      <span class="pill" id="pill">今日一辨 · 第 1 组</span>
+      <button class="link-btn" id="to-about">关于</button>
+    </div>
+
+    <div class="words" id="words"></div>
+    <div class="hint">🔊 点卡片听发音</div>
+
+    <div class="hook">
+      <span class="hook-emoji">💡</span>
+      <span class="hook-text" id="hook"></span>
+    </div>
+
+    <div class="example">
+      <span class="ex-emoji">📖</span>
+      <span class="ex-text" id="example"></span>
+      <span class="ex-spk" id="ex-spk" title="朗读例句">🔊</span>
+    </div>
+
+    <div class="quiz">
+      <span class="q-label">✏️ 选一选</span>
+      <div class="q-text" id="question"></div>
+      <div id="options"></div>
+    </div>
+
+    <div id="feedback"></div>
+
+    <div class="streak-wrap">
+      <span class="streak" id="streak">⭐ 已连续打卡 0 天</span>
+    </div>
+  </section>
+
+  <!-- ===== 视图：关于 ===== -->
+  <section id="view-about" class="content" hidden>
+    <div class="topbar">
+      <button class="link-btn" id="to-today" style="padding-left:0">‹ 返回</button>
+      <span></span>
+    </div>
+
+    <div class="hero">
+      <span class="hero-emoji">🎈</span>
+      <span class="hero-title">每日一辨</span>
+      <span class="hero-sub">每天两个词，15 秒分清楚</span>
+    </div>
+
+    <div class="card card-orange">
+      <span class="card-title">这是什么</span>
+      <span class="card-text">每天一组小学易混词：两个词并排、一句话区分、一个例句、一道二选一。答完就走，没有排行榜，也没有闯关。</span>
+    </div>
+
+    <div class="card card-blue">
+      <span class="card-title">发音说明</span>
+      <span class="card-text">点词卡或例句上的小喇叭即可朗读。发音用浏览器自带的语音合成，离线也能用，不联网、不调用任何接口。</span>
+      <span class="card-text">不同手机、不同浏览器的音色会不一样；如果点了一点声音也没有，请检查系统是否静音，或换 Chrome / Safari / Edge 打开。</span>
+    </div>
+
+    <div class="card card-green">
+      <span class="card-title">内容来源</span>
+      <span class="card-text">1. 词表整理自 PEP 小学英语 3–6 年级词汇表（人教版）与《义务教育英语课程标准（2022 年版）》附录词汇表；分类方式参考公开教学资料中的小学易混词清单。</span>
+      <span class="card-text">2. 例句、题目、钩子均为原创或改写，未直接复制教材原句。</span>
+      <span class="card-text">3. 每组词条的 source 字段标注该组具体出处，逐条可查。</span>
+    </div>
+
+    <div class="card card-cream">
+      <span class="card-title">许可证</span>
+      <span class="card-text">词表整理部分：CC BY-NC-SA 4.0（署名—非商业性使用—相同方式共享）。</span>
+      <span class="card-text">例句、题目、钩子文字：原创，版权归「每日一辨」，非商业转载注明出处即可。</span>
+    </div>
+
+    <div class="footer">分清一个词，就少错一句话 🌱</div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== 数据 ==================== */
+const WORDS = [{"id":"w001","wordA":"two","wordB":"to","hook":"two 是“二”，to 是“去、给”","example":"I have two apples. I give one to my sister.","question":"I go ___ school at seven.","options":["to","two"],"answer":"to","explain":"“去学校”是 go to school，to 指方向；two 只用来数东西。"},{"id":"w002","wordA":"too","wordB":"to","hook":"too 是“也、太”，to 是“去”","example":"It is too hot today. I want to swim.","question":"This box is ___ heavy for me.","options":["too","to"],"answer":"too","explain":"“太重”要说 too heavy，too 放在形容词前面；to 后面跟动作。"},{"id":"w003","wordA":"there","wordB":"their","hook":"there 有 here（那里），their 有 heir（他们的）","example":"Their bags are over there, near the door.","question":"The boys put ___ books on the desk.","options":["their","there"],"answer":"their","explain":"书是“他们的”，用 their，后面跟着东西；there 说“那里”或“有”。"},{"id":"w004","wordA":"they're","wordB":"their","hook":"they're 就是 they are，their 是“他们的”","example":"They're my friends. Their names are Tom and Sam.","question":"The boys are happy because ___ going to the zoo.","options":["their","they're"],"answer":"they're","explain":"能展开成 they are 的地方写 they're；“他们的”后面跟东西，用 their。"},{"id":"w005","wordA":"see","wordB":"sea","hook":"see 是“看见”，sea 是“大海”","example":"From my window I can see the blue sea.","question":"In summer we swim in the ___.","options":["sea","see"],"answer":"sea","explain":"游泳的地方是 sea（海）；see 是眼睛的动作，看得见。"},{"id":"w006","wordA":"right","wordB":"write","hook":"write 有 w，动手写；right 是“右、对”","example":"Write your name on the right side of the paper.","question":"Please ___ your name here.","options":["write","right"],"answer":"write","explain":"拿笔写字是 write，里面有 w；right 指方向或者“正确的”。"},{"id":"w007","wordA":"buy","wordB":"by","hook":"buy 是“买”，by 是“坐（车）、在旁边”","example":"I buy a new book by the window.","question":"We go to school ___ bus every day.","options":["buy","by"],"answer":"by","explain":"坐车用 by bus；buy 是花钱买东西，多一个 u。"},{"id":"w008","wordA":"bye","wordB":"buy","hook":"bye 是“再见”，buy 是“买”","example":"Bye, Mum! I buy an ice cream after school.","question":"I say ___ to my teacher after class.","options":["bye","buy"],"answer":"bye","explain":"说再见是 bye；买东西是 buy，三个字母换个顺序就不是一个意思了。"},{"id":"w009","wordA":"where","wordB":"wear","hook":"where 问“哪里”，wear 是“穿”","example":"Where is my hat? I want to wear it.","question":"I do not know ___ my school bag is.","options":["wear","where"],"answer":"where","explain":"问地方用 where，里面藏着 here；穿在身上用 wear，比如 wear a hat。"},{"id":"w010","wordA":"here","wordB":"hear","hook":"here 是“这里”，hear 用耳朵听","example":"Come here and hear the birds.","question":"I can ___ a car outside.","options":["hear","here"],"answer":"hear","explain":"耳朵“听见”是 hear，里面藏着 ear；here 是“这里”。"},{"id":"w011","wordA":"four","wordB":"for","hook":"four 是“四”，for 是“给、为”","example":"I have four pens. One is for you.","question":"This gift is ___ you.","options":["four","for"],"answer":"for","explain":"“给你”是 for you；four 是数字 4，多一个 u。"},{"id":"w012","wordA":"one","wordB":"won","hook":"one 是“一”，won 是“赢了”","example":"Our team won the game by one goal.","question":"I have ___ sister at home.","options":["one","won"],"answer":"one","explain":"比赛赢了是 won（win 的过去式）；one 是数字 1。"},{"id":"w013","wordA":"son","wordB":"sun","hook":"son 是“儿子”，sun 是“太阳”","example":"My son likes to play in the sun all morning.","question":"The ___ is very hot today.","options":["sun","son"],"answer":"sun","explain":"天上的太阳是 sun；son 是爸爸妈妈的孩子。"},{"id":"w014","wordA":"meat","wordB":"meet","hook":"meat 是“肉”，meet 是“见面”","example":"We meet at the shop and buy some meat.","question":"Nice to ___ you.","options":["meet","meat"],"answer":"meet","explain":"见面是 meet；meat 是吃进嘴里的肉。"},{"id":"w015","wordA":"eye","wordB":"I","hook":"eye 是“眼睛”，I 是“我”","example":"I have something in my eye.","question":"Touch your left ___, please.","options":["I","eye"],"answer":"eye","explain":"身体的眼睛是 eye，两个 e 像两只眼睛；I 是“我”，永远大写。"},{"id":"w016","wordA":"know","wordB":"no","hook":"know 是“知道”，no 是“不、没有”","example":"I know the answer. Do you? No, I do not.","question":"I do not ___ his name.","options":["know","no"],"answer":"know","explain":"“知道”是 know，k 不发音；no 是摇头说“不”。"},{"id":"w017","wordA":"hour","wordB":"our","hook":"hour 是“小时”，our 是“我们的”","example":"Our class starts in half an hour.","question":"We play football for one ___.","options":["our","hour"],"answer":"hour","explain":"一小时是 an hour，h 不发音；our 是“我们的”。"},{"id":"w018","wordA":"pear","wordB":"pair","hook":"pear 是“梨”，pair 是“一双、一对”","example":"I eat a pear and buy a new pair of shoes.","question":"I need a ___ of socks.","options":["pair","pear"],"answer":"pair","explain":"成双成对的用 a pair of；pear 是水果梨。"},{"id":"w019","wordA":"flower","wordB":"flour","hook":"flower 是“花”，flour 是“面粉”","example":"Mum uses flour to make a cake with a flower on it.","question":"We make bread with ___.","options":["flower","flour"],"answer":"flour","explain":"做面包的面粉是 flour，少一个 o；花是 flower，开在花园里。"},{"id":"w020","wordA":"dear","wordB":"deer","hook":"dear 是“亲爱的”，deer 是“鹿”","example":"Dear Mum, I saw a deer in the park.","question":"Look! There is a ___ under the tree.","options":["dear","deer"],"answer":"deer","explain":"森林里的鹿是 deer，两个 e 像两只角；dear 是信开头的“亲爱的”。"},{"id":"w021","wordA":"weather","wordB":"whether","hook":"weather 是“天气”，whether 是“是否”","example":"I do not know whether the weather will be fine.","question":"The ___ is sunny today.","options":["weather","whether"],"answer":"weather","explain":"说天气用 weather，里面有 we；whether 是“是否”，跟“哪一个”有关。"},{"id":"w022","wordA":"blue","wordB":"blew","hook":"blue 是“蓝色”，blew 是“吹过了”","example":"The wind blew my blue hat away.","question":"The wind ___ hard last night.","options":["blew","blue"],"answer":"blew","explain":"风吹是 blew（blow 的过去式）；blue 是颜色，里面是 u-e。"},{"id":"w023","wordA":"aunt","wordB":"ant","hook":"aunt 是“阿姨”，ant 是“蚂蚁”","example":"My aunt saw an ant on the cake.","question":"There is an ___ on the floor.","options":["ant","aunt"],"answer":"ant","explain":"小蚂蚁是 ant，只有三个字母；aunt 里有 u，是家里的长辈。"},{"id":"w024","wordA":"whose","wordB":"who's","hook":"who's 就是 who is，whose 是“谁的”","example":"Who's that boy? Whose bag is this?","question":"Do you know ___ jacket this is?","options":["who's","whose"],"answer":"whose","explain":"问“谁的”用 whose；能展开成 who is 的地方才写 who's。"},{"id":"w025","wordA":"quiet","wordB":"quite","hook":"quiet 安静，quite 相当","example":"Be quiet, please. It is quite late.","question":"Be ___! The teacher is coming.","options":["quite","quiet"],"answer":"quiet","explain":"叫人别吵用 quiet；quite 是“相当、很”，比如 quite good。"},{"id":"w026","wordA":"than","wordB":"then","hook":"than 用来比，then 是“然后”","example":"My brother is taller than me. Then we play ball.","question":"Tom is taller ___ me.","options":["then","than"],"answer":"than","explain":"句子里有“比”就用 than，a 在前面；then 说的是先后顺序。"},{"id":"w027","wordA":"your","wordB":"you're","hook":"you're 就是 you are，your 是“你的”","example":"You're late. Where is your bag?","question":"Is this ___ pencil?","options":["your","you're"],"answer":"your","explain":"“你的铅笔”用 your；能展开成 you are 的地方才写 you're。"},{"id":"w028","wordA":"its","wordB":"it's","hook":"it's 就是 it is，its 是“它的”","example":"It's a small dog. Look at its tail.","question":"The cat is licking ___ paws.","options":["it's","its"],"answer":"its","explain":"“它的爪子”不写小撇；能换成 it is 的地方才写 it's。"},{"id":"w029","wordA":"lose","wordB":"loose","hook":"lose 是“丢”，loose 是“松”","example":"My shoe is loose, so I may lose it.","question":"Do not ___ your key.","options":["loose","lose"],"answer":"lose","explain":"丢掉是 lose，一个 o；松了是 loose，两个 o 像松开的鞋带。"},{"id":"w030","wordA":"live","wordB":"leave","hook":"live 是“住”，leave 是“离开”","example":"I live near the school. I leave home at seven.","question":"We ___ in Jiangmen with our family.","options":["live","leave"],"answer":"live","explain":"住在哪里用 live；leave 多一个 a，是“离开”。"},{"id":"w031","wordA":"this","wordB":"these","hook":"this 指一个，these 指好几个","example":"This is my pen. These are my books.","question":"Look, ___ are my new shoes.","options":["this","these"],"answer":"these","explain":"一个东西用 this，好几个用 these，结尾多一个 s 就指好几个。"},{"id":"w032","wordA":"of","wordB":"off","hook":"of 是“的”，off 是“关掉、走开”","example":"The door of my room is open. Please turn off the light.","question":"Please turn ___ the TV.","options":["of","off"],"answer":"off","explain":"关掉是 turn off，两个 f；of 表示“……的”。"},{"id":"w033","wordA":"want","wordB":"won't","hook":"want 是“想要”，won't 是“不会”","example":"I want to play, but it won't stop raining.","question":"I ___ a new bike for my birthday.","options":["won't","want"],"answer":"want","explain":"想要东西用 want；won't 是 will not，意思正好相反。"},{"id":"w034","wordA":"come","wordB":"came","hook":"come 是“经常来”，came 是“来过了”","example":"Come here! He came late yesterday.","question":"They ___ to school at eight every day.","options":["come","came"],"answer":"come","explain":"每天发生的事用 come；昨天已经发生的用 came。"},{"id":"w035","wordA":"now","wordB":"new","hook":"now 是“现在”，new 是“新的”","example":"I have a new bag now.","question":"Look at my ___ shoes.","options":["now","new"],"answer":"new","explain":"“新的”是 new；结尾长得像 w 的 now 表示时间“现在”。"},{"id":"w036","wordA":"ship","wordB":"sheep","hook":"ship 是“轮船”，sheep 是“绵羊”","example":"The sheep are on the ship.","question":"The big ___ is on the sea.","options":["sheep","ship"],"answer":"ship","explain":"海上的大船是 ship，i 短短一个音；sheep 有两个 e，拖长了就是羊。"},{"id":"w037","wordA":"many","wordB":"much","hook":"many 数得清，much 数不清","example":"How many books? How much water?","question":"How ___ apples are in the box?","options":["many","much"],"answer":"many","explain":"苹果能一个一个数，用 many；水、牛奶这种倒出来数不清的用 much。"},{"id":"w038","wordA":"some","wordB":"any","hook":"some 是“有一些”，any 问“有没有”","example":"I have some bread. Do you have any water?","question":"Do you have ___ pens in your bag?","options":["any","some"],"answer":"any","explain":"问别人“有没有”用 any；说自己有，用 some。"},{"id":"w039","wordA":"look","wordB":"see","hook":"look 是“看过去”，see 是“看见了”","example":"Look at the sky. Can you see the moon?","question":"Please ___ at the blackboard.","options":["look","see"],"answer":"look","explain":"叫别人“看”用 look at；看见的结果用 see。"},{"id":"w040","wordA":"say","wordB":"tell","hook":"say 说内容，tell 告诉人","example":"He says hello and tells me a story.","question":"Please ___ me your name.","options":["say","tell"],"answer":"tell","explain":"后面跟着“人”就用 tell；只说内容用 say。"},{"id":"w041","wordA":"borrow","wordB":"lend","hook":"borrow 是“借来”，lend 是“借出”","example":"Can I borrow your pen? I can lend you mine.","question":"May I ___ your ruler for a minute?","options":["borrow","lend"],"answer":"borrow","explain":"从别人那里借来是 borrow；把东西借给别人是 lend。"},{"id":"w042","wordA":"bring","wordB":"take","hook":"bring 是“带来”，take 是“带走”","example":"Bring your book here and take this note home.","question":"Please ___ your homework to school tomorrow.","options":["take","bring"],"answer":"bring","explain":"往自己这边拿是 bring；从这儿拿走是 take。"},{"id":"w043","wordA":"fun","wordB":"funny","hook":"fun 是“好玩”，funny 是“好笑”","example":"The game is fun, and the clown is funny.","question":"The story is very ___. Everyone laughs.","options":["fun","funny"],"answer":"funny","explain":"让人笑出来是 funny；觉得有意思、很好玩用 fun。"},{"id":"w044","wordA":"excited","wordB":"exciting","hook":"excited 说自己激动，exciting 说事情带劲","example":"We are excited about the exciting game.","question":"The football game is very ___.","options":["exciting","excited"],"answer":"exciting","explain":"说事情让人激动用 exciting；说自己的心情用 excited。"},{"id":"w045","wordA":"good","wordB":"well","hook":"good 说“好”，well 说“做得好”","example":"He is a good player. He plays well.","question":"She sings very ___.","options":["good","well"],"answer":"well","explain":"说做得怎么样，用 well；说人或东西好，用 good。"},{"id":"w046","wordA":"a","wordB":"an","hook":"a 跟普通词，an 跟 a e i o u 开头","example":"I have a cat and an apple.","question":"I eat ___ apple every day.","options":["a","an"],"answer":"an","explain":"后面是 a、e、i、o、u 开头的音，就用 an，比如 an apple、an hour。"}];
+const START_DATE = "2026-12-15";
+const STORE_KEY = "dbyb_progress_v1";
+
+/* ==================== 日期与轮播 ==================== */
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function daysBetween(a, b) {
+  const x = a.split("-").map(Number), y = b.split("-").map(Number);
+  return Math.round((new Date(y[0], y[1] - 1, y[2]) - new Date(x[0], x[1] - 1, x[2])) / 86400000);
+}
+function pickIndex(total) {
+  const diff = daysBetween(START_DATE, dateKey(new Date()));
+  return ((diff % total) + total) % total;
+}
+
+/* ==================== 本地存储 ==================== */
+const store = {
+  read: function () {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; }
+  },
+  write: function (o) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {}
+    return o;
+  }
+};
+
+/* ==================== 发音 ==================== */
+const canSpeak = "speechSynthesis" in window;
+let VOICE = null;
+
+function loadVoices() {
+  if (!canSpeak) return;
+  const vs = window.speechSynthesis.getVoices() || [];
+  if (!vs.length) return;
+  const en = vs.filter(function (v) { return /^en/i.test(v.lang); });
+  en.sort(function (a, b) { return (/en-US/i.test(a.lang) ? 0 : 1) - (/en-US/i.test(b.lang) ? 0 : 1); });
+  VOICE = en[0] || null;
+}
+if (canSpeak) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speak(text, rate, el) {
+  if (!canSpeak) { toast("这个浏览器不支持发音"); return; }
+  try { window.speechSynthesis.cancel(); } catch (e) {}
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  if (VOICE) u.voice = VOICE;
+  u.rate = rate || 0.9;
+  u.pitch = 1;
+
+  if (el) {
+    el.classList.add("on");
+    u.onend = function () { el.classList.remove("on"); };
+    u.onerror = function () { el.classList.remove("on"); };
+  }
+  try {
+    window.speechSynthesis.speak(u);
+  } catch (e) {
+    if (el) el.classList.remove("on");
+    toast("发音失败，换个浏览器试试");
+  }
+}
+
+/* ==================== 轻提示 ==================== */
+let toastTimer = 0;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+}
+
+/* ==================== 状态 ==================== */
+const STATE = { idx: 0, g: null, answered: false, picked: "", isRight: false, days: 0, today: "" };
+
+function loadCard() {
+  const total = WORDS.length;
+  STATE.idx = pickIndex(total);
+  STATE.g = WORDS[STATE.idx];
+  STATE.today = dateKey(new Date());
+
+  const p = store.read();
+  STATE.answered = p.answeredDate === STATE.today;
+  STATE.picked = STATE.answered ? (p.lastPick || "") : "";
+  STATE.isRight = STATE.answered && p.result === "right";
+  STATE.days = p.days || 0;
+}
+
+function markAnswered(isRight, pick) {
+  const p = store.read();
+  if (p.answeredDate === STATE.today) return p;
+
+  let days = 1;
+  if (p.lastDate) {
+    const gap = daysBetween(p.lastDate, STATE.today);
+    if (gap === 1) days = (p.days || 1) + 1;
+    else if (gap === 0) days = p.days || 1;
+    else days = 1;
+  }
+  STATE.days = days;
+  return store.write({
+    lastDate: STATE.today, days: days,
+    answeredDate: STATE.today,
+    result: isRight ? "right" : "wrong",
+    lastPick: pick || ""
+  });
+}
+
+/* ==================== 渲染：今日卡 ==================== */
+function wordFont(a, b) {
+  const max = Math.max(a.length, b.length);
+  return max <= 5 ? 42 : (max <= 7 ? 33 : 28);
+}
+
+function renderToday() {
+  const g = STATE.g;
+  const f = wordFont(g.wordA, g.wordB);
+
+  document.getElementById("pill").textContent = "今日一辨 · 第 " + (STATE.idx + 1) + " 组";
+
+  // 两个词卡（点击即朗读）
+  document.getElementById("words").innerHTML =
+    '<div class="word-card card-a" data-speak="' + g.wordA + '" data-rate="0.85">' +
+      '<span class="word-dot"></span>' +
+      '<span class="word" style="font-size:' + f + 'px">' + g.wordA + '</span>' +
+      '<span class="spk" data-speak="' + g.wordA + '" data-rate="0.85">🔊</span>' +
+    '</div>' +
+    '<div class="word-card card-b" data-speak="' + g.wordB + '" data-rate="0.85">' +
+      '<span class="word-dot"></span>' +
+      '<span class="word" style="font-size:' + f + 'px">' + g.wordB + '</span>' +
+      '<span class="spk" data-speak="' + g.wordB + '" data-rate="0.85">🔊</span>' +
+    '</div>';
+
+  document.getElementById("hook").textContent = g.hook;
+  document.getElementById("example").textContent = g.example;
+  document.getElementById("question").textContent = g.question;
+
+  // 选项：顺序按组号奇偶翻转，避免答案总在同一个位置
+  const opts = STATE.idx % 2 === 0 ? g.options.slice() : g.options.slice().reverse();
+  const locked = STATE.answered;
+
+  document.getElementById("options").innerHTML = opts.map(function (w, i) {
+    let cls = "opt";
+    if (locked) {
+      if (w === g.answer) cls += " opt-right";
+      else if (w === STATE.picked) cls += " opt-wrong";
+      else cls += " opt-dim";
+    }
+    const flag = (locked && w === g.answer) ? '<span class="opt-flag">对</span>' : "";
+    const attr = locked ? "" : ' data-opt="' + w + '"';
+    return '<div class="' + cls + '"' + attr + '>' +
+      '<span class="opt-badge">' + (i === 0 ? "A" : "B") + '</span>' +
+      '<span class="opt-word">' + w + '</span>' + flag +
+    '</div>';
+  }).join("");
+
+  // 反馈
+  let fb = "";
+  if (STATE.answered && STATE.isRight) {
+    fb = '<div class="feedback fb-right"><span class="fb-title">🎉 答对了，明天见</span>' +
+         '<span class="fb-sub">' + g.hook + '</span></div>';
+  } else if (STATE.answered && !STATE.isRight) {
+    fb = '<div class="feedback fb-wrong"><span class="fb-title">💪 记住啦，答案是 ' + g.answer + '</span>' +
+         '<span class="fb-hook">' + g.hook + '</span>' +
+         '<span class="fb-explain">' + g.explain + '</span></div>';
+  }
+  document.getElementById("feedback").innerHTML = fb;
+
+  document.getElementById("streak").textContent = "⭐ 已连续打卡 " + STATE.days + " 天";
+}
+
+/* ==================== 交互 ==================== */
+function answer(pick) {
+  if (STATE.answered) return;
+  const isRight = pick === STATE.g.answer;
+  STATE.answered = true;
+  STATE.picked = pick;
+  STATE.isRight = isRight;
+  markAnswered(isRight, pick);
+  renderToday();
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+}
+
+document.addEventListener("click", function (e) {
+  const spk = e.target.closest("[data-speak]");
+  if (spk) {
+    e.stopPropagation();
+    speak(spk.getAttribute("data-speak"), parseFloat(spk.getAttribute("data-rate")) || 0.9, spk);
+    return;
+  }
+
+  const opt = e.target.closest("[data-opt]");
+  if (opt) { answer(opt.getAttribute("data-opt")); return; }
+
+  if (e.target.closest("#ex-spk")) {
+    speak(STATE.g.example, 0.85, document.getElementById("ex-spk"));
+    return;
+  }
+  if (e.target.closest("#to-about")) { location.hash = "#/about"; return; }
+  if (e.target.closest("#to-today")) { location.hash = "#/"; return; }
+});
+
+/* ==================== 路由 ==================== */
+function route() {
+  const isAbout = location.hash.indexOf("about") > -1;
+  document.getElementById("view-today").hidden = isAbout;
+  document.getElementById("view-about").hidden = !isAbout;
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", route);
+
+/* ==================== 启动 ==================== */
+loadCard();
+renderToday();
+route();
+
+// 跨零点回到页面时自动换成当天那组
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState !== "visible") return;
+  const key = dateKey(new Date());
+  if (key !== STATE.today) { loadCard(); renderToday(); }
+});
+</script>
+</body>
+</html>

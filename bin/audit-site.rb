@@ -34,6 +34,10 @@ documents.each do |file, doc|
         next unless %w[www.zhaozhilong.com zhaozhilong.com].include?(target_uri.host)
         url_path = URI::DEFAULT_PARSER.unescape(target_uri.path)
         next if url_path.start_with?('/api/')
+        # The large offline app ZIP is installed separately on the release host.
+        next if url_path == '/course-downloads/240501-dubbing-offline.zip' &&
+                path == '/assets/games/modern-education-technology/app-27.html' &&
+                node.name == 'a' && node.key?('download')
         target = File.expand_path(url_path.delete_prefix('/'), root)
         next unless target.start_with?(root + '/')
         target = File.join(target, 'index.html') if File.directory?(target)

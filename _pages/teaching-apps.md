@@ -11,8 +11,8 @@ translation_key: teaching-apps
 {% include teaching-navigation.liquid %}
 
 <div class="game-showcase-page" data-game-language="en">
-  <p class="lead">These are the <strong>app design projects</strong> from <strong>Modern Educational Technology</strong>. Unlike the learning games, each of these students built a complete application meant to be used: a word explorer, an article trainer and a class-wide English learning system. Open any card to use the app in your browser.</p>
-  <p class="small game-showcase-note">Covers are screenshots taken inside each app. Some live features call external services, so a module may show no data depending on the network or on that service's availability.</p>
+  <p class="lead">Explore <strong>{{ site.data.app_showcases.modern_education_technology.size }} learning apps</strong> from Modern Educational Technology, class 240501. Select a cover to open the app. The offline dubbing app is available as a computer download.</p>
+  <p class="small game-showcase-note">Some listening, speech recognition, or scoring features need browser permissions or a separate service. See the individual project notes.</p>
 
   <div class="game-showcase-toolbar" data-game-toolbar>
     <input class="game-showcase-search" type="search" placeholder="Search app or student" aria-label="Search apps" data-game-search>

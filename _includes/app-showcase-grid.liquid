@@ -5,6 +5,7 @@
 <div class="game-showcase-grid" data-game-grid>
   {% for app in site.data.app_showcases.modern_education_technology %}
     <article class="game-card" id="app-{{ app.order }}" data-game-card data-genre="{{ app.feature | escape }} {{ app.feature_en | escape }}" data-single="true" data-multiplayer="false" data-title="{{ app.title | escape }}" data-student="{{ app.student | escape }}" data-order="{{ app.order }}" data-game-id="{{ app.id }}">
+      <span id="work-{{ app.id }}" class="game-card__anchor" data-app-anchor aria-hidden="true"></span>
       <a class="game-card__cover" href="{{ app.file | relative_url }}?lang={{ page.lang }}" target="_blank" rel="noopener" aria-label="{% if chinese %}打开{% else %}Open{% endif %} {{ app.title | escape }}">
         <img src="{{ app.cover | relative_url }}" alt="{{ app.title | escape }}{% if chinese %}应用内画面{% else %} app screenshot{% endif %}" width="960" height="600" {% if forloop.index > 3 %}loading="lazy"{% else %}loading="eager"{% endif %} decoding="async">
         <span class="game-card__number">{{ app.order }}</span>

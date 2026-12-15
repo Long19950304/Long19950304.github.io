@@ -20,12 +20,24 @@ PUBLIC_WORKS = json.loads(Path(__file__).with_name('public_works.json').read_tex
 aliases_path = Path(os.environ.get('WORK_ALIASES_PATH', str(Path(__file__).with_name('work_aliases.json'))))
 WORK_ALIASES = json.loads(aliases_path.read_text()) if aliases_path.is_file() else {}
 PUBLIC_IDS = {legacy: public for public, legacy in WORK_ALIASES.items()}
+merge_path = Path(__file__).with_name('work_merges.json')
+WORK_MERGES = json.loads(merge_path.read_text()) if merge_path.is_file() else {}
+if any(alias == primary or primary in WORK_MERGES for alias, primary in WORK_MERGES.items()):
+    raise ValueError('Invalid work merge map')
 
 def public_work_id(value):
-    return PUBLIC_IDS.get(value, value)
+    public = PUBLIC_IDS.get(value, value)
+    return WORK_MERGES.get(public, public)
 
 def stored_work_id(value):
-    return WORK_ALIASES.get(value, value)
+    public = public_work_id(value)
+    return WORK_ALIASES.get(public, public)
+
+
+def work_group(game_id):
+    primary = public_work_id(game_id)
+    ids = (stored_work_id(primary), *(WORK_ALIASES.get(a, a) for a, target in WORK_MERGES.items() if target == primary))
+    return ','.join('?' for _ in ids), ids
 
 HOST = os.environ.get('API_HOST', '127.0.0.1')
 PORT = int(os.environ.get('API_PORT', '8080'))
@@ -155,10 +167,16 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path in ('/api/v1/games/likes', '/api/v1/games/comments'):
                 table = 'likes' if path.endswith('/likes') else 'comments'
-                counts = {public_work_id(r[0]): r[1] for r in con.execute(f"SELECT game_id, COUNT(*) FROM {table} WHERE game_id NOT GLOB 'tech-blog-*' GROUP BY game_id")}
+                con.create_function('public_work_id', 1, public_work_id, deterministic=True)
+                count = 'COUNT(DISTINCT visitor_id)' if table == 'likes' else 'COUNT(*)'
+                counts = dict(con.execute(f"SELECT public_work_id(game_id), {count} FROM {table} WHERE game_id NOT GLOB 'tech-blog-*' GROUP BY 1"))
+                for alias, primary in WORK_MERGES.items():
+                    if primary in counts:
+                        counts[alias] = counts[primary]
                 payload = {table: counts}
                 if table == 'likes':
-                    payload['liked'] = [public_work_id(r[0]) for r in con.execute("SELECT game_id FROM likes WHERE visitor_id=? AND game_id NOT GLOB 'tech-blog-*'", (cookie(self.headers),))]
+                    liked = {public_work_id(r[0]) for r in con.execute("SELECT game_id FROM likes WHERE visitor_id=? AND game_id NOT GLOB 'tech-blog-*'", (cookie(self.headers),))}
+                    payload['liked'] = sorted(liked | {a for a, p in WORK_MERGES.items() if p in liked})
                 self.send_json(200, payload, visitor=secrets.token_urlsafe(24) if table == 'likes' and not cookie(self.headers) else None)
                 return
             match = re.fullmatch(r'/api/v1/games/([^/]+)/comments', path)
@@ -175,7 +193,8 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 self.send_json(400, {'error': 'invalid_cursor'})
                 return
-            rows = con.execute('SELECT id, author, body, created_at, visitor_id, parent_id FROM comments WHERE game_id=? AND id<? ORDER BY id DESC LIMIT 21', (game_id, before)).fetchall()
+            marks, ids = work_group(game_id)
+            rows = con.execute(f'SELECT id, author, body, created_at, visitor_id, parent_id FROM comments WHERE game_id IN ({marks}) AND id<? ORDER BY id DESC LIMIT 21', (*ids, before)).fetchall()
             ids = [r[0] for r in rows[:20]]
             like_counts, liked_by_me = {}, set()
             if ids:
@@ -252,7 +271,8 @@ class Handler(BaseHTTPRequestHandler):
             visitor = cookie(self.headers) or secrets.token_urlsafe(24)
             con = db()
             try:
-                exists = con.execute('SELECT 1 FROM comments WHERE id=? AND game_id=?', (target, game_id)).fetchone()
+                marks, group = work_group(game_id)
+                exists = con.execute(f'SELECT 1 FROM comments WHERE id=? AND game_id IN ({marks})', (target, *group)).fetchone()
                 if not exists:
                     self.send_json(404, {'error': 'not_found'})
                     return
@@ -276,13 +296,14 @@ class Handler(BaseHTTPRequestHandler):
         visitor = cookie(self.headers) or secrets.token_urlsafe(24)
         con = db()
         try:
+            marks, group = work_group(game_id)
             if action == 'like' and not comment_id:
                 if add:
                     con.execute('INSERT OR IGNORE INTO likes(game_id, visitor_id) VALUES (?,?)', (game_id, visitor))
                 else:
-                    con.execute('DELETE FROM likes WHERE game_id=? AND visitor_id=?', (game_id, visitor))
+                    con.execute(f'DELETE FROM likes WHERE game_id IN ({marks}) AND visitor_id=?', (*group, visitor))
                 con.commit()
-                count = con.execute('SELECT COUNT(*) FROM likes WHERE game_id=?', (game_id,)).fetchone()[0]
+                count = con.execute(f'SELECT COUNT(DISTINCT visitor_id) FROM likes WHERE game_id IN ({marks})', group).fetchone()[0]
                 self.send_json(200, {'game_id': public_work_id(game_id), 'likes': count}, visitor)
             elif action == 'comments' and add and not comment_id:
                 text = data.get('text', '')
@@ -295,7 +316,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not isinstance(parent, int) or isinstance(parent, bool) or parent <= 0:
                         self.send_json(400, {'error': 'invalid_parent'})
                         return
-                    row = con.execute('SELECT parent_id FROM comments WHERE id=? AND game_id=?', (parent, game_id)).fetchone()
+                    row = con.execute(f'SELECT parent_id FROM comments WHERE id=? AND game_id IN ({marks})', (parent, *group)).fetchone()
                     if not row:
                         self.send_json(404, {'error': 'not_found'})
                         return
@@ -328,11 +349,11 @@ class Handler(BaseHTTPRequestHandler):
                 # Deleting a top-level comment also removes the replies that
                 # would otherwise dangle under a missing parent.
                 con.execute('BEGIN IMMEDIATE')
-                cur = con.execute('DELETE FROM comments WHERE id=? AND game_id=? AND visitor_id=?', (comment_id, game_id, visitor))
+                cur = con.execute(f'DELETE FROM comments WHERE id=? AND game_id IN ({marks}) AND visitor_id=?', (comment_id, *group, visitor))
                 if cur.rowcount:
                     con.execute('DELETE FROM comment_likes WHERE comment_id IN (SELECT id FROM comments WHERE parent_id=?)', (comment_id,))
-                    con.execute('DELETE FROM comments WHERE parent_id=? AND game_id=?', (comment_id, game_id))
-                con.execute('DELETE FROM comment_likes WHERE comment_id=?', (comment_id,))
+                    con.execute(f'DELETE FROM comments WHERE parent_id=? AND game_id IN ({marks})', (comment_id, *group))
+                    con.execute('DELETE FROM comment_likes WHERE comment_id=?', (comment_id,))
                 con.commit()
                 self.send_json(200 if cur.rowcount else 403, {'ok': bool(cur.rowcount)}, visitor)
             else:

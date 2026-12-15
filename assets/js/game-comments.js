@@ -248,12 +248,20 @@
     finally { submit.disabled = false; }
   });
   function openLinkedComments() {
-    var match = location.hash.match(/^#comment-(\d+)$/);
-    if (!match) return;
-    var card = document.getElementById('game-' + Number(match[1]));
+    var hash = location.hash.slice(1);
+    var match = hash.match(/^comment-(\d+)$/);
+    var work = hash.match(/^comment-work-((?:app|game)-\d+)$/);
+    var id = work ? 'work-' + work[1] : match ? 'game-' + Number(match[1]) : hash;
+    var anchor = document.getElementById(id);
+    var alias = anchor && anchor.dataset.gameAlias;
+    var card = alias ? document.getElementById('game-' + alias) : anchor && anchor.closest('[data-game-card]');
+    if (!card && match) {
+      var app = document.getElementById('work-game-' + match[1]);
+      card = app && app.closest('[data-game-card]');
+    }
     if (!card) return;
-    card.scrollIntoView({ block: 'center' });
-    card.querySelector('[data-comments-open]').click();
+    if (match || work || alias || id.startsWith('work-')) card.scrollIntoView({ block: 'center' });
+    if (match || work) card.querySelector('[data-comments-open]').click();
   }
   window.addEventListener('hashchange', openLinkedComments);
   openLinkedComments();

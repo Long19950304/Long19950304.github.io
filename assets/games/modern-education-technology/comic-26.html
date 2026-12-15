@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地道表达 ① I'm down. — 四格漫画</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: #1f2937;
+    background: #f4f1ea;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(239,91,63,.10), transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(59,130,246,.10), transparent 42%);
+    min-height: 100vh;
+    padding: 26px 16px 50px;
+  }
+  .sheet {
+    max-width: 1040px; margin: 0 auto;
+    background: #fffdf7;
+    border: 3px solid #1f2937;
+    border-radius: 26px;
+    padding: 26px 26px 20px;
+    box-shadow: 10px 12px 0 rgba(31,41,55,.12);
+  }
+  .head { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .tag {
+    background: #1f2937; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 1px;
+    padding: 5px 10px; border-radius: 999px;
+  }
+  h1 { font-size: clamp(22px, 3.4vw, 32px); letter-spacing: -.5px; }
+  h1 span { color: #ef5b3f; }
+  .sub { font-size: 13px; color: #6b7280; margin: 8px 0 18px; }
+  .sub b { color: #1f2937; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+    border: 3px solid #1f2937; border-radius: 18px; background: #eef1fb;
+  }
+  .panel .art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .pn {
+    position: absolute; top: -3px; left: -3px; z-index: 5;
+    width: 40px; height: 40px; display: grid; place-items: center;
+    background: #1f2937; color: #fff; font-weight: 800; font-size: 17px;
+    border-radius: 0 0 14px 0;
+  }
+  .cap {
+    position: absolute; left: 10px; bottom: 10px; z-index: 5;
+    background: rgba(31,41,55,.86); color: #fff; font-size: 11.5px; font-weight: 600;
+    padding: 4px 9px; border-radius: 8px; letter-spacing: .3px;
+  }
+  .cap b { color: #fcd34d; }
+
+  .bubble {
+    position: absolute; z-index: 4; background: #fff; border: 2.5px solid #1f2937;
+    border-radius: 15px; padding: 8px 11px; box-shadow: 3px 3px 0 rgba(31,41,55,.16);
+  }
+  .bubble::after {
+    content: ''; position: absolute; width: 13px; height: 13px; background: #fff;
+    border-right: 2.5px solid #1f2937; border-bottom: 2.5px solid #1f2937;
+  }
+  .bubble .en { font-size: 14px; font-weight: 800; line-height: 1.3; }
+  .bubble .zh { font-size: 11px; color: #6b7280; margin-top: 3px; line-height: 1.45; }
+  .bubble.big .en { font-size: clamp(19px, 3.1vw, 28px); color: #ef5b3f; }
+  .bubble.tail-bl::after { left: 15px; bottom: -8px; transform: rotate(45deg); }
+  .bubble.tail-br::after { right: 15px; bottom: -8px; transform: rotate(45deg); }
+  .bubble.tail-tl::after { left: 15px; top: -8px; transform: rotate(225deg); }
+  .bubble.tail-tr::after { right: 15px; top: -8px; transform: rotate(225deg); }
+
+  .think {
+    position: absolute; z-index: 4; background: #fff; border: 2.5px dashed #7c8aa5;
+    border-radius: 16px; padding: 8px 11px;
+  }
+  .think .en { font-size: 13px; font-weight: 800; color: #475569; line-height: 1.35; }
+  .think .zh { font-size: 11px; margin-top: 3px; color: #6b7280; }
+  .think::after {
+    content: ''; position: absolute; left: 18px; bottom: -18px; width: 8px; height: 8px;
+    border: 2px dashed #7c8aa5; border-radius: 50%; background: #fff;
+    box-shadow: -8px 10px 0 -2px #fff, -8px 10px 0 0 #7c8aa5;
+  }
+
+  .foot {
+    margin-top: 18px; text-align: center; font-size: 11.5px; color: #8a93a5;
+  }
+  .foot b { color: #1f2937; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; border-radius: 0; border: none; max-width: none; }
+    .foot { display: none; }
+    @page { size: A4 landscape; margin: 10mm; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <span class="tag">地道表达 ①</span>
+    <h1>别人约你，别只会说 <span>OK</span></h1>
+  </div>
+  <p class="sub">场景：放学走廊被约吃火锅 · 四格全靠对话推进，意思让学生自己看出来</p>
+
+  <div class="grid">
+
+    <!-- ① 情景：被约 -->
+    <div class="panel">
+      <span class="pn">1</span>
+      <svg class="art" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="360" fill="#eef1fb"/>
+        <rect y="252" width="480" height="108" fill="#e3def0"/>
+        <g fill="#dce5f7" stroke="#c2cee8" stroke-width="2">
+          <rect x="24" y="86" width="64" height="166" rx="9"/>
+          <rect x="96" y="86" width="64" height="166" rx="9"/>
+          <rect x="14" y="76" width="158" height="12" rx="6" fill="#cdd8ee"/>
+        </g>
+        <g fill="#9aa8c4">
+          <rect x="50" y="130" width="10" height="4" rx="2"/><rect x="122" y="130" width="10" height="4" rx="2"/>
+          <rect x="50" y="196" width="10" height="4" rx="2"/><rect x="122" y="196" width="10" height="4" rx="2"/>
+        </g>
+        <g>
+          <rect x="300" y="42" width="150" height="104" rx="8" fill="#cfe6ff" stroke="#b6cbe8" stroke-width="3"/>
+          <line x1="375" y1="42" x2="375" y2="146" stroke="#b6cbe8" stroke-width="3"/>
+          <line x1="300" y1="94" x2="450" y2="94" stroke="#b6cbe8" stroke-width="3"/>
+          <circle cx="332" cy="70" r="12" fill="#fff5c2"/>
+        </g>
+
+        <!-- 同学 Lily（左）指向对方 -->
+        <g transform="translate(150,300)">
+          <ellipse cx="0" cy="4" rx="38" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M32 -32 Q52 -44 56 -62" stroke="#fbd7b4" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <circle cx="57" cy="-64" r="6.5" fill="#fbd7b4" stroke="#1f2937" stroke-width="2"/>
+          <path d="M-33 0 V-22 A33 33 0 0 1 33 -22 V0 Z" fill="#3b82f6" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-78" r="28" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-29 -84 a29 29 0 0 1 58 0 q-16 -12 -29 -12 q-13 0 -29 12 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M28 -88 q22 6 18 30 q-4 12 -14 10 q8 -20 -4 -32 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="-10" cy="-80" r="3" fill="#1f2937"/><circle cx="10" cy="-80" r="3" fill="#1f2937"/>
+          <path d="M-9 -69 q9 8 18 0" stroke="#1f2937" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <circle cx="-18" cy="-70" r="4" fill="#f6a5a5" opacity=".65"/>
+          <circle cx="18" cy="-70" r="4" fill="#f6a5a5" opacity=".65"/>
+        </g>
+
+        <!-- 我（右）听着 -->
+        <g transform="translate(345,300)">
+          <ellipse cx="0" cy="4" rx="38" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M-33 0 V-22 A33 33 0 0 1 33 -22 V0 Z" fill="#ef5b3f" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-78" r="28" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-28 -82 q6 -22 28 -22 q22 0 28 22 q-14 -10 -28 -10 q-14 0 -28 10 z" fill="#241a15" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="-10" cy="-80" r="3" fill="#1f2937"/><circle cx="10" cy="-80" r="3" fill="#1f2937"/>
+          <path d="M-7 -68 q7 5 14 0" stroke="#1f2937" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+
+      <div class="bubble tail-bl" style="left:5%;top:7%;max-width:48%">
+        <div class="en">Hotpot after school?</div>
+        <div class="zh">放学去吃火锅吗？</div>
+      </div>
+      <div class="bubble tail-br" style="right:4%;top:8%;max-width:34%">
+        <div class="en">Hmm…</div>
+        <div class="zh">嗯……</div>
+      </div>
+      <div class="cap">① <b>被约</b> · 走廊上，同学在等你回话</div>
+    </div>
+
+    <!-- ② 回答：I'm down -->
+    <div class="panel">
+      <span class="pn">2</span>
+      <svg class="art" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="360" fill="#fff4ec"/>
+        <rect y="258" width="480" height="102" fill="#fde8dc"/>
+        <!-- 火锅蒸汽 -->
+        <g opacity=".9">
+          <ellipse cx="392" cy="238" rx="50" ry="13" fill="#ef5b3f" opacity=".18"/>
+          <ellipse cx="392" cy="232" rx="42" ry="10" fill="#ef5b3f" opacity=".3"/>
+          <path d="M374 214 q10 -14 0 -26 q-8 -12 2 -24" stroke="#f0a58e" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M392 210 q10 -14 0 -26 q-8 -12 2 -24" stroke="#f0a58e" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M410 214 q10 -14 0 -26 q-8 -12 2 -24" stroke="#f0a58e" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- 同学（左，疑惑） -->
+        <g transform="translate(120,300)">
+          <ellipse cx="0" cy="4" rx="36" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M-31 0 V-21 A31 31 0 0 1 31 -21 V0 Z" fill="#3b82f6" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-76" r="27" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-28 -82 a28 28 0 0 1 56 0 q-16 -12 -28 -12 q-12 0 -28 12 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M27 -86 q22 6 17 30 q-4 11 -13 9 q8 -19 -4 -31 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="-9" cy="-78" r="3" fill="#1f2937"/><circle cx="9" cy="-78" r="3" fill="#1f2937"/>
+          <path d="M-7 -66 q6 3 12 -1" stroke="#1f2937" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <!-- 头上小问号 -->
+          <path d="M36 -112 q0 -10 9 -10 q9 0 9 9 q0 6 -8 9 v5" stroke="#7c8aa5" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <circle cx="46" cy="-90" r="2.6" fill="#7c8aa5"/>
+        </g>
+
+        <!-- 我（右，举手） -->
+        <g transform="translate(310,300)">
+          <ellipse cx="0" cy="4" rx="38" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M26 -34 Q56 -52 54 -86" stroke="#ef5b3f" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M50 -86 Q54 -102 52 -112" stroke="#fbd7b4" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <circle cx="52" cy="-116" r="8" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.4"/>
+          <path d="M-33 0 V-22 A33 33 0 0 1 33 -22 V0 Z" fill="#ef5b3f" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-78" r="28" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-28 -82 q6 -22 28 -22 q22 0 28 22 q-14 -10 -28 -10 q-14 0 -28 10 z" fill="#241a15" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-16 -82 q6 -7 12 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M4 -82 q6 -7 12 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M-10 -66 q10 10 20 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="-20" cy="-68" r="4.5" fill="#f6a5a5" opacity=".7"/>
+          <circle cx="20" cy="-68" r="4.5" fill="#f6a5a5" opacity=".7"/>
+        </g>
+        <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+          <path d="M396 172 l0 -16"/><path d="M420 180 l10 -12"/><path d="M372 180 l-10 -12"/>
+        </g>
+      </svg>
+
+      <div class="bubble big tail-br" style="right:4%;top:6%;max-width:44%;text-align:center">
+        <div class="en">I'm down!</div>
+        <div class="zh">我去！</div>
+      </div>
+      <div class="bubble tail-bl" style="left:4%;top:36%;max-width:46%">
+        <div class="en">Down? You look sad.</div>
+        <div class="zh">down？你看起来很失落啊。</div>
+      </div>
+      <div class="cap">② <b>一句回答</b> · 同学愣住了：你怎么突然「低落」了</div>
+    </div>
+
+    <!-- ③ 解释：对话里纠正 -->
+    <div class="panel">
+      <span class="pn">3</span>
+      <svg class="art" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="360" fill="#eaf0fa"/>
+        <rect y="254" width="480" height="106" fill="#dfdae9"/>
+        <g transform="translate(330,86)" opacity=".6">
+          <ellipse cx="0" cy="0" rx="44" ry="21" fill="#c7d2e3"/>
+          <ellipse cx="-24" cy="8" rx="26" ry="16" fill="#c7d2e3"/>
+          <ellipse cx="26" cy="8" rx="27" ry="17" fill="#c7d2e3"/>
+          <g stroke="#8fa4c2" stroke-width="3" stroke-linecap="round">
+            <path d="M-12 28 l-4 11"/><path d="M6 28 l-4 11"/><path d="M22 26 l-4 11"/>
+          </g>
+        </g>
+
+        <!-- 同学（左，仍疑惑） -->
+        <g transform="translate(120,300)">
+          <ellipse cx="0" cy="4" rx="36" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M-31 0 V-21 A31 31 0 0 1 31 -21 V0 Z" fill="#3b82f6" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-76" r="27" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-28 -82 a28 28 0 0 1 56 0 q-16 -12 -28 -12 q-12 0 -28 12 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M27 -86 q22 6 17 30 q-4 11 -13 9 q8 -19 -4 -31 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="-9" cy="-78" r="3" fill="#1f2937"/><circle cx="9" cy="-78" r="3" fill="#1f2937"/>
+          <path d="M-6 -66 q6 4 12 0" stroke="#1f2937" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M34 -110 q0 -10 9 -10 q9 0 9 9 q0 6 -8 9 v5" stroke="#7c8aa5" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <circle cx="44" cy="-88" r="2.6" fill="#7c8aa5"/>
+        </g>
+
+        <!-- 我（右，双手比划着解释） -->
+        <g transform="translate(320,300)">
+          <ellipse cx="0" cy="4" rx="36" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M-28 -30 Q-48 -42 -54 -60" stroke="#ef5b3f" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <circle cx="-55" cy="-62" r="7" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.2"/>
+          <path d="M28 -30 Q48 -42 54 -58" stroke="#ef5b3f" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <circle cx="55" cy="-60" r="7" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.2"/>
+          <path d="M-31 0 V-21 A31 31 0 0 1 31 -21 V0 Z" fill="#ef5b3f" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-76" r="27" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-27 -80 q6 -21 27 -21 q21 0 27 21 q-13 -9 -27 -9 q-14 0 -27 9 z" fill="#241a15" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="-9" cy="-78" r="3" fill="#1f2937"/><circle cx="9" cy="-78" r="3" fill="#1f2937"/>
+          <path d="M-8 -66 q8 7 16 -1" stroke="#1f2937" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+
+      <div class="bubble tail-br" style="right:4%;top:6%;max-width:52%">
+        <div class="en">No — “I'm down” means I'm in!</div>
+        <div class="zh">不是难过！这里是“我加入、算我一个”！</div>
+      </div>
+      <div class="bubble tail-bl" style="left:4%;top:40%;max-width:44%">
+        <div class="en">So it's not about feelings?</div>
+        <div class="zh">所以跟心情没关系？</div>
+      </div>
+      <div class="cap">③ <b>解释</b> · 一句话把误解说清楚，不是形容心情</div>
+    </div>
+
+    <!-- ④ 学会：同学自己用出来 -->
+    <div class="panel">
+      <span class="pn">4</span>
+      <svg class="art" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="360" fill="#fff3e8"/>
+        <rect y="256" width="480" height="104" fill="#fbe3d3"/>
+        <!-- 傍晚的窗 -->
+        <g>
+          <rect x="316" y="40" width="140" height="100" rx="8" fill="#ffe0c2" stroke="#e9c3a6" stroke-width="3"/>
+          <line x1="386" y1="40" x2="386" y2="140" stroke="#e9c3a6" stroke-width="3"/>
+          <line x1="316" y1="90" x2="456" y2="90" stroke="#e9c3a6" stroke-width="3"/>
+          <circle cx="348" cy="68" r="11" fill="#fbbf24" opacity=".8"/>
+        </g>
+
+        <!-- 同学（左，举手抢答） -->
+        <g transform="translate(130,300)">
+          <ellipse cx="0" cy="4" rx="38" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M26 -34 Q54 -52 52 -84" stroke="#3b82f6" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M48 -84 Q52 -100 50 -110" stroke="#fbd7b4" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="-114" r="8" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.4"/>
+          <path d="M-31 0 V-21 A31 31 0 0 1 31 -21 V0 Z" fill="#3b82f6" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-76" r="27" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-28 -82 a28 28 0 0 1 56 0 q-16 -12 -28 -12 q-12 0 -28 12 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M27 -86 q22 6 17 30 q-4 11 -13 9 q8 -19 -4 -31 z" fill="#33241c" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-16 -80 q6 -7 12 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M4 -80 q6 -7 12 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M-9 -65 q9 9 18 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="-20" cy="-66" r="4" fill="#f6a5a5" opacity=".7"/>
+          <circle cx="20" cy="-66" r="4" fill="#f6a5a5" opacity=".7"/>
+        </g>
+
+        <!-- 我（右，笑着点头） -->
+        <g transform="translate(330,300)">
+          <ellipse cx="0" cy="4" rx="36" ry="8" fill="#1f2937" opacity=".08"/>
+          <path d="M-31 0 V-21 A31 31 0 0 1 31 -21 V0 Z" fill="#ef5b3f" stroke="#1f2937" stroke-width="2.5"/>
+          <circle cx="0" cy="-76" r="27" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-27 -80 q6 -21 27 -21 q21 0 27 21 q-13 -9 -27 -9 q-14 0 -27 9 z" fill="#241a15" stroke="#1f2937" stroke-width="2.5"/>
+          <path d="M-15 -80 q6 -6 11 0" stroke="#1f2937" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <path d="M4 -80 q6 -6 11 0" stroke="#1f2937" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <path d="M-9 -66 q9 8 18 0" stroke="#1f2937" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <!-- 竖起大拇指 -->
+          <path d="M30 -32 Q46 -44 44 -58" stroke="#ef5b3f" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <circle cx="44" cy="-62" r="7" fill="#fbd7b4" stroke="#1f2937" stroke-width="2.2"/>
+          <path d="M41 -66 q3 -6 6 0" stroke="#1f2937" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g fill="#f59e0b" opacity=".85">
+          <circle cx="240" cy="120" r="4"/><circle cx="268" cy="96" r="3"/><circle cx="214" cy="96" r="3"/>
+        </g>
+      </svg>
+
+      <div class="bubble tail-bl" style="left:4%;top:6%;max-width:46%">
+        <div class="en">Movie night? I'm down too!</div>
+        <div class="zh">电影夜？那我也去！</div>
+      </div>
+      <div class="bubble tail-br" style="right:4%;top:34%;max-width:40%">
+        <div class="en">Ha! You got it.</div>
+        <div class="zh">哈，你学会了。</div>
+      </div>
+      <div class="cap">④ <b>学会</b> · 换她约人，自己把这句用出来了</div>
+    </div>
+
+  </div>
+
+  <p class="foot">下一格想拆哪句？<b>I'm good.</b> / <b>Sounds like a plan.</b> / <b>I'm easy.</b></p>
+</div>
+</body>
+</html>

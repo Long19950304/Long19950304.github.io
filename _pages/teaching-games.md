@@ -11,8 +11,8 @@ translation_key: teaching-games
 {% include teaching-navigation.liquid %}
 
 <div class="game-showcase-page" data-game-language="en">
-  <p class="lead">A playable showcase of 30 student-created learning games from <strong>Modern Educational Technology</strong>. Five of them keep both the first version and a revision side by side; switch between them on the card. Designed for <strong>primary and lower secondary school students</strong>. Play, leave a like, or share a comment anonymously or with your name.</p>
-  <p class="small game-showcase-note">Real gameplay screenshots. Play directly in your browser; use a computer or landscape screen for games with a wide layout.</p>
+  <p class="lead">Explore <strong>{{ site.data.game_showcases.modern_education_technology.size }} student projects</strong> from Modern Educational Technology, class 240501. Each student has one card. Open the cover to play the latest version or choose an earlier version on the card.</p>
+  <p class="small game-showcase-note">Play directly in your browser. Use a computer or landscape screen for games with a wide layout.</p>
 
   <div class="game-showcase-toolbar" data-game-toolbar>
     <input class="game-showcase-search" type="search" placeholder="Search title, game type or student" aria-label="Search games" data-game-search>

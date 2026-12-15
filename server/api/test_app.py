@@ -99,6 +99,31 @@ class ShowcaseAPI(unittest.TestCase):
         for p in reversed(cls.patches): p.stop()
         cls.temp.cleanup()
 
+    def test_merged_games_keep_old_threads_and_deduplicate_likes(self):
+        visitor, other = 'z' * 32, 'y' * 32
+        with (patch.dict(app.WORK_MERGES, {'archived-test': 'combined-test'}),
+              patch.dict(app.PUBLIC_WORKS, {'archived-test':'game', 'combined-test':'game'})):
+            db = app.db()
+            try:
+                db.executemany('INSERT INTO likes(game_id,visitor_id) VALUES (?,?)',
+                               [('archived-test', visitor), ('combined-test', visitor), ('combined-test', other)])
+                parent = db.execute("INSERT INTO comments(game_id,visitor_id,author,body,created_at,client_hash) VALUES (?,?,?,?,?,?)",
+                                    ('archived-test', other, '', 'Older version', 1, 'old')).lastrowid
+                child = db.execute("INSERT INTO comments(game_id,visitor_id,author,body,created_at,client_hash,parent_id) VALUES (?,?,?,?,?,?,?)",
+                                   ('combined-test', visitor, '', 'New version', 2, 'new', parent)).lastrowid
+                db.commit()
+                self.assertEqual(self.request('GET', 'likes', visitor=visitor)[1]['likes']['combined-test'], 2)
+                self.assertEqual(self.request('GET', 'comments', visitor=visitor)[1]['comments']['combined-test'], 2)
+                for card in ('combined-test', 'archived-test'):
+                    status, payload = self.request('GET', card+'/comments', visitor=visitor)
+                    self.assertEqual(status, 200)
+                    self.assertEqual([(x['id'], x['parent_id']) for x in payload['comments']], [(child, parent), (parent, None)])
+                self.assertEqual(self.request('POST', f'combined-test/comments/{parent}/like', {}, visitor=visitor)[0], 200)
+                self.assertEqual(self.request('DELETE', 'archived-test/like', visitor=visitor)[1]['likes'], 1)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM comments WHERE id IN (?,?)",(parent,child)).fetchone()[0], 2)
+            finally:
+                db.close()
+
     def request(self, method, path, body=None, visitor='a' * 32, client='test', origin=None):
         con = http.client.HTTPConnection(*self.server.server_address)
         headers = {'Cookie': 'visitor_id=' + visitor, 'X-Real-IP': client}

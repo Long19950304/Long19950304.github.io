@@ -11,8 +11,8 @@ translation_key: teaching-games
 {% include teaching-navigation.liquid %}
 
 <div class="game-showcase-page" data-game-language="zh">
-  <p class="lead">这里展示《现代教育技术》课程的 <strong>30 个学生小游戏作品</strong>，其中 5 件保留了初版与改进版的对照，标有“2026 改进版”的作品可直接切换查看。面向<strong>小学或初中低年级学生</strong>设计，点击画面即可试玩。欢迎点赞，也可以匿名或署名评论。</p>
-  <p class="small game-showcase-note">封面均为游戏内实景。支持浏览器直接游玩；双人作品可同屏体验，横向布局建议使用电脑或横屏。</p>
+  <p class="lead">这里展示《现代教育技术》课程 240501 班的 <strong>{{ site.data.game_showcases.modern_education_technology.size }} 件小游戏作品</strong>，每位同学一张卡。已更新的作品默认打开最新版，也可在卡片上切换到初版。</p>
+  <p class="small game-showcase-note">点击封面即可试玩。横向布局的游戏建议用电脑或横屏体验。</p>
 
   <div class="game-showcase-toolbar" data-game-toolbar>
     <input class="game-showcase-search" type="search" placeholder="按游戏、玩法或学生搜索" aria-label="搜索小游戏" data-game-search>

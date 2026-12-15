@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar General Hospital · 语法总医院</title>
+<style>
+  :root {
+    --bg: #eef7fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --teal: #0e7490;
+    --teal-light: #0891b2;
+    --teal-soft: #cffafe;
+    --mint: #ccfbf1;
+    --green: #10b981;
+    --green-soft: #d1fae5;
+    --amber: #f59e0b;
+    --amber-soft: #fef3c7;
+    --red: #ef4444;
+    --red-soft: #fee2e2;
+    --border: #d9e8ef;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 10% 6%, #dbeafe 0%, transparent 36%),
+      radial-gradient(circle at 92% 10%, #ccfbf1 0%, transparent 38%),
+      linear-gradient(180deg, #f2fbfd, #eaf6f6 55%, #e4f2ef);
+  }
+  /* 背景淡十字纹理，模拟医院墙面 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cpath d='M40 28h8v12h12v8H48v12h-8V48H28v-8h12z' fill='%230e7490' fill-opacity='0.045'/%3E%3C/svg%3E");
+  }
+
+  /* ===== 顶部医院招牌 ===== */
+  header {
+    position: relative;
+    z-index: 5;
+    min-height: 68px;
+    height: auto;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 9px 20px;
+    gap: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 12px rgba(14,116,144,.06);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .brand .logo {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #0e7490, #22b8cf);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(14,116,144,.28);
+  }
+  .brand .name { font-weight: 800; font-size: 16px; color: var(--teal); line-height: 1.2; }
+  .brand .sub { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: .4px; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 7px 13px;
+    border-radius: 99px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { border-color: var(--teal-light); color: var(--teal); }
+  .tab-btn.active {
+    background: linear-gradient(145deg, #0e7490, #0891b2);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(14,116,144,.3);
+  }
+
+  .right-controls { display: flex; align-items: center; gap: 8px; }
+  .ctl-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+    color: #334155;
+  }
+  .ctl-btn:hover { border-color: var(--teal-light); color: var(--teal); }
+  .ctl-btn.adv { background: var(--amber-soft); border-color: var(--amber); color: #92400e; }
+  .ctl-btn.on { background: var(--green-soft); border-color: var(--green); color: #065f46; }
+  .ctl-btn.wrong { background: var(--red-soft); border-color: #fecaca; color: #b91c1c; }
+
+  .progress-wrap {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--muted); font-weight: 600;
+  }
+  .progress-bar { width: 92px; height: 8px; background: #e6eef3; border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #22b8cf, #10b981);
+    transition: width .35s;
+  }
+
+  /* 心电图装饰 */
+  .ekg {
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 22px;
+    overflow: hidden; pointer-events: none; opacity: .55;
+  }
+  .ekg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='22' viewBox='0 0 240 22'%3E%3Cpath d='M0 11h38l6 0 4-7 6 14 5-7h58l8 0 4-8 7 16 5-8h90' fill='none' stroke='%230e7490' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    animation: ekgMove 5s linear infinite;
+  }
+  @keyframes ekgMove { from { background-position-x: 0; } to { background-position-x: -240px; } }
+
+  /* ===== 工作区 ===== */
+  .workspace {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 14px;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .panel {
+    flex: 1;
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+    position: relative;
+    box-shadow: 0 8px 22px rgba(14,116,144,.07);
+  }
+  .panel::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: linear-gradient(180deg, #22b8cf, #0e7490);
+  }
+  .panel.er::before { background: linear-gradient(180deg, #fdba74, #ef4444); }
+  /* 影像科是主分析区，稍高一些 */
+  .workspace .panel:first-child { flex: 1.22; }
+
+  .panel-left {
+    flex: 1.45;
+    padding: 18px 20px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    position: relative;
+    min-width: 0;
+  }
+  .panel-right {
+    flex: 1;
+    border-left: 1px dashed var(--border);
+    background: #f7fcfd;
+    padding: 18px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .room-tag {
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 800;
+  }
+  .room-tag.er { background: #ffedd5; color: #c2410c; }
+  .badge-mode {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 700;
+  }
+  body.advanced .badge-mode { background: var(--amber-soft); color: #92400e; }
+
+  /* ===== X 光影像台 ===== */
+  .xray-stage {
+    position: relative;
+    background: linear-gradient(180deg, #f0f9ff, #e8f4fb);
+    border: 2px dashed #a5d8ea;
+    border-radius: 14px;
+    padding: 22px 16px;
+    min-height: 108px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .xray-stage::after {
+    content: "X-RAY";
+    position: absolute;
+    right: 10px; bottom: 4px;
+    font-size: 10px; letter-spacing: 3px;
+    color: rgba(14,116,144,.22);
+    font-weight: 800;
+  }
+  .scan-line {
+    position: absolute;
+    left: 0; top: -10%; width: 100%; height: 10px;
+    background: linear-gradient(180deg, transparent, rgba(34,184,207,.45), transparent);
+    animation: scanMove 3.4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes scanMove { 0% { top: -5%; } 100% { top: 105%; } }
+
+  .token {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .18s;
+    position: relative;
+    user-select: none;
+  }
+  .token:hover { transform: translateY(-2px); border-color: var(--teal-light); box-shadow: 0 4px 10px rgba(14,116,144,.15); }
+  .token.dim { opacity: .22; filter: grayscale(1); }
+  .token.active { background: var(--teal); color: #fff; border-color: var(--teal); box-shadow: 0 4px 12px rgba(14,116,144,.3); }
+  .token.subj { border-color: #2563eb; background: #dbeafe; }
+  .token.pred { border-color: #ef4444; background: #fee2e2; }
+  .token.obj { border-color: #10b981; background: #d1fae5; }
+  .token.mod { border-color: #f59e0b; background: #fef3c7; }
+  .token.adv-token { border-color: #8b5cf6; background: #ede9fe; }
+  .token.clause-box { border: 2px solid #f59e0b; background: #fffbeb; }
+  .token.conj { border-color: #0ea5e9; background: #e0f2fe; }
+
+  .scan-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; align-items: center; }
+  .scan-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #334155;
+    transition: all .18s;
+  }
+  .scan-btn:hover { border-color: var(--teal-light); color: var(--teal); }
+  .scan-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .xray-complete-tag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--green); }
+
+  /* 面板底部信息条，填充留白 */
+  .stage-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    border-top: 1px dashed #e2eef3;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .stage-foot .chip {
+    background: #f1f9fc;
+    border: 1px solid #d6ebf3;
+    color: #0e7490;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  .stage-foot .chip.warn { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+  .stage-foot .chip.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+  .stage-foot .label { font-weight: 800; color: #0f172a; }
+
+  /* ===== 病历卡 ===== */
+  .card-box {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 13px 14px;
+    margin-bottom: 11px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .card-box.trap { border-left: 4px solid var(--red); background: #fef2f2; }
+  .card-box.good { border-left: 4px solid var(--green); background: #f0fdf4; }
+  .card-box.tip { border-left: 4px solid var(--teal); background: #f0fbff; }
+  .card-box strong { color: var(--teal); }
+  .empty-hint {
+    margin: auto;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.9;
+  }
+
+  /* ===== 急诊台 ===== */
+  .clinic-stage {
+    background: linear-gradient(180deg, #fffaf3, #fff4e6);
+    border: 2px dashed #fdba74;
+    border-radius: 14px;
+    padding: 22px 16px;
+    min-height: 108px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+  }
+  .clinic-stage::after {
+    content: "ER";
+    position: absolute;
+    right: 10px; bottom: 4px;
+    font-size: 10px; letter-spacing: 3px;
+    color: rgba(194,65,12,.25);
+    font-weight: 800;
+  }
+  .clinic-token {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1.5px solid #fdba74;
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .18s;
+    user-select: none;
+    position: relative;
+  }
+  .clinic-token:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+  .clinic-token.diagnosed {
+    background: var(--amber-soft);
+    border-color: var(--amber);
+    color: #92400e;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.5); }
+    50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); }
+  }
+  .clinic-token.healed {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #065f46;
+    text-decoration: line-through;
+    opacity: .7;
+    cursor: default;
+    animation: none;
+  }
+  .clinic-token.shake { animation: shake .35s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .clinic-stats { display: flex; gap: 12px; font-size: 12.5px; font-weight: 800; }
+  .heal-count { color: var(--green); }
+  .combo-count { color: var(--amber); }
+  .error-count { color: var(--red); }
+
+  .fix-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 6px 0 0;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all .16s;
+    color: #1e293b;
+  }
+  .fix-option:hover { border-color: var(--teal-light); background: #f0fbff; transform: translateX(2px); }
+  .fix-option.ok { background: var(--green-soft); border-color: var(--green); }
+  .fix-option.bad { background: var(--red-soft); border-color: #fecaca; }
+
+  /* ===== 透视解析卡片（体系化） ===== */
+  .detail-card { display: flex; flex-direction: column; gap: 6px; }
+  .detail-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip-role {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: #cffafe;
+    color: #0e7490;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .3px;
+  }
+  .detail-idx { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+  .detail-word {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.4;
+    padding: 1px 0 3px;
+    border-bottom: 1px dashed #e2eef3;
+  }
+  .detail-sec {
+    border-left: 3px solid #bae6fd;
+    background: #f7fcff;
+    border-radius: 0 8px 8px 0;
+    padding: 5px 10px;
+  }
+  .detail-sec .k {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0e7490;
+    letter-spacing: .6px;
+    margin-bottom: 2px;
+  }
+  .detail-sec p { margin: 0; font-size: 12.5px; line-height: 1.55; color: #1e293b; }
+  .detail-sec.pit { border-left-color: #fca5a5; background: #fff8f8; }
+  .detail-sec.pit .k { color: #b91c1c; }
+  .detail-sec.eg { border-left-color: #86efac; background: #f8fdfa; }
+  .detail-sec.eg .k { color: #047857; }
+  .detail-sec.eg p { font-style: italic; color: #14532d; }
+  .struct-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .struct-line { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: -1px 0 1px; }
+  .struct-chip {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #eef7fb;
+    border: 1px solid #d3eaf4;
+    color: #0e7490;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .struct-chip.cur { background: #0e7490; color: #fff; border-color: #0e7490; }
+  .arrow { color: #b6cfdd; font-weight: 800; font-size: 11px; }
+  .detail-nav { display: flex; gap: 8px; margin-top: 0; }
+  .detail-nav button {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: #334155;
+    transition: all .16s;
+  }
+  .detail-nav button:hover { border-color: var(--teal-light); color: var(--teal); background: #f0fbff; }
+
+  /* ===== 弹窗 ===== */
+  .modal-mask {
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,.45);
+    display: none; align-items: center; justify-content: center;
+    z-index: 300;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 540px; max-width: 92vw; max-height: 76vh; overflow: auto;
+    background: #fff; border-radius: 16px; padding: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.28);
+  }
+  .modal h3 { margin: 0 0 12px; color: var(--red); font-size: 17px; }
+  .wrong-item {
+    padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 8px; font-size: 13px;
+  }
+  .modal-close {
+    float: right; border: none; background: #e9eef2; padding: 6px 12px;
+    border-radius: 8px; cursor: pointer; font-weight: 700;
+  }
+
+  .toast {
+    position: fixed; bottom: 26px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a; color: #fff;
+    padding: 10px 20px; border-radius: 99px;
+    font-size: 14px; font-weight: 600;
+    opacity: 0; transition: all .3s; z-index: 400; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .sentence-nav { display: flex; gap: 6px; margin-left: 4px; flex-wrap: wrap; }
+  .sent-pill {
+    padding: 4px 10px; border-radius: 99px;
+    border: 1px solid var(--border); background: #fff;
+    font-size: 11.5px; font-weight: 700; cursor: pointer; color: #475569;
+  }
+  .sent-pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  /* ===== 右下角 Q 版医生 ===== */
+  .doctor {
+    position: fixed;
+    right: 10px;
+    bottom: 6px;
+    width: 168px;
+    z-index: 250;
+    cursor: pointer;
+    filter: drop-shadow(0 10px 18px rgba(14,116,144,.28));
+  }
+  .doctor svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .doc-bob { animation: docBreathe 3.2s ease-in-out infinite; transform-origin: 100px 200px; }
+  @keyframes docBreathe {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(-.6deg); }
+  }
+  .doc-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: docBlink 4.6s infinite;
+  }
+  @keyframes docBlink {
+    0%, 91%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(.08); }
+    97% { transform: scaleY(1); }
+  }
+  .doc-arm-wave {
+    transform-box: fill-box;
+    transform-origin: 20% 88%;
+    animation: armWave 3.6s ease-in-out infinite;
+  }
+  @keyframes armWave {
+    0%, 62%, 100% { transform: rotate(0deg); }
+    70% { transform: rotate(-26deg); }
+    80% { transform: rotate(-6deg); }
+  }
+  .doc-stetho { transform-box: fill-box; transform-origin: top center; animation: stethoSway 3.2s ease-in-out infinite; }
+  @keyframes stethoSway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+  .doctor .mouth-sad, .doctor .brow { opacity: 0; transition: opacity .2s; }
+  .doctor.mood-happy .mouth-smile { opacity: 1; }
+  .doctor.mood-sad .mouth-smile { opacity: 0; }
+  .doctor.mood-sad .mouth-sad { opacity: 1; }
+  .doctor.mood-sad .brow { opacity: 1; }
+  .doctor.mood-happy .doc-bob { animation: docCheer .55s ease-in-out 2; }
+  @keyframes docCheer {
+    0%,100% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-14px) scale(1.04); }
+  }
+  .doctor.mood-sad .doc-bob { animation: docShake .45s ease-in-out 1; }
+  @keyframes docShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px) rotate(-2deg); }
+    75% { transform: translateX(6px) rotate(2deg); }
+  }
+
+  .bubble {
+    position: absolute;
+    right: 126px;
+    bottom: 138px;
+    width: 208px;
+    max-width: 208px;
+    background: #fff;
+    border: 2px solid var(--teal-light);
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.55;
+    padding: 9px 12px;
+    border-radius: 14px 14px 2px 14px;
+    box-shadow: 0 8px 20px rgba(14,116,144,.2);
+    opacity: 0;
+    transform: translateY(6px) scale(.96);
+    transition: all .25s;
+    pointer-events: none;
+    white-space: normal;
+    text-align: left;
+  }
+  .bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    right: -2px; bottom: -9px;
+    width: 12px; height: 12px;
+    background: #fff;
+    border-right: 2px solid var(--teal-light);
+    border-bottom: 2px solid var(--teal-light);
+    transform: rotate(45deg);
+    border-radius: 0 0 3px 0;
+  }
+
+  @media (max-width: 1180px) {
+    .doctor { width: 132px; }
+    .bubble { right: 100px; bottom: 108px; width: 168px; max-width: 168px; }
+    .panel-right { padding-bottom: 110px; }
+  }
+  @media (max-width: 860px) {
+    header { flex-wrap: wrap; padding: 10px 12px; }
+    .tabs { order: 3; width: 100%; justify-content: flex-start; }
+    .panel { flex-direction: column; }
+    .panel-right { border-left: none; border-top: 1px dashed var(--border); }
+    .doctor { width: 108px; right: 6px; }
+    .bubble { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">🏥</div>
+    <div>
+      <div class="name">Grammar General Hospital</div>
+      <div class="sub">语法总医院 · 影像科 &amp; 急诊科</div>
+    </div>
+  </div>
+  <div class="tabs" id="moduleTabs"></div>
+  <div class="right-controls">
+    <button class="ctl-btn" id="bgmBtn" onclick="toggleBGM()">🎵 BGM</button>
+    <button class="ctl-btn" id="modeBtn" onclick="toggleMode()">✨ 进阶</button>
+    <button class="ctl-btn wrong" onclick="openWrongBook()">📕 误诊记录(<span id="wrongCount">0</span>)</button>
+    <div class="progress-wrap">
+      <span>康复</span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressText">0%</span>
+    </div>
+  </div>
+  <div class="ekg"></div>
+</header>
+
+<div class="workspace">
+  <!-- 影像科 -->
+  <div class="panel">
+    <div class="panel-left">
+      <div class="panel-header">
+        <div class="panel-title">
+          🔬 句子 X 光机
+          <span class="room-tag">X-RAY ROOM · 影像科</span>
+          <span class="badge-mode" id="xrayModeBadge">基础模式</span>
+          <div class="sentence-nav" id="xrayNav"></div>
+        </div>
+      </div>
+      <div class="xray-stage" id="xrayStage">
+        <div class="scan-line"></div>
+      </div>
+      <div class="scan-controls" id="scanControls">
+        <button class="scan-btn" data-mode="main" onclick="setScanMode('main')">主干透视</button>
+        <button class="scan-btn" data-mode="mods" onclick="setScanMode('mods')">修饰剥离</button>
+        <button class="scan-btn" data-mode="clauses" onclick="setScanMode('clauses')">从句定位</button>
+        <button class="scan-btn active" data-mode="all" onclick="setScanMode('all')">全解</button>
+        <span class="xray-complete-tag" id="xrayCompleteTag"></span>
+      </div>
+      <div class="stage-foot" id="xrayFoot"></div>
+    </div>
+    <div class="panel-right" id="xrayDetail">
+      <div class="empty-hint">
+        👈 点击句子中的任意词块<br>查看成分透视卡与语法口诀<br><br>
+        切换扫描模式体验「主干 / 修饰 / 从句」透视
+      </div>
+    </div>
+  </div>
+
+  <!-- 急诊科 -->
+  <div class="panel er">
+    <div class="panel-left">
+      <div class="panel-header">
+        <div class="panel-title">
+          🏥 语法急诊室
+          <span class="room-tag er">EMERGENCY · 急诊科</span>
+          <div class="sentence-nav" id="clinicNav"></div>
+        </div>
+        <div class="clinic-stats">
+          <span class="heal-count">治愈 <b id="healCount">0</b></span>
+          <span class="combo-count">连击 <b id="comboCount">0</b></span>
+          <span class="error-count">误诊 <b id="errorCount">0</b></span>
+        </div>
+      </div>
+      <div class="clinic-stage" id="clinicStage"></div>
+      <div class="stage-foot" id="clinicFoot"></div>
+    </div>
+    <div class="panel-right" id="clinicDetail">
+      <div class="empty-hint">
+        🩺 点击病历句中的疑似病灶<br>
+        找出错误并完成修正<br><br>
+        点错健康词会被记为「误诊」哦
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 右下角医生 -->
+<div class="doctor" id="doctor" onclick="doctorTip()">
+  <div class="bubble" id="bubble">你好，我是李医生，今天一起查房！</div>
+  <svg viewBox="0 0 200 224" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="214" rx="44" ry="7" fill="rgba(14,116,144,.14)"/>
+    <g class="doc-bob">
+      <!-- 影子腿 -->
+      <rect x="78" y="166" width="17" height="36" rx="8" fill="#dbeafe"/>
+      <rect x="105" y="166" width="17" height="36" rx="8" fill="#dbeafe"/>
+      <ellipse cx="86" cy="203" rx="15" ry="7" fill="#0e7490"/>
+      <ellipse cx="114" cy="203" rx="15" ry="7" fill="#0e7490"/>
+
+      <!-- 白大褂 -->
+      <path d="M62 122 Q62 100 84 96 L116 96 Q138 100 138 122 L138 172 Q138 182 128 182 L72 182 Q62 182 62 172 Z"
+            fill="#ffffff" stroke="#cbd5e1" stroke-width="2.2"/>
+      <!-- 内搭手术服 -->
+      <path d="M84 97 L100 132 L116 97 Z" fill="#22b8cf"/>
+      <!-- 口袋 -->
+      <rect x="76" y="146" width="22" height="16" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4"/>
+      <rect x="110" y="146" width="10" height="14" rx="2" fill="#ef4444" opacity=".85"/>
+      <rect x="106" y="142" width="18" height="7" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+      <!-- 手臂：左垂 -->
+      <path d="M64 126 Q54 150 58 168" stroke="#ffffff" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M64 126 Q54 150 58 168" stroke="#cbd5e1" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>
+      <circle cx="59" cy="170" r="8.5" fill="#ffd9bd"/>
+
+      <!-- 手臂：右挥 -->
+      <g class="doc-arm-wave">
+        <path d="M136 124 Q150 140 148 156" stroke="#ffffff" stroke-width="17" fill="none" stroke-linecap="round"/>
+        <path d="M136 124 Q150 140 148 156" stroke="#cbd5e1" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>
+        <circle cx="149" cy="158" r="8.5" fill="#ffd9bd"/>
+      </g>
+
+      <!-- 听诊器 -->
+      <g class="doc-stetho">
+        <path d="M84 102 Q74 138 92 150" stroke="#334155" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <path d="M116 102 Q126 130 112 144" stroke="#334155" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <circle cx="100" cy="152" r="9" fill="#94a3b8" stroke="#475569" stroke-width="2.2"/>
+        <circle cx="100" cy="152" r="3.4" fill="#e2e8f0"/>
+      </g>
+
+      <!-- 头 -->
+      <circle cx="100" cy="66" r="40" fill="#ffe2c8" stroke="#f3c9a8" stroke-width="1.6"/>
+      <!-- 耳朵 -->
+      <circle cx="61" cy="68" r="7" fill="#ffe2c8" stroke="#f3c9a8" stroke-width="1.4"/>
+      <circle cx="139" cy="68" r="7" fill="#ffe2c8" stroke="#f3c9a8" stroke-width="1.4"/>
+      <!-- 头发 -->
+      <path d="M60 60 Q62 22 100 20 Q138 22 140 60 Q132 42 108 38 Q92 36 78 44 Q66 50 60 60 Z" fill="#2b2b3a"/>
+      <!-- 医生帽 -->
+      <path d="M64 42 Q100 16 136 42 L132 30 Q100 6 68 30 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+      <path d="M92 30 h7 v7 h8 v7 h-8 v7 h-7 v-7 h-8 v-7 h8 z" fill="#ef4444" transform="translate(0,-6) scale(.82) translate(22,8)"/>
+      <!-- 眉 -->
+      <path class="brow" d="M76 56 q9 -6 18 -1" stroke="#6b4b3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path class="brow" d="M106 55 q9 -5 18 1" stroke="#6b4b3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <!-- 眼 -->
+      <ellipse class="doc-eye" cx="85" cy="68" rx="5.2" ry="6.4" fill="#2b2b3a"/>
+      <ellipse class="doc-eye" cx="115" cy="68" rx="5.2" ry="6.4" fill="#2b2b3a"/>
+      <circle cx="87" cy="66" r="1.8" fill="#fff"/>
+      <circle cx="117" cy="66" r="1.8" fill="#fff"/>
+      <!-- 腮红 -->
+      <ellipse cx="73" cy="80" rx="7" ry="4.4" fill="#ffb4a2" opacity=".55"/>
+      <ellipse cx="127" cy="80" rx="7" ry="4.4" fill="#ffb4a2" opacity=".55"/>
+      <!-- 嘴 -->
+      <path class="mouth-smile" d="M91 84 q9 7 18 0" stroke="#8b5a44" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path class="mouth-sad" d="M91 88 q9 -7 18 0" stroke="#8b5a44" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+</div>
+
+<!-- 误诊记录 -->
+<div class="modal-mask" id="wrongModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeWrongBook()">关闭</button>
+    <h3>📕 误诊记录</h3>
+    <div id="wrongList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   数据区：7 大科室模块
+   ========================================================= */
+const DATA = {
+  /* ---------------- 名词 ---------------- */
+  noun: {
+    label: "名词",
+    xray: [
+      {
+        id: "n-x1", level: "basic",
+        tokens: [
+          { text: "The teacher", role: "主语", type: "subj", tip: "动作发出者，单数名词。" },
+          { text: "gave", role: "谓语", type: "pred", tip: "give 的过去式；give sb. sth. 是双宾语结构。" },
+          { text: "us", role: "间接宾语", type: "obj", tip: "表示「给谁」，人称代词宾格。" },
+          { text: "some useful advice", role: "直接宾语", type: "obj", tip: "advice 是不可数名词：不能加 -s，也不能用 many 修饰；useful 作前置定语。" },
+          { text: "on how to improve our writing skills", role: "状语", type: "adv", tip: "介词短语作状语，说明建议的内容；「疑问词 + 不定式」作介词宾语。" }
+        ]
+      },
+      {
+        id: "n-x2", level: "basic",
+        tokens: [
+          { text: "Her kindness", role: "主语", type: "subj", tip: "抽象名词 kindness 作主语，不可数。" },
+          { text: "left", role: "谓语", type: "pred", tip: "leave 的过去式；leave an impression on sb. 给某人留下印象。" },
+          { text: "a deep impression", role: "宾语", type: "obj", tip: "抽象名词具体化：此处 impression 指「一个具体的印象」，可数，故用 a。" },
+          { text: "on everyone in the class", role: "状语", type: "adv", tip: "介词短语作状语；everyone 作介词宾语。" }
+        ]
+      },
+      {
+        id: "n-x3", level: "advanced",
+        tokens: [
+          { text: "It", role: "形式主语", type: "subj", tip: "真正主语是后面的不定式。" },
+          { text: "was", role: "系动词", type: "pred", tip: "过去式。" },
+          { text: "a great pleasure", role: "表语", type: "obj", tip: "抽象名词具体化：a pleasure 表示「一件乐事」。" },
+          { text: "to receive your letter", role: "真正主语", type: "clause", tip: "不定式短语作真正主语。" }
+        ]
+      },
+      {
+        id: "n-x4", level: "advanced",
+        tokens: [
+          { text: "Two women doctors", role: "主语", type: "subj", tip: "woman 作定语修饰复数名词时必须用复数 women。" },
+          { text: "were discussing", role: "谓语", type: "pred", tip: "过去进行时，主语复数用 were。" },
+          { text: "an important piece of news", role: "宾语", type: "obj", tip: "news 不可数，用 a piece of 计量；piece 可数，故用 an。" }
+        ]
+      }
+    ],
+    clinic: [
+      {
+        id: "n-c1", level: "basic",
+        tokens: [
+          { text: "He" }, { text: "gave" }, { text: "me" },
+          { text: "many", error: {
+            cause: "advice 是不可数名词，不能用 many 修饰。",
+            fix: "much / a lot of",
+            opts: ["a few", "a number of"],
+            tip: "不可数名词四大天王：advice, information, news, furniture。"
+          } },
+          { text: "advices", error: {
+            cause: "advice 不可数，没有复数形式。",
+            fix: "advice",
+            opts: ["advise", "a advice"],
+            tip: "不可数名词不能加 -s，也不能直接加 a/an。"
+          } },
+          { text: "yesterday." }
+        ]
+      },
+      {
+        id: "n-c2", level: "basic",
+        tokens: [
+          { text: "There" }, { text: "is" }, { text: "a lot of" },
+          { text: "furnitures", error: {
+            cause: "furniture 是不可数名词，没有复数形式。",
+            fix: "furniture",
+            opts: ["furnitures'", "a furniture"],
+            tip: "furniture / equipment / luggage / baggage 都是不可数名词。"
+          } },
+          { text: "in" }, { text: "the" }, { text: "new" }, { text: "office." }
+        ]
+      },
+      {
+        id: "n-c3", level: "advanced",
+        tokens: [
+          { text: "Two" },
+          { text: "woman", error: {
+            cause: "woman 作定语修饰复数名词时需用复数 women。",
+            fix: "women",
+            opts: ["womans", "woman's"],
+            tip: "man / woman 作定语要随被修饰词的数变化。"
+          } },
+          { text: "doctors" }, { text: "are" }, { text: "talking" }, { text: "about" },
+          { text: "an", error: {
+            cause: "news 是不可数名词，不能用 an 直接修饰。",
+            fix: "some / a piece of",
+            opts: ["a", "many"],
+            tip: "news 不可数：a piece of news / some news。"
+          } },
+          { text: "important" }, { text: "news." }
+        ]
+      },
+      {
+        id: "n-c4", level: "advanced",
+        tokens: [
+          { text: "The number of students" }, { text: "in" }, { text: "our" }, { text: "school" },
+          { text: "are", error: {
+            cause: "the number of + 复数名词作主语，谓语要用单数。",
+            fix: "is",
+            opts: ["were", "have"],
+            tip: "the number of… 谓语单数；a number of… 谓语复数。"
+          } },
+          { text: "increasing." }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 代词 ---------------- */
+  pronoun: {
+    label: "代词",
+    xray: [
+      {
+        id: "p-x1", level: "basic",
+        tokens: [
+          { text: "The weather in Beijing", role: "主语", type: "subj", tip: "比较对象 A。" },
+          { text: "is", role: "系动词", type: "pred", tip: "系动词。" },
+          { text: "colder", role: "表语", type: "obj", tip: "比较级。" },
+          { text: "than", role: "连词", type: "conj", tip: "引出比较对象。" },
+          { text: "that in Shanghai", role: "比较状语", type: "clause", tip: "that 替代不可数名词 the weather，避免重复。" }
+        ]
+      },
+      {
+        id: "p-x2", level: "basic",
+        tokens: [
+          { text: "Each of the students", role: "主语", type: "subj", tip: "each of + 复数名词作主语，谓语用单数。" },
+          { text: "has", role: "谓语", type: "pred", tip: "主语视为单数，用 has。" },
+          { text: "a different learning style", role: "宾语", type: "obj", tip: "a different + 单数可数名词。" }
+        ]
+      },
+      {
+        id: "p-x3", level: "advanced",
+        tokens: [
+          { text: "I", role: "主语", type: "subj", tip: "主格。" },
+          { text: "find", role: "谓语", type: "pred", tip: "find + it + adj. + to do 结构。" },
+          { text: "it", role: "形式宾语", type: "obj", tip: "形式宾语，真正宾语是后面的不定式。" },
+          { text: "important", role: "宾语补足语", type: "mod", tip: "形容词作宾补。" },
+          { text: "to learn grammar well", role: "真正宾语", type: "clause", tip: "不定式短语作真正宾语。" }
+        ]
+      },
+      {
+        id: "p-x4", level: "advanced",
+        tokens: [
+          { text: "Neither of the two plans", role: "主语", type: "subj", tip: "neither of + 复数名词作主语，谓语通常用单数。" },
+          { text: "works", role: "谓语", type: "pred", tip: "单数谓语。" },
+          { text: "well", role: "状语", type: "adv", tip: "副词修饰动词。" },
+          { text: "in practice", role: "状语", type: "adv", tip: "介词短语作状语。" }
+        ]
+      }
+    ],
+    clinic: [
+      {
+        id: "p-c1", level: "basic",
+        tokens: [
+          { text: "The" }, { text: "book" }, { text: "is" }, { text: "mine," }, { text: "not" },
+          { text: "your.", error: {
+            cause: "此处需要名词性物主代词作表语，your 是形容词性，不能单独使用。",
+            fix: "yours",
+            opts: ["you", "your's"],
+            tip: "形容词性物主代词 + 名词 = 名词性物主代词（your book = yours）。"
+          } }
+        ]
+      },
+      {
+        id: "p-c2", level: "basic",
+        tokens: [
+          { text: "Help" },
+          { text: "you", error: {
+            cause: "固定搭配 help oneself to... 表示「请随便吃」。",
+            fix: "yourself",
+            opts: ["yours", "you's"],
+            tip: "enjoy oneself / help oneself to / teach oneself。"
+          } },
+          { text: "to" }, { text: "some" }, { text: "fish," }, { text: "please." }
+        ]
+      },
+      {
+        id: "p-c3", level: "advanced",
+        tokens: [
+          { text: "Neither of the two plans" },
+          { text: "work", error: {
+            cause: "neither of + 复数名词作主语，谓语要用单数。",
+            fix: "works",
+            opts: ["worked", "have worked"],
+            tip: "neither / either / each of… 谓语用单数。"
+          } },
+          { text: "well" }, { text: "in" }, { text: "practice." }
+        ]
+      },
+      {
+        id: "p-c4", level: "advanced",
+        tokens: [
+          { text: "Between" }, { text: "you" }, { text: "and" },
+          { text: "I", error: {
+            cause: "介词后需要宾格，between 是介词。",
+            fix: "me",
+            opts: ["myself", "mine"],
+            tip: "介词后接宾格：between you and me。"
+          } },
+          { text: "," }, { text: "the" }, { text: "plan" }, { text: "is" }, { text: "not" }, { text: "practical." }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 时态与语态 ---------------- */
+  tense: {
+    label: "时态语态",
+    xray: [
+      {
+        id: "t-x1", level: "basic",
+        tokens: [
+          { text: "The Great Wall", role: "主语", type: "subj", tip: "动作承受者。" },
+          { text: "has been visited", role: "谓语", type: "pred", tip: "现在完成时被动语态：have/has been done。" },
+          { text: "by millions of tourists", role: "状语", type: "adv", tip: "by 短语引出动作执行者。" }
+        ]
+      },
+      {
+        id: "t-x2", level: "basic",
+        tokens: [
+          { text: "The problem", role: "主语", type: "subj", tip: "动作承受者。" },
+          { text: "was solved", role: "谓语", type: "pred", tip: "一般过去时被动：was/were done。" },
+          { text: "by the team", role: "状语", type: "adv", tip: "by 短语表执行者。" },
+          { text: "last week", role: "状语", type: "adv", tip: "过去时间标志。" }
+        ]
+      },
+      {
+        id: "t-x3", level: "advanced",
+        tokens: [
+          { text: "By the end of last year", role: "状语", type: "adv", tip: "过去完成时的典型时间标志。" },
+          { text: "the bridge", role: "主语", type: "subj", tip: "动作承受者。" },
+          { text: "had been built", role: "谓语", type: "pred", tip: "过去完成时被动：had been done。" }
+        ]
+      },
+      {
+        id: "t-x4", level: "advanced",
+        tokens: [
+          { text: "A new hospital", role: "主语", type: "subj", tip: "动作承受者。" },
+          { text: "is going to be built", role: "谓语", type: "pred", tip: "一般将来时被动：be going to be done。" },
+          { text: "next year", role: "状语", type: "adv", tip: "将来时间标志。" }
+        ]
+      }
+    ],
+    clinic: [
+      {
+        id: "t-c1", level: "basic",
+        tokens: [
+          { text: "The" }, { text: "letter" }, { text: "has" }, { text: "been" },
+          { text: "wrote", error: {
+            cause: "现在完成时被动语态是 has been + 过去分词，wrote 是过去式。",
+            fix: "written",
+            opts: ["writed", "write"],
+            tip: "write - wrote - written，被动用过去分词。"
+          } },
+          { text: "by" }, { text: "Tom." }
+        ]
+      },
+      {
+        id: "t-c2", level: "basic",
+        tokens: [
+          { text: "The" }, { text: "window" }, { text: "was" },
+          { text: "broke", error: {
+            cause: "被动语态用 be + 过去分词，broke 是过去式。",
+            fix: "broken",
+            opts: ["break", "breaked"],
+            tip: "break - broke - broken。"
+          } },
+          { text: "by" }, { text: "the" }, { text: "naughty" }, { text: "boy." }
+        ]
+      },
+      {
+        id: "t-c3", level: "advanced",
+        tokens: [
+          { text: "The" }, { text: "trees" }, { text: "have" }, { text: "been" },
+          { text: "plant", error: {
+            cause: "have been + 过去分词，plant 是原形。",
+            fix: "planted",
+            opts: ["planting", "plants"],
+            tip: "规则动词过去分词加 -ed。"
+          } },
+          { text: "by" }, { text: "the" }, { text: "volunteers." }
+        ]
+      },
+      {
+        id: "t-c4", level: "advanced",
+        tokens: [
+          { text: "A" }, { text: "new" }, { text: "library" }, { text: "is" }, { text: "going" }, { text: "to" },
+          { text: "built", error: {
+            cause: "be going to 后接被动结构 be + 过去分词，缺少 be。",
+            fix: "be built",
+            opts: ["building", "be build"],
+            tip: "be going to be done 是将来时被动。"
+          } },
+          { text: "next" }, { text: "year." }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 定语从句 ---------------- */
+  attributive: {
+    label: "定语从句",
+    xray: [
+      {
+        id: "a-x1", level: "basic",
+        tokens: [
+          { text: "This", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "is", role: "系动词", type: "pred", tip: "系动词。" },
+          { text: "the house", role: "表语 / 先行词", type: "obj", tip: "先行词是地点名词。" },
+          { text: "where", role: "关系副词", type: "clause", tip: "在从句中作地点状语，= in which。" },
+          { text: "I lived", role: "定语从句", type: "clause", tip: "从句结构完整，只缺地点状语。" },
+          { text: "when I was a child", role: "时间状语从句", type: "adv", tip: "when 引导时间状语从句。" }
+        ]
+      },
+      {
+        id: "a-x2", level: "basic",
+        tokens: [
+          { text: "The book", role: "主语 / 先行词", type: "subj", tip: "先行词是物。" },
+          { text: "which I bought yesterday", role: "定语从句", type: "clause", tip: "which 作 bought 的宾语，可省略。" },
+          { text: "is", role: "系动词", type: "pred", tip: "主句谓语。" },
+          { text: "very interesting", role: "表语", type: "obj", tip: "形容词作表语。" }
+        ]
+      },
+      {
+        id: "a-x3", level: "advanced",
+        tokens: [
+          { text: "This", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "is", role: "系动词", type: "pred", tip: "系动词。" },
+          { text: "the factory", role: "表语 / 先行词", type: "obj", tip: "先行词是地点名词。" },
+          { text: "which", role: "关系代词", type: "clause", tip: "在从句中作 visited 的宾语。" },
+          { text: "we visited", role: "定语从句", type: "clause", tip: "visited 缺宾语，故用 which/that，不能用 where。" },
+          { text: "last week", role: "时间状语", type: "adv", tip: "时间状语。" }
+        ]
+      },
+      {
+        id: "a-x4", level: "advanced",
+        tokens: [
+          { text: "I", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "still remember", role: "谓语", type: "pred", tip: "主句谓语。" },
+          { text: "the day", role: "宾语 / 先行词", type: "obj", tip: "先行词是时间名词。" },
+          { text: "when", role: "关系副词", type: "clause", tip: "在从句中作时间状语，= on which。" },
+          { text: "I first met my best friend", role: "定语从句", type: "clause", tip: "从句主谓宾完整，只缺时间状语。" }
+        ]
+      }
+    ],
+    clinic: [
+      {
+        id: "a-c1", level: "basic",
+        tokens: [
+          { text: "This" }, { text: "is" }, { text: "the" }, { text: "factory" },
+          { text: "where", error: {
+            cause: "从句中 visited 缺宾语，应用关系代词 which/that。",
+            fix: "which / that",
+            opts: ["when", "what"],
+            tip: "缺宾语用关系代词，缺状语才用关系副词。"
+          } },
+          { text: "we" }, { text: "visited" }, { text: "last" }, { text: "week." }
+        ]
+      },
+      {
+        id: "a-c2", level: "basic",
+        tokens: [
+          { text: "The" }, { text: "man" }, { text: "who" },
+          { text: "he", error: {
+            cause: "关系代词 who 已在从句中作主语，不能再加 he。",
+            fix: "删除 he",
+            opts: ["him", "that"],
+            tip: "关系代词作主语时，从句不能重复主语。"
+          } },
+          { text: "helped" }, { text: "me" }, { text: "is" }, { text: "my" }, { text: "uncle." }
+        ]
+      },
+      {
+        id: "a-c3", level: "advanced",
+        tokens: [
+          { text: "I" }, { text: "still" }, { text: "remember" }, { text: "the" }, { text: "day" },
+          { text: "when", error: {
+            cause: "spent 缺宾语，不能用关系副词 when，应用 that/which。",
+            fix: "that / which",
+            opts: ["where", "what"],
+            tip: "先判断从句缺宾语还是缺状语。"
+          } },
+          { text: "I" }, { text: "spent" }, { text: "with" }, { text: "my" }, { text: "grandparents." }
+        ]
+      },
+      {
+        id: "a-c4", level: "advanced",
+        tokens: [
+          { text: "This" }, { text: "is" }, { text: "the" }, { text: "book" }, { text: "which" },
+          { text: "I" }, { text: "bought" },
+          { text: "it", error: {
+            cause: "关系代词 which 已作 bought 的宾语，不能再加 it。",
+            fix: "删除 it",
+            opts: ["them", "one"],
+            tip: "关系代词作宾语时，从句不能再出现重复宾语。"
+          } },
+          { text: "yesterday." }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 状语从句（新增） ---------------- */
+  adverbial: {
+    label: "状语从句",
+    xray: [
+      {
+        id: "d-x1", level: "basic",
+        tokens: [
+          { text: "Although", role: "引导词", type: "conj", tip: "引导让步状语从句，不能与 but 连用。" },
+          { text: "it was raining heavily", role: "让步状语从句", type: "clause", tip: "从句主谓完整。" },
+          { text: "they", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "continued", role: "谓语", type: "pred", tip: "主句谓语。" },
+          { text: "to work outside", role: "状语", type: "adv", tip: "不定式作宾语/目的状语。" }
+        ]
+      },
+      {
+        id: "d-x2", level: "basic",
+        tokens: [
+          { text: "If", role: "引导词", type: "conj", tip: "引导条件状语从句。" },
+          { text: "you finish your homework", role: "条件状语从句", type: "clause", tip: "主将从现：从句用一般现在时。" },
+          { text: "you", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "can watch", role: "谓语", type: "pred", tip: "情态动词 + 动词原形。" },
+          { text: "TV", role: "宾语", type: "obj", tip: "watch TV 固定搭配，不加冠词。" }
+        ]
+      },
+      {
+        id: "d-x3", level: "advanced",
+        tokens: [
+          { text: "So loudly", role: "状语", type: "adv", tip: "so + 副词置于句首，主句部分倒装。" },
+          { text: "did he speak", role: "谓语", type: "pred", tip: "助动词 did 提前构成倒装。" },
+          { text: "that everyone could hear him", role: "结果状语从句", type: "clause", tip: "so...that... 引导结果状语从句。" }
+        ]
+      },
+      {
+        id: "d-x4", level: "advanced",
+        tokens: [
+          { text: "It", role: "主语", type: "subj", tip: "指代天气。" },
+          { text: "was", role: "系动词", type: "pred", tip: "系动词。" },
+          { text: "such a cold day", role: "表语", type: "obj", tip: "such + a + 形容词 + 可数名词单数。" },
+          { text: "that we stayed indoors", role: "结果状语从句", type: "clause", tip: "such...that... 引导结果状语从句。" }
+        ]
+      }
+    ],
+    clinic: [
+      {
+        id: "d-c1", level: "basic",
+        tokens: [
+          { text: "Although" }, { text: "he" }, { text: "was" }, { text: "tired," },
+          { text: "but", error: {
+            cause: "although 引导让步状语从句，不能与 but 连用。",
+            fix: "删除 but",
+            opts: ["so", "however"],
+            tip: "中文「虽然…但是…」在英语里只能留一个连词。"
+          } },
+          { text: "he" }, { text: "kept" }, { text: "working." }
+        ]
+      },
+      {
+        id: "d-c2", level: "basic",
+        tokens: [
+          { text: "Because" }, { text: "it" }, { text: "was" }, { text: "raining," },
+          { text: "so", error: {
+            cause: "because 与 so 不能同时使用。",
+            fix: "删除 so",
+            opts: ["but", "therefore"],
+            tip: "because 和 so、although 和 but 不能成对出现。"
+          } },
+          { text: "we" }, { text: "stayed" }, { text: "at" }, { text: "home." }
+        ]
+      },
+      {
+        id: "d-c3", level: "advanced",
+        tokens: [
+          { text: "It" }, { text: "was" },
+          { text: "so", error: {
+            cause: "修饰「a + 形容词 + 单数可数名词」要用 such，不能用 so。",
+            fix: "such",
+            opts: ["very", "too"],
+            tip: "such + a/an + adj. + n.；so + adj./adv.。"
+          } },
+          { text: "a" }, { text: "cold" }, { text: "day" }, { text: "that" },
+          { text: "we" }, { text: "stayed" }, { text: "indoors." }
+        ]
+      },
+      {
+        id: "d-c4", level: "advanced",
+        tokens: [
+          { text: "No sooner" },
+          { text: "he had", error: {
+            cause: "no sooner 置于句首，主句要部分倒装，助动词提前。",
+            fix: "had he",
+            opts: ["did he", "he has"],
+            tip: "No sooner had + 主语 + done... than...。"
+          } },
+          { text: "arrived" }, { text: "than" }, { text: "the" }, { text: "meeting" }, { text: "began." }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 名词性从句（新增） ---------------- */
+  nounclause: {
+    label: "名词性从句",
+    xray: [
+      {
+        id: "nc-x1", level: "basic",
+        tokens: [
+          { text: "What he said at the meeting", role: "主语从句", type: "clause", tip: "what 在从句中作 said 的宾语，整个从句作主语。" },
+          { text: "surprised", role: "谓语", type: "pred", tip: "主语从句作主语，谓语用单数。" },
+          { text: "all of us", role: "宾语", type: "obj", tip: "动作对象。" }
+        ]
+      },
+      {
+        id: "nc-x2", level: "basic",
+        tokens: [
+          { text: "I", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "don't know", role: "谓语", type: "pred", tip: "主句谓语。" },
+          { text: "whether he will come tomorrow", role: "宾语从句", type: "clause", tip: "whether 引导宾语从句，表示「是否」。" }
+        ]
+      },
+      {
+        id: "nc-x3", level: "advanced",
+        tokens: [
+          { text: "The question", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "is", role: "系动词", type: "pred", tip: "系动词。" },
+          { text: "whether we should accept the offer", role: "表语从句", type: "clause", tip: "whether 引导表语从句。" }
+        ]
+      },
+      {
+        id: "nc-x4", level: "advanced",
+        tokens: [
+          { text: "The news", role: "主语 / 同位语先行词", type: "subj", tip: "被同位语从句解释的抽象名词。" },
+          { text: "that our team had won the match", role: "同位语从句", type: "clause", tip: "that 只起连接作用，不作任何成分。" },
+          { text: "excited", role: "谓语", type: "pred", tip: "主句谓语。" },
+          { text: "everyone", role: "宾语", type: "obj", tip: "动作对象。" }
+        ]
+      }
+    ],
+    clinic: [
+      {
+        id: "nc-c1", level: "basic",
+        tokens: [
+          { text: "What", error: {
+            cause: "从句「he will come」成分完整，不缺宾语，不能用 what。",
+            fix: "That",
+            opts: ["Whether", "If"],
+            tip: "主语从句意思完整、不缺成分，用 that 引导。"
+          } },
+          { text: "he" }, { text: "will" }, { text: "come" }, { text: "is" }, { text: "certain." }
+        ]
+      },
+      {
+        id: "nc-c2", level: "basic",
+        tokens: [
+          { text: "I" }, { text: "don't" }, { text: "know" },
+          { text: "that", error: {
+            cause: "与 or not 搭配表示「是否」时要用 whether。",
+            fix: "whether",
+            opts: ["if", "what"],
+            tip: "whether...or not 固定搭配；if 不能直接跟 or not。"
+          } },
+          { text: "he" }, { text: "will" }, { text: "come" }, { text: "or" }, { text: "not." }
+        ]
+      },
+      {
+        id: "nc-c3", level: "advanced",
+        tokens: [
+          { text: "The" }, { text: "reason" }, { text: "why" }, { text: "he" }, { text: "was" }, { text: "late" }, { text: "is" },
+          { text: "because", error: {
+            cause: "The reason is that... 是固定结构，表语从句用 that。",
+            fix: "that",
+            opts: ["why", "since"],
+            tip: "The reason is that…（不能用 because）。"
+          } },
+          { text: "he" }, { text: "missed" }, { text: "the" }, { text: "bus." }
+        ]
+      },
+      {
+        id: "nc-c4", level: "advanced",
+        tokens: [
+          { text: "The" }, { text: "news" },
+          { text: "which", error: {
+            cause: "同位语从句用 that 引导，which 不能引导同位语从句。",
+            fix: "that",
+            opts: ["what", "whether"],
+            tip: "news / fact / idea / hope 后常用 that 引导同位语从句。"
+          } },
+          { text: "our" }, { text: "team" }, { text: "had" }, { text: "won" }, { text: "the" }, { text: "match" },
+          { text: "excited" }, { text: "everyone." }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- 非谓语动词（新增） ---------------- */
+  nonfinite: {
+    label: "非谓语动词",
+    xray: [
+      {
+        id: "f-x1", level: "basic",
+        tokens: [
+          { text: "Seeing the teacher coming", role: "状语", type: "adv", tip: "现在分词作时间状语，与主语是主动关系。" },
+          { text: "the students", role: "主语", type: "subj", tip: "分词逻辑主语。" },
+          { text: "stopped", role: "谓语", type: "pred", tip: "主句谓语。" },
+          { text: "talking", role: "宾语", type: "obj", tip: "stop doing 停止做某事。" }
+        ]
+      },
+      {
+        id: "f-x2", level: "basic",
+        tokens: [
+          { text: "The problem", role: "主语", type: "subj", tip: "被修饰名词。" },
+          { text: "solved yesterday", role: "定语", type: "mod", tip: "过去分词作后置定语，表被动、完成。" },
+          { text: "was", role: "系动词", type: "pred", tip: "系动词。" },
+          { text: "very difficult", role: "表语", type: "obj", tip: "形容词作表语。" }
+        ]
+      },
+      {
+        id: "f-x3", level: "advanced",
+        tokens: [
+          { text: "Having finished his homework", role: "状语", type: "adv", tip: "现在分词完成式，动作先于主句发生。" },
+          { text: "he", role: "主语", type: "subj", tip: "主句主语。" },
+          { text: "went out", role: "谓语", type: "pred", tip: "主句谓语。" },
+          { text: "to play", role: "状语", type: "adv", tip: "不定式作目的状语。" }
+        ]
+      },
+      {
+        id: "f-x4", level: "advanced",
+        tokens: [
+          { text: "The book", role: "主语", type: "subj", tip: "被修饰名词。" },
+          { text: "written by him", role: "定语", type: "mod", tip: "过去分词短语作后置定语，表被动。" },
+          { text: "is", role: "系动词", type: "pred", tip: "系动词。" },
+          { text: "popular among teenagers", role: "表语", type: "obj", tip: "形容词短语作表语。" }
+        ]
+      }
+    ],
+    clinic: [
+      {
+        id: "f-c1", level: "basic",
+        tokens: [
+          { text: "Seeing", error: {
+            cause: "城市是「被看」，与逻辑主语是被动关系，应用过去分词。",
+            fix: "Seen",
+            opts: ["To see", "See"],
+            tip: "主动关系用 doing，被动关系用 done。"
+          } },
+          { text: "from" }, { text: "the" }, { text: "hill," }, { text: "the" }, { text: "city" },
+          { text: "looks" }, { text: "beautiful." }
+        ]
+      },
+      {
+        id: "f-c2", level: "basic",
+        tokens: [
+          { text: "I'm" }, { text: "looking" }, { text: "forward" }, { text: "to" },
+          { text: "hear", error: {
+            cause: "look forward to 中 to 是介词，后接动名词。",
+            fix: "hearing",
+            opts: ["heard", "be hearing"],
+            tip: "look forward to doing / be used to doing / devote to doing。"
+          } },
+          { text: "from" }, { text: "you." }
+        ]
+      },
+      {
+        id: "f-c3", level: "advanced",
+        tokens: [
+          { text: "The" }, { text: "book" },
+          { text: "writing", error: {
+            cause: "书是「被写」，应用过去分词作后置定语。",
+            fix: "written",
+            opts: ["wrote", "to write"],
+            tip: "名词与分词是被动关系时用 done。"
+          } },
+          { text: "by" }, { text: "him" }, { text: "is" }, { text: "popular." }
+        ]
+      },
+      {
+        id: "f-c4", level: "advanced",
+        tokens: [
+          { text: "Having" }, { text: "been" }, { text: "told" }, { text: "many" }, { text: "times," },
+          { text: "but", error: {
+            cause: "分词短语已作状语，主句前不能再加连词 but。",
+            fix: "删除 but",
+            opts: ["so", "however"],
+            tip: "分词作状语时，主句不需要再加连词。"
+          } },
+          { text: "he" }, { text: "still" }, { text: "forgot" }, { text: "it." }
+        ]
+      }
+    ]
+  }
+};
+
+/* =========================================================
+   状态
+   ========================================================= */
+let currentModule = "noun";
+let advancedMode = false;
+let bgmOn = false;
+let audioCtx = null;
+let bgmTimer = null;
+let bgmStep = 0;
+
+let xrayIndex = 0;
+let clinicIndex = 0;
+let scanMode = "all";
+let currentTokenIndex = -1;
+let xrayStates = {};
+let clinicStates = {};
+let wrongBook = JSON.parse(localStorage.getItem("gh_wrongbook_v2") || "[]");
+let completedSet = new Set(JSON.parse(localStorage.getItem("gh_completed_v2") || "[]"));
+
+let healCount = 0;
+let comboCount = 0;
+let errorCount = 0;
+let fixCtx = null;
+
+/* =========================================================
+   音频
+   ========================================================= */
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playTone(freq, type, duration, delay, volume, slideTo) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type || "sine";
+  const now = audioCtx.currentTime + (delay || 0);
+  osc.frequency.setValueAtTime(freq, now);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume || 0.12, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.05);
+}
+
+const SFX = {
+  click() { playTone(660, "sine", 0.07, 0, 0.09); },
+  scan() { playTone(300, "triangle", 0.32, 0, 0.1, 900); },
+  correct() {
+    playTone(523.25, "sine", 0.14, 0, 0.13);
+    playTone(659.25, "sine", 0.14, 0.07, 0.13);
+    playTone(783.99, "sine", 0.18, 0.14, 0.13);
+  },
+  wrong() { playTone(150, "sawtooth", 0.2, 0, 0.1, 100); },
+  heal() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, "triangle", 0.17, i * 0.07, 0.12)); },
+  victory() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, "sine", 0.24, i * 0.09, 0.14)); }
+};
+
+const BGM_NOTES = [261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+function startBGM() {
+  if (bgmTimer) return;
+  initAudio();
+  bgmStep = 0;
+  bgmTimer = setInterval(() => {
+    if (!bgmOn || !audioCtx) return;
+    const f = BGM_NOTES[bgmStep % BGM_NOTES.length];
+    playTone(f, "sine", 0.45, 0, 0.032);
+    if (bgmStep % 4 === 0) playTone(f / 2, "triangle", 0.8, 0, 0.022);
+    bgmStep++;
+  }, 430);
+}
+function stopBGM() {
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+}
+function toggleBGM() {
+  initAudio();
+  bgmOn = !bgmOn;
+  const btn = document.getElementById("bgmBtn");
+  btn.classList.toggle("on", bgmOn);
+  btn.textContent = bgmOn ? "🎵 关闭" : "🎵 BGM";
+  if (bgmOn) { startBGM(); SFX.click(); doctorSay("背景音乐已开启，放松点，慢慢来～"); }
+  else { stopBGM(); }
+}
+
+/* =========================================================
+   医生小人
+   ========================================================= */
+let bubbleTimer = null;
+let moodTimer = null;
+
+function doctorSay(text, duration) {
+  const bubble = document.getElementById("bubble");
+  bubble.textContent = text;
+  bubble.classList.add("show");
+  if (bubbleTimer) clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => bubble.classList.remove("show"), duration || 2600);
+}
+
+function doctorMood(mood) {
+  const doc = document.getElementById("doctor");
+  doc.classList.remove("mood-happy", "mood-sad");
+  if (mood === "happy") doc.classList.add("mood-happy");
+  if (mood === "sad") doc.classList.add("mood-sad");
+  if (moodTimer) clearTimeout(moodTimer);
+  moodTimer = setTimeout(() => doc.classList.remove("mood-happy", "mood-sad"), 1800);
+}
+
+const DOCTOR_TIPS = [
+  "小提示：先找谓语，再找主语，句子骨架就出来了。",
+  "遇到不可数名词，先想「能不能数」再决定用 much 还是 many。",
+  "从句判断口诀：缺成分用代词，不缺成分用副词。",
+  "被动语态公式：be + 过去分词，时态体现在 be 上。",
+  "although 和 but 不能同时出现，中文思维要转一下。",
+  "同位语从句用 that，只起连接作用，不作成分。",
+  "分词作状语，主动用 doing，被动用 done。"
+];
+function doctorTip() {
+  initAudio();
+  SFX.click();
+  doctorSay(DOCTOR_TIPS[Math.floor(Math.random() * DOCTOR_TIPS.length)], 3200);
+}
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function init() {
+  renderTabs();
+  renderXrayNav();
+  renderClinicNav();
+  renderXray();
+  renderClinic();
+  updateStats();
+  setTimeout(() => doctorSay("我是李医生，今天由我陪你查房 🩺"), 700);
+}
+
+function renderTabs() {
+  const wrap = document.getElementById("moduleTabs");
+  wrap.innerHTML = "";
+  Object.keys(DATA).forEach(key => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (key === currentModule ? " active" : "");
+    btn.textContent = DATA[key].label;
+    btn.onclick = () => {
+      initAudio(); SFX.click();
+      currentModule = key;
+      xrayIndex = 0; clinicIndex = 0; scanMode = "all";
+      document.querySelectorAll(".scan-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "all"));
+      renderTabs(); renderXrayNav(); renderClinicNav();
+      renderXray(); renderClinic();
+      resetXrayDetail(); resetClinicDetail();
+      updateStats();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function getCurrentXrayList() {
+  return DATA[currentModule].xray.filter(s => advancedMode || s.level === "basic");
+}
+function getCurrentClinicList() {
+  return DATA[currentModule].clinic.filter(s => advancedMode || s.level === "basic");
+}
+
+function renderXrayNav() {
+  const nav = document.getElementById("xrayNav");
+  const list = getCurrentXrayList();
+  if (xrayIndex >= list.length) xrayIndex = 0;
+  nav.innerHTML = "";
+  list.forEach((s, idx) => {
+    const pill = document.createElement("span");
+    pill.className = "sent-pill" + (idx === xrayIndex ? " active" : "");
+    pill.textContent = "片 " + (idx + 1) + (s.level === "advanced" ? " ⚠" : "");
+    pill.onclick = () => { xrayIndex = idx; renderXrayNav(); renderXray(); resetXrayDetail(); };
+    nav.appendChild(pill);
+  });
+}
+
+function renderClinicNav() {
+  const nav = document.getElementById("clinicNav");
+  const list = getCurrentClinicList();
+  if (clinicIndex >= list.length) clinicIndex = 0;
+  nav.innerHTML = "";
+  list.forEach((c, idx) => {
+    const pill = document.createElement("span");
+    const st = clinicStates[c.id];
+    const done = st && st.done;
+    pill.className = "sent-pill" + (idx === clinicIndex ? " active" : "");
+    pill.textContent = (done ? "✅ " : "") + "病例 " + (idx + 1) + (c.level === "advanced" ? " ⚠" : "");
+    pill.onclick = () => { clinicIndex = idx; renderClinicNav(); renderClinic(); resetClinicDetail(); };
+    nav.appendChild(pill);
+  });
+}
+
+function resetXrayDetail() {
+  const sentence = getCurrentXrayList()[xrayIndex];
+  currentTokenIndex = -1;
+  document.querySelectorAll("#xrayStage .token").forEach(x => x.classList.remove("active"));
+  if (sentence) showXrayOverview(sentence);
+}
+
+function resetClinicDetail() {
+  document.getElementById("clinicDetail").innerHTML =
+    '<div class="empty-hint">🩺 点击病历句中的疑似病灶<br>找出错误并完成修正<br><br>点错健康词会被记为「误诊」哦</div>';
+}
+
+function renderXray() {
+  const list = getCurrentXrayList();
+  const sentence = list[xrayIndex];
+  const stage = document.getElementById("xrayStage");
+  stage.innerHTML = '<div class="scan-line"></div>';
+
+  sentence.tokens.forEach((t, idx) => {
+    const el = document.createElement("span");
+    el.className = "token";
+    if (t.type === "subj") el.classList.add("subj");
+    if (t.type === "pred") el.classList.add("pred");
+    if (t.type === "obj") el.classList.add("obj");
+    if (t.type === "mod") el.classList.add("mod");
+    if (t.type === "adv") el.classList.add("adv-token");
+    if (t.type === "clause") el.classList.add("clause-box");
+    if (t.type === "conj") el.classList.add("conj");
+    el.textContent = t.text;
+    el.title = t.role || "";
+    el.onclick = () => {
+      initAudio(); SFX.click();
+      selectTokenAt(idx);
+    };
+    stage.appendChild(el);
+  });
+
+  currentTokenIndex = -1;
+  applyScanMode();
+  updateXrayCompleteTag();
+  renderXrayFoot(sentence);
+  showXrayOverview(sentence);
+}
+
+function renderXrayFoot(sentence) {
+  const roles = [];
+  sentence.tokens.forEach(t => {
+    if (t.role && roles.indexOf(t.role) === -1) roles.push(t.role);
+  });
+  document.getElementById("xrayFoot").innerHTML =
+    '<span class="label">本片考点：</span>' +
+    roles.slice(0, 6).map(r => '<span class="chip">' + r + '</span>').join("") +
+    '<span class="chip ok">' + (sentence.level === "advanced" ? "进阶片" : "基础片") + '</span>';
+}
+
+function setScanMode(mode) {
+  initAudio(); SFX.scan();
+  scanMode = mode;
+  document.querySelectorAll(".scan-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  applyScanMode();
+  if (mode === "all") {
+    const sentence = getCurrentXrayList()[xrayIndex];
+    markXrayScanned(sentence.id);
+    SFX.correct();
+  }
+}
+
+function applyScanMode() {
+  const tokens = document.querySelectorAll("#xrayStage .token");
+  const data = getCurrentXrayList()[xrayIndex].tokens;
+  tokens.forEach((el, idx) => {
+    el.classList.remove("dim");
+    const t = data[idx];
+    if (!t) return;
+    if (scanMode === "main") {
+      if (!(t.type === "subj" || t.type === "pred" || t.type === "obj")) el.classList.add("dim");
+    } else if (scanMode === "mods") {
+      if (t.type === "mod" || t.type === "adv") el.classList.add("dim");
+    } else if (scanMode === "clauses") {
+      if (t.type !== "clause") el.classList.add("dim");
+    }
+  });
+}
+
+/* =========================================================
+   透视解析知识库：让每个成分的解析构成完整体系
+   ========================================================= */
+const POS_FALLBACK = {
+  subj: "名词短语 / 代词（作主语）",
+  pred: "动词短语（谓语核心，含时态与语态）",
+  obj: "名词短语 / 代词（作宾语或表语）",
+  mod: "形容词 / 分词 / 介词短语（作定语或补语）",
+  adv: "副词 / 介词短语 / 非谓语短语（作状语）",
+  clause: "从句（引导词 + 主谓结构）",
+  conj: "连词 / 引导词（不作句子成分）"
+};
+
+const ROLE_KB = {
+  "主语": {
+    def: "句子陈述的对象，回答「谁 / 什么」。它是谓语动作的发出者或状态的承担者。",
+    marker: "位于谓语之前；可由名词、代词、动名词、不定式或从句充当。",
+    pit: "主语决定谓语的单复数，如 each of / neither of / the number of 作主语时谓语用单数。",
+    eg: "The students in our class are very active."
+  },
+  "谓语": {
+    def: "说明主语的动作或状态，是句子唯一的核心成分。",
+    marker: "由实义动词或「助动词 / 情态动词 + 动词」构成；一个简单句只有一个谓语。",
+    pit: "谓语不能与另一个谓语直接并列；被动语态固定为 be + 过去分词。",
+    eg: "She has been working here for five years."
+  },
+  "系动词": {
+    def: "连接主语与表语，说明主语的身份、性质或状态，本身不表示具体动作。",
+    marker: "be, become, seem, look, feel, sound, taste, remain, stay 等。",
+    pit: "系动词后接形容词而非副词；系动词一般不能用于被动语态。",
+    eg: "The soup tastes delicious."
+  },
+  "表语": {
+    def: "位于系动词之后，说明主语「是什么」或「怎么样」。",
+    marker: "可由名词、形容词、介词短语、不定式或从句充当。",
+    pit: "表语从句用 that / whether 引导，不用 because / if。",
+    eg: "The question is whether we should go."
+  },
+  "宾语": {
+    def: "动作的承受者，回答「做什么 / 对谁」。",
+    marker: "位于及物动词或介词之后。",
+    pit: "介词后须用宾格；关系代词作宾语时从句中不能再出现重复宾语。",
+    eg: "I bought a book yesterday."
+  },
+  "直接宾语": {
+    def: "动作直接作用的对象，通常指「物」。",
+    marker: "常与 give / send / show / teach / bring 等双宾语动词连用。",
+    pit: "give sb. sth. = give sth. to sb.；直接宾语是物，间接宾语是人。",
+    eg: "He gave me a useful suggestion."
+  },
+  "间接宾语": {
+    def: "动作的接受者，通常指「人」。",
+    marker: "位于双宾语动词之后、直接宾语之前。",
+    pit: "转换为介词结构时用 to / for + 人，位置后移。",
+    eg: "She showed us her photos."
+  },
+  "宾语补足语": {
+    def: "补充说明宾语的状态、身份或动作。",
+    marker: "可由形容词、名词、分词或不定式充当，如 make / let / have + sb. + do。",
+    pit: "find / think / make + it + adj. + to do 中用 it 作形式宾语。",
+    eg: "We found the room empty."
+  },
+  "状语": {
+    def: "修饰动词、形容词或全句，表示时间、地点、原因、目的、方式、程度等。",
+    marker: "可由副词、介词短语、不定式、分词或状语从句充当，位置灵活。",
+    pit: "分词作状语时，其逻辑主语必须与主句主语一致。",
+    eg: "He left in a hurry."
+  },
+  "定语": {
+    def: "修饰名词或代词，限定其性质、特征或范围。",
+    marker: "单词通常前置；介词短语、分词短语、不定式和从句须后置。",
+    pit: "过去分词作定语表被动完成，现在分词表主动进行。",
+    eg: "The book written by him sells well."
+  },
+  "形式主语": {
+    def: "it 占据主语位置，把较长的主语内容后置，避免头重脚轻。",
+    marker: "It is + adj. / n. + to do / that 从句。",
+    pit: "注意与强调句 It is ... that ... 区分：强调句去掉 it is 和 that 后句子仍完整。",
+    eg: "It is important to keep calm."
+  },
+  "真正主语": {
+    def: "被 it 替代、实际承担主语内容的部分。",
+    marker: "不定式短语或 that 从句，位于句末。",
+    pit: "真正主语较长时应使用形式主语 it 平衡句子结构。",
+    eg: "It is a pleasure to meet you."
+  },
+  "形式宾语": {
+    def: "it 占据宾语位置，把真正的宾语内容后置。",
+    marker: "find / think / make / consider + it + adj. / n. + to do / that 从句。",
+    pit: "只有少数动词可接形式宾语，且 it 不可省略。",
+    eg: "I find it difficult to finish the task."
+  },
+  "真正宾语": {
+    def: "被 it 替代、实际充当宾语的部分。",
+    marker: "不定式短语或从句，位于宾语补足语之后。",
+    pit: "形式宾语结构中 it 不能省略，否则句子成分残缺。",
+    eg: "She made it clear that she disagreed."
+  },
+  "连词": {
+    def: "连接词、短语或分句，表示并列、转折、因果或比较关系。",
+    marker: "and, but, or, so, because, although, than 等。",
+    pit: "although 与 but、because 与 so 不能同时出现。",
+    eg: "He is poor but happy."
+  },
+  "引导词": {
+    def: "引出从句的关联词，表明从句的类型与逻辑关系。",
+    marker: "从属连词、连接代词、连接副词。",
+    pit: "条件、时间状语从句遵循「主将从现」：主句将来时，从句一般现在时。",
+    eg: "If it rains, we will stay at home."
+  },
+  "关系代词": {
+    def: "引导定语从句，并在从句中充当主语、宾语或定语。",
+    marker: "who, whom, which, that, whose。",
+    pit: "从句缺宾语用关系代词；缺状语才用关系副词。",
+    eg: "The man who called you is my uncle."
+  },
+  "关系副词": {
+    def: "引导定语从句，并在从句中作状语。",
+    marker: "when / where / why，相当于「介词 + which」。",
+    pit: "只有从句成分完整时才可用关系副词，否则用关系代词。",
+    eg: "This is the house where I grew up."
+  },
+  "定语从句": {
+    def: "修饰先行词，功能相当于形容词，被修饰词称为先行词。",
+    marker: "紧跟先行词，由关系代词或关系副词引导。",
+    pit: "关系代词作宾语时可省略，但介词后不可省略。",
+    eg: "The film that we saw was moving."
+  },
+  "让步状语从句": {
+    def: "表示「虽然、即使」，与主句构成转折关系。",
+    marker: "although, though, even if, even though, while。",
+    pit: "although / though 不能与 but 连用；though 引导的从句可倒装。",
+    eg: "Although it rained heavily, we went out."
+  },
+  "条件状语从句": {
+    def: "表示「如果、除非」，说明主句动作发生的条件。",
+    marker: "if, unless, as long as, in case。",
+    pit: "遵循主将从现：主句用将来时，从句用一般现在时。",
+    eg: "If you hurry, you will catch the bus."
+  },
+  "结果状语从句": {
+    def: "表示主句动作所导致的结果。",
+    marker: "so ... that ..., such ... that ...。",
+    pit: "so 修饰形容词 / 副词；such 修饰名词，such + a + adj. + n.。",
+    eg: "He ran so fast that we couldn't catch him."
+  },
+  "时间状语从句": {
+    def: "表示主句动作发生的时间。",
+    marker: "when, while, as, before, after, until, as soon as。",
+    pit: "同样遵循主将从现；while 后常接进行时。",
+    eg: "When I arrived, he was reading."
+  },
+  "主语从句": {
+    def: "整个从句充当主语，谓语一般用单数。",
+    marker: "that, what, whether, who, how 等引导，位于句首或用 it 作形式主语。",
+    pit: "从句缺成分用 what；成分完整用 that。",
+    eg: "What he said is true."
+  },
+  "宾语从句": {
+    def: "整个从句充当动词或介词的宾语。",
+    marker: "that, whether / if, 连接代词或连接副词引导。",
+    pit: "宾语从句必须用陈述语序，不能用疑问语序。",
+    eg: "I don't know where he lives."
+  },
+  "表语从句": {
+    def: "位于系动词之后，说明主语的内容。",
+    marker: "that, whether, as if, because 等引导。",
+    pit: "The reason is that ... 是固定结构，不能用 because。",
+    eg: "The problem is that we are late."
+  },
+  "同位语从句": {
+    def: "解释抽象名词的具体内容，二者指同一事物。",
+    marker: "news, fact, idea, hope, belief 等抽象名词后由 that / whether 引导。",
+    pit: "同位语从句用 that 引导，不用 which；that 不作任何成分。",
+    eg: "The fact that he lied surprised us."
+  },
+  "比较状语": {
+    def: "表示比较的对象或程度。",
+    marker: "than, as ... as, not so ... as。",
+    pit: "比较对象须一致，常用 that / those 替代前面出现的名词。",
+    eg: "The weather here is colder than that in Beijing."
+  },
+  "__default": {
+    def: "该成分在句中承担基础语法功能，与上下文共同构成完整句意。",
+    marker: "结合位置与词性判断其成分归属。",
+    pit: "分析时先找谓语，再确定主语和宾语，最后处理修饰成分。",
+    eg: "Study the sentence structure before translating it."
+  }
+};
+
+function kbFor(role) {
+  if (!role) return ROLE_KB.__default;
+  if (ROLE_KB[role]) return ROLE_KB[role];
+  const base = role.split("/")[0].trim();
+  const hit = ROLE_KB[base] || ROLE_KB.__default;
+  if (role.indexOf("先行词") >= 0) {
+    return {
+      def: hit.def + " 本句中它同时是先行词，被后面的定语从句修饰。",
+      marker: hit.marker,
+      pit: hit.pit,
+      eg: hit.eg
+    };
+  }
+  return hit;
+}
+
+function secBlock(title, body, cls) {
+  if (!body) return "";
+  return '<div class="detail-sec ' + (cls || "") + '"><span class="k">' + title + '</span><p>' + body + '</p></div>';
+}
+
+/* 展示某成分的七维解析 */
+function showXrayDetail(token, sentence, index) {
+  const panel = document.getElementById("xrayDetail");
+  const kb = kbFor(token.role);
+  const role = token.role || "成分";
+  const pos = token.pos || POS_FALLBACK[token.type] || "—";
+  const total = sentence.tokens.length;
+
+  const structChips = sentence.tokens.map((t, i) =>
+    '<span class="struct-chip' + (i === index ? " cur" : "") + '">' + (t.role || "—") + '</span>'
+  ).join('<span class="arrow">›</span>');
+
+  panel.innerHTML =
+    '<div class="detail-card">' +
+      '<div class="detail-head">' +
+        '<span class="chip-role">' + role + '</span>' +
+        '<span class="detail-idx">第 ' + (index + 1) + ' / ' + total + ' 个成分</span>' +
+      '</div>' +
+      '<div class="detail-word">' + token.text + '</div>' +
+      '<div class="struct-line">' + structChips + '</div>' +
+      secBlock("① 词性构成", pos) +
+      secBlock("② 句法功能", kb.def) +
+      secBlock("③ 语法规则", token.tip || kb.marker) +
+      secBlock("④ 识别方法", kb.marker) +
+      secBlock("⑤ 易错提醒", token.pit || kb.pit, "pit") +
+      secBlock("⑥ 同类例句", token.eg || kb.eg, "eg") +
+      '<div class="detail-nav">' +
+        '<button onclick="stepToken(-1)">← 上一成分</button>' +
+        '<button onclick="stepToken(1)">下一成分 →</button>' +
+      '</div>' +
+    '</div>';
+}
+
+/* 整句概览 */
+function showXrayOverview(sentence) {
+  const uniq = [];
+  sentence.tokens.forEach(t => {
+    if (t.role && uniq.indexOf(t.role) === -1) uniq.push(t.role);
+  });
+  const chips = sentence.tokens.map(t =>
+    '<span class="struct-chip">' + (t.role || "—") + '</span>'
+  ).join('<span class="arrow">›</span>');
+  const full = sentence.tokens.map(t => t.text).join(" ");
+
+  document.getElementById("xrayDetail").innerHTML =
+    '<div class="detail-card">' +
+      '<div class="detail-head">' +
+        '<span class="chip-role">整体透视</span>' +
+        '<span class="detail-idx">' + (sentence.level === "advanced" ? "进阶片" : "基础片") + '</span>' +
+      '</div>' +
+      '<div class="detail-word" style="font-size:14.5px;font-weight:600;line-height:1.65;">' + full + '</div>' +
+      '<div class="detail-sec"><span class="k">① 句子骨架</span><p class="struct-bar">' + chips + '</p></div>' +
+      '<div class="detail-sec"><span class="k">② 本片考点</span><p>' + uniq.join(" · ") + '</p></div>' +
+      '<div class="detail-sec eg"><span class="k">③ 使用方式</span><p>点击左侧任意词块，查看「词性 → 功能 → 规则 → 识别 → 易错 → 例句」六维解析；也可用下方按钮按顺序逐个走查。</p></div>' +
+      '<div class="detail-nav"><button onclick="stepToken(1)">开始逐个走查 →</button></div>' +
+    '</div>';
+}
+
+/* 逐个成分走查 */
+function selectTokenAt(i) {
+  const sentence = getCurrentXrayList()[xrayIndex];
+  if (!sentence) return;
+  if (i < 0) i = 0;
+  if (i > sentence.tokens.length - 1) i = sentence.tokens.length - 1;
+  const els = document.querySelectorAll("#xrayStage .token");
+  els.forEach((el, k) => el.classList.toggle("active", k === i));
+  currentTokenIndex = i;
+  showXrayDetail(sentence.tokens[i], sentence, i);
+  markXrayClicked(sentence.id);
+}
+
+function stepToken(delta) {
+  const sentence = getCurrentXrayList()[xrayIndex];
+  if (!sentence) return;
+  const cur = currentTokenIndex < 0 ? (delta > 0 ? -1 : 0) : currentTokenIndex;
+  selectTokenAt(cur + delta);
+  initAudio(); SFX.click();
+}
+
+function xrayKey(id) { return currentModule + "-" + id; }
+
+function markXrayClicked(id) {
+  const k = xrayKey(id);
+  if (!xrayStates[k]) xrayStates[k] = { scanned: false, clicked: false };
+  xrayStates[k].clicked = true;
+  checkXrayComplete(id);
+}
+function markXrayScanned(id) {
+  const k = xrayKey(id);
+  if (!xrayStates[k]) xrayStates[k] = { scanned: false, clicked: false };
+  xrayStates[k].scanned = true;
+  checkXrayComplete(id);
+}
+function checkXrayComplete(id) {
+  const k = xrayKey(id);
+  const st = xrayStates[k];
+  if (st && st.scanned && st.clicked && !completedSet.has(k)) {
+    completedSet.add(k);
+    saveProgress();
+    updateStats();
+    SFX.heal();
+    showToast("✅ 影像分析完成 +1");
+    doctorMood("happy");
+  }
+  updateXrayCompleteTag();
+}
+function updateXrayCompleteTag() {
+  const sentence = getCurrentXrayList()[xrayIndex];
+  const st = xrayStates[xrayKey(sentence.id)];
+  const tag = document.getElementById("xrayCompleteTag");
+  tag.textContent = (st && st.scanned && st.clicked) ? "✅ 已透视" : "";
+}
+
+/* =========================================================
+   急诊室
+   ========================================================= */
+function renderClinic() {
+  const list = getCurrentClinicList();
+  const item = list[clinicIndex];
+  const stage = document.getElementById("clinicStage");
+  stage.innerHTML = "";
+
+  if (!clinicStates[item.id]) {
+    clinicStates[item.id] = { diagnosed: new Set(), healed: new Set(), done: false };
+  }
+  const state = clinicStates[item.id];
+
+  item.tokens.forEach((tok, idx) => {
+    const el = document.createElement("span");
+    el.className = "clinic-token";
+    const isErr = !!tok.error;
+
+    if (isErr && state.healed.has(idx)) {
+      el.classList.add("healed");
+      el.textContent = tok.error.fix;
+    } else if (isErr && state.diagnosed.has(idx)) {
+      el.classList.add("diagnosed");
+      el.textContent = tok.text + " ❗";
+    } else {
+      el.textContent = tok.text;
+    }
+
+    el.onclick = () => {
+      initAudio();
+      if (!isErr) {
+        SFX.wrong();
+        errorCount++;
+        comboCount = 0;
+        el.classList.add("shake");
+        setTimeout(() => el.classList.remove("shake"), 360);
+        showClinicDetail({ type: "healthy", text: tok.text });
+        logWrong(item, "误诊健康词：" + tok.text);
+        doctorMood("sad");
+        doctorSay("这个词是健康的啦，再找找病灶～", 2200);
+        updateStats();
+        return;
+      }
+      if (state.healed.has(idx)) return;
+      if (!state.diagnosed.has(idx)) {
+        state.diagnosed.add(idx);
+        SFX.correct();
+        renderClinic();
+      } else {
+        SFX.click();
+      }
+      showClinicDetail({ type: "diagnosed", tok, idx, item, state });
+    };
+    stage.appendChild(el);
+  });
+
+  if (state.done) showClinicDetail({ type: "done", item });
+  renderClinicFoot(item, state);
+}
+
+function renderClinicFoot(item, state) {
+  const total = item.tokens.filter(t => t.error).length;
+  const healed = state.healed.size;
+  document.getElementById("clinicFoot").innerHTML =
+    '<span class="label">本病例：</span>' +
+    '<span class="chip warn">病灶 ' + total + ' 处</span>' +
+    '<span class="chip ' + (healed >= total ? "ok" : "") + '">已治愈 ' + healed + ' 处</span>' +
+    '<span class="chip">' + (item.level === "advanced" ? "疑难病例" : "普通门诊") + '</span>';
+}
+
+function showClinicDetail(payload) {
+  const panel = document.getElementById("clinicDetail");
+
+  if (payload.type === "healthy") {
+    panel.innerHTML =
+      '<div class="card-box trap"><strong>🩺 误诊提示：</strong><br>「' + payload.text +
+      '」此处是健康的，没有语法病灶。继续扫描其他词块！</div>';
+    return;
+  }
+
+  if (payload.type === "done") {
+    panel.innerHTML =
+      '<div class="card-box good"><strong>🎉 病例已治愈！</strong><br>所有病灶均已修正，本病例计入康复进度。</div>';
+    return;
+  }
+
+  const { tok, idx, item, state } = payload;
+  fixCtx = { itemId: item.id, idx: idx, fix: tok.error.fix };
+
+  const options = [tok.error.fix].concat(tok.error.opts || []).slice(0, 3);
+  options.sort(() => Math.random() - 0.5);
+
+  const btns = options.map(opt =>
+    '<button class="fix-option" data-ok="' + (opt === tok.error.fix ? "1" : "0") + '">' + opt + '</button>'
+  ).join("");
+
+  panel.innerHTML =
+    '<span style="display:inline-block;padding:4px 10px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;margin-bottom:8px;">病灶诊断</span>' +
+    '<h3 style="margin:0 0 10px;font-size:18px;">' + tok.text + '</h3>' +
+    '<div class="card-box trap"><strong>病因：</strong><br>' + tok.error.cause + '</div>' +
+    '<div class="card-box"><strong>避坑口诀：</strong><br>' + tok.error.tip + '</div>' +
+    '<div class="card-box"><strong>请选择正确修正：</strong>' + btns + '</div>';
+
+  panel.querySelectorAll(".fix-option").forEach(btn => {
+    btn.onclick = () => chooseFix(btn);
+  });
+}
+
+function chooseFix(btn) {
+  initAudio();
+  if (!fixCtx) return;
+  const { itemId, idx } = fixCtx;
+  const state = clinicStates[itemId];
+  if (!state) return;
+  const ok = btn.dataset.ok === "1";
+
+  if (ok) {
+    state.healed.add(idx);
+    healCount++;
+    comboCount++;
+    SFX.heal();
+    btn.classList.add("ok");
+    showToast("💚 修正成功！连击 +1");
+    doctorMood("happy");
+    if (comboCount >= 3) doctorSay("连击 " + comboCount + "！状态不错，保持住！", 2400);
+    else doctorSay("漂亮，这一处治好了！", 1800);
+
+    const item = getCurrentClinicList().find(c => c.id === itemId);
+    const totalErrors = item.tokens.filter(t => t.error).length;
+    if (state.healed.size >= totalErrors) {
+      state.done = true;
+      const k = currentModule + "-" + item.id;
+      if (!completedSet.has(k)) {
+        completedSet.add(k);
+        SFX.victory();
+        showToast("🏆 病例全部治愈！");
+        doctorSay("这例病人康复出院啦，棒！", 2800);
+      }
+      saveProgress();
+      renderClinicNav();
+    }
+    setTimeout(() => { renderClinic(); updateStats(); }, 320);
+  } else {
+    SFX.wrong();
+    errorCount++;
+    comboCount = 0;
+    btn.classList.add("bad");
+    logWrong(getCurrentClinicList().find(c => c.id === itemId), "修正选择错误：" + btn.textContent);
+    showToast("❌ 修正不对，再想想口诀");
+    doctorMood("sad");
+    doctorSay("别急，回到口诀再判断一次。", 2200);
+    updateStats();
+  }
+}
+
+function logWrong(item, reason) {
+  wrongBook.push({
+    module: DATA[currentModule].label,
+    id: item.id,
+    reason: reason,
+    time: new Date().toLocaleTimeString()
+  });
+  localStorage.setItem("gh_wrongbook_v2", JSON.stringify(wrongBook));
+  updateStats();
+}
+
+function openWrongBook() {
+  initAudio(); SFX.click();
+  const modal = document.getElementById("wrongModal");
+  const listEl = document.getElementById("wrongList");
+  if (!wrongBook.length) {
+    listEl.innerHTML = '<div class="empty-hint">暂无误诊记录，继续保持！</div>';
+  } else {
+    listEl.innerHTML = wrongBook.slice().reverse().map(w =>
+      '<div class="wrong-item"><strong>[' + w.module + ']</strong> ' + w.reason +
+      ' <span style="color:#94a3b8;font-size:12px;">(' + w.time + ')</span></div>'
+    ).join("");
+  }
+  modal.classList.add("show");
+}
+function closeWrongBook() {
+  document.getElementById("wrongModal").classList.remove("show");
+}
+
+function toggleMode() {
+  initAudio(); SFX.click();
+  advancedMode = !advancedMode;
+  document.body.classList.toggle("advanced", advancedMode);
+  const btn = document.getElementById("modeBtn");
+  btn.classList.toggle("adv", advancedMode);
+  btn.textContent = advancedMode ? "🎯 退出进阶" : "✨ 进阶";
+  document.getElementById("xrayModeBadge").textContent = advancedMode ? "进阶模式" : "基础模式";
+  xrayIndex = 0; clinicIndex = 0;
+  renderXrayNav(); renderClinicNav();
+  renderXray(); renderClinic();
+  resetXrayDetail(); resetClinicDetail();
+  updateStats();
+  doctorSay(advancedMode ? "进阶病例已开放，注意从句和倒装陷阱！" : "已切回基础模式，稳稳来。", 2600);
+}
+
+/* =========================================================
+   统计
+   ========================================================= */
+function updateStats() {
+  document.getElementById("wrongCount").textContent = wrongBook.length;
+  document.getElementById("healCount").textContent = healCount;
+  document.getElementById("comboCount").textContent = comboCount;
+  document.getElementById("errorCount").textContent = errorCount;
+
+  let totalTasks = 0;
+  Object.keys(DATA).forEach(k => {
+    totalTasks += DATA[k].xray.length + DATA[k].clinic.length;
+  });
+  const pct = totalTasks ? Math.min(100, Math.round(completedSet.size / totalTasks * 100)) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = pct + "%";
+}
+
+function saveProgress() {
+  localStorage.setItem("gh_completed_v2", JSON.stringify([...completedSet]));
+}
+
+/* =========================================================
+   Toast
+   ========================================================= */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+init();
+</script>
+</body>
+</html>

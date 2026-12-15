@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>森林冰火人 · 英语闯关</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Comic Sans MS", "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #FFF7EF;
+    color: #6B5B55;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 12px;
+  }
+  #topbar {
+    width: 100%; max-width: 980px;
+    background: #FFFFFF; border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(240, 180, 170, 0.25);
+    padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin-bottom: 10px;
+  }
+  #title { font-size: 20px; font-weight: bold; color: #E8837E; margin-right: 6px; }
+  .btn {
+    border: none; border-radius: 999px; cursor: pointer;
+    padding: 7px 16px; font-size: 15px; font-family: inherit;
+    background: #FBE3D6; color: #A9635A; transition: transform .1s, background .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.active { background: #F7A8A4; color: #fff; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  #modeBtn.rescue { background: #CDE8DF; color: #4E8A75; }
+  .gemchip {
+    border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: bold;
+  }
+  .gemchip.fire { background: #FDE4DE; color: #C25B54; }
+  .gemchip.water { background: #DEEBFA; color: #4A7DBF; }
+  #gemChips { margin-left: auto; display: flex; gap: 8px; }
+  #stage {
+    position: relative; width: 100%; max-width: 980px;
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(200, 170, 160, 0.3);
+    line-height: 0;
+  }
+  canvas { width: 100%; height: auto; display: block; }
+  #tip {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.95); color: #A9635A;
+    padding: 8px 20px; border-radius: 999px; font-size: 16px; font-weight: bold;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12); line-height: 1.4;
+    opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap;
+  }
+  #tip.show { opacity: 1; }
+  .overlay {
+    position: absolute; inset: 0; background: rgba(120, 100, 95, 0.35);
+    display: flex; align-items: center; justify-content: center; line-height: 1.5;
+  }
+  .overlay.hidden { display: none; }
+  .quiz-card {
+    background: #FFFEFA; border-radius: 24px; padding: 26px 30px;
+    width: min(560px, 88%); box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+  #quizTag {
+    display: inline-block; background: #E3F4EF; color: #4E8A75;
+    border-radius: 999px; padding: 4px 18px; font-size: 14px; font-weight: bold; margin-bottom: 12px;
+  }
+  #quizTag.rescue { background: #FBE3D6; color: #A9635A; }
+  #quizQuestion { font-size: 20px; font-weight: bold; color: #6B5B55; margin-bottom: 18px; }
+  #quizOptions { display: flex; flex-direction: column; gap: 10px; }
+  #quizOptions button {
+    border: 2px solid #F3D9CF; background: #FFF7F2; color: #6B5B55;
+    border-radius: 14px; padding: 11px 16px; font-size: 17px; font-family: inherit;
+    cursor: pointer; text-align: left; transition: background .15s, border-color .15s;
+  }
+  #quizOptions button:hover { background: #FDEDE5; border-color: #F7A8A4; }
+  #quizOptions button.correct { background: #DFF3E4; border-color: #7FC79A; color: #3E7D55; font-weight: bold; }
+  #quizOptions button.wrong { background: #FBE0DC; border-color: #E8837E; color: #A9433D; font-weight: bold; }
+  #quizFeedback { min-height: 26px; margin-top: 14px; font-size: 19px; font-weight: bold; color: #4E8A75; }
+  #quizFeedback.bad { color: #E8837E; }
+  .win-card {
+    background: #FFFEFA; border-radius: 24px; padding: 34px 40px;
+    width: min(520px, 88%); box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center;
+  }
+  .win-title { font-size: 30px; font-weight: bold; color: #F7A8A4; margin-bottom: 10px; }
+  .win-sub { font-size: 16px; color: #6B5B55; margin-bottom: 22px; }
+  .win-btns { display: flex; gap: 12px; justify-content: center; }
+  .win-btns .btn { font-size: 17px; padding: 10px 24px; }
+  #help {
+    margin-top: 10px; font-size: 14px; color: #B29A90; text-align: center; line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+  <div id="topbar">
+    <div id="title">森林冰火人 · 英语闯关</div>
+    <span id="levelBtns"></span>
+    <button id="modeBtn" class="btn">模式：基础模式</button>
+    <button id="restartBtn" class="btn">重玩本关</button>
+    <button id="soundBtn" class="btn">音效：开</button>
+    <div id="gemChips">
+      <div id="gemFire" class="gemchip fire">火人钻石 0 / 0</div>
+      <div id="gemWater" class="gemchip water">冰人钻石 0 / 0</div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="game" width="960" height="560"></canvas>
+    <div id="tip"></div>
+
+    <div id="quizOverlay" class="overlay hidden">
+      <div class="quiz-card">
+        <div id="quizTag">钻石题目</div>
+        <div id="quizQuestion"></div>
+        <div id="quizOptions"></div>
+        <div id="quizFeedback"></div>
+      </div>
+    </div>
+
+    <div id="winOverlay" class="overlay hidden">
+      <div class="win-card">
+        <div class="win-title">★ 关卡通关 ★</div>
+        <div class="win-sub">Great job! 火人和冰人都收集了全部钻石，各自到达了自己的终点门！</div>
+        <div class="win-btns">
+          <button id="nextBtn" class="btn">下一关</button>
+          <button id="againBtn" class="btn">再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="help">
+    操作说明：Fire Boy（红色火人）— A / D 移动，W 跳跃 ｜ Water Girl（蓝色冰人）— ← / → 移动，↑ 跳跃<br>
+    红色钻石只有火人能答题收集，蓝色钻石只有冰人能答题收集；火人回到红色门、冰人回到蓝色门，双方都到齐才算通关！
+  </div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   【题库配置区】后续更换题目：只修改下面 4 个数组，不用动游戏逻辑
+   格式：{ question: "题目", options: ["A选项","B选项","C选项"], answer: "A" }
+   ===================================================================== */
+const QUESTION_BANKS = {
+
+  // 关卡 1：基础词汇、词义匹配、判断
+  level1: [
+    { question: "\"library\" 的中文意思是？", options: ["图书馆","体育馆","花园"], answer: "A" },
+    { question: "\"tomato\" 的中文意思是？", options: ["土豆","西红柿","胡萝卜"], answer: "B" },
+    { question: "判断：\"I like English.\" 这句话的意思是“我喜欢英语”。", options: ["True","False"], answer: "A" },
+    { question: "\"weekend\" 的中文意思是？", options: ["周末","工作日","假期"], answer: "A" },
+    { question: "判断：horse 的中文是奶牛。", options: ["True","False"], answer: "B" },
+    { question: "\"expensive\" 的中文意思？", options: ["便宜的","昂贵的","好看的"], answer: "B" },
+    { question: "判断：\"Get up.\" 意思是“起床”。", options: ["True","False"], answer: "A" },
+    { question: "\"season\" 的中文意思？", options: ["季节","天气","月份"], answer: "A" },
+    { question: "\"dictionary\" 的中文意思？", options: ["明信片","词典","漫画书"], answer: "B" },
+    { question: "判断：\"sing\" 的意思是唱歌。", options: ["True","False"], answer: "A" }
+  ],
+
+  // 关卡 2：一般现在时、介词、情态动词、基础句型
+  level2: [
+    { question: "I ____ a new pen pal.", options: ["have","has","having"], answer: "A" },
+    { question: "My mother often ____ TV in the evening.", options: ["watch","watches","watching"], answer: "B" },
+    { question: "—How do you go to school? —I go to school ____ foot.", options: ["by","on","in"], answer: "B" },
+    { question: "You ____ run in the classroom.", options: ["can","should","shouldn’t"], answer: "C" },
+    { question: "The park is ____ the hospital.", options: ["next to","next","near to"], answer: "A" },
+    { question: "—What’s your hobby? —I like ____ stories.", options: ["read","reading","reads"], answer: "B" },
+    { question: "____ I use your pencil?", options: ["May","Does","Am"], answer: "A" },
+    { question: "He ____ to the park every Sunday.", options: ["go","goes","going"], answer: "B" },
+    { question: "There ____ some water in the bottle.", options: ["is","are","am"], answer: "A" },
+    { question: "Turn left ____ the bookstore.", options: ["at","on","to"], answer: "A" }
+  ],
+
+  // 关卡 3：一般过去时、比较级、情景交际
+  level3: [
+    { question: "I ____ a film yesterday.", options: ["see","saw","sees"], answer: "B" },
+    { question: "Your bag is ____ than mine.", options: ["heavy","heavier","heaviest"], answer: "B" },
+    { question: "—What did you do last weekend? —I ____ my homework.", options: ["do","did","does"], answer: "B" },
+    { question: "Which sentence is correct?", options: ["I am 12 year old.","She likes play football.","He went to the zoo yesterday."], answer: "C" },
+    { question: "The rabbit’s tail is ____ than the monkey’s.", options: ["shorter","short","shortest"], answer: "A" },
+    { question: "—Where are you going? —I ____ to the supermarket.", options: ["go","am going","goes"], answer: "B" },
+    { question: "—What’s the weather like today? —____", options: ["It’s sunny.","I’m fine.","It’s Monday."], answer: "A" },
+    { question: "They ____ a party last night.", options: ["had","have","has"], answer: "A" },
+    { question: "—How tall are you? —I’m 1.62 ____.", options: ["metre","metres","meteres"], answer: "B" },
+    { question: "If you are ill, you should ____.", options: ["see a doctor","go swimming","read books all day"], answer: "A" }
+  ],
+
+  // 陷阱救援题（救援模式触发）
+  rescue: [
+    { question: "判断：\"Where are you?\" 用来询问地点。", options: ["True","False"], answer: "A" },
+    { question: "\"post office\" 的中文是？", options: ["邮局","警察局","博物馆"], answer: "A" },
+    { question: "She ____ English very well.", options: ["speak","speaks","speaking"], answer: "B" },
+    { question: "判断：\"was\" 是 \"is\" 的过去式。", options: ["True","False"], answer: "A" },
+    { question: "—Thank you! —____", options: ["You’re welcome.","Sorry.","Goodbye."], answer: "A" }
+  ]
+};
+
+/* =====================================================================
+   【关卡地图】左右对称布局，火海/冰海上方保证无台阶遮挡
+   图例：# 地面  f 火陷阱(冰人怕)  w 水陷阱(火人怕)
+         r 红色钻石(火人专属)  b 蓝色钻石(冰人专属)
+         X 红色终点门(火人)  Y 蓝色终点门(冰人)
+         F Fire Boy 出生点  G Water Girl 出生点
+   ===================================================================== */
+const LEVELS = [
+  {
+    name: '第 1 关 · 基础词汇',
+    bank: 'level1',
+    map: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".......r........b.......",
+      "......####....####......",
+      "........................",
+      ".F....X..r....b..Y....G.",
+      "###ff######ww######ff###"
+    ]
+  },
+  {
+    name: '第 2 关 · 句型练一练',
+    bank: 'level2',
+    map: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "..........r..b..........",
+      "..........####..........",
+      "......r..........b......",
+      ".....###........###.....",
+      "........................",
+      ".F..Xr............bY..G.",
+      "##ff####ww####ww####ff##"
+    ]
+  },
+  {
+    name: '第 3 关 · 挑战提高',
+    bank: 'level3',
+    map: [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      ".r....................b.",
+      "###..................###",
+      "........r......b........",
+      "...r...####..####...b...",
+      "..###..............###..",
+      "F.X......r....b......Y.G",
+      "#####ff####ww####ff#####"
+    ]
+  }
+];
+
+/* ====================== 游戏主体 ====================== */
+const TILE = 40, COLS = 24, ROWS = 14, W = 960, H = 560;
+const SPEED = 200, GRAV = 1900, JUMPV = -740, MAXFALL = 900;
+const LETTERS = ['A', 'B', 'C'];
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const tipEl = document.getElementById('tip');
+const quizOverlay = document.getElementById('quizOverlay');
+const quizTag = document.getElementById('quizTag');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizOptions = document.getElementById('quizOptions');
+const quizFeedback = document.getElementById('quizFeedback');
+const winOverlay = document.getElementById('winOverlay');
+const gemFireEl = document.getElementById('gemFire');
+const gemWaterEl = document.getElementById('gemWater');
+const levelBtnsEl = document.getElementById('levelBtns');
+const modeBtn = document.getElementById('modeBtn');
+const soundBtn = document.getElementById('soundBtn');
+
+let levelIdx = 0;
+let unlocked = 1;
+try { unlocked = Math.min(LEVELS.length, Math.max(1, parseInt(localStorage.getItem('fwEnglishUnlocked') || '1', 10) || 1)); } catch (e) {}
+
+let mode = 'basic';               // basic = 基础模式, rescue = 救援模式
+let soundOn = true;
+let grid = [], gems = [], traps = [], doors = null;
+let players = [];
+let gemCnt = { fire: 0, fireTotal: 0, water: 0, waterTotal: 0 };
+let paused = false, quizOpen = false, quizCtx = null, quizItem = null, quizCorrect = false, quizAnswered = false;
+let lastQ = {}, hintTimer = 0, trapCd = 0, doorTipCd = 0, timeSec = 0, tipTimer = null;
+
+/* ---------- 关卡加载 ---------- */
+function makePlayer(el, col, row) {
+  return {
+    el, x: col * TILE + (TILE - 26) / 2, y: (row + 1) * TILE - 34,
+    w: 26, h: 34, vx: 0, vy: 0,
+    onGround: false, coyote: 0, jumpBuf: 0, invuln: 0,
+    safeX: 0, safeY: 0, atDoor: false
+  };
+}
+
+function loadLevel(i) {
+  levelIdx = i;
+  const lv = LEVELS[i];
+  grid = []; gems = []; traps = []; doors = { red: null, blue: null };
+  let spawnF = null, spawnG = null;
+  for (let r = 0; r < ROWS; r++) {
+    const row = [];
+    for (let c = 0; c < COLS; c++) {
+      const ch = lv.map[r][c];
+      if (ch === 'F') spawnF = { c, r };
+      if (ch === 'G') spawnG = { c, r };
+      if (ch === 'r') gems.push({ c, r, type: 'red', taken: false, wasOn: false });
+      if (ch === 'b') gems.push({ c, r, type: 'blue', taken: false, wasOn: false });
+      if (ch === 'X') doors.red = { c, r };
+      if (ch === 'Y') doors.blue = { c, r };
+      if (ch === 'f' || ch === 'w') traps.push({ c, r, type: ch });
+      row.push(ch === '#' || ch === 'f' || ch === 'w' ? ch : '.');
+    }
+    grid.push(row);
+  }
+  const reds = gems.filter(g => g.type === 'red').length;
+  const blues = gems.length - reds;
+  gemCnt = { fire: 0, fireTotal: reds, water: 0, waterTotal: blues };
+  players = [makePlayer('fire', spawnF.c, spawnF.r), makePlayer('water', spawnG.c, spawnG.r)];
+  players.forEach(p => { p.safeX = p.x; p.safeY = p.y; });
+  paused = false; quizOpen = false; trapCd = 0; doorTipCd = 0; hintTimer = 6;
+  quizOverlay.classList.add('hidden');
+  winOverlay.classList.add('hidden');
+  updateHUD(); updateLevelBtns();
+  showTip(lv.name + '｜火人收集红钻石，冰人收集蓝钻石！', 2600);
+}
+
+function updateHUD() {
+  gemFireEl.textContent = '火人钻石 ' + gemCnt.fire + ' / ' + gemCnt.fireTotal;
+  gemWaterEl.textContent = '冰人钻石 ' + gemCnt.water + ' / ' + gemCnt.waterTotal;
+}
+
+function updateLevelBtns() {
+  levelBtnsEl.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (i === levelIdx ? ' active' : '');
+    b.textContent = '第 ' + (i + 1) + ' 关';
+    if (i + 1 > unlocked) { b.disabled = true; b.textContent = '第 ' + (i + 1) + ' 关（未解锁）'; }
+    b.onclick = () => { if (i + 1 <= unlocked) loadLevel(i); };
+    levelBtnsEl.appendChild(b);
+  });
+}
+
+/* ---------- 输入 ---------- */
+const keys = {};
+const JUMP_KEYS = { KeyW: 0, ArrowUp: 1 };
+window.addEventListener('keydown', e => {
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+  if (!e.repeat && JUMP_KEYS[e.code] !== undefined) players[JUMP_KEYS[e.code]].jumpBuf = 0.12;
+  keys[e.code] = true;
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+/* ---------- 物理 ---------- */
+function isSolid(c, r) {
+  if (c < 0 || c >= COLS) return true;    // 左右视为墙
+  if (r < 0 || r >= ROWS) return false;   // 上方开放、掉出底部由外部处理
+  return grid[r][c] !== '.';
+}
+function rectSolid(x, y, w, h) {
+  const c0 = Math.floor(x / TILE), c1 = Math.floor((x + w - 0.01) / TILE);
+  const r0 = Math.floor(y / TILE), r1 = Math.floor((y + h - 0.01) / TILE);
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (isSolid(c, r)) return true;
+  return false;
+}
+function overlap(ax, ay, aw, ah, bx, by, bw, bh) {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+function stepPlayer(p, dt) {
+  p.invuln = Math.max(0, p.invuln - dt);
+  const L = p.el === 'fire' ? keys['KeyA'] : keys['ArrowLeft'];
+  const R = p.el === 'fire' ? keys['KeyD'] : keys['ArrowRight'];
+  p.vx = ((R ? 1 : 0) - (L ? 1 : 0)) * SPEED;
+  p.vy = Math.min(MAXFALL, p.vy + GRAV * dt);
+  p.coyote = p.onGround ? 0.09 : Math.max(0, p.coyote - dt);
+  p.jumpBuf = Math.max(0, p.jumpBuf - dt);
+  if (p.jumpBuf > 0 && (p.onGround || p.coyote > 0)) { p.vy = JUMPV; p.jumpBuf = 0; p.coyote = 0; }
+
+  // 水平移动 + 碰撞
+  p.x += p.vx * dt;
+  if (p.x < 2) p.x = 2;
+  if (p.x + p.w > W - 2) p.x = W - 2 - p.w;
+  if (rectSolid(p.x, p.y, p.w, p.h)) {
+    if (p.vx > 0) p.x = Math.floor((p.x + p.w) / TILE) * TILE - p.w - 0.01;
+    else p.x = (Math.floor(p.x / TILE) + 1) * TILE + 0.01;
+  }
+
+  // 垂直移动 + 碰撞（头顶被挡时只挡上升，不会卡住）
+  p.y += p.vy * dt;
+  p.onGround = false;
+  if (rectSolid(p.x, p.y, p.w, p.h)) {
+    if (p.vy > 0) { p.y = Math.floor((p.y + p.h) / TILE) * TILE - p.h - 0.01; p.onGround = true; }
+    else p.y = (Math.floor(p.y / TILE) + 1) * TILE + 0.01;
+    p.vy = 0;
+  }
+
+  // 记录安全点（站在地面上时）
+  if (p.onGround) { p.safeX = p.x; p.safeY = p.y; }
+
+  // 陷阱触发（火人怕水陷阱，冰人怕火陷阱）
+  if (trapCd <= 0 && p.invuln <= 0 && !quizOpen) {
+    for (const t of traps) {
+      if ((p.el === 'fire' && t.type === 'w') || (p.el === 'water' && t.type === 'f')) {
+        const tx = t.c * TILE + 4, ty = t.r * TILE - 6, tw = TILE - 8, th = 20;
+        if (overlap(p.x, p.y, p.w, p.h, tx, ty, tw, th)) { onTrap(p); break; }
+      }
+    }
+  }
+
+  // 掉出画面兜底
+  if (p.y > H + 60) { respawn(p); showTip('哎呀，掉下去啦！回到安全位置。'); trapCd = 0.6; }
+}
+
+function respawn(p) {
+  p.x = p.safeX; p.y = p.safeY; p.vx = 0; p.vy = 0; p.invuln = 1.2;
+}
+
+function onTrap(p) {
+  if (mode === 'basic') {
+    respawn(p);
+    showTip('Ouch! 小心陷阱，回到安全位置啦');
+    trapCd = 0.6;
+  } else {
+    openQuiz('rescue', p);
+  }
+}
+
+/* ---------- 钻石与终点门 ---------- */
+function checkGems() {
+  if (quizOpen) return;
+  for (const g of gems) {
+    if (g.taken) continue;
+    // 红钻石只归火人，蓝钻石只归冰人
+    const p = g.type === 'red' ? players[0] : players[1];
+    const gx = g.c * TILE + 6, gy = g.r * TILE + 6, gs = TILE - 12;
+    const on = overlap(p.x, p.y, p.w, p.h, gx, gy, gs, gs);
+    if (on && !g.wasOn) openQuiz('gem', g);
+    g.wasOn = on;
+  }
+}
+
+function checkDoor() {
+  for (const p of players) {
+    const door = p.el === 'fire' ? doors.red : doors.blue;
+    p.atDoor = overlap(p.x, p.y, p.w, p.h, door.c * TILE, door.r * TILE, TILE, TILE);
+  }
+  const fireDone = players[0].atDoor && gemCnt.fire >= gemCnt.fireTotal;
+  const waterDone = players[1].atDoor && gemCnt.water >= gemCnt.waterTotal;
+  if (fireDone && waterDone) { doWin(); return; }
+  if (doorTipCd <= 0) {
+    if (players[0].atDoor && gemCnt.fire < gemCnt.fireTotal) {
+      showTip('Fire Boy: 还差 ' + (gemCnt.fireTotal - gemCnt.fire) + ' 颗红钻石！'); doorTipCd = 2.5;
+    } else if (players[1].atDoor && gemCnt.water < gemCnt.waterTotal) {
+      showTip('Water Girl: 还差 ' + (gemCnt.waterTotal - gemCnt.water) + ' 颗蓝钻石！'); doorTipCd = 2.5;
+    }
+  }
+}
+
+function doWin() {
+  paused = true;
+  if (levelIdx + 2 > unlocked && levelIdx + 1 < LEVELS.length) {
+    unlocked = Math.min(LEVELS.length, levelIdx + 2);
+    try { localStorage.setItem('fwEnglishUnlocked', String(unlocked)); } catch (e) {}
+  }
+  document.getElementById('nextBtn').style.display = (levelIdx + 1 < LEVELS.length) ? '' : 'none';
+  winOverlay.classList.remove('hidden');
+  playWin();
+}
+
+/* ---------- 答题弹窗 ---------- */
+function openQuiz(type, ctxObj) {
+  quizOpen = true; paused = true;
+  quizCtx = { type, ctx: ctxObj }; quizAnswered = false;
+  const bankKey = type === 'gem' ? LEVELS[levelIdx].bank : 'rescue';
+  const bank = QUESTION_BANKS[bankKey];
+  let i = Math.floor(Math.random() * bank.length);
+  if (bank.length > 1 && lastQ[bankKey] === i) i = (i + 1) % bank.length;
+  lastQ[bankKey] = i;
+  quizItem = bank[i];
+
+  if (type === 'gem') {
+    const who = ctxObj.type === 'red' ? '火人钻石题目' : '冰人钻石题目';
+    quizTag.textContent = who;
+    quizTag.className = '';
+  } else {
+    quizTag.textContent = '救援题目';
+    quizTag.className = 'rescue';
+  }
+  quizQuestion.textContent = quizItem.question;
+  quizFeedback.textContent = ''; quizFeedback.className = '';
+  quizOptions.innerHTML = '';
+  quizItem.options.forEach((opt, k) => {
+    const b = document.createElement('button');
+    b.textContent = LETTERS[k] + '. ' + opt;
+    b.onclick = () => answerQuiz(k);
+    quizOptions.appendChild(b);
+  });
+  quizOverlay.classList.remove('hidden');
+}
+
+function answerQuiz(k) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  quizCorrect = LETTERS[k] === quizItem.answer;
+  Array.from(quizOptions.children).forEach((b, idx) => {
+    b.disabled = true;
+    if (LETTERS[idx] === quizItem.answer) b.classList.add('correct');
+    else if (idx === k) b.classList.add('wrong');
+  });
+  const { type } = quizCtx;
+  if (quizCorrect) {
+    quizFeedback.textContent = type === 'gem' ? 'Great! You get the gem.' : 'You are safe!';
+    playDing(true);
+  } else {
+    quizFeedback.textContent = type === 'gem' ? 'Try again later.' : 'Think carefully and try once more.';
+    quizFeedback.classList.add('bad');
+    playDing(false);
+  }
+  setTimeout(closeQuiz, 1500);
+}
+
+function closeQuiz() {
+  quizOverlay.classList.add('hidden');
+  quizOpen = false; paused = false; trapCd = 0.5;
+  const { type, ctx: obj } = quizCtx;
+  if (type === 'gem') {
+    if (quizCorrect) {
+      obj.taken = true;
+      if (obj.type === 'red') gemCnt.fire++; else gemCnt.water++;
+      updateHUD();
+      showTip('Great! You get the gem.');
+    } else showTip('Try again later. 钻石还在原地，欢迎折返再答一次哦');
+  } else {
+    respawn(obj);
+    showTip(quizCorrect ? 'You are safe!' : 'Think carefully and try once more.');
+  }
+}
+
+/* ---------- 提示条 ---------- */
+function showTip(text, dur) {
+  tipEl.textContent = text;
+  tipEl.classList.add('show');
+  if (tipTimer) clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tipEl.classList.remove('show'), dur || 2200);
+}
+
+/* ---------- 简单音效（Web Audio 合成，柔和短音，可关闭） ---------- */
+let actx = null;
+function tone(freq, dur, delaySec, type) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    const t0 = actx.currentTime + (delaySec || 0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.07, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  } catch (e) {}
+}
+function playDing(ok) {
+  if (ok) { tone(660, 0.15, 0); tone(880, 0.25, 0.12); }
+  else tone(220, 0.3, 0, 'triangle');
+}
+function playWin() { tone(523, 0.2, 0); tone(659, 0.2, 0.15); tone(784, 0.4, 0.3); }
+
+/* ---------- 渲染 ---------- */
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawBackground() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#FDF6EA'); g.addColorStop(1, '#EAF4E6');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255, 214, 165, 0.7)';
+  ctx.beginPath(); ctx.arc(880, 80, 42, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  [[140, 70, 1], [430, 110, 0.8], [700, 60, 1.1]].forEach(([cx, cy, s]) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 20 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 24 * s, cy - 10 * s, 16 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 46 * s, cy, 18 * s, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = 'rgba(178, 216, 186, 0.45)';
+  ctx.beginPath(); ctx.ellipse(200, 560, 260, 150, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(720, 560, 300, 180, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawTiles() {
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const ch = grid[r][c];
+    if (ch === '.' || ch === 'f' || ch === 'w') continue;
+    const x = c * TILE, y = r * TILE;
+    ctx.fillStyle = '#BFDFC9'; ctx.fillRect(x, y, TILE, TILE);
+    if (r === 0 || grid[r - 1][c] === '.') {
+      ctx.fillStyle = '#A9D2A9'; ctx.fillRect(x, y, TILE, 8);
+      ctx.fillStyle = '#DCF0DC'; ctx.fillRect(x, y, TILE, 4);
+    }
+  }
+}
+
+function drawPools() {
+  for (const t of traps) {
+    const x = t.c * TILE, y = t.r * TILE;
+    const isFire = t.type === 'f';
+    const body = isFire ? '#FFB49B' : '#A9D9F6';
+    const deep = isFire ? '#FF977A' : '#8CC7EE';
+    rr(x + 2, y + 8, TILE - 4, TILE - 10, 8);
+    ctx.fillStyle = body; ctx.fill();
+    ctx.strokeStyle = deep; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= TILE; i += 4) {
+      const wy = y + 10 + Math.sin(timeSec * 3 + (x + i) * 0.15) * 2.5;
+      if (i === 0) ctx.moveTo(x + 2, wy); else ctx.lineTo(x + 2 + i, wy);
+    }
+    ctx.stroke();
+    const cx = x + TILE / 2, cy = y + TILE / 2 + 4 + Math.sin(timeSec * 4 + x) * 1.5;
+    if (isFire) {
+      ctx.fillStyle = '#FF7E5A';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 11);
+      ctx.quadraticCurveTo(cx + 9, cy - 2, cx + 6, cy + 6);
+      ctx.quadraticCurveTo(cx, cy + 11, cx - 6, cy + 6);
+      ctx.quadraticCurveTo(cx - 9, cy - 2, cx, cy - 11);
+      ctx.fill();
+      ctx.fillStyle = '#FFD9A6';
+      ctx.beginPath(); ctx.arc(cx, cy + 3, 3.5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#5FB4E8';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 11);
+      ctx.quadraticCurveTo(cx + 9, cy + 2, cx, cy + 9);
+      ctx.quadraticCurveTo(cx - 9, cy + 2, cx, cy - 11);
+      ctx.fill();
+      ctx.fillStyle = '#D6EEFB';
+      ctx.beginPath(); ctx.arc(cx - 2, cy + 2, 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+function drawGems() {
+  for (const g of gems) {
+    if (g.taken) continue;
+    const isRed = g.type === 'red';
+    const cx = g.c * TILE + TILE / 2;
+    const cy = g.r * TILE + TILE / 2 + Math.sin(timeSec * 2 + g.c) * 3;
+    const s = 13;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - s);
+    ctx.lineTo(cx + s * 0.85, cy - s * 0.3);
+    ctx.lineTo(cx, cy + s);
+    ctx.lineTo(cx - s * 0.85, cy - s * 0.3);
+    ctx.closePath();
+    ctx.fillStyle = isRed ? '#F08080' : '#6DA8F2'; ctx.fill();
+    ctx.strokeStyle = isRed ? '#D9534F' : '#4A7DBF'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - s); ctx.lineTo(cx, cy + s);
+    ctx.moveTo(cx - s * 0.85, cy - s * 0.3); ctx.lineTo(cx + s * 0.85, cy - s * 0.3);
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+    const tw = (Math.sin(timeSec * 5 + g.c * 2) + 1) / 2;
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + tw * 0.5) + ')';
+    ctx.beginPath(); ctx.arc(cx - s * 0.3, cy - s * 0.45, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawDoor(door, ownerEl) {
+  const isRed = ownerEl === 'fire';
+  const x = door.c * TILE, y = door.r * TILE;
+  const frame = isRed ? '#E8837E' : '#6DA8F2';
+  const inner = isRed ? '#FBE3DC' : '#DDEBFA';
+  const dark = isRed ? '#C25B54' : '#4A7DBF';
+  ctx.fillStyle = frame;
+  rr(x + 5, y - 58, TILE - 10, TILE + 58, 16); ctx.fill();
+  ctx.fillStyle = inner;
+  rr(x + 11, y - 50, TILE - 22, TILE + 44, 12); ctx.fill();
+  ctx.fillStyle = dark;
+  ctx.beginPath(); ctx.arc(x + TILE - 15, y - 6, 3.5, 0, Math.PI * 2); ctx.fill();
+  // 门上小标识：火人门画小火苗，冰人门画小水滴
+  const mx = x + TILE / 2, my = y - 30;
+  if (isRed) {
+    ctx.fillStyle = '#FF9E5E';
+    ctx.beginPath();
+    ctx.moveTo(mx, my - 8);
+    ctx.quadraticCurveTo(mx + 6, my - 1, mx + 4, my + 4);
+    ctx.quadraticCurveTo(mx, my + 8, mx - 4, my + 4);
+    ctx.quadraticCurveTo(mx - 6, my - 1, mx, my - 8);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#5FB4E8';
+    ctx.beginPath();
+    ctx.moveTo(mx, my - 8);
+    ctx.quadraticCurveTo(mx + 6, my + 1, mx, my + 7);
+    ctx.quadraticCurveTo(mx - 6, my + 1, mx, my - 8);
+    ctx.fill();
+  }
+  // 门顶指示灯：归属角色到门口时亮起
+  const p = ownerEl === 'fire' ? players[0] : players[1];
+  const on = p.atDoor;
+  ctx.beginPath(); ctx.arc(mx, y - 66, 6, 0, Math.PI * 2);
+  ctx.fillStyle = on ? frame : '#E5DCD4'; ctx.fill();
+  ctx.strokeStyle = on ? '#FFFFFF' : '#CFC5BD'; ctx.lineWidth = 2; ctx.stroke();
+  // 钻石集齐后门顶出现星星
+  const done = ownerEl === 'fire' ? gemCnt.fire >= gemCnt.fireTotal : gemCnt.water >= gemCnt.waterTotal;
+  if (done) {
+    ctx.fillStyle = '#F7C94B';
+    ctx.beginPath();
+    const sx = mx, sy = y - 80, r = 8;
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      const a2 = a + Math.PI / 5;
+      ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+      ctx.lineTo(sx + Math.cos(a2) * r * 0.45, sy + Math.sin(a2) * r * 0.45);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawPlayer(p) {
+  const isFire = p.el === 'fire';
+  ctx.save();
+  if (p.invuln > 0) ctx.globalAlpha = 0.5 + 0.3 * Math.sin(timeSec * 20);
+  const x = p.x, y = p.y, w = p.w, h = p.h;
+  ctx.fillStyle = isFire ? '#F26D6D' : '#6DA8F2';
+  rr(x, y, w, h, 10); ctx.fill();
+  ctx.strokeStyle = isFire ? '#D9534F' : '#4E88D9'; ctx.lineWidth = 2; ctx.stroke();
+  const hx = x + w / 2;
+  if (isFire) {
+    ctx.fillStyle = '#FF9E5E';
+    ctx.beginPath();
+    ctx.moveTo(hx, y - 10 + Math.sin(timeSec * 6) * 1.5);
+    ctx.quadraticCurveTo(hx + 7, y - 2, hx + 4, y + 3);
+    ctx.quadraticCurveTo(hx, y + 6, hx - 4, y + 3);
+    ctx.quadraticCurveTo(hx - 7, y - 2, hx, y - 10 + Math.sin(timeSec * 6) * 1.5);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#9CCBF2';
+    ctx.beginPath();
+    ctx.moveTo(hx, y - 11);
+    ctx.quadraticCurveTo(hx + 7, y - 1, hx, y + 4);
+    ctx.quadraticCurveTo(hx - 7, y - 1, hx, y - 11);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(x + w * 0.32, y + 12, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + w * 0.68, y + 12, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4A3B38';
+  ctx.beginPath(); ctx.arc(x + w * 0.34, y + 13, 2.3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + w * 0.66, y + 13, 2.3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,170,170,0.55)';
+  ctx.beginPath(); ctx.arc(x + 4, y + 19, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + w - 4, y + 19, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#4A3B38'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x + w / 2, y + 20, 4.5, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+  ctx.restore();
+}
+
+function drawHints() {
+  if (hintTimer <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, hintTimer / 1.5);
+  ctx.font = 'bold 13px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#B26A5E';
+  ctx.fillText('A D 移动 · W 跳', players[0].x + 13, players[0].y - 16);
+  ctx.fillStyle = '#5B84B8';
+  ctx.fillText('← → 移动 · ↑ 跳', players[1].x + 13, players[1].y - 16);
+  ctx.restore();
+}
+
+function render() {
+  drawBackground();
+  drawTiles();
+  drawPools();
+  if (doors.red) drawDoor(doors.red, 'fire');
+  if (doors.blue) drawDoor(doors.blue, 'water');
+  drawGems();
+  drawPlayer(players[0]);
+  drawPlayer(players[1]);
+  drawHints();
+}
+
+/* ---------- 主循环 ---------- */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  if (!paused) {
+    timeSec += dt;
+    hintTimer -= dt; trapCd -= dt; doorTipCd -= dt;
+    for (const p of players) stepPlayer(p, dt);
+    checkGems();
+    if (!quizOpen && !paused) checkDoor();
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 顶部按钮 ---------- */
+modeBtn.onclick = () => {
+  mode = mode === 'basic' ? 'rescue' : 'basic';
+  modeBtn.textContent = mode === 'basic' ? '模式：基础模式' : '模式：救援模式';
+  modeBtn.classList.toggle('rescue', mode === 'rescue');
+  showTip(mode === 'basic'
+    ? '基础模式：碰到陷阱直接回到安全点'
+    : '救援模式：碰到陷阱可答对救援题获得复活！');
+};
+soundBtn.onclick = () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '音效：开' : '音效：关';
+};
+document.getElementById('restartBtn').onclick = () => loadLevel(levelIdx);
+document.getElementById('nextBtn').onclick = () => { if (levelIdx + 1 < LEVELS.length) loadLevel(levelIdx + 1); };
+document.getElementById('againBtn').onclick = () => loadLevel(levelIdx);
+
+loadLevel(Math.min(unlocked - 1, LEVELS.length - 1));
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

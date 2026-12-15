@@ -39,7 +39,7 @@
       if (pa !== pb) return pa - pb;
       return Number(a.dataset.order) - Number(b.dataset.order);
     }).forEach(function (card) {
-      var hay = (card.dataset.title + ' ' + card.dataset.student + ' ' + card.dataset.genre).toLowerCase();
+      var hay = (card.dataset.title + ' ' + card.dataset.student + ' ' + card.dataset.genre + ' ' + (card.dataset.versions || '')).toLowerCase();
       var players = playerMode && playerMode.value || 'all';
       card.hidden = (term && hay.indexOf(term) === -1) || (players !== 'all' && card.dataset[players] !== 'true');
       card.parentNode.appendChild(card);

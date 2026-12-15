@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语格斗大冒险 · 漫画双人对战版</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+  :root {
+    --ink:#111; --paper:#f6f1e4; --red:#e53935; --yellow:#ffd23f; --blue:#2f6fd6;
+  }
+  body {
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#222; color:var(--ink);
+    height:100vh; display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #stage {
+    position:relative; width:min(97vw,1150px); height:min(93vh,700px);
+    background:
+      radial-gradient(circle at 50% 58%, rgba(0,0,0,.10) 0 1.2px, transparent 1.4px) 0 0/9px 9px,
+      repeating-conic-gradient(from 0deg at 50% 58%, rgba(0,0,0,.10) 0deg 1.6deg, transparent 1.6deg 9deg),
+      var(--paper);
+    border:6px solid var(--ink); border-radius:6px; overflow:hidden;
+    box-shadow:10px 12px 0 rgba(0,0,0,.55);
+  }
+  /* 地面 */
+  #floor {
+    position:absolute; bottom:0; width:100%; height:96px; border-top:5px solid var(--ink);
+    background:
+      radial-gradient(circle, rgba(0,0,0,.14) 1.1px, transparent 1.5px) 0 0/8px 8px,
+      linear-gradient(180deg,#efe6d0,#dccfb2);
+  }
+  /* ---------- 漫画HUD ---------- */
+  .hp-wrap { position:absolute; top:16px; width:37%; z-index:6; }
+  #hpL { left:2.5%; } #hpR { right:2.5%; }
+  .name-tag {
+    display:inline-block; font-size:15px; font-weight:900; letter-spacing:1px;
+    background:var(--ink); color:#fff; padding:3px 12px; transform:rotate(-1.5deg);
+    clip-path:polygon(0 0,100% 0,97% 100%,3% 100%); margin-bottom:5px;
+  }
+  #hpR .name-tag { float:right; transform:rotate(1.5deg); }
+  .hp-bar { height:22px; background:#fff; border:3px solid var(--ink); position:relative; overflow:hidden;
+    clip-path:polygon(0 0,100% 0,99% 100%,1% 100%); }
+  #hpR .hp-bar { clip-path:polygon(1% 0,99% 0,100% 100%,0 100%); }
+  .hp-fill { height:100%; width:100%; transition:width .3s ease-out;
+    background:repeating-linear-gradient(45deg,var(--yellow) 0 8px,#ffb300 8px 16px); }
+  #hpR .hp-fill { float:right; background:repeating-linear-gradient(45deg,#7ec8ff 0 8px,var(--blue) 8px 16px); }
+  .hp-ghost { position:absolute; top:0; height:100%; width:100%; background:var(--red); transition:width .7s ease .2s; }
+  /* 能量 */
+  .energy-bar { height:10px; background:#fff; border:2.5px solid var(--ink); overflow:hidden; margin-top:5px; }
+  .energy-fill { height:100%; width:0%; transition:width .25s;
+    background:repeating-linear-gradient(90deg,#fff 0 5px,var(--red) 5px 10px); }
+  .energy-full { animation:zig .35s infinite alternate; }
+  @keyframes zig { from{filter:none} to{filter:brightness(1.6) saturate(1.6)} }
+  .energy-label { font-size:10px; font-weight:900; color:var(--ink); opacity:.75; margin-top:2px; }
+  /* 回合牌 */
+  #round-tag { position:absolute; top:14px; left:50%; transform:translateX(-50%); z-index:6; text-align:center; }
+  #round-big {
+    font-size:30px; font-weight:900; letter-spacing:2px; color:#fff; background:var(--ink);
+    padding:4px 26px; transform:rotate(-2deg);
+    clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);
+  }
+  #round-small { font-size:12px; font-weight:900; margin-top:5px; background:#fff; border:2px solid var(--ink);
+    display:inline-block; padding:2px 10px; transform:rotate(1deg); }
+  /* ---------- 漫画角色 ---------- */
+  .fighter { position:absolute; bottom:48px; width:78px; height:158px; z-index:4; filter:drop-shadow(4px 5px 0 rgba(0,0,0,.35)); }
+  .f-body { position:absolute; inset:0; transform-origin:bottom center; }
+  .head { position:absolute; left:50%; transform:translateX(-50%); top:0; width:36px; height:34px;
+    background:var(--skin,#ffe0b0); border:3px solid var(--ink); border-radius:10px 10px 7px 7px; }
+  .hair { position:absolute; top:-10px; left:-3px; width:42px; height:20px;
+    background:var(--hairC,#ff8c00); border:3px solid var(--ink);
+    clip-path:polygon(50% 0,62% 34%,78% 8%,82% 44%,100% 22%,88% 62%,70% 56%,50% 100%,30% 56%,12% 62%,0 22%,18% 44%,22% 8%,38% 34%); }
+  .eye { position:absolute; top:14px; width:8px; height:9px; background:#fff; border:2px solid var(--ink); border-radius:2px; }
+  .eye::after { content:""; position:absolute; left:1.5px; top:2px; width:4px; height:5px; background:var(--ink); }
+  .eye.l { left:6px; } .eye.r { right:6px; }
+  .brow { position:absolute; top:10px; width:9px; height:2.5px; background:var(--ink); }
+  .brow.l { left:6px; transform:rotate(18deg); } .brow.r { right:6px; transform:rotate(-18deg); }
+  .mouth { position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:12px; height:5px;
+    border-bottom:3px solid var(--ink); border-radius:0 0 8px 8px; }
+  .torso { position:absolute; left:50%; transform:translateX(-50%); top:32px; width:42px; height:60px;
+    background:var(--cloth); border:3px solid var(--ink); border-radius:8px;
+    background-image:radial-gradient(circle, rgba(0,0,0,.18) 1px, transparent 1.6px); background-size:6px 6px; }
+  .belt { position:absolute; left:50%; transform:translateX(-50%); top:88px; width:46px; height:8px;
+    background:var(--scarfC,#e33); border:3px solid var(--ink); }
+  .arm-l,.arm-r { position:absolute; top:38px; width:11px; height:48px; background:var(--cloth);
+    border:3px solid var(--ink); border-radius:6px; transform-origin:top center; }
+  .arm-l { left:1px; } .arm-r { right:1px; }
+  .leg-l,.leg-r { position:absolute; top:94px; width:13px; height:56px; background:var(--pants);
+    border:3px solid var(--ink); border-radius:6px; transform-origin:top center; }
+  .leg-l { left:19px; } .leg-r { right:19px; }
+  .scarf { position:absolute; top:26px; left:50%; width:30px; height:24px; transform:translateX(-50%);
+    background:var(--scarfC,#e33); border:3px solid var(--ink);
+    clip-path:polygon(0 0,100% 0,88% 100%,12% 100%); }
+  #fighterA { left:15%; --cloth:#ff7a2f; --pants:#283593; --hairC:#ff8c00; }
+  #fighterB { right:15%; transform:scaleX(-1); --cloth:#2b2b2b; --pants:#1a237e; --hairC:#111; }
+  #fighterB .eye { background:#fff; }
+  /* 动作 */
+  @keyframes lungeR { 40%{transform:translateX(190px) scale(1.06) rotate(-4deg)} 100%{transform:none} }
+  @keyframes lungeL { 40%{transform:translateX(-190px) scale(1.06) rotate(4deg)} 100%{transform:none} }
+  @keyframes punchA { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-105deg)} 55%{transform:rotate(-55deg)} 75%{transform:rotate(-105deg)} }
+  @keyframes kickA  { 0%,100%{transform:rotate(0)} 35%{transform:rotate(88deg)} }
+  @keyframes hurtA  { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-16deg) translateX(-16px)} 60%{transform:rotate(14deg) translateX(10px)} }
+  #fighterA.attack .f-body { animation:lungeR .5s ease-in-out; }
+  #fighterB.attack .f-body { animation:lungeL .5s ease-in-out; }
+  #fighterA.attack .arm-r, #fighterB.attack .arm-r { animation:punchA .45s; }
+  #fighterA.attack .leg-r, #fighterB.attack .leg-r { animation:kickA .45s; }
+  .hurt .f-body { animation:hurtA .5s; }
+  /* 打击效果：漫画拟声 + 爆星 */
+  .impact { position:absolute; z-index:8; display:none; }
+  .impact.on { display:block; animation:impA .45s ease-out; }
+  @keyframes impA { 0%{transform:scale(.3) rotate(-12deg); opacity:1} 60%{transform:scale(1.15) rotate(6deg); opacity:1} 100%{transform:scale(1.3) rotate(-4deg); opacity:0} }
+  .burst { width:130px; height:130px; background:var(--yellow);
+    clip-path:polygon(50% 0,61% 30%,90% 15%,75% 45%,100% 50%,75% 55%,90% 85%,61% 70%,50% 100%,39% 70%,10% 85%,25% 55%,0 50%,25% 45%,10% 15%,39% 30%);
+    filter:drop-shadow(3px 3px 0 var(--ink)); display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:900; color:var(--red); -webkit-text-stroke:1px var(--ink); }
+  .speedline { position:absolute; height:4px; background:var(--ink); opacity:0; z-index:7; }
+  .speedline.on { animation:lineA .3s ease-out; }
+  @keyframes lineA { 0%{opacity:1; transform:scaleX(.2)} 100%{opacity:0; transform:scaleX(1.5)} }
+  .dmg-pop { position:absolute; font-weight:900; font-size:28px; color:#fff; z-index:9;
+    -webkit-text-stroke:1.5px var(--ink); text-shadow:4px 4px 0 var(--red);
+    animation:popUp .8s ease-out forwards; }
+  @keyframes popUp { 0%{opacity:1; transform:translateY(0) scale(1) rotate(-6deg)} 100%{opacity:0; transform:translateY(-80px) scale(1.4) rotate(6deg)} }
+  /* 必杀光波 */
+  .beam { position:absolute; bottom:66px; height:42px; width:0%; z-index:8; opacity:0;
+    background:repeating-linear-gradient(90deg,#fff 0 14px,var(--red) 14px 28px,#ffd23f 28px 42px);
+    border:3px solid var(--ink); border-radius:21px; }
+  .beam.fire { animation:beamA .95s ease-in-out; }
+  @keyframes beamA { 0%{opacity:0; width:0} 22%{opacity:1; width:66%} 55%{opacity:1; width:70%} 100%{opacity:0; width:0} }
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:10; }
+  #flash.on { animation:flashA .4s ease-out; }
+  @keyframes flashA { 0%{opacity:.95} 100%{opacity:0} }
+  /* ---------- 漫画分镜答题面板 ---------- */
+  #qa {
+    position:absolute; left:50%; top:47%; transform:translate(-50%,-50%);
+    width:min(93%,820px); background:#fff; border:4px solid var(--ink); border-radius:4px;
+    padding:16px 20px 14px; z-index:12; display:none;
+    box-shadow:8px 8px 0 rgba(0,0,0,.8);
+  }
+  #qa.show { display:block; animation:qaIn .18s ease-out; }
+  @keyframes qaIn { from{transform:translate(-50%,-46%) scale(.92) rotate(-1deg); opacity:0}
+    to{transform:translate(-50%,-50%) rotate(0); opacity:1} }
+  #qa::before, #qa::after { content:""; position:absolute; bottom:-16px; width:0; height:0;
+    border:9px solid transparent; border-top:16px solid var(--ink); }
+  #qa::before { left:12%; } #qa::after { right:12%; }
+  .q-meta { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:900; margin-bottom:8px; }
+  .q-meta .cat { background:var(--ink); color:var(--yellow); padding:3px 12px; transform:rotate(-1deg);
+    clip-path:polygon(0 0,100% 0,96% 100%,4% 100%); }
+  .q-meta .tip { color:#555; }
+  #time-bar-wrap { height:10px; background:#eee; border:2.5px solid var(--ink); overflow:hidden; margin-bottom:10px; }
+  #time-bar { height:100%; width:100%; background:repeating-linear-gradient(90deg,var(--red) 0 8px,#fff 8px 16px); }
+  #q-text { font-size:19px; line-height:1.55; font-weight:900; margin-bottom:13px; }
+  #q-text .hl { background:linear-gradient(transparent 55%, var(--yellow) 55%); padding:0 2px; }
+  #opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .opt { background:#fff; border:3px solid var(--ink); border-radius:3px; padding:10px 12px;
+    font-size:15px; font-weight:bold; text-align:left; cursor:pointer; transition:.12s;
+    box-shadow:3px 3px 0 rgba(0,0,0,.8); }
+  .opt:hover { transform:translate(-2px,-2px); box-shadow:5px 5px 0 rgba(0,0,0,.8); background:var(--yellow); }
+  .opt .key { display:inline-block; min-width:24px; height:24px; line-height:24px; text-align:center;
+    background:var(--ink); color:#fff; border-radius:3px; margin-right:8px; font-size:13px; }
+  .opt.correct { background:#b9f6ca; border-color:#1b5e20; box-shadow:3px 3px 0 #1b5e20; }
+  .opt.wrong   { background:#ffcdd2; border-color:#b71c1c; box-shadow:3px 3px 0 #b71c1c; }
+  .opt.correct .key, .opt.wrong .key { background:inherit; color:inherit; border:1.5px solid var(--ink); }
+  .opt.p1-win { outline:4px solid var(--red); outline-offset:2px; }
+  .opt.p2-win { outline:4px solid var(--blue); outline-offset:2px; }
+  /* 必杀按钮 */
+  .special-btn {
+    position:absolute; bottom:64px; z-index:12; display:none;
+    padding:10px 22px; font-size:16px; font-weight:900; letter-spacing:2px;
+    border:3px solid var(--ink); border-radius:6px; cursor:pointer;
+    box-shadow:4px 4px 0 rgba(0,0,0,.8); animation:zig .35s infinite alternate;
+  }
+  #sp-a { left:3%; background:var(--yellow); color:var(--ink); }
+  #sp-b { right:3%; background:#90caf9; color:var(--ink); }
+  /* ---------- 大字播报（拟声词） ---------- */
+  #announce { position:absolute; left:50%; top:30%; transform:translateX(-50%); z-index:14;
+    display:none; text-align:center; }
+  #announce .jp { font-size:70px; font-weight:900; color:var(--red); -webkit-text-stroke:2.5px var(--ink);
+    text-shadow:6px 6px 0 rgba(0,0,0,.35); letter-spacing:4px; }
+  #announce .cn { font-size:24px; font-weight:900; background:#fff; border:3px solid var(--ink);
+    display:inline-block; padding:2px 16px; transform:rotate(-2deg); margin-top:4px;
+    box-shadow:4px 4px 0 rgba(0,0,0,.6); }
+  #announce.show { display:block; animation:annA .9s ease-out; }
+  @keyframes annA { 0%{transform:translateX(-50%) scale(2.6) rotate(-8deg); opacity:0}
+    28%{transform:translateX(-50%) scale(1) rotate(2deg); opacity:1} 82%{opacity:1} 100%{opacity:0} }
+  /* 连击 */
+  .combo-pop { position:absolute; top:100px; z-index:9; font-weight:900; font-size:28px;
+    color:var(--yellow); -webkit-text-stroke:1.5px var(--ink); text-shadow:3px 3px 0 var(--red);
+    opacity:0; }
+  .combo-pop.show { animation:comboA .55s ease-out; opacity:1; }
+  @keyframes comboA { 0%{transform:scale(2.2) rotate(-10deg)} 100%{transform:scale(1) rotate(-4deg)} }
+  /* ---------- 屏幕层 ---------- */
+  .screen { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; text-align:center;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(0,0,0,.09) 0 1.2px, transparent 1.4px) 0 0/9px 9px,
+      repeating-conic-gradient(from 0deg at 50% 45%, rgba(0,0,0,.12) 0deg 1.4deg, transparent 1.4deg 8deg),
+      var(--paper); }
+  .screen h1 {
+    font-size:56px; font-weight:900; letter-spacing:6px; color:var(--ink);
+    background:var(--yellow); padding:6px 34px; transform:rotate(-2deg);
+    border:4px solid var(--ink); box-shadow:8px 8px 0 rgba(0,0,0,.7);
+    clip-path:polygon(0 8%,4% 0,96% 0,100% 8%,100% 92%,96% 100%,4% 100%,0 92%);
+  }
+  .screen h1 .en { display:block; font-size:15px; letter-spacing:5px; color:var(--red);
+    -webkit-text-stroke:.6px var(--ink); margin-top:4px; }
+  .mode-row { display:flex; gap:22px; margin-top:10px; }
+  .btn-main {
+    padding:14px 34px; font-size:20px; font-weight:900; letter-spacing:3px; color:var(--ink);
+    background:#fff; border:4px solid var(--ink); border-radius:4px; cursor:pointer;
+    box-shadow:6px 6px 0 rgba(0,0,0,.8); transition:.1s;
+    clip-path:polygon(0 10%,5% 0,95% 0,100% 10%,100% 90%,95% 100%,5% 100%,0 90%);
+  }
+  .btn-main:hover { transform:translate(-3px,-3px); box-shadow:9px 9px 0 rgba(0,0,0,.8); background:var(--yellow); }
+  .btn-main:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.8); }
+  .screen p { color:var(--ink); font-size:14.5px; line-height:1.9; max-width:700px; font-weight:bold;
+    background:rgba(255,255,255,.75); border:2.5px solid var(--ink); padding:8px 18px; }
+  .key-tip { display:flex; gap:18px; margin-top:2px; }
+  .key-tip span { background:var(--ink); color:#fff; padding:4px 14px; font-size:13px; font-weight:900;
+    transform:rotate(-1deg); }
+  .key-tip span:last-child { transform:rotate(1deg); background:var(--red); }
+  .stat-row { display:flex; gap:26px; font-size:15px; font-weight:900; }
+  .stat-row b { color:var(--red); font-size:24px; -webkit-text-stroke:.5px var(--ink); }
+  #end-title { font-size:64px; }
+  #hint { position:absolute; bottom:10px; width:100%; text-align:center; font-size:12px;
+    font-weight:900; color:#333; z-index:9; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="floor"></div>
+
+  <!-- HUD -->
+  <div class="hp-wrap" id="hpL">
+    <div class="name-tag" id="name-a">P1 少年侠</div>
+    <div class="hp-bar"><div class="hp-ghost" id="ghost-a"></div><div class="hp-fill" id="hp-a"></div></div>
+    <div class="energy-bar"><div class="energy-fill" id="en-a"></div></div>
+    <div class="energy-label" id="en-la">P1 能量（1/2/3/4 答题 · SPACE 必杀）</div>
+  </div>
+  <div class="hp-wrap" id="hpR">
+    <div class="name-tag" id="name-b">对手</div>
+    <div class="hp-bar"><div class="hp-ghost" id="ghost-b"></div><div class="hp-fill" id="hp-b"></div></div>
+    <div class="energy-bar"><div class="energy-fill" id="en-b"></div></div>
+    <div class="energy-label" id="en-lb">对手能量</div>
+  </div>
+  <div id="round-tag"><div id="round-big">READY</div><div id="round-small">英语格斗大冒险</div></div>
+  <div class="combo-pop" id="combo-a" style="left:4%">COMBO x2</div>
+  <div class="combo-pop" id="combo-b" style="right:4%">COMBO x2</div>
+
+  <!-- 角色 -->
+  <div class="fighter" id="fighterA">
+    <div class="f-body">
+      <div class="head"><div class="hair"></div><div class="brow l"></div><div class="brow r"></div>
+        <div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+      <div class="scarf"></div><div class="torso"></div><div class="belt"></div>
+      <div class="arm-l"></div><div class="arm-r"></div>
+      <div class="leg-l"></div><div class="leg-r"></div>
+    </div>
+  </div>
+  <div class="fighter" id="fighterB">
+    <div class="f-body">
+      <div class="head"><div class="hair"></div><div class="brow l"></div><div class="brow r"></div>
+        <div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+      <div class="scarf"></div><div class="torso"></div><div class="belt"></div>
+      <div class="arm-l"></div><div class="arm-r"></div>
+      <div class="leg-l"></div><div class="leg-r"></div>
+    </div>
+  </div>
+
+  <div class="impact" id="impact" style="left:44%; top:34%"><div class="burst">バシッ!</div></div>
+  <div class="speedline" id="line1" style="bottom:120px; left:26%; width:120px; transform:rotate(-16deg)"></div>
+  <div class="speedline" id="line2" style="bottom:150px; left:30%; width:150px; transform:rotate(9deg)"></div>
+  <div class="beam" id="beam-a" style="left:18%"></div>
+  <div class="beam" id="beam-b" style="right:18%"></div>
+  <div id="flash"></div>
+  <div id="announce"><div class="jp"></div><div class="cn"></div></div>
+
+  <!-- 答题分镜 -->
+  <div id="qa">
+    <div class="q-meta"><span class="cat" id="q-cat">语法</span><span class="tip" id="q-tip"></span></div>
+    <div id="time-bar-wrap"><div id="time-bar"></div></div>
+    <div id="q-text"></div>
+    <div id="opts"></div>
+  </div>
+
+  <button class="special-btn" id="sp-a">必杀！漫画灼热炮 [SPACE]</button>
+  <button class="special-btn" id="sp-b">必杀！月牙冲天炮 [ENTER]</button>
+  <div id="hint"></div>
+
+  <!-- 开始屏 -->
+  <div class="screen" id="title-screen">
+    <h1>英语格斗大冒险<span class="en">ENGLISH FIGHTING ADVENTURE · MANGA EDITION</span></h1>
+    <p><b style="color:var(--red)">双人同屏对决：</b>题目一出，两人抢答！P1 按 1/2/3/4，P2 按 U/I/O/P。<br>
+    抢答正确 → 你的角色出招痛击对手（越快越痛）；抢答错误 → 对手反击惩罚你；<br>
+    答对攒能量，满格放必杀。血条清空即败！</p>
+    <div class="key-tip"><span>P1：1 2 3 4 + SPACE</span><span>P2：U I O P + ENTER</span></div>
+    <div class="mode-row">
+      <button class="btn-main" id="mode-vs">双人对战</button>
+      <button class="btn-main" id="mode-sp" style="background:#d7e6ff">单人闯关</button>
+    </div>
+  </div>
+
+  <!-- 结算屏 -->
+  <div class="screen" id="end-screen" style="display:none">
+    <h1 id="end-title">K.O.!</h1>
+    <div class="stat-row" id="end-stats"></div>
+    <p id="end-msg"></p>
+    <button class="btn-main" id="again-btn">再 战</button>
+    <button class="btn-main" id="home-btn" style="background:#eee">回主页</button>
+  </div>
+</div>
+
+<script>
+/* ==================== 音效 ==================== */
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+function beep(freq, dur=.08, type="square", vol=.15, when=0) {
+  const t = AC.currentTime + when;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  hit()  { beep(160,.09,"square",.2); beep(95,.12,"sawtooth",.15,.02); },
+  good() { beep(660,.07,"square",.14); beep(880,.09,"square",.14,.07); },
+  bad()  { beep(220,.18,"sawtooth",.2); beep(140,.28,"sawtooth",.18,.09); },
+  sp()   { [880,988,1175,1319,1760].forEach((f,i)=>beep(f,.11,"square",.18,i*.08)); },
+  ko()   { beep(440,.28,"sawtooth",.24); beep(330,.4,"sawtooth",.22,.2); beep(220,.6,"sawtooth",.2,.4); },
+  tick() { beep(1300,.03,"square",.05); },
+};
+
+/* ==================== 题库 ==================== */
+const BANK = {
+  1: [
+    {c:"单词", q:"“使人惊讶的”（修饰人）是哪个词？", o:["amazed","amazing","boring","bored"], a:0},
+    {c:"单词", q:"airport 的意思是？", o:["机场","博物馆","医院","图书馆"], a:0},
+    {c:"单词", q:"“预订（房间/票）”用哪个动词？", o:["book","look","cook","take"], a:0},
+    {c:"单词", q:"destination 意为？", o:["目的地","行李","护照","航班"], a:0},
+    {c:"单词", q:"“令人惊叹的、极好的”= ", o:["amazing","boring","moving","tiring"], a:0},
+    {c:"单词", q:"source 的意思是？", o:["来源","资源","路线","地图"], a:0},
+    {c:"单词", q:"Which word means “遗迹，遗址”?", o:["sight","site","light","night"], a:1},
+    {c:"单词", q:"“官方的，正式的”是？", o:["official","special","social","common"], a:0},
+    {c:"单词", q:"vehicle 意为？", o:["交通工具","村庄","旅行","气候"], a:0},
+    {c:"单词", q:"Which means “独特的”?", o:["unique","usual","unfair","unlucky"], a:0},
+    {c:"单词", q:"“导游”的英语是？", o:["guide","guard","guest","goal"], a:0},
+    {c:"单词", q:"view 在 “a bird's eye view” 中指？", o:["景色，视野","调查","预订","游客"], a:0},
+    {c:"单词", q:"Which word means “预算”?", o:["budget","basket","ticket","bracket"], a:0},
+    {c:"单词", q:"“狭窄的” = ", o:["narrow","wide","deep","high"], a:0},
+    {c:"单词", q:"Which means “居民”?", o:["resident","student","visitor","driver"], a:0},
+  ],
+  2: [
+    {c:"短语", q:"I'm looking forward to ____ you soon.", o:["hearing from","hear from","hear of","hearing of"], a:0},
+    {c:"句型", q:"It's amazing ____ there are more than 8,000 statues.", o:["that","what","which","who"], a:0},
+    {c:"短语", q:"“收拾行李” = ", o:["pack one's bags","pick one's bags","pack one's buses","take one's bags"], a:0},
+    {c:"句型", q:"I've heard ____ it is an amazing sight. （填连接词）", o:["that","what","how","which"], a:0},
+    {c:"短语", q:"“take a boat ride” 意为？", o:["乘船游览","骑自行车","徒步旅行","搭便车"], a:0},
+    {c:"句型", q:"选择正确语序：Could you tell me ____?", o:["where the station is","where is the station","the station where is","where is station"], a:0},
+    {c:"短语", q:"“check in” 的意思是？", o:["办理入住/登机手续","退房","检查","结账离开"], a:0},
+    {c:"句型", q:"____ is important to book tickets early.", o:["It","That","This","There"], a:0},
+    {c:"短语", q:"“credit card” = ", o:["信用卡","现金","硬币","支票"], a:0},
+    {c:"句型", q:"I wonder ____ I can find a cheap hotel nearby.", o:["where","what","when","that"], a:0},
+    {c:"短语", q:"“Get around the city” 意为？", o:["在市内出行","绕开城市","离开城市","包围城市"], a:0},
+    {c:"句型", q:"Do you know ____?", o:["when the train leaves","when does the train leave","when leaves the train","when leave the train"], a:0},
+    {c:"短语", q:"“one-way ticket” = ", o:["单程票","往返票","月票","学生票"], a:0},
+    {c:"句型", q:"It took us two hours ____ the museum.", o:["to reach","reaching","reached","reach"], a:0},
+    {c:"短语", q:"“be amazed by” 意为？", o:["对……感到惊叹","使……惊讶","厌恶……","忽视……"], a:0},
+  ],
+  3: [
+    {c:"形式主语", q:"改写：That there are 8,000 statues is amazing. →", o:["It is amazing that there are 8,000 statues.","There is amazing that 8,000 statues are.","It amazing is that there are 8,000 statues.","It is amazing what there are 8,000 statues."], a:0},
+    {c:"宾语从句", q:"改错：I've heard that is it an amazing sight.", o:["I've heard that it is an amazing sight.","I've heard that is it an amazing sight?","I've heard what it is an amazing sight.","I've heard that does it an amazing sight."], a:0},
+    {c:"-ed/-ing", q:"The visitors were ____ by the Terracotta Warriors.", o:["amazed","amazing","bored","boring"], a:0},
+    {c:"-ed/-ing", q:"Especially ____ is the 8,000-soldier army.", o:["amazing","amazed","interested","excited"], a:0},
+    {c:"宾语从句", q:"I want to find out ____ university is the best for me.", o:["which","what the","who","whom"], a:0},
+    {c:"形式主语", q:"____ is hard to say goodbye to new friends.", o:["It","This","That do","There"], a:0},
+    {c:"宾语从句", q:"宾语从句的语序规则是？", o:["一律用陈述语序","一律用疑问语序","that 后用疑问语序","wh- 词后主谓倒装"], a:0},
+    {c:"-ed/-ing", q:"I'm very ____ in Chinese history.", o:["interested","interesting","interest","boring"], a:0},
+    {c:"形式主语", q:"It is clear ____ she enjoys travelling.", o:["that","what","which","whether"], a:0},
+    {c:"-ed/-ing", q:"口诀：-ing 修饰____，-ed 修饰____。", o:["物 / 人的感受","人的感受 / 物","动词 / 名词","时间 / 地点"], a:0},
+    {c:"宾语从句", q:"Could you tell me ____ I can book tickets online?", o:["whether","that is","what","whom"], a:0},
+    {c:"形式主语", q:"形式主语 it 的作用是？", o:["占主语位置，真正主语在后面","代表前文提到的事物","指天气和时间的实义词","没有词义也无位置作用"], a:0},
+    {c:"-ed/-ing", q:"The story is ____; we are all ____.", o:["moving; moved","moved; moving","moves; moving","moved; moved"], a:0},
+    {c:"宾语从句", q:"宾语从句中 that 何时可省略？", o:["引导陈述句且不充当成分时","任何情况都不可省","只在使用 wh- 词时","只在句尾时"], a:0},
+    {c:"形式主语", q:"It's amazing that... 中真正的主语是？", o:["that 引导的从句","it","amazing","the statues"], a:0},
+  ],
+};
+
+/* ==================== 关卡（单人模式） ==================== */
+const LEVELS = [
+  { name:"单词兵 · WORDCATCHER", hp:100, time:10, dmg:10, cloth:"#37474f", pants:"#1a237e", hairC:"#455a64", scarfC:"#4fc3f7", cat:1, tip:"第一关 · 单词速配" },
+  { name:"短语武士 · PHRASE SWORD", hp:125, time:8, dmg:14, cloth:"#2e7d32", pants:"#33691e", hairC:"#1b5e20", scarfC:"#aed581", cat:2, tip:"第二关 · 短语与句型" },
+  { name:"语法魔王 · GRAMMAR LORD", hp:150, time:7, dmg:18, cloth:"#b71c1c", pants:"#4a148c", hairC:"#212121", scarfC:"#ff5252", cat:3, tip:"第三关 · 三大语法 BOSS" },
+];
+
+/* ==================== 状态 ==================== */
+const $ = id => document.getElementById(id);
+const FA = $("fighterA"), FB = $("fighterB");
+const S = {
+  mode:null,                 // 'sp' | 'vs'
+  level:0,
+  hp:{a:100,b:100}, max:{a:100,b:100},
+  name:{a:"P1 少年侠", b:"P2 黑衣客"},
+  energy:{a:0,b:0}, streak:{a:0,b:0},
+  right:{a:0,b:0}, wrong:{a:0,b:0}, comboBest:{a:0,b:0},
+  pool:[], qi:0, lock:false, time:8, timer:null, tLeft:0,
+  curQ:null,
+};
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+function announce(jp, cn){
+  const a = $("announce");
+  a.querySelector(".jp").textContent = jp;
+  a.querySelector(".cn").textContent = cn || "";
+  a.classList.remove("show"); void a.offsetWidth; a.classList.add("show");
+}
+function setHp(side){
+  $("hp-"+side).style.width = Math.max(S.hp[side],0)/S.max[side]*100 + "%";
+  $("ghost-"+side).style.width = Math.max(S.hp[side],0)/S.max[side]*100 + "%";
+}
+function setEnergy(side){
+  $("en-"+side).style.width = S.energy[side] + "%";
+  const full = S.energy[side] >= 100;
+  $("en-"+side).parentElement.classList.toggle("energy-full", full);
+  $("sp-"+side).style.display = full ? "block" : "none";
+}
+function combo(side){
+  S.comboBest[side] = Math.max(S.comboBest[side], S.streak[side]);
+  if(S.streak[side] < 2) return;
+  const c = $("combo-"+side);
+  c.textContent = "COMBO x" + S.streak[side] + "!";
+  c.classList.remove("show"); void c.offsetWidth; c.classList.add("show");
+}
+function popDmg(x, txt){
+  const d = document.createElement("div");
+  d.className = "dmg-pop"; d.textContent = txt;
+  d.style.left = x + "%"; d.style.bottom = "150px";
+  $("stage").appendChild(d); setTimeout(()=>d.remove(), 850);
+}
+function flash(){ const f=$("flash"); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on"); }
+function animF(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function impact(){ const i=$("impact"); i.classList.remove("on"); void i.offsetWidth; i.classList.add("on"); }
+function speedline(){ [1,2].forEach(n=>{ const l=$("line"+n); l.classList.remove("on"); void l.offsetWidth; l.classList.add("on"); }); }
+
+/* ---------- 出招演出 ---------- */
+function strike(attacker, times, dmg, cb){
+  const me = attacker === "a" ? FA : FB;
+  animF(me, "attack");
+  let i = 0;
+  const step = () => {
+    if(i >= times){ cb && cb(); return; }
+    setTimeout(()=>{
+      speedline(); impact(); sfx.hit();
+      animF(attacker === "a" ? FB : FA, "hurt");
+      popDmg(attacker === "a" ? 62 : 34, "バシッ! -" + dmg);
+      i++; step();
+    }, 240);
+  };
+  step();
+}
+function applyDmg(side, dmg){
+  S.hp[side] = Math.max(0, S.hp[side] - dmg); setHp(side);
+}
+
+/* ---------- 题目 ---------- */
+function askQuestion(){
+  if(S.hp.a <= 0 || S.hp.b <= 0) return endBattle();
+  if(S.qi >= S.pool.length){ S.pool = shuffle([...S.pool]); S.qi = 0; }
+  const q = S.pool[S.qi++];
+  S.curQ = q; S.lock = false;
+  $("q-cat").textContent = q.c;
+  $("q-tip").textContent = S.mode === "vs" ? "抢答！先对者出招" : LEVELS[S.level].tip;
+  $("q-text").innerHTML = q.q.replace(/(____|·)/g, '<span class="hl">$1</span>');
+  const box = $("opts"); box.innerHTML = "";
+  q._order = shuffle([0,1,2,3]);
+  q._order.forEach((orig, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.dataset.pos = pos;
+    b.innerHTML = `<span class="key">${pos+1}</span>${q.o[orig]}`;
+    b.onclick = () => tryAnswer("a", pos, b);
+    box.appendChild(b);
+  });
+  // 双人模式下选项标注双方按键
+  if(S.mode === "vs"){
+    const keys2 = ["U","I","O","P"];
+    document.querySelectorAll(".opt .key").forEach((k,i)=> k.textContent = "1:"+(i+1)+" / 2:"+keys2[i]);
+  }
+  $("qa").classList.add("show");
+  const bar = $("time-bar"); bar.style.transition = "none"; bar.style.width = "100%";
+  void bar.offsetWidth;
+  bar.style.transition = `width ${S.time}s linear`; bar.style.width = "0%";
+  clearInterval(S.timer);
+  S.tLeft = S.time;
+  S.timer = setInterval(()=>{
+    S.tLeft -= 1;
+    if(S.tLeft <= 3 && S.tLeft > 0) sfx.tick();
+    if(S.tLeft <= 0){ clearInterval(S.timer); if(!S.lock) timeout(); }
+  }, 1000);
+}
+function timeout(){
+  S.lock = true;
+  clearInterval(S.timer);
+  highlightAnswer();
+  $("qa").classList.remove("show");
+  announce("スカ！", "双双落空，无人得分");
+  setTimeout(nextStep, 1000);
+}
+function highlightAnswer(winPos, winSide){
+  document.querySelectorAll(".opt").forEach((b,pos)=>{
+    const orig = S.curQ._order[pos];
+    if(orig === S.curQ.a) b.classList.add("correct");
+    if(winPos !== undefined && pos === winPos && winSide) b.classList.add(winSide === "a" ? "p1-win" : "p2-win");
+  });
+}
+/* ---------- 抢答判定 ---------- */
+function tryAnswer(side, pos, btn){
+  if(S.lock || !$("qa").classList.contains("show")) return;
+  S.lock = true;
+  clearInterval(S.timer);
+  const q = S.curQ;
+  const orig = q._order[pos];
+  const tRatio = Math.max(0, S.tLeft) / S.time;
+  if(orig === q.a){
+    // 正确：出招
+    S.right[side]++; S.streak[side]++;
+    S.energy[side] = Math.min(100, S.energy[side] + 30 + S.streak[side]*5);
+    setEnergy(side); combo(side); sfx.good();
+    highlightAnswer(pos, side);
+    $("qa").classList.remove("show");
+    const dmg = Math.round(10 + tRatio*10 + Math.min(S.streak[side]*2, 10) + Math.random()*4);
+    strike(side, 2 + Math.min(2, S.streak[side]), dmg, ()=>{
+      const foe = side === "a" ? "b" : "a";
+      applyDmg(foe, dmg);
+      announce("バシッ！", S.name[side] + " 击中 " + dmg + " 点！");
+      setTimeout(nextStep, 900);
+    });
+  } else {
+    // 错误：对手反击
+    S.wrong[side]++; S.streak[side] = 0;
+    S.energy[side] = Math.max(0, S.energy[side] - 15);
+    setEnergy(side); sfx.bad();
+    if(btn) btn.classList.add("wrong");
+    highlightAnswer();
+    $("qa").classList.remove("show");
+    const foe = side === "a" ? "b" : "a";
+    const counter = 8 + Math.round(Math.random()*4);
+    strike(foe, 2, counter, ()=>{
+      applyDmg(side, counter);
+      announce("ドカッ！", S.name[side] + " 答错，被反击 " + counter + " 点！");
+      setTimeout(nextStep, 900);
+    });
+  }
+}
+function nextStep(){
+  if(S.hp.a <= 0 || S.hp.b <= 0) return endBattle();
+  if(S.mode === "sp" && S.hp.b <= 0){ /* 由 endBattle 处理 */ }
+  setTimeout(askQuestion, 400);
+}
+
+/* ---------- 必杀技 ---------- */
+function fireSpecial(side){
+  if(S.energy[side] < 100 || S.lock) return;
+  S.energy[side] = 0; setEnergy(side);
+  sfx.sp();
+  const beam = $("beam-"+side);
+  beam.classList.remove("fire"); void beam.offsetWidth; beam.classList.add("fire");
+  setTimeout(flash, 300);
+  const jp = side === "a" ? "灼熱英语砲！！" : "月牙英语斬！！";
+  announce(jp, S.name[side] + " 释放必杀技！");
+  setTimeout(()=>{
+    sfx.ko();
+    const dmg = 28 + Math.min(S.streak[side]*3, 12) + Math.round(Math.random()*5);
+    const foe = side === "a" ? "b" : "a";
+    animF(foe === "a" ? FA : FB, "hurt");
+    applyDmg(foe, dmg);
+    popDmg(side === "a" ? 66 : 30, "ザシュッ! -" + dmg);
+    setTimeout(()=>{
+      if(S.hp.a <= 0 || S.hp.b <= 0) endBattle();
+      else askQuestion();
+    }, 900);
+  }, 700);
+}
+
+/* ---------- 键盘 ---------- */
+const KEYMAP1 = { Digit1:0, Digit2:1, Digit3:2, Digit4:3 };
+const KEYMAP2 = { KeyU:0, KeyI:1, KeyO:2, KeyP:3 };
+document.addEventListener("keydown", e=>{
+  if(e.repeat) return;
+  if($("title-screen").style.display !== "none") return;
+  // 必杀
+  if(e.code === "Space"){ e.preventDefault(); fireSpecial("a"); return; }
+  if(e.code === "Enter"){ e.preventDefault(); fireSpecial("b"); return; }
+  if(S.lock || !$("qa").classList.contains("show")) return;
+  if(S.mode === "sp" && KEYMAP1[e.code] !== undefined){
+    const btn = document.querySelectorAll(".opt")[KEYMAP1[e.code]];
+    if(btn) btn.click();
+  } else if(S.mode === "vs"){
+    if(KEYMAP1[e.code] !== undefined){ const b=document.querySelectorAll(".opt")[KEYMAP1[e.code]]; if(b) tryAnswer("a", KEYMAP1[e.code], b); }
+    else if(KEYMAP2[e.code] !== undefined){ const b=document.querySelectorAll(".opt")[KEYMAP2[e.code]]; if(b) tryAnswer("b", KEYMAP2[e.code], b); }
+  }
+});
+$("sp-a").onclick = ()=>fireSpecial("a");
+$("sp-b").onclick = ()=>fireSpecial("b");
+
+/* ---------- 模式与流程 ---------- */
+function startGame(mode){
+  AC.resume && AC.resume();
+  S.mode = mode; S.level = 0;
+  S.hp = {a:100,b:100}; S.energy = {a:0,b:0}; S.streak = {a:0,b:0};
+  S.right = {a:0,b:0}; S.wrong = {a:0,b:0}; S.comboBest = {a:1,b:1};
+  $("title-screen").style.display = "none";
+  $("end-screen").style.display = "none";
+  if(mode === "vs"){
+    S.max = {a:100,b:100}; S.time = 8;
+    S.name = {a:"P1 少年侠", b:"P2 黑衣客"};
+    S.pool = shuffle([...BANK[1], ...BANK[2], ...BANK[3]]);
+    $("name-a").textContent = S.name.a;
+    $("name-b").textContent = S.name.b;
+    $("en-la").textContent = "P1 能量（1/2/3/4 答题 · SPACE 必杀）";
+    $("en-lb").textContent = "P2 能量（U/I/O/P 答题 · ENTER 必杀）";
+    $("sp-a").textContent = "必杀！漫画灼热炮 [SPACE]";
+    $("sp-b").textContent = "必杀！月牙冲天炮 [ENTER]";
+    $("hint").textContent = "P1：1/2/3/4 答题 + SPACE 必杀　|　P2：U/I/O/P 答题 + ENTER 必杀";
+    $("round-big").textContent = "VS MODE";
+    $("round-small").textContent = "双人同屏 · 抢答对决";
+  } else {
+    S.max = {a:100, b:LEVELS[0].hp};
+    S.hp.b = LEVELS[0].hp;
+    S.time = LEVELS[0].time;
+    S.name = {a:"少年侠 LEO", b:LEVELS[0].name};
+    S.pool = shuffle([...BANK[LEVELS[0].cat]]);
+    $("name-a").textContent = S.name.a;
+    $("name-b").textContent = S.name.b;
+    $("en-la").textContent = "能量（答对积攒 · 满格放必杀）";
+    $("en-lb").textContent = "对手能量";
+    $("sp-a").textContent = "必杀！漫画灼热炮 [SPACE]";
+    $("sp-b").textContent = "必杀！月牙冲天炮 [ENTER]";
+    $("hint").textContent = "键盘 1/2/3/4 作答 · 能量满按 SPACE 放必杀";
+    $("round-big").textContent = "ROUND 1";
+    $("round-small").textContent = LEVELS[0].tip;
+  }
+  setHp("a"); setHp("b"); setEnergy("a"); setEnergy("b");
+  announce("ファイト！", mode === "vs" ? "双人对战开始！" : "单人闯关开始！");
+  setTimeout(askQuestion, 1200);
+}
+function endBattle(){
+  clearInterval(S.timer);
+  $("qa").classList.remove("show");
+  document.querySelectorAll(".special-btn").forEach(b=>b.style.display="none");
+  const aWin = S.hp.a > 0;
+  $("end-title").textContent = "K.O.!";
+  sfx.ko();
+  announce("ドカン！", aWin ? S.name.a + " 获胜！" : S.name.b + " 获胜！");
+  setTimeout(()=>{
+    if(S.mode === "sp"){
+      if(aWin && S.level < LEVELS.length - 1){
+        S.level++;
+        S.max.b = LEVELS[S.level].hp;
+        S.hp.b = LEVELS[S.level].hp;
+        S.hp.a = Math.min(100, S.hp.a + 30);
+        S.time = LEVELS[S.level].time;
+        S.name.b = LEVELS[S.level].name;
+        S.pool = shuffle([...BANK[LEVELS[S.level].cat]]); S.qi = 0;
+        $("name-b").textContent = S.name.b;
+        FB.style.setProperty("--cloth", LEVELS[S.level].cloth);
+        FB.style.setProperty("--pants", LEVELS[S.level].pants);
+        FB.style.setProperty("--hairC", LEVELS[S.level].hairC);
+        FB.style.setProperty("--scarfC", LEVELS[S.level].scarfC);
+        $("round-big").textContent = "ROUND " + (S.level+1);
+        $("round-small").textContent = LEVELS[S.level].tip;
+        setHp("a"); setHp("b");
+        announce("ラウンド" + (S.level+1) + "！", LEVELS[S.level].tip);
+        setTimeout(askQuestion, 1300);
+        return;
+      }
+      const total = S.right.a + S.wrong.a;
+      $("end-stats").innerHTML =
+        `<span>答对 <b>${S.right.a}</b> 题</span><span>答错 <b>${S.wrong.a}</b> 题</span>` +
+        `<span>正确率 <b>${total?Math.round(S.right.a/total*100):0}%</b></span><span>最高连击 <b>${S.comboBest.a}</b></span>`;
+      $("end-msg").textContent = aWin
+        ? "你击败了语法魔王！口诀回顾：It 占位真主殿后 / that 可省 wh- 不可、一律陈述语序 / -ing 修饰物、-ed 修饰人。"
+        : "惜败！复习一下再战：三大语法口诀在上一页。";
+    } else {
+      const acc = s => (S.right[s]+S.wrong[s]) ? Math.round(S.right[s]/(S.right[s]+S.wrong[s])*100) : 0;
+      $("end-stats").innerHTML =
+        `<span>${S.name.a} 答对 <b>${S.right.a}</b> · 正确率 <b>${acc("a")}%</b></span>` +
+        `<span>${S.name.b} 答对 <b>${S.right.b}</b> · 正确率 <b>${acc("b")}%</b></span>`;
+      $("end-msg").textContent = aWin
+        ? "P1 获胜！英语实力 + 出手速度的双重胜利！"
+        : "P2 获胜！再战一局，复仇的时候到了！";
+    }
+    $("end-screen").style.display = "flex";
+  }, 1400);
+}
+$("mode-vs").onclick = ()=>startGame("vs");
+$("mode-sp").onclick = ()=>startGame("sp");
+$("again-btn").onclick = ()=>startGame(S.mode);
+$("home-btn").onclick = ()=>{ $("end-screen").style.display="none"; $("title-screen").style.display="flex"; };
+</script>
+</body>
+</html>

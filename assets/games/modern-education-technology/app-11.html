@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同义替换小抽屉 · 像素记忆练习</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #26233f; --bg: #1a1c2c; --panel: #fff6da; --panel-dark: #ffe9b3;
+    --green: #3fbf5a; --green-dark: #1f7a35;
+    --red: #e8575b; --red-dark: #a62f3d;
+    --blue: #4da3e8; --blue-dark: #2b5f9e;
+    --yellow: #ffcd75; --yellow-dark: #d29a3e;
+    --target: #d64550; --shadow: rgba(0,0,0,.35);
+  }
+  html, body { background: var(--bg); }
+  body {
+    min-height: 100vh; padding: 22px 14px 48px;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    color: var(--ink);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px);
+  }
+  .wrap { max-width: 470px; margin: 0 auto; }
+
+  .pixel-panel {
+    position: relative; background: var(--panel);
+    box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink),
+      -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink), 0 10px 0 0 var(--shadow);
+  }
+  .inner-frame {
+    background: #fff; padding: 12px;
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink),
+      -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  }
+
+  .screen { display: none; flex-direction: column; gap: 20px; }
+  .screen.active { display: flex; }
+
+  /* ===== 按钮 ===== */
+  .btn {
+    font: inherit; font-size: 15px; font-weight: 800; color: #fff;
+    border: none; cursor: pointer; padding: 12px 16px;
+    text-shadow: 0 2px 0 rgba(0,0,0,.25); width: 100%;
+  }
+  .btn:active { transform: translateY(4px); }
+  .btn-blue   { background: var(--blue);   box-shadow: 0 4px 0 0 var(--blue-dark), 0 -3px 0 0 rgba(255,255,255,.3) inset; }
+  .btn-blue:active   { box-shadow: 0 0 0 0 var(--blue-dark), 0 -3px 0 0 rgba(255,255,255,.3) inset; }
+  .btn-green  { background: var(--green);  box-shadow: 0 4px 0 0 var(--green-dark), 0 -3px 0 0 rgba(255,255,255,.3) inset; }
+  .btn-green:active  { box-shadow: 0 0 0 0 var(--green-dark), 0 -3px 0 0 rgba(255,255,255,.3) inset; }
+  .btn-red    { background: var(--red);    box-shadow: 0 4px 0 0 var(--red-dark), 0 -3px 0 0 rgba(255,255,255,.3) inset; }
+  .btn-red:active    { box-shadow: 0 0 0 0 var(--red-dark), 0 -3px 0 0 rgba(255,255,255,.3) inset; }
+  .btn-yellow { background: var(--yellow); color: #4a3113; text-shadow: none;
+                box-shadow: 0 4px 0 0 var(--yellow-dark), 0 -3px 0 0 rgba(255,255,255,.4) inset; }
+  .btn-yellow:active { box-shadow: 0 0 0 0 var(--yellow-dark), 0 -3px 0 0 rgba(255,255,255,.4) inset; }
+  .btn-ghost  { background: var(--yellow); color: #4a3113; text-shadow: none; padding: 10px 14px; font-size: 14px;
+                box-shadow: 0 4px 0 0 var(--yellow-dark), 0 -3px 0 0 rgba(255,255,255,.4) inset; }
+  .btn-ghost:active { box-shadow: 0 0 0 0 var(--yellow-dark), 0 -3px 0 0 rgba(255,255,255,.4) inset; }
+  .btn-row { display: flex; gap: 12px; }
+  .btn-row .btn { flex: 1; }
+
+  /* ===== 首页 ===== */
+  .home-head { text-align: center; padding: 26px 16px 20px; }
+  .home-title { font-size: 30px; font-weight: 800; letter-spacing: 4px; line-height: 1.4; }
+  .home-title .hl { color: var(--target); }
+  .home-sub {
+    font-family: "Courier New", monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: 3px; color: rgba(38,35,63,.5); margin-top: 10px;
+  }
+  .home-star { position: relative; width: 20px; height: 20px; margin: 0 auto 8px; }
+  .home-star::before {
+    content: ""; position: absolute; left: 8px; top: 8px; width: 4px; height: 4px;
+    box-shadow: 8px 0 #ffd75e, 4px 4px #ffd75e, 8px 4px #ffd75e, 12px 4px #ffd75e,
+      0 8px #ffd75e, 4px 8px #ffd75e, 8px 8px #ffd75e, 12px 8px #ffd75e, 16px 8px #ffd75e,
+      4px 12px #ffd75e, 8px 12px #ffd75e, 12px 12px #ffd75e, 8px 16px #ffd75e;
+    animation: twinkle 1.4s steps(2) infinite;
+  }
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 18px; }
+  .entry { font-size: 16px; padding: 20px 10px; letter-spacing: 2px; position: relative; }
+  .wb-badge {
+    display: inline-block; min-width: 22px; padding: 1px 6px; margin-left: 4px;
+    background: #fff; color: var(--red-dark); font-size: 12px;
+    box-shadow: 0 2px 0 0 rgba(0,0,0,.25);
+  }
+  .home-foot {
+    text-align: center; font-family: "Courier New", monospace;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: rgba(255,255,255,.35); margin-top: 6px;
+  }
+
+  /* ===== 通用页面头 ===== */
+  .page-head { display: flex; gap: 14px; align-items: stretch; }
+  .page-title {
+    flex: 1; padding: 12px 14px; font-size: 16px; font-weight: 800;
+    letter-spacing: 2px; display: flex; align-items: center;
+  }
+  .btn-back {
+    flex-shrink: 0; width: auto; padding: 10px 16px; font-size: 14px;
+  }
+
+  /* ===== 选年级 / 选单元 ===== */
+  .pick-list { display: flex; flex-direction: column; gap: 16px; padding: 18px; }
+  .pick-btn { text-align: left; padding: 16px 16px; }
+  .pick-btn .t { display: block; font-size: 16px; letter-spacing: 1px; }
+  .pick-btn .d { display: block; font-size: 12px; font-weight: 700; opacity: .85; margin-top: 4px; }
+
+  /* ===== 练习页 ===== */
+  .topbar { display: flex; gap: 16px; align-items: stretch; }
+  .progress {
+    flex: 1; padding: 12px 14px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 2px;
+    background: var(--panel-dark);
+  }
+  .progress .unit-tag {
+    width: 100%; font-size: 11px; color: rgba(38,35,63,.55); letter-spacing: 1px;
+  }
+  .card { padding: 18px; }
+  .card.anim-in { animation: cardIn .22s steps(4) both; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
+  .mode-tag {
+    font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #fff;
+    padding: 4px 8px; box-shadow: 0 3px 0 0 rgba(0,0,0,.28);
+  }
+  .mode-tag.replace { background: var(--blue); }
+  .mode-tag.meaning { background: var(--green); }
+  .mode-tag.recall { background: var(--yellow); color: #4a3113; text-shadow: none; }
+  .badge {
+    display: none; font-size: 12px; font-weight: 800; color: #fff;
+    background: var(--red); padding: 4px 8px; box-shadow: 0 3px 0 0 var(--red-dark);
+    animation: tagIn .18s steps(3) both;
+  }
+  .badge.show { display: inline-block; }
+  .head-right { display: flex; align-items: center; gap: 8px; }
+  .speak-btn {
+    flex-shrink: 0; width: 30px; height: 30px; padding: 0; border: none; cursor: pointer;
+    background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 0 var(--blue-dark);
+  }
+  .speak-btn:active { transform: translateY(3px); box-shadow: none; }
+  .speak-btn svg { display: block; }
+  .speak-btn.mini { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; }
+  .brow-top .speak-btn { width: 24px; height: 24px; align-self: center; }
+  .base-word {
+    font-family: "Courier New", monospace; font-size: 36px; font-weight: 800;
+    letter-spacing: 2px; text-align: center; margin: 12px 0 4px; word-break: break-all;
+  }
+  .base-word::after {
+    content: ""; display: block; width: 60px; height: 6px; margin: 8px auto 0;
+    background: repeating-linear-gradient(90deg, var(--blue) 0 8px, transparent 8px 12px);
+  }
+  .meaning-line { text-align: center; font-size: 14px; font-weight: 700; margin: 8px 0 2px; }
+  .example-wrap { position: relative; margin: 12px 0 14px; }
+  .example {
+    font-family: "Courier New", monospace; font-size: 16px; line-height: 1.7;
+    text-align: center; background: var(--panel-dark); padding: 12px 40px 12px 10px; margin: 0;
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+    word-break: break-word;
+  }
+  .target {
+    font-weight: 800; color: var(--target);
+    text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px;
+  }
+  .hint {
+    font-size: 13px; font-weight: 700; color: rgba(38,35,63,.6);
+    text-align: center; margin-bottom: 12px;
+  }
+  .answer-row { display: flex; gap: 12px; align-items: stretch; }
+  #answerInput {
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 11px 12px;
+    border: none; background: #fff; color: var(--ink);
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  }
+  #answerInput:focus { outline: none; background: #fffdf2; }
+  .answer-row .btn { flex-shrink: 0; white-space: nowrap; width: auto; }
+
+  .feedback, .reveal { margin-top: 18px; animation: cardIn .2s steps(4) both; }
+  .hidden { display: none !important; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .tag {
+    font-family: "Courier New", monospace; font-weight: 800; font-size: 15px;
+    padding: 6px 10px; color: #fff; animation: tagIn .18s steps(3) both;
+  }
+  .tag.ok { background: var(--green); box-shadow: 0 3px 0 0 var(--green-dark); }
+  .tag.no { background: var(--red); box-shadow: 0 3px 0 0 var(--red-dark); }
+  .warn { font-size: 13px; font-weight: 800; color: var(--red-dark); text-align: center; margin-bottom: 12px; }
+  .std { margin-bottom: 12px; }
+  .std-label {
+    display: block; font-size: 12px; font-weight: 800; color: rgba(38,35,63,.55);
+    text-align: center; margin-bottom: 6px;
+  }
+  .std-list, .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .std-chip {
+    font-family: "Courier New", monospace; font-weight: 800; font-size: 14px;
+    color: #4a3113; background: var(--yellow); padding: 5px 10px;
+    box-shadow: 0 3px 0 0 var(--yellow-dark); animation: tagIn .18s steps(3) both;
+  }
+  .tip {
+    font-size: 13px; line-height: 1.6; text-align: center; background: #fff; padding: 10px;
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  }
+  #actionRow { display: flex; gap: 12px; margin-top: 14px; }
+  #actionRow .btn { flex: 1; }
+  #revealBtn { margin-top: 16px; }
+  .toast {
+    margin-top: 14px; text-align: center; font-size: 13px; font-weight: 700;
+    background: var(--panel-dark); padding: 9px 8px; animation: cardIn .25s steps(4) both;
+  }
+
+  /* ===== 总结页 ===== */
+  .summary-head { text-align: center; font-size: 22px; font-weight: 800; margin: 8px 0 18px; }
+  .stat-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 14px; font-weight: 700; background: #fff; padding: 10px 12px;
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  }
+  .stat-row b.most { color: var(--red-dark); }
+  .wrong-title { font-size: 14px; font-weight: 800; text-align: center; margin-bottom: 10px; }
+  .wrong-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .wrong-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 700; background: var(--panel-dark); padding: 9px 12px;
+  }
+  .wrong-row .w { font-family: "Courier New", monospace; font-weight: 800; font-size: 15px; }
+  .wrong-row .n { color: var(--red-dark); flex-shrink: 0; }
+  .no-wrong { text-align: center; font-weight: 800; color: var(--green-dark); margin-bottom: 18px; }
+  .sum-btns { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ===== 同义替换表（浏览） ===== */
+  .tb-tabs { display: flex; gap: 10px; padding: 16px 16px 0; }
+  .tb-tab {
+    flex: 1; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    padding: 10px 4px; border: none; background: var(--panel-dark); color: rgba(38,35,63,.6);
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  }
+  .tb-tab.on { background: var(--blue); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .unit-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 4px; }
+  .unit-chip {
+    font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; border: none;
+    padding: 7px 10px; background: var(--panel-dark); color: rgba(38,35,63,.7);
+    box-shadow: 0 3px 0 0 rgba(38,35,63,.25);
+  }
+  .unit-chip.on { background: var(--green); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .brow-list { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 18px; max-height: 60vh; overflow-y: auto; }
+  .brow-row {
+    background: #fff; padding: 10px 12px;
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  }
+  .brow-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .brow-top .w { font-family: "Courier New", monospace; font-weight: 800; font-size: 16px; }
+  .brow-top .m { font-size: 13px; font-weight: 700; color: rgba(38,35,63,.75); }
+  .brow-row .chips { justify-content: flex-start; margin-top: 8px; }
+  .chip-none {
+    font-size: 12px; font-weight: 700; color: rgba(38,35,63,.45);
+    background: var(--panel-dark); padding: 4px 8px;
+  }
+  .brow-row .tip { text-align: left; margin-top: 8px; font-size: 12px; padding: 8px; }
+
+  /* ===== 错题本 / 说明 ===== */
+  .stack-list { display: flex; flex-direction: column; gap: 12px; padding: 16px; max-height: 60vh; overflow-y: auto; }
+  .stack-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #fff; padding: 10px 12px;
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  }
+  .stack-row .l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .stack-row .w { font-family: "Courier New", monospace; font-weight: 800; font-size: 15px; }
+  .stack-row .m { font-size: 12px; font-weight: 700; color: rgba(38,35,63,.6); }
+  .stack-row .r {
+    flex-shrink: 0; font-size: 12px; font-weight: 800; color: #fff;
+    background: var(--red); padding: 4px 8px; box-shadow: 0 3px 0 0 var(--red-dark);
+  }
+  .empty-tip { text-align: center; font-weight: 800; color: var(--green-dark); padding: 24px 0; }
+  .help-list { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+  .help-item { font-size: 13px; line-height: 1.7; font-weight: 700; background: #fff; padding: 10px 12px;
+    box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink); }
+  .help-item .k { color: var(--blue-dark); }
+
+  @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes tagIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); } 75% { transform: translateX(-4px); }
+  }
+  .shake { animation: shake .3s steps(6); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 首页：四入口 -->
+  <section id="screenHome" class="screen active">
+    <div class="pixel-panel home-head">
+      <div class="home-star" aria-hidden="true"></div>
+      <h1 class="home-title">同义替换<span class="hl">小抽屉</span></h1>
+      <p class="home-sub">PIXEL · SYNONYM · PRACTICE</p>
+    </div>
+    <div class="pixel-panel home-grid">
+      <button class="btn btn-blue entry" data-go="browse">同义替换表</button>
+      <button class="btn btn-green entry" data-go="grade">开始练习</button>
+      <button class="btn btn-red entry" data-go="wrong">错题本<span id="wbCount" class="wb-badge">0</span></button>
+      <button class="btn btn-yellow entry" data-go="review">回忆模式</button>
+    </div>
+    <p class="home-foot">MADE FOR CLASSROOM · V2</p>
+  </section>
+
+  <!-- 同义替换表（浏览） -->
+  <section id="screenBrowse" class="screen">
+    <div class="pixel-panel page-head">
+      <button class="btn btn-ghost btn-back" data-go="home">退出</button>
+      <div class="page-title">同义替换表</div>
+    </div>
+    <div class="pixel-panel">
+      <div class="tb-tabs" id="tbTabs"></div>
+      <div class="unit-chips" id="unitChips"></div>
+      <div class="brow-list" id="browList"></div>
+    </div>
+  </section>
+
+  <!-- 选年级 -->
+  <section id="screenGrade" class="screen">
+    <div class="pixel-panel page-head">
+      <button class="btn btn-ghost btn-back" data-go="home">退出</button>
+      <div class="page-title">选择教材</div>
+    </div>
+    <div class="pixel-panel pick-list" id="gradeList"></div>
+  </section>
+
+  <!-- 选单元 -->
+  <section id="screenUnit" class="screen">
+    <div class="pixel-panel page-head">
+      <button class="btn btn-ghost btn-back" data-go="grade">返回</button>
+      <div class="page-title" id="unitPageTitle">选择单元</div>
+    </div>
+    <div class="pixel-panel pick-list" id="unitList"></div>
+  </section>
+
+  <!-- 练习页 -->
+  <section id="screenQuiz" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost btn-back" data-go="home">退出</button>
+      <div class="pixel-panel progress">
+        <span class="unit-tag" id="unitTag"></span>
+        <span id="progressText"></span>
+      </div>
+    </div>
+    <section id="cardPanel" class="pixel-panel card anim-in">
+      <div class="card-head">
+        <span class="mode-tag replace" id="modeTag">替换模式</span>
+        <div class="head-right">
+          <span class="badge" id="badge"></span>
+          <button id="speakWord" class="speak-btn hidden" title="朗读单词"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M2 6 L5 6 L9 2 L9 14 L5 10 L2 10 Z" fill="currentColor"/><path d="M11 5.5 Q13 8 11 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13 3.5 Q16 8 13 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <div class="base-word" id="baseWord"></div>
+      <div class="meaning-line hidden" id="meaningLine"></div>
+      <div class="example-wrap">
+        <div class="example" id="example"></div>
+        <button id="speakExample" class="speak-btn mini hidden" title="朗读例句"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M2 6 L5 6 L9 2 L9 14 L5 10 L2 10 Z" fill="currentColor"/><path d="M11 5.5 Q13 8 11 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13 3.5 Q16 8 13 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <p class="hint" id="hintText">写出合适的同义替换词，可以写多个，用逗号隔开</p>
+      <div class="answer-row" id="answerRow">
+        <input id="answerInput" type="text" placeholder="例如: large, huge" autocomplete="off">
+        <button id="checkBtn" class="btn btn-blue">核对答案</button>
+      </div>
+      <button id="revealBtn" class="btn btn-yellow hidden">看释义</button>
+      <div id="feedback" class="feedback hidden">
+        <div id="tagList" class="tag-list"></div>
+        <p id="warnText" class="warn hidden">不在预设词表，建议问老师确认用法</p>
+        <div class="std">
+          <span class="std-label" id="stdLabel">标准替换词</span>
+          <div id="stdList" class="std-list"></div>
+        </div>
+        <p class="tip" id="tipText"></p>
+      </div>
+      <div id="reveal" class="reveal hidden">
+        <p class="meaning-line" id="revealMeaning"></p>
+        <div id="revealStd" class="std">
+          <span class="std-label">同义替换词</span>
+          <div id="revealStdList" class="std-list"></div>
+        </div>
+        <p class="tip" id="revealTip"></p>
+      </div>
+      <div id="actionRow" class="hidden">
+        <button id="knownBtn" class="btn btn-green">记住了</button>
+        <button id="unknownBtn" class="btn btn-red">还没记住</button>
+      </div>
+      <div id="insertToast" class="toast hidden"></div>
+    </section>
+  </section>
+
+  <!-- 总结页 -->
+  <section id="screenSummary" class="screen">
+    <div class="pixel-panel page-head">
+      <button class="btn btn-ghost btn-back" data-go="home">退出</button>
+      <div class="page-title">练习总结</div>
+    </div>
+    <div class="pixel-panel card">
+      <div id="summaryBody"></div>
+      <div class="sum-btns">
+        <button id="retryBtn" class="btn btn-blue">重新练习本单元</button>
+        <button class="btn btn-ghost" data-go="home">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 错题本 -->
+  <section id="screenWrong" class="screen">
+    <div class="pixel-panel page-head">
+      <button class="btn btn-ghost btn-back" data-go="home">退出</button>
+      <div class="page-title">错题本 · 按没记住次数排序</div>
+    </div>
+    <div class="pixel-panel"><div class="stack-list" id="wrongList"></div></div>
+  </section>
+
+</div>
+
+<script>
+  // ==================== 卡片构造器 ====================
+  function c(id, base, meaning, replace, example, tip) {
+    return { id: id, base: base, meaning: meaning, replace: replace, example: example, tip: tip };
+  }
+
+  // ==================== 教材词库 ====================
+  const TEXTBOOKS = [
+    {
+      key: "w5", tab: "五年级上册", short: "五年级 · 新粤沪版上册", name: "新粤沪版五年级上册",
+      units: [
+        { name: "Unit 1 Friends", cards: [
+          c("w5-1-01","grade","年级",["year"],"I am in [grade] five this year.","Grade Five 首字母大写表示五年级"),
+          c("w5-1-02","lovely","可爱的；美丽的",["cute","pretty"],"She is a [lovely] girl.","cute 更口语，多形容小孩或小动物"),
+          c("w5-1-03","both","两个都",[],"We [both] like playing football.","both 常放在实义动词前面"),
+          c("w5-1-04","best","最好的",["finest"],"This is my [best] friend.","best friend 意思是“最好的朋友”"),
+          c("w5-1-05","fan","迷",["supporter"],"I am a [fan] of this singer.","a fan of... 表示“……的粉丝”"),
+          c("w5-1-06","each other","相互",["one another"],"We often help [each other] in class.","表示“互相”，用在动词后面"),
+          c("w5-1-07","share","分享",[],"Let's [share] this big cake.","share sth with sb 和某人分享某物"),
+          c("w5-1-08","warm up","做准备活动",["get ready"],"We always [warm up] before the match.","体育课热身常用这个短语"),
+          c("w5-1-09","train","训练",["practice"],"They [train] hard every day.","train 还可作名词表示“火车”"),
+          c("w5-1-10","clever","聪明的",["smart"],"My little brother is very [clever].","smart 与 clever 同义，都很常用"),
+          c("w5-1-11","model","模型",[],"He has a plane [model] on his desk.","model plane 模型飞机"),
+          c("w5-1-12","science","科学",[],"I like [science] best at school.","scientist 是它的名词“科学家”"),
+          c("w5-1-13","hurt","（使）受伤",["injure v. help with...","injure"],"Did you [hurt] your leg?","hurt 的过去式和原形相同"),
+          c("w5-1-14","help...with","帮着（某人）做……",["assist sb. in..."],"He often [helps] me with my maths.","help sb with sth 帮某人做某事"),
+          c("w5-1-15","idea","想法，办法",["thought"],"That's a good [idea]!","Good idea! 常用来赞同别人的提议"),
+          c("w5-1-16","write","写",["compose"],"Please [write] your name here.","write down 表示“写下、记下”"),
+          c("w5-1-17","get-well card","祝愿康复卡",["recovery card"],"We made a [get-well card] for our teacher.","get well 意思是“康复”"),
+          c("w5-1-18","laugh","大笑；发笑",["chuckle"],"The story makes me [laugh].","laugh at 表示“嘲笑”，不要随便用哦"),
+          c("w5-1-19","study","学习；功课",["learn"],"We [study] English every day.","study 侧重过程，learn 侧重“学会”"),
+          c("w5-1-20","indeed","真正地",["really","truly"],"It is [indeed] a good idea.","indeed 比 really 更正式")
+        ]},
+        { name: "Unit 2 My week", cards: [
+          c("w5-2-01","Chinese","语文",["Mandarin"],"We have [Chinese] on Monday morning.","表示“语文”时首字母大写"),
+          c("w5-2-02","Monday","星期一",["Mon."],"We start school on [Monday].","星期词首字母要大写"),
+          c("w5-2-03","Friday","星期五",["Fri."],"I have a football lesson on [Friday].","on Friday 在星期五，介词用 on"),
+          c("w5-2-04","Thursday","星期四",["Thu."],"What do you have on [Thursday]?","注意别和 Tuesday 拼混"),
+          c("w5-2-05","Tuesday","星期二",["Tue."],"We have art on [Tuesday].","Tuesday 与 Thursday 都以 T 开头"),
+          c("w5-2-06","Wednesday","星期三",["Wed."],"[Wednesday] is my favourite day.","中间的 d 不发音"),
+          c("w5-2-07","PE","体育",["physical education"],"We play basketball in [PE].","PE 是 Physical Education 的缩写"),
+          c("w5-2-08","maths","数学",["math"],"I like [maths] best.","美式英语说 math"),
+          c("w5-2-09","subject","科目；课程",["course"],"Which [subject] do you like?","What's your favourite subject? 常用问句"),
+          c("w5-2-10","scientist","科学家",["science researcher"],"She wants to be a [scientist].","science + ist 变成“科学家”"),
+          c("w5-2-11","learn","学；学习；学会",["study"],"We [learn] English at school.","learn 强调“学会”这个结果"),
+          c("w5-2-12","English","英语",["English language"],"I have [English] every day.","speak English 说英语"),
+          c("w5-2-13","their","他们的",[],"This is [their] classroom.","their 后面接名词，theirs 单独用"),
+          c("w5-2-14","paint","绘画",["draw"],"I like to [paint] pictures after class.","paint 还可作名词表示“油漆”"),
+          c("w5-2-15","weekend","周末",["end of week"],"I go swimming at the [weekend].","at the weekend 在周末"),
+          c("w5-2-16","leave","离开，离去",["depart"],"We [leave] school at four o'clock.","leave for... 表示“动身去……”"),
+          c("w5-2-17","Saturday","星期六",["Sat."],"I don't go to school on [Saturday].","weekend 包含 Saturday 和 Sunday"),
+          c("w5-2-18","film","电影",["movie"],"Let's see a [film] tonight.","movie 是美式说法"),
+          c("w5-2-19","Sunday","星期天",["Sun."],"I visit Grandma on [Sunday].","一周的第一天是 Sunday"),
+          c("w5-2-20","tomorrow","明天",["the next day"],"See you [tomorrow]!","tomorrow 是副词，前面不加介词"),
+          c("w5-2-21","Finland","芬兰",[],"Sanna comes from [Finland].","国家名首字母大写"),
+          c("w5-2-22","village","村庄",["hamlet"],"She lives in a small [village].","in a village 在村庄里"),
+          c("w5-2-23","so","因此，所以",["therefore"],"It was late, [so] we went home.","so 引出结果，because 引出原因"),
+          c("w5-2-24","report","报告",[],"I will give a [report] about Finland.","give a report 做报告"),
+          c("w5-2-25","turn in","上交",["hand in"],"[Turn in] your homework, please.","hand in 与 turn in 意思相同"),
+          c("w5-2-26","next","下一个的",["following"],"See you [next] week.","next week 下周，前面不加介词"),
+          c("w5-2-27","hour","小时",[],"The class lasts an [hour].","an hour，字母 h 不发音")
+        ]},
+        { name: "Unit 3 I am a good helper", cards: [
+          c("w5-3-01","duty","职责",["obligation"],"My [duty] is to feed the dog.","It's one's duty to do... 做某事是某人的职责"),
+          c("w5-3-02","sweep","扫",["clean"],"I [sweep] the floor every day.","sweep the floor 扫地"),
+          c("w5-3-03","rubbish","垃圾",["trash"],"Throw the [rubbish] into the bin.","rubbish 不可数，没有复数"),
+          c("w5-3-04","will","将，会，要",["shall"],"I [will] help you tomorrow.","will 后面接动词原形"),
+          c("w5-3-05","helpful","有用的；愿意帮忙的",["useful"],"He is a [helpful] boy.","be helpful to... 对……有帮助"),
+          c("w5-3-06","set","放置",["put"],"[Set] the table for dinner, please.","set the table 是“摆放餐具”"),
+          c("w5-3-07","pick up","拾起，捡起",["lift up"],"Please [pick up] the books.","代词要放中间：pick it up"),
+          c("w5-3-08","plant","植物",["vegetation"],"This [plant] needs more water.","plant 还可作动词“种植”"),
+          c("w5-3-09","chore","家务活",["housework"],"Cleaning my room is a [chore].","do chores 做家务"),
+          c("w5-3-10","make the bed","叠被子",["tidy the bed"],"I [make the bed] after I get up.","注意不是“制造床”"),
+          c("w5-3-11","dish","碟；盘；餐具",["plate"],"Wash the [dish], please.","do the dishes 洗餐具"),
+          c("w5-3-12","do the washing","洗衣服",["wash clothes"],"Mum asks me to [do the washing].","= wash the clothes"),
+          c("w5-3-13","helper","帮手",["assistant"],"I am a good [helper] at home.","help + er 变成“帮手”"),
+          c("w5-3-14","rest","休息",["break"],"Let's have a [rest].","have a rest = take a rest"),
+          c("w5-3-15","first","首先",[],"[First], wash your hands.","用于列举步骤的开头"),
+          c("w5-3-16","do the dishes","清洗餐具",["wash the dishes","wash dishes"],"I often [do the dishes] after dinner.","= wash the dishes"),
+          c("w5-3-17","next","随后",["then"],"[Next], sweep the floor.","和 first 呼应，表示下一步"),
+          c("w5-3-18","at last","最后",["finally"],"[At last], the room is clean!","finally 与 at last 同义"),
+          c("w5-3-19","enjoy","享受……乐趣；喜爱",["like"],"I [enjoy] reading at home.","enjoy 后面接 doing"),
+          c("w5-3-20","proud","自豪的",[],"I am [proud] of my work.","be proud of... 为……感到自豪"),
+          c("w5-3-21","boring","乏味的，无聊的",["dull"],"The book is [boring].","bored 形容人“感到无聊”"),
+          c("w5-3-22","every day","每天",["daily"],"I read English [every day].","every day 是副词短语，分开写"),
+          c("w5-3-23","busy","忙碌的",["occupied"],"Mum is [busy] in the kitchen.","be busy doing sth 忙于做某事"),
+          c("w5-3-24","try one's best","尽（某人）最大的努力",["do one's"],"I always [try my best] at school.","one's 随主语变化：try his/her best")
+        ]},
+        { name: "Unit 4 Eat healthy", cards: [
+          c("w5-4-01","delicious","美味的；可口的",["tasty"],"The hot pot is [delicious].","tasty 与 delicious 同义"),
+          c("w5-4-02","world","世界",["earth"],"China is famous around the [world].","all over the world 全世界"),
+          c("w5-4-03","dim sum","点心（中国食品）",["snack food"],"We eat [dim sum] in Guangzhou.","来自粤语的英语词"),
+          c("w5-4-04","taste","尝，品（味道）",["sample"],"Come and [taste] this soup.","taste 还可作名词“味道”"),
+          c("w5-4-05","tea","茶",[],"Grandpa drinks [tea] every morning.","a cup of tea 一杯茶"),
+          c("w5-4-06","hot pot","火锅",[],"We have [hot pot] in winter.","中式食品的英语说法"),
+          c("w5-4-07","fish and chips","炸鱼薯条",[],"[Fish and chips] is popular in England.","英国代表性食物"),
+          c("w5-4-08","hot dog","热狗",[],"He wants a [hot dog].","不是“热的狗”哦"),
+          c("w5-4-09","fast food","快餐",[],"Too much [fast food] is not healthy.","fast food 不可数"),
+          c("w5-4-10","America","美洲；美国",["the US"],"He comes from [America].","American 表示“美国人”"),
+          c("w5-4-11","would","打算，想要",["will"],"[Would] you like some tea?","would like 表示“想要”，语气客气"),
+          c("w5-4-12","smell","闻到",["scent"],"I can [smell] the rice.","smell 还可作名词“气味”"),
+          c("w5-4-13","Dongpo pork","东坡肉",[],"[Dongpo pork] is a famous dish.","以诗人苏东坡命名"),
+          c("w5-4-14","dish","菜肴",["course"],"My favourite [dish] is fried rice.","dish 也可指“碟子”"),
+          c("w5-4-15","the West","西方",["western countries"],"Salad is popular in [the West].","the West 指欧美西方国家"),
+          c("w5-4-16","pizza","比萨饼",[],"The [pizza] smells good.","来自意大利语的英语词"),
+          c("w5-4-17","salad","沙拉",[],"I make a fruit [salad].","fruit salad 水果沙拉"),
+          c("w5-4-18","menu","菜单",[],"Here is the [menu].","点餐时说 Can I see the menu?"),
+          c("w5-4-19","fried rice","炒饭",[],"[Fried rice] is my favourite food.","fried 是 fry（油炸）的过去分词"),
+          c("w5-4-20","think","思考",["consider"],"Let me [think] about it.","think about... 考虑……"),
+          c("w5-4-21","cola","可乐",[],"A glass of [cola], please.","soft drink 的一种"),
+          c("w5-4-22","glass","一（玻璃）杯（的量）",["cup"],"I drink a [glass] of milk every day.","a glass of... 一杯……"),
+          c("w5-4-23","juice","果汁",[],"Orange [juice], please.","fruit juice 果汁"),
+          c("w5-4-24","order","点菜",[],"It's time to [order] our food.","order 还可表示“命令、顺序”"),
+          c("w5-4-25","tomato","西红柿",[],"Add a [tomato] to the salad.","复数是 tomatoes"),
+          c("w5-4-26","anything","任何事物",[],"Would you like [anything] else?","用于疑问句和否定句"),
+          c("w5-4-27","else","另外；其他",[],"What [else] do you want?","常放在疑问词后面"),
+          c("w5-4-28","cup","一杯（的量）",["glass"],"A [cup] of tea, please.","cup 多指带柄的茶杯"),
+          c("w5-4-29","save","节约",[],"Please [save] water.","save 还可表示“拯救、储蓄”"),
+          c("w5-4-30","clear","清除干净",["clean"],"Please [clear] the table.","clear the table 收拾桌子"),
+          c("w5-4-31","plate","盘子",["dish"],"Put the fish on a big [plate].","on a plate 在盘子里"),
+          c("w5-4-32","leftover","吃剩的食物",[],"Don't waste the [leftover] food.","常用复数 leftovers"),
+          c("w5-4-33","box","盒子",["case"],"Put the cookies in a [box].","a box of... 一盒……"),
+          c("w5-4-34","back","回原处",["return"],"Put the milk [back] in the fridge.","put... back 把……放回去"),
+          c("w5-4-35","fridge","冰箱",["refrigerator"],"The juice is in the [fridge].","fridge 是 refrigerator 的缩写"),
+          c("w5-4-36","rice","米饭",[],"We eat [rice] for lunch.","rice 不可数"),
+          c("w5-4-37","healthy","（有益）健康的",["fit"],"Vegetables are [healthy].","health 是名词“健康”"),
+          c("w5-4-38","more","更多的",["extra"],"Eat [more] vegetables.","more 是 many/much 的比较级"),
+          c("w5-4-39","group","组；群",["team"],"Discuss it in your [group].","work in groups 分组合作"),
+          c("w5-4-40","talk","谈论",["discuss"],"Let's [talk] about our menu.","talk about... 谈论……"),
+          c("w5-4-41","enough","足够的，充足的",["sufficient"],"We have [enough] food for everyone.","enough 修饰名词放前面"),
+          c("w5-4-42","plenty of","许多；大量",["a lot of","lots of"],"Eat [plenty of] vegetables.","plenty of 与 a lot of 意思相近"),
+          c("w5-4-43","soft drink","软饮料（不含酒精）",[],"Cola is a kind of [soft drink].","soft 表示“不含酒精的”")
+        ]},
+        { name: "Unit 5 Seeing a doctor", cards: [
+          c("w5-5-01","flu","流行性感冒",["influenza"],"He has the [flu].","have the flu 得了流感"),
+          c("w5-5-02","sore","疼痛的，酸痛的",["painful"],"I have a [sore] throat.","sore throat 嗓子疼"),
+          c("w5-5-03","throat","咽喉，喉咙",["neckpassage"],"My [throat] hurts.","have a sore throat 嗓子疼"),
+          c("w5-5-04","fever","发烧",["high temperature"],"She has a high [fever].","have a fever 发烧"),
+          c("w5-5-05","catch","患（病）",["get"],"You may [catch] a cold in winter.","catch a cold 感冒，过去式 caught"),
+          c("w5-5-06","cold","感冒",["common cold"],"I have a [cold].","cold 还可作形容词“冷的”"),
+          c("w5-5-07","cough","咳嗽",["hack"],"He has a bad [cough].","cough 还可作动词"),
+          c("w5-5-08","sleep","睡觉",[],"Go to [sleep] early tonight.","go to sleep 入睡"),
+          c("w5-5-09","feel","感觉到，觉得",["sense"],"I [feel] much better now.","feel + 形容词：feel happy"),
+          c("w5-5-10","headache","头疼",[],"I have a [headache].","head + ache 构成“头疼”"),
+          c("w5-5-11","matter","问题",["trouble"],"What's the [matter]?","What's the matter? 常用来问“怎么了”"),
+          c("w5-5-12","temperature","体温",[],"The nurse takes my [temperature].","take one's temperature 量体温"),
+          c("w5-5-13","night","夜晚",["evening"],"I cough a lot at [night].","at night 在夜里"),
+          c("w5-5-14","medicine","药",["drug"],"Take the [medicine] three times a day.","take medicine 吃药，不可数"),
+          c("w5-5-15","soup","汤",["broth"],"Drink some hot [soup].","soup 不可数"),
+          c("w5-5-16","record","记录",["note"],"The doctor writes a [record] of my health.","record 还可作动词“记录”"),
+          c("w5-5-17","word","话，言语",[],"I want to say a [word] about exercise.","in other words 换句话说"),
+          c("w5-5-18","dress","穿衣服",["put on clothes"],"[Dress] warmly before you go out.","get dressed 穿好衣服"),
+          c("w5-5-19","hurt","感到疼痛的；受伤的",["injured"],"My leg still [hurts].","与 Unit 1 的 hurt 用法相通"),
+          c("w5-5-20","fall","摔倒",["drop"],"Be careful or you will [fall].","fall over 摔倒，过去式 fell"),
+          c("w5-5-21","wet","湿的；潮湿的",["moist"],"My shoes are [wet].","反义词是 dry"),
+          c("w5-5-22","stand up","站起，站立，起立",[],"[Stand up], please.","对应 Sit down, please."),
+          c("w5-5-23","move","移动",["shift"],"Don't [move] your leg too much.","move house 搬家"),
+          c("w5-5-24","ask","要求；请求",["request"],"You can [ask] the teacher for help.","ask sb for sth 向某人要某物"),
+          c("w5-5-25","leave","（病）假；假期",["holiday"],"He is on [leave] this week.","on leave 表示“在休假”"),
+          c("w5-5-26","careful","小心的",["cautious"],"Be [careful] with the knife.","be careful of/with... 小心……"),
+          c("w5-5-27","worry","担心",["be anxious"],"Don't [worry] about me.","worry about... 担心……"),
+          c("w5-5-28","talk","说话",["speak"],"The doctor wants to [talk] with you.","talk with/to sb 和某人交谈"),
+          c("w5-5-29","exercise","运动，锻炼",["sport"],"[Exercise] keeps you healthy.","do exercise 做运动"),
+          c("w5-5-30","young","年轻的",["youthful"],"My mother looks [young].","反义词 old"),
+          c("w5-5-31","grain","谷物",[],"Rice is a kind of [grain].","grain 泛指谷物类粮食")
+        ]}
+      ]
+    },
+    {
+      key: "w7", tab: "七年级上册", short: "七年级 · 外研版上册", name: "2026 秋七年级上册（外研版）",
+      units: [
+        { name: "Starter · Welcome to junior high!", cards: [
+          c("w7-0-01","ready","准备好（做某事）的",["prepared"],"We are [ready] for the new term.","be ready for... 为……做好准备"),
+          c("w7-0-02","textbook","教科书，教材，课本",["coursebook"],"Put your [textbook] on the desk.","text + book 构成“课本”"),
+          c("w7-0-03","eraser","橡皮",["rubber"],"Can I borrow your [eraser]?","美式说法，英式常用 rubber"),
+          c("w7-0-04","junior","低年级的",[],"She is in the [junior] grades.","junior high 指初级中学"),
+          c("w7-0-05","junior high","初级中学",["junior high school"],"My brother studies in [junior high].","junior high school 初中"),
+          c("w7-0-06","geography","地理",[],"We have [geography] on Tuesday.","注意拼写 geo-graph-y"),
+          c("w7-0-07","biology","生物",["life science"],"[Biology] is my favourite subject.","bio- 前缀表示“生命”"),
+          c("w7-0-08","history","历史",[],"I like [history] stories.","in history 在历史上"),
+          c("w7-0-09","grey","灰色的",["gray"],"He wears a [grey] jacket.","美式拼写为 gray"),
+          c("w7-0-10","jacket","夹克，短上衣",["coat"],"Your [jacket] is on the chair.","a jacket potato 不是夹克哦"),
+          c("w7-0-11","scarf","围巾；头巾；披肩",["muffler"],"It's cold, so I wear a [scarf].","复数是 scarves"),
+          c("w7-0-12","red scarf","红领巾",[],"The [red scarf] is on my desk.","少先队员佩戴红领巾"),
+          c("w7-0-13","T-shirt","T 恤衫，短袖运动衫",["tee"],"I wear a white [T-shirt].","因形状像字母 T 得名"),
+          c("w7-0-14","uniform","制服",[],"The school [uniform] is blue and white.","in uniform 穿着制服"),
+          c("w7-0-15","school uniform","校服",[],"We wear [school uniforms] on Mondays.","wear uniforms 穿校服"),
+          c("w7-0-16","of course","当然",["sure","certainly","surely"],"[Of course] you can sit here.","Sure! 与 Of course 意思相近"),
+          c("w7-0-17","forget","忘记，遗忘",["fail to remember"],"Don't [forget] your homework.","forget to do 忘记去做某事"),
+          c("w7-0-18","building","建筑物",[],"That tall [building] is our library.","building 也是 build 的名词形式"),
+          c("w7-0-19","teaching building","教学楼",[],"Our [teaching building] is very new.","teach + ing 构成修饰语"),
+          c("w7-0-20","dining hall","食堂",["canteen"],"We eat lunch in the [dining hall].","dine 表示“进餐”"),
+          c("w7-0-21","together","一起，共同",[],"We play football [together].","常放在句尾"),
+          c("w7-0-22","lab","实验室",["laboratory"],"We do experiments in the [lab].","laboratory 是全称，lab 是缩写"),
+          c("w7-0-23","start","开始",["begin"],"Class [starts] at eight.","begin 与 start 同义"),
+          c("w7-0-24","each other","互相，彼此",["one another"],"We help [each other] in class.","表示两者之间互相"),
+          c("w7-0-25","everyone","每个人，人人",["everybody"],"[Everyone] likes the new teacher.","everybody 与 everyone 同义"),
+          c("w7-0-26","explore","探索；探讨，探究",["investigate"],"We [explore] the new library.","explore 还可表示“探险”"),
+          c("w7-0-27","fun","乐趣",["pleasure","enjoyment"],"The school trip is great [fun].","fun 不可数；funny 形容“滑稽的”"),
+          c("w7-0-28","introduce","介绍",["present"],"Let me [introduce] my friend to you.","introduce A to B 把 A 介绍给 B"),
+          c("w7-0-29","yourself","你自己",[],"Help [yourself] to some cakes.","help yourself 表示“请自便”"),
+          c("w7-0-30","hobby","业余爱好，嗜好",["pastime"],"My [hobby] is painting.","复数是 hobbies"),
+          c("w7-0-31","a bit","有点儿，稍微",["a little"],"I am [a bit] nervous today.","a bit = a little"),
+          c("w7-0-32","nervous","神经紧张的；焦虑不安的",["anxious"],"Don't be [nervous] before the test.","be nervous about... 对……紧张"),
+          c("w7-0-33","join","成为……的一员，加入",["take part in"],"I want to [join] the music club.","join + 组织/团体"),
+          c("w7-0-34","team","（游戏或体育比赛的）队",["group"],"He is in the school [team].","team spirit 团队精神"),
+          c("w7-0-35","take part in","参加，参与",["join in"],"We [take part in] the sports meet.","join in 也表示“参加（活动）”")
+        ]},
+        { name: "Unit 1 · A new start", cards: [
+          c("w7-1-01","without","缺乏，没有",["lacking"],"You can't buy candy [without] money.","with 的反义词"),
+          c("w7-1-02","sentence","句子",["statement"],"Make a [sentence] with this word.","make sentences 造句"),
+          c("w7-1-03","point","（用手或细的物体）指",["indicate"],"[Point] to the window, please.","point at/to... 指向……"),
+          c("w7-1-04","point out","指出，指明",["show","bring up"],"The teacher [points out] my mistake.","point out 后接具体问题"),
+          c("w7-1-05","mistake","错误",["error"],"Don't be afraid of making a [mistake].","make a mistake 犯错误"),
+          c("w7-1-06","polite","有礼貌的，客气的",["courteous"],"It's [polite] to say thank you.","politely 是副词形式"),
+          c("w7-1-07","mind","头脑；思想，思维",["brain"],"Reading keeps your [mind] active.","make up one's mind 下定决心"),
+          c("w7-1-08","hers","她的",["belonging to her"],"This eraser is [hers].","hers = her + 名词，单独使用"),
+          c("w7-1-09","dry","干的，干燥的",["arid"],"The weather is hot and [dry].","反义词是 wet"),
+          c("w7-1-10","meaning","意义，意思，含义",["sense"],"What is the [meaning] of this word?","mean 是动词“意思是”"),
+          c("w7-1-11","fact","事实；真相",["truth"],"That is an interesting [fact].","fact 也指“细节”"),
+          c("w7-1-12","in fact","事实上",["actually","as a matter of fact"],"[In fact], he is very kind.","= actually"),
+          c("w7-1-13","need","需要",["require"],"Plants [need] water and sunlight.","need to do sth 需要做某事"),
+          c("w7-1-14","remember","记住，记得",["memorize"],"I can't [remember] his name.","remember to do 记得去做某事"),
+          c("w7-1-15","really","确实地，的确",["truly"],"This book is [really] good.","口语中常用 Really? 表示惊讶"),
+          c("w7-1-16","important","重要的，重大的",["significant","vital"],"It is [important] to ask questions.","vital 表示“至关重要”"),
+          c("w7-1-17","plan","计划",["arrange"],"We [plan] a class party.","make a plan 制定计划"),
+          c("w7-1-18","problem","问题，难题；困难",["trouble"],"I have a maths [problem].","no problem 没问题"),
+          c("w7-1-19","homework","家庭作业，功课",["schoolwork"],"Finish your [homework] first.","homework 不可数"),
+          c("w7-1-20","task","工作，任务",["job","assignment"],"Today's [task] is easy.","task 多指分配的具体任务"),
+          c("w7-1-21","project","（学校的）课题，研究项目",["program"],"We do a science [project] together.","group project 小组课题"),
+          c("w7-1-22","advice","意见，建议；忠告，劝告",["suggestion"],"The teacher gives me good [advice].","不可数；一条建议是 a piece of advice"),
+          c("w7-1-23","journey","旅行，旅程；历程，过程",["trip","travel"],"The train [journey] takes two hours.","have a safe journey 一路平安"),
+          c("w7-1-24","something","某物；某事",[],"I want to tell you [something].","用于肯定句；疑问句用 anything"),
+          c("w7-1-25","thought","意见，主意，观点",["idea"],"That's an interesting [thought].","think 的过去式也是 thought"),
+          c("w7-1-26","life","生活",[],"School [life] is colourful.","复数是 lives"),
+          c("w7-1-27","primary","小学教育的，初级教育的",["elementary"],"I went to a [primary] school.","primary school 小学"),
+          c("w7-1-28","primary school","小学",["elementary school"],"My [primary school] is near my home.","primary 意为“初级的”"),
+          c("w7-1-29","pool","水塘，水洼",["pond"],"There is a small [pool] in the garden.","swimming pool 游泳池"),
+          c("w7-1-30","protect","保护；防护",["defend"],"We should [protect] wild animals.","protect... from... 保护……免受……"),
+          c("w7-1-31","wind","风",[],"The [wind] is strong today.","windy 是形容词“有风的”"),
+          c("w7-1-32","wide","宽的，宽阔的",["broad"],"The river is very [wide].","width 是名词“宽度”"),
+          c("w7-1-33","sail","驾驶（船只）",["navigate"],"They [sail] the boat to the island.","go sailing 去航海"),
+          c("w7-1-34","through","从一端至另一端，穿过",["across"],"The boat goes [through] the bridge.","through 表示从内部穿过"),
+          c("w7-1-35","storm","暴风雨（雪）",["tempest"],"The [storm] stopped at last.","snowstorm 暴风雪"),
+          c("w7-1-36","towards","向着，朝着（某个方向）",[],"He walks [towards] the door.","towards 只表方向，不一定到达"),
+          c("w7-1-37","hope","希望，期望，指望",["wish"],"I [hope] to see you soon.","hope to do sth 希望做某事")
+        ]},
+        { name: "Unit 2 · More than fun", cards: [
+          c("w7-2-01","rock music","摇滚乐",["rock"],"He likes [rock music] very much.","rock 除“摇滚”还表示“岩石”"),
+          c("w7-2-02","electric","用电的；电动的",["electrical"],"The [electric] guitar is very loud.","electric 表示“用电的”"),
+          c("w7-2-03","guitar","吉他",[],"She plays the [guitar] well.","play the guitar 弹吉他，乐器前加 the"),
+          c("w7-2-04","band","乐队，乐团",["group"],"Our school has a jazz [band].","a band of... 一伙……"),
+          c("w7-2-05","sound","声音",["noise","voice"],"The [sound] of the piano is sweet.","sound 还可作动词“听起来”"),
+          c("w7-2-06","different","不同的，不一样的",["various"],"We like [different] sports.","be different from... 与……不同"),
+          c("w7-2-07","suddenly","突然，突如其来地",["all of a sudden"],"[Suddenly], the lights went out.","sudden 是形容词“突然的”"),
+          c("w7-2-08","hit","使（某人）突然意识到",["strike"],"Then it [hit] me: I forgot the words!","hit 还表示“打、击”"),
+          c("w7-2-09","rush","冲，奔",["dash"],"I [rush] to school every morning.","rush to... 冲向……"),
+          c("w7-2-10","festival","（电影、音乐等的）节，节庆",["celebration"],"Our school has an art [festival].","the Spring Festival 春节"),
+          c("w7-2-11","decide","决定",["make up one's mind"],"We [decide] to play a rock song.","decide to do sth 决定做某事"),
+          c("w7-2-12","practice","练习",["exercise"],"Piano [practice] takes time.","美式拼写；英式动词为 practise"),
+          c("w7-2-13","stage","舞台",["platform"],"He walks onto the [stage].","on stage 在舞台上"),
+          c("w7-2-14","nod","点头",[],"She [nods] with a smile.","过去式是 nodded"),
+          c("w7-2-15","instrument","乐器",[],"The guitar is a fun [instrument].","musical instruments 乐器"),
+          c("w7-2-16","everybody","每个人，人人",["everyone"],"[Everybody] enjoys the show.","= everyone"),
+          c("w7-2-17","smile","笑容；微笑",["grin"],"Her [smile] warms the whole room.","smile 还可作动词"),
+          c("w7-2-18","enjoy","喜欢；享受……的乐趣",["like","appreciate"],"I [enjoy] playing the drums.","enjoy 后面接 doing"),
+          c("w7-2-19","skate","滑冰，溜冰",["ice-skate"],"Can you [skate]?","go skating 去滑冰"),
+          c("w7-2-20","club","俱乐部",["society"],"Which [club] do you want to join?","join a club 加入俱乐部"),
+          c("w7-2-21","volleyball","排球（运动）",[],"We play [volleyball] after school.","play volleyball 打排球"),
+          c("w7-2-22","traditional","传统的；习俗的",["conventional"],"Paper-cutting is a [traditional] art.","tradition 是名词“传统”"),
+          c("w7-2-23","paper-cutting","剪纸",[],"I learn [paper-cutting] in the art club.","中国民间传统艺术"),
+          c("w7-2-24","hold","握住，抓住，抱住",["grasp"],"[Hold] my hand, please.","hold on 稍等；坚持"),
+          c("w7-2-25","ground","地，地面",["earth"],"A leaf falls to the [ground].","on the ground 在地上"),
+          c("w7-2-26","weak","虚弱的，不强壮的",["feeble"],"He feels [weak] after the illness.","反义词是 strong"),
+          c("w7-2-27","high","高的",["tall"],"The mountain is very [high].","high 多指山、楼、价格"),
+          c("w7-2-28","nature","大自然，自然界",["the natural world"],"We enjoy [nature] on the trip.","natural 是形容词“自然的”"),
+          c("w7-2-29","notebook","笔记本",["exercisebook"],"Write it down in your [notebook].","note + book 构成“笔记本”"),
+          c("w7-2-30","awake","醒着的",["wakeful"],"The baby is still [awake].","常作表语，放在 be 动词后"),
+          c("w7-2-31","midnight","午夜",["middle of the night"],"The city is quiet at [midnight].","at midnight 在午夜"),
+          c("w7-2-32","appear","（尤指突然）出现，呈现",["show up"],"The stars [appear] in the sky.","反义 disappear 消失"),
+          c("w7-2-33","heart","心（脏）",[],"My [heart] beats fast on stage.","heart 也可表示“核心”"),
+          c("w7-2-34","almost","几乎，差不多",["nearly"],"It is [almost] nine o'clock.","almost = very nearly"),
+          c("w7-2-35","tap","（用手指）轻拍，轻叩",["pat"],"He [taps] the drum softly.","tap 还表示“水龙头”"),
+          c("w7-2-36","shake","摇动",[],"[Shake] the bottle before you drink.","shake hands 握手"),
+          c("w7-2-37","classmate","同班同学",["schoolfellow"],"My [classmate] helps me with maths.","class + mate 构成“同学”"),
+          c("w7-2-38","lonely","孤单的，寂寞的",["alone"],"The little dog feels [lonely].","alone 独自一人，lonely 孤单"),
+          c("w7-2-39","magic","有魔力的，神奇的",["magical"],"Music has [magic] power.","magic 还可作名词“魔法”"),
+          c("w7-2-40","joy","欢欣，愉快，喜悦",["happiness"],"Dancing brings me [joy].","to one's joy 令某人高兴的是"),
+          c("w7-2-41","shelf","搁板，架子",["rack"],"Put the book back on the [shelf].","复数是 shelves"),
+          c("w7-2-42","leave","离开",["depart"],"We [leave] the club at six.","leave for... 动身去……"),
+          c("w7-2-43","page","（书、报纸等的）页，面",["sheet"],"Open your book at [page] 12.","turn the page 翻页"),
+          c("w7-2-44","ending","（故事、电影的）结局，结尾",["conclusion"],"I like the story's [ending].","end + ing 构成“结局”")
+        ]},
+        { name: "Unit 3 · Family ties", cards: [
+          c("w7-3-01","silent","不作声的",["quiet"],"Dad is [silent] on the long road.","keep silent 保持沉默"),
+          c("w7-3-02","along","顺着，沿着",[],"We walk [along] the river.","along 表示“沿着”"),
+          c("w7-3-03","mountain","高山，山岳",["hill"],"They climb the high [mountain].","in the mountains 在山里"),
+          c("w7-3-04","road","路，道路，公路",["street"],"The [road] home is long.","on the road 在路上"),
+          c("w7-3-05","handsome","（男子）英俊的，漂亮的",["good-looking"],"The young man is tall and [handsome].","多形容男性"),
+          c("w7-3-06","strict","严格的，严厉的",["severe"],"My father is [strict] with me.","be strict with sb 对某人要求严格"),
+          c("w7-3-07","follow","跟着，跟随",["come after"],"Please [follow] me.","follow 还表示“听懂、遵循”"),
+          c("w7-3-08","postman","邮递员，邮差",["mailman"],"The [postman] brings a letter.","复数是 postmen"),
+          c("w7-3-09","touching","感人的，动人的",["moving"],"The film is warm and [touching].","touch 是动词“感动”"),
+          c("w7-3-10","son","儿子",[],"Their [son] is a postman.","对应 daughter 女儿"),
+          c("w7-3-11","serve","为……工作；供职",["work for"],"She [serves] her hometown as a doctor.","serve in the army 在部队服役"),
+          c("w7-3-12","area","（国家、市镇等的）地区",["region"],"They live in a mountain [area].","area 泛指地区、区域"),
+          c("w7-3-13","absent","不在的，缺席的",["missing"],"He is [absent] from class today.","be absent from... 缺席……"),
+          c("w7-3-14","seldom","很少，罕见，不常",["rarely"],"He [seldom] talks about his work.","频率副词，表频率很低"),
+          c("w7-3-15","position","职位，职务",["job"],"She gets a new [position] in Beijing.","position 还表示“位置”"),
+          c("w7-3-16","carry","把（某物或某人）带至新位置",["take"],"Can you [carry] this heavy box?","carry 强调“搬运”"),
+          c("w7-3-17","across","从一边到另一边；穿过",["through"],"He walks [across] the field.","across 表示从表面穿过"),
+          c("w7-3-18","memory","记忆，回忆",["remembrance"],"The photo brings back a sweet [memory].","in memory of... 为了纪念……"),
+          c("w7-3-19","tear","眼泪，泪水",[],"A [tear] runs down his face.","in tears 流着泪"),
+          c("w7-3-20","growth","（性格、智力等的）成长",["development"],"The film shows a boy's [growth].","grow 是动词“成长”"),
+          c("w7-3-21","hide","把……藏起来，隐藏",["conceal"],"Children [hide] behind the door.","hide-and-seek 捉迷藏"),
+          c("w7-3-22","care","关心",["concern"],"Every hug is full of [care].","care about... 关心……"),
+          c("w7-3-23","hug","拥抱",["embrace"],"She gives her son a big [hug].","give sb a hug 拥抱某人"),
+          c("w7-3-24","kiss","吻",["peck"],"Mum gives him a goodnight [kiss].","goodnight kiss 晚安吻"),
+          c("w7-3-25","marry","结婚；娶；嫁",["get married"],"They [marry] in a small town.","marry sb 与某人结婚"),
+          c("w7-3-26","queen","女王",[],"The [queen] lives in a big palace.","对应 king 国王"),
+          c("w7-3-27","pick","挑选；选择",["choose"],"[Pick] the best answer.","choose 与 pick 意思相近"),
+          c("w7-3-28","pick up","搭载，接载",["collect"],"Dad [picks up] Grandma at the station.","pick up 还表示“捡起、学会”"),
+          c("w7-3-29","actress","女演员",["female performer"],"The [actress] plays a kind mother.","actor 是男演员"),
+          c("w7-3-30","change","换（衣服）",["switch"],"He [changes] into a clean shirt.","change into... 换上……"),
+          c("w7-3-31","race","比赛",["competition"],"They [race] to the bus stop.","race 还可作名词“赛跑”"),
+          c("w7-3-32","serious","严重的",["severe"],"The disease is very [serious].","be serious about... 对……认真"),
+          c("w7-3-33","disease","疾病，病",["illness"],"Doctors fight the [disease].","disease 指具体疾病"),
+          c("w7-3-34","stay","停留，逗留，留下",["remain"],"Please [stay] with the patient.","stay at home 待在家里"),
+          c("w7-3-35","trailer","拖车，挂车",["caravan"],"They live in a small [trailer].","trailer 还指电影预告片"),
+          c("w7-3-36","pull","拉；扯；拖",["drag"],"He [pulls] the cart up the hill.","反义词 push 推"),
+          c("w7-3-37","bright","欢快的；充满生气的",["cheerful"],"The room is warm and [bright].","bright 还表示“明亮的、聪明的”"),
+          c("w7-3-38","refuse","拒绝，回绝",["decline"],"He [refuses] to give up.","refuse to do sth 拒绝做某事"),
+          c("w7-3-39","result","结果，后果",["outcome"],"The [result] of the match surprises us.","as a result 结果"),
+          c("w7-3-40","matter","重要，要紧",["be important"],"It doesn't [matter] if you lose.","It doesn't matter. 没关系"),
+          c("w7-3-41","power","给（车辆或机器）提供动力",["drive"],"Water [powers] these little machines.","power 还可作名词“力量”")
+        ]},
+        { name: "Unit 4 · Time to celebrate", cards: [
+          c("w7-4-01","unusual","不平常的",["uncommon"],"It is an [unusual] winter.","un- 前缀表示“不”"),
+          c("w7-4-02","university","大学",["college"],"His dream is a famous [university].","university 以辅音音素开头，用 a"),
+          c("w7-4-03","treat","请客，款待，招待",["entertain"],"I'll [treat] you to dumplings.","treat sb to sth 请某人吃……"),
+          c("w7-4-04","realise","知道；明白；认识到",["realize","understand"],"I [realise] how much Mum loves me.","美式拼写 realize"),
+          c("w7-4-05","dumpling","水饺",["jiaozi"],"Every family makes [dumplings].","复数 dumplings，常复数使用"),
+          c("w7-4-06","whole","整个的，全部的",["entire"],"The [whole] family gets together.","the whole + 名词"),
+          c("w7-4-07","cucumber","黄瓜",[],"I slice a [cucumber] for the salad.","as cool as a cucumber 非常冷静"),
+          c("w7-4-08","hang","悬挂",["suspend"],"We [hang] lanterns by the door.","hang 的过去式可为 hung"),
+          c("w7-4-09","balloon","气球",[],"A red [balloon] flies away.","复数是 balloons"),
+          c("w7-4-10","lantern","灯笼；提灯",["light lamp"],"She lights a red [lantern].","the Lantern Festival 元宵节"),
+          c("w7-4-11","dish","（烹制好的）菜肴，一道菜",["course"],"Mom cooks a new [dish].","dish 也可指“碟子”"),
+          c("w7-4-12","joke","说笑话；开玩笑",["play a joke"],"They [joke] and laugh all night.","play a joke on sb 捉弄某人"),
+          c("w7-4-13","law","法则，法令",["rule"],"That is the [law].","law 还表示“法律”"),
+          c("w7-4-14","against the law","违法",["break the law"],"Littering is [against the law].","against 表示“违反”"),
+          c("w7-4-15","shocked","吃惊的，震惊的",["astonished"],"We are [shocked] at the news.","shocked 形容人，shocking 形容事物"),
+          c("w7-4-16","laugh","发出笑声，（大）笑",["chuckle"],"The whole class [laughs] with joy.","laugh at... 嘲笑……"),
+          c("w7-4-17","pork","猪肉",[],"Mom buys some [pork] for dinner.","pork 不可数"),
+          c("w7-4-18","round","圆形的，环形的",["circular"],"The moon is big and [round].","round 还可作名词“回合”"),
+          c("w7-4-19","shape","形状，外形",["form"],"The [shape] of the lantern is round.","in the shape of... 呈……的形状"),
+          c("w7-4-20","reunion","团圆，团聚",["gathering"],"The Spring Festival is a time for [reunion].","family reunion 家庭团聚"),
+          c("w7-4-21","piece","块；片；段；截",["bit"],"Would you like a [piece] of cake?","a piece of... 一块/一片……"),
+          c("w7-4-22","knife","刀",["blade"],"Be careful with the [knife].","复数是 knives"),
+          c("w7-4-23","smell","气味",["scent"],"The [smell] of dumplings fills the room.","smell 还可作动词“闻”"),
+          c("w7-4-24","fill","弥漫，充满",["full"],"The sweet smell [fills] the kitchen.","be filled with... 充满……"),
+          c("w7-4-25","Christmas","圣诞节（期间）",["Xmas"],"We give gifts at [Christmas].","Merry Christmas! 圣诞快乐"),
+          c("w7-4-26","waste","废料，废弃物",["rubbish"],"Don't throw [waste] into the river.","waste 还可作动词“浪费”"),
+          c("w7-4-27","throw","投，扔，抛",["cast"],"[Throw] the ball to me.","throw away 扔掉"),
+          c("w7-4-28","throw away","扔掉，丢弃",["throw out"],"Don't [throw away] old clothes.","代词放中间：throw it away"),
+          c("w7-4-29","pollution","污染",["contamination"],"Plastic causes [pollution].","pollute 是动词“污染”"),
+          c("w7-4-30","plastic","塑料制的",["plastics"],"Use a [plastic] box, not a paper one.","plastic 还可作名词“塑料”"),
+          c("w7-4-31","celebrate","庆祝",["commemorate"],"How do you [celebrate] the New Year?","celebration 是名词"),
+          c("w7-4-32","meal","一餐；饭",["dinner"],"The family enjoys a big [meal].","three meals a day 一日三餐"),
+          c("w7-4-33","duty","职责，义务",["obligation"],"Helping parents is our [duty].","on duty 值日"),
+          c("w7-4-34","shine","发光，发亮",["glow"],"The lanterns [shine] in the dark.","过去式是 shone"),
+          c("w7-4-35","usually","通常地；惯常地",["normally"],"We [usually] visit grandparents on Sunday.","频度副词，放在实义动词前"),
+          c("w7-4-36","break","中断，暂停",["pause"],"Let's take a [break].","take a break 休息一下"),
+          c("w7-4-37","emergency","紧急情况，不测事件",["crisis"],"Doctors work fast in an [emergency].","in an emergency 在紧急情况下"),
+          c("w7-4-38","miss","错过",["fail to catch"],"Hurry up, or you'll [miss] the bus.","miss 还表示“想念”"),
+          c("w7-4-39","thirsty","渴的，口渴的",["dry"],"I am [thirsty]. Can I have some water?","thirst 是名词“口渴”"),
+          c("w7-4-40","challenge","挑战",["difficult task"],"The long shift is a big [challenge].","face a challenge 面对挑战"),
+          c("w7-4-41","patient","病人，患者",["sick person"],"The [patient] needs a good rest.","patient 还作形容词“耐心的”"),
+          c("w7-4-42","situation","形势，情况，状况",["condition"],"Doctors face a hard [situation].","in this situation 在这种情况下"),
+          c("w7-4-43","regret","后悔；对……感到遗憾",["feel sorry"],"I [regret] missing the family dinner.","regret doing sth 后悔做了某事"),
+          c("w7-4-44","decision","决定，抉择",["choice"],"It's a hard [decision].","make a decision 做决定"),
+          c("w7-4-45","support","支持",["back"],"Thanks for your [support].","support 还可作动词"),
+          c("w7-4-46","medical","医学的；医疗的",["clinical"],"The doctors give [medical] help.","medicine 是名词“药”"),
+          c("w7-4-47","firework","烟火，烟花",["firecracker"],"[Fireworks] light up the night sky.","常用复数 fireworks")
+        ]},
+        { name: "Unit 5 · The power of plants", cards: [
+          c("w7-5-01","within","在（建筑或地区）里",["inside"],"The cafe is [within] the garden.","within 较正式，= inside"),
+          c("w7-5-02","quarter","一刻钟，十五分钟",["fifteen minutes"],"It's a [quarter] past eight.","a quarter = 15 分钟"),
+          c("w7-5-03","workshop","车间，工场",["workroom"],"Workers make sugar in the [workshop].","work + shop 构成“车间”"),
+          c("w7-5-04","leaf","叶，叶子",["foliage"],"A green [leaf] falls.","复数是 leaves"),
+          c("w7-5-05","each","（两个或以上中的）每个",["every"],"[Each] plant has its own job.","each 强调逐个"),
+          c("w7-5-06","collect","收集，采集；使集中",["gather"],"The leaves [collect] sunlight all day.","collect stamps 收集邮票"),
+          c("w7-5-07","root","根",["rootlet"],"The [root] takes in water.","take root 生根"),
+          c("w7-5-08","send","送出，发出",["dispatch"],"The stem [sends] water up.","send 的过去式是 sent"),
+          c("w7-5-09","rise","升高，上升",["go up"],"The water [rises] through the stem.","rise 的过去式是 rose"),
+          c("w7-5-10","stem","（植物的）茎，梗，柄",["stalk"],"The [stem] holds the plant up.","stem 还表示“词干”"),
+          c("w7-5-11","mix","（使）混合",["blend"],"[Mix] the flour and the milk.","mix... with... 把……和……混合"),
+          c("w7-5-12","produce","（自然地）生产，产生",["generate"],"Plants [produce] oxygen.","product 是名词“产品”"),
+          c("w7-5-13","sugar","糖",["sweetener"],"Plants make [sugar] from sunlight.","sugar 不可数"),
+          c("w7-5-14","product","（自然过程的）生成物",["output"],"Oxygen is a useful [product].","product 还指“产品”"),
+          c("w7-5-15","oxygen","氧",[],"We breathe in [oxygen] every day.","oxygen 不可数"),
+          c("w7-5-16","human","人类；人",["human being"],"Every [human] needs oxygen.","human being 人类"),
+          c("w7-5-17","though","可是，不过，然而",["although adv."],"Plants work all night, [though].","放在句尾时意为“不过”"),
+          c("w7-5-18","breathe","呼吸",["respire"],"We [breathe] fresh air in the forest.","注意与 breath（名词）区分"),
+          c("w7-5-19","soon","不久，即刻，很快",["shortly"],"The seeds will grow [soon].","see you soon 回头见"),
+          c("w7-5-20","dark","昏暗的；黑暗的",["dim"],"The room is [dark] at midnight.","in the dark 在黑暗中"),
+          c("w7-5-21","rest","休息（时间）",["break"],"The worker stops for a [rest].","have a rest 休息一下"),
+          c("w7-5-22","natural","自然的，天然的",["native"],"Tea is a [natural] drink.","nature 是名词“大自然”"),
+          c("w7-5-23","seed","种子，籽",["kernel"],"Plant a [seed] in the soil.","plant seeds 播种"),
+          c("w7-5-24","grow","生长",["develop"],"Plants [grow] towards the sun.","grow up 长大"),
+          c("w7-5-25","part","部分",["section"],"Roots are an important [part] of a plant.","a part of... ……的一部分"),
+          c("w7-5-26","rainforest","（热带）雨林",["tropical forest"],"The [rainforest] is full of life.","rain + forest 构成“雨林”"),
+          c("w7-5-27","culture","文化",["civilization"],"Tea has a long [culture] in China.","traditional culture 传统文化"),
+          c("w7-5-28","corn silk","玉米须",[],"[Corn silk] can make a healthy tea.","corn 表示“玉米”"),
+          c("w7-5-29","health","健康（状况）",["fitness"],"Walking is good for your [health].","healthy 是形容词“健康的”"),
+          c("w7-5-30","rose","玫瑰；蔷薇",[],"The [rose] smells sweet.","stop and smell the roses 放慢脚步"),
+          c("w7-5-31","cotton","棉花",[],"This T-shirt is made of [cotton].","be made of... 由……制成"),
+          c("w7-5-32","bamboo","竹，竹子",[],"[Bamboo] grows very fast.","bamboo shoots 竹笋"),
+          c("w7-5-33","popular","受大众喜爱的，受欢迎的",["well-liked"],"Bamboo is [popular] in Chinese art.","be popular with... 受……欢迎"),
+          c("w7-5-34","key","至关重要的；必不可少的",["vital","important"],"Sunlight is [key] to a plant's life.","be key to... 对……至关重要"),
+          c("w7-5-35","news","消息",["information"],"The good [news] makes us happy.","news 不可数，一条消息是 a piece of news"),
+          c("w7-5-36","prefer","更喜欢",["like...better"],"I [prefer] tea to coffee.","prefer A to B 比起 B 更喜欢 A"),
+          c("w7-5-37","coffee","咖啡",[],"Grandpa drinks [coffee] in the morning.","a cup of coffee 一杯咖啡"),
+          c("w7-5-38","secret","秘密",["mystery"],"Plants keep a green [secret].","keep a secret 保守秘密"),
+          c("w7-5-39","husband","丈夫",["spouse"],"Her [husband] makes breakfast.","对应 wife 妻子"),
+          c("w7-5-40","adult","成人，成年人",["grown-up"],"Every [adult] was once a child.","grown-up 与 adult 同义"),
+          c("w7-5-41","weekend","周末",["end of week"],"The family meets at the [weekend].","at the weekend 在周末"),
+          c("w7-5-42","chat","闲聊，闲谈，聊天",["talk"],"They [chat] in the yard.","chat 指轻松地闲谈"),
+          c("w7-5-43","relax","放松，休息",["rest"],"Music helps me [relax].","relaxing 形容事物，relaxed 形容人"),
+          c("w7-5-44","yard","庭院",["garden"],"Grandma waters flowers in the [yard].","美式常用 yard，英式常用 garden"),
+          c("w7-5-45","biscuit","饼干",["cookie"],"I eat a [biscuit] with my tea.","英式说法，美式用 cookie"),
+          c("w7-5-46","connect","沟通；连接",["link"],"Tea [connects] family and friends.","connect... with/to... 连接……")
+        ]},
+        { name: "Unit 6 · Fantastic friends", cards: [
+          c("w7-6-01","penguin","企鹅",[],"The [penguin] walks on the ice.","复数是 penguins"),
+          c("w7-6-02","pigeon","鸽子",["dove"],"A [pigeon] lands near me.","carrier pigeon 信鸽"),
+          c("w7-6-03","surprise","意想不到的事",["shock"],"The birds' dance is a [surprise].","to one's surprise 令某人吃惊的是"),
+          c("w7-6-04","knock","碰撞；碰倒，撞倒",["hit"],"The penguin [knocks] the box over.","knock on the door 敲门"),
+          c("w7-6-05","knock around","（在某处）悠闲地度过",["hang around"],"He [knocks around] the old town.","口语短语"),
+          c("w7-6-06","droppings","（兽或鸟的）粪",["waste"],"Watch out for the [droppings]!","常用复数"),
+          c("w7-6-07","boring","无趣的，无聊的，乏味的",["dull"],"Standing still is [boring].","bored 形容人“感到无聊”"),
+          c("w7-6-08","feed","喂养，饲养",["give food to"],"Please don't [feed] the animals.","过去式是 fed；feed on 以……为食"),
+          c("w7-6-09","madly","发狂地；无法控制地",["wildly"],"The pigeons fly [madly] around the square.","mad 是形容词“疯狂的”"),
+          c("w7-6-10","scary","可怕的，骇人的",["frightening"],"The big seagull looks [scary].","scared 形容人“害怕的”"),
+          c("w7-6-11","research","研究，调查",["study"],"Scientists do [research] on birds.","research 不可数"),
+          c("w7-6-12","recognise","认出；认识；辨认出",["recognize","identify"],"I can [recognise] my pigeon at once.","美式拼写 recognize"),
+          c("w7-6-13","themselves","它们自己",["their own selves"],"The birds clean [themselves].","they 的反身代词"),
+          c("w7-6-14","mirror","镜子",["looking glass"],"The bird looks at itself in the [mirror].","mirror 还可作动词“反映”"),
+          c("w7-6-15","itself","自己，自身",["its own self"],"The cat washes [itself].","it 的反身代词"),
+          c("w7-6-16","maybe","也许，大概，可能",["perhaps"],"[Maybe] the bird is bored.","常放句首；may be 是“可能是”"),
+          c("w7-6-17","several","几个，数个",["a few"],"[Several] pigeons follow the man.","several 修饰可数名词复数"),
+          c("w7-6-18","kilometre","千米，公里",["kilometer"],"They fly three [kilometres] for food.","美式拼写 kilometer"),
+          c("w7-6-19","lost","迷路的",["missing"],"The tourist is [lost] in the forest.","get lost 迷路"),
+          c("w7-6-20","get lost","迷路",["lose one's way"],"We [get lost] in the old town.","get lost 口语中还可表示“走开”"),
+          c("w7-6-21","speed","速度，速率",["rate"],"The pigeon flies at high [speed].","at a speed of... 以……的速度"),
+          c("w7-6-22","amazing","惊人的；了不起的",["surprising"],"The birds' memory is [amazing].","amazing 形容事物，amazed 形容人"),
+          c("w7-6-23","enough","充足，足够",["sufficient"],"That's [enough] for today.","enough 修饰名词放前面"),
+          c("w7-6-24","beaver","河狸，海狸",[],"The [beaver] builds dams.","eager beaver 勤快的人"),
+          c("w7-6-25","wolf","狼",[],"A [wolf] hunts at night.","复数是 wolves"),
+          c("w7-6-26","engineer","工程师；设计师",["designer"],"The beaver is nature's [engineer].","engine 是名词“发动机”"),
+          c("w7-6-27","hero","英雄",["heroine"],"The guard dog is a real [hero].","复数是 heroes"),
+          c("w7-6-28","earthquake","地震",["quake"],"The [earthquake] shakes the city.","earth + quake 构成“地震”"),
+          c("w7-6-29","missing","找不到的",["lost"],"The little dog is [missing].","missing 表示“不见了”"),
+          c("w7-6-30","save","救，拯救，挽救",["rescue"],"They [save] the dog from the river.","save... from... 从……中救出"),
+          c("w7-6-31","dead","死的，去世的",["lifeless"],"The old tree is [dead].","dead 是形容词，die 是动词"),
+          c("w7-6-32","dodo","渡渡鸟",[],"The [dodo] lived on an island.","已灭绝的鸟类"),
+          c("w7-6-33","as dead as a dodo","彻底死亡",["completely gone"],"That old tradition is [as dead as a dodo].","英语习语"),
+          c("w7-6-34","character","（书、电影中的）人物，角色",["figure"],"My favourite [character] is the penguin.","character 还表示“性格”"),
+          c("w7-6-35","museum","博物馆，博物院",["gallery"],"We see the dodo in the [museum].","the Palace Museum 故宫博物院"),
+          c("w7-6-36","island","岛，岛屿",["isle"],"The [island] is quiet and green.","注意 s 不发音"),
+          c("w7-6-37","ocean","海洋，大海",["sea"],"Whales live in the [ocean].","the Pacific Ocean 太平洋"),
+          c("w7-6-38","plenty","丰富，充足",["lots"],"We have [plenty] of time.","plenty of... 大量的……"),
+          c("w7-6-39","friendly","友好的，友善的",["kind"],"The dogs here are [friendly].","be friendly to... 对……友好"),
+          c("w7-6-40","peaceful","和平的，安宁的",["calm"],"Life on the island is [peaceful].","peace 是名词“和平”"),
+          c("w7-6-41","arrive","到达，抵达",["get to","reach"],"The birds [arrive] in autumn.","arrive in + 大地点，arrive at + 小地点"),
+          c("w7-6-42","forest","森林，林区",["woods"],"The [forest] is the birds' home.","in the forest 在森林里"),
+          c("w7-6-43","hunt","打猎；猎杀",["chase"],"People [hunt] the dodo for food.","hunt for... 寻找……"),
+          c("w7-6-44","die","死去，死亡",["pass away"],"The fish [die] without clean water.","dead 是形容词，death 是名词"),
+          c("w7-6-45","die out","消失；绝迹，灭绝",["disappear"],"Some animals [die out] when forests disappear.","指物种逐渐灭绝"),
+          c("w7-6-46","full","满的；满是……的",["filled"],"The bottle is [full] of water.","be full of... 充满……"),
+          c("w7-6-47","fantastic","极好的，有趣的",["wonderful"],"The birds' dance is [fantastic].","口语中常用作赞叹"),
+          c("w7-6-48","as happy as a clam","非常高兴的",["very happy"],"The dog in the sun looks [as happy as a clam].","英语习语，clam 是蛤蜊")
+        ]}
+      ]
+    },
+    {
+      key: "w9", tab: "九年级上册", short: "九年级 · 外研版上册", name: "初中英语外研版九年级上册",
+      units: [
+        { name: "词表 1（1–60 词）", cards: [
+          c("w9-1-01","lady","女士，女子",["woman"],"The [lady] in red is my aunt.","对女士的礼貌称呼，复数 ladies"),
+          c("w9-1-02","gentleman","先生",["sir"],"Ladies and [gentlemen], welcome!","对男士的尊称，复数 gentlemen"),
+          c("w9-1-03","high school","高中",["senior high school"],"My sister studies at [high school].","junior high school 是初中"),
+          c("w9-1-04","puppet","（牵线）木偶；布袋木偶",["doll"],"The [puppet] dances on the stage.","puppet show 木偶戏"),
+          c("w9-1-05","performer","表演者",["actor","actress"],"The [performer] smiles at the audience.","perform 是动词“表演”"),
+          c("w9-1-06","finger","手指",["digit"],"The puppet moves with five [fingers].","单复数：finger/fingers"),
+          c("w9-1-07","teenager","青少年",["teen"],"Many [teenagers] love his videos.","通常指 13–19 岁的年轻人"),
+          c("w9-1-08","old-fashioned","老式的，过时的",["out of date"],"The [old-fashioned] style is back in fashion.","out of date 也可作 out-of-date"),
+          c("w9-1-09","take part in","参加，参与",["join in"],"Would you like to [take part in] the show?","join in 也表示“参加（活动）”"),
+          c("w9-1-10","performance","表演；演出",["show"],"The [performance] begins at seven.","perform + ance 构成名词"),
+          c("w9-1-11","unless","除非……",["if...not"],"We'll go for a picnic [unless] it rains.","引导条件状语从句"),
+          c("w9-1-12","video","视频",["clip"],"He makes short [videos] about folk arts.","video game 电子游戏"),
+          c("w9-1-13","amaze","使大为惊奇",["surprise"],"The puppet show [amazes] the audience.","amazing 形容事物，amazed 形容人"),
+          c("w9-1-14","post","发布",["publish"],"He [posts] short videos online.","post 还可作名词“帖子、邮件”"),
+          c("w9-1-15","be flooded with","大量收到",["be full of"],"His phone [is flooded with] messages.","be flooded with... 被……淹没"),
+          c("w9-1-16","hold on","坚持下去",["keep on"],"Hold on, and your dream will come true.","hold on 还表示“稍等、别挂断”"),
+          c("w9-1-17","blood","血，血液",[],"The old art is in his [blood].","blood 不可数"),
+          c("w9-1-18","interested","感兴趣的",["curious"],"Fans [abroad] are [interested] in the show.","be interested in... 对……感兴趣"),
+          c("w9-1-19","surprising","令人惊奇的，出人意料的",["amazing"],"The result is [surprising].","surprising 形容事物，surprised 形容人"),
+          c("w9-1-20","lost","全神贯注的",["absorbed"],"He is [lost] in the old story.","be lost in... 沉浸于……"),
+          c("w9-1-21","viewer","观众",["audience"],"Millions of [viewers] watch the show.","view 是动词“观看”"),
+          c("w9-1-22","attention","注意",["notice"],"Please pay [attention] to the puppet's fingers.","pay attention to... 注意……"),
+          c("w9-1-23","abroad","在国外",["overseas"],"Many fans [abroad] watch the show.","副词，前面不加介词：go abroad"),
+          c("w9-1-24","teenage","青少年的",["adolescent"],"Many [teenage] fans follow him.","teenager 是名词“青少年”"),
+          c("w9-1-25","folk arts","民间艺术",[],"Puppet shows are [folk arts].","folk 表示“民间的”"),
+          c("w9-1-26","programme","计划，方案",["plan"],"The [programme] brings arts into schools.","美式拼写为 program"),
+          c("w9-1-27","volunteer","志愿者，义务工作者",["voluntary worker"],"She works as a [volunteer] at the museum.","volunteer 还可作动词“自愿做”"),
+          c("w9-1-28","group","组，群；团体",["team"],"Each [group] presents a folk art.","in groups 分组"),
+          c("w9-1-29","report","报道",["news report"],"The TV [report] tells the old story.","reporter 是“记者”"),
+          c("w9-1-30","fence","栅栏，围栏，篱笆",["barrier"],"The scarecrow stands by the [fence].","sit on the fence 观望"),
+          c("w9-1-31","kill","弄死，杀死",["slay"],"Hunters [kill] the birds for food.","kill time 消磨时间"),
+          c("w9-1-32","scarecrow","稻草人",[],"The [scarecrow] scares the birds away.","scare + crow 构成“稻草人”"),
+          c("w9-1-33","educator","教育家",["teacher"],"He is a famous [educator].","educate 是动词“教育”"),
+          c("w9-1-34","country","国，国家",["nation"],"Our [country] has a long history.","country 侧重国土与人民"),
+          c("w9-1-35","nation","国家",["country"],"The whole [nation] watched the show.","nation 侧重国家与民族整体"),
+          c("w9-1-36","shoulder the responsibility","承担责任",["take responsibility"],"Young people should [shoulder the responsibility].","shoulder 这里作动词“承担”"),
+          c("w9-1-37","energy","力量，活力",["power"],"The children are full of [energy].","energy 还表示“能量”，不可数"),
+          c("w9-1-38","youth","青年，年轻人",["young people"],"The [youth] of today will shape tomorrow.","the youth 指青年群体"),
+          c("w9-1-39","wealthy","富有的，富裕的",["rich"],"The [wealthy] man supports the school.","rich 更口语，wealthy 更正式"),
+          c("w9-1-40","independent","独立的，自主的",["self-reliant"],"She is [independent] and works hard.","be independent of... 不依赖……"),
+          c("w9-1-41","excerpt","（书籍、诗歌等的）摘录，节录",["extract"],"Read this [excerpt] from the novel.","excerpt 常与 from 连用"),
+          c("w9-1-42","tin","金属盒",["can"],"He keeps coins in a [tin].","tin 还表示“锡”"),
+          c("w9-1-43","spare","备用的；多余的",["extra"],"Put the [spare] key in the drawer.","spare time 空闲时间"),
+          c("w9-1-44","moneybox","储钱盒，存钱罐",["piggy bank"],"Drop the coin into the [moneybox].","money + box 构成“存钱罐”"),
+          c("w9-1-45","own","自己的，属于自己的",["personal"],"I want a moneybox of my [own].","of one's own 属于自己的"),
+          c("w9-1-46","size","大小，尺寸",["measurement"],"What [size] do you need?","size 还表示“尺码”"),
+          c("w9-1-47","better","更好的，较好的",["superior"],"This plan is [better] than that one.","good/well 的比较级"),
+          c("w9-1-48","make sense","解释得通；有道理",["be reasonable"],"His words [make sense].","否定式：doesn't make sense"),
+          c("w9-1-49","dreamland","梦境；理想世界",["fantasy land"],"The toy takes him to [dreamland].","dream + land 构成“梦境”"),
+          c("w9-1-50","manage","成功应付，得以对付过去",["deal with"],"How do you [manage] with so little money?","manage to do sth 成功做成某事"),
+          c("w9-1-51","key","关键",["core"],"Practice is the [key] to success.","the key to... ……的关键"),
+          c("w9-1-52","deal","处理，应付，应对",["cope"],"You must learn to [deal] with problems.","deal 单独用时需与 with 搭配"),
+          c("w9-1-53","deal with","处理，应付，应对",["cope with"],"He can [deal with] any problem.","deal with = handle"),
+          c("w9-1-54","laptop","笔记本电脑",["notebook computer"],"She does her homework on the [laptop].","lap + top 构成“笔记本电脑”"),
+          c("w9-1-55","budget","预算",["financial plan"],"We plan a [budget] for the trip.","within budget 在预算内"),
+          c("w9-1-56","exactly","正是，不错",["precisely"],"That's [exactly] what I want!","exact 是形容词“精确的”"),
+          c("w9-1-57","pleasure","愉快，快乐；满足",["delight"],"Reading brings me great [pleasure].","with pleasure 乐意效劳"),
+          c("w9-1-58","end","最后部分，末尾；结束",["finish"],"The road [ends] at the sea.","in the end 最后"),
+          c("w9-1-59","save","储蓄，存（钱）",["store"],"He [saves] every coin he gets.","save up for... 为……攒钱"),
+          c("w9-1-60","bank","银行",[],"He opens an account at the [bank].","bank 还表示“河岸”")
+        ]},
+        { name: "词表 2（61–120 词）", cards: [
+          c("w9-2-01","account","账户",["bank account"],"She puts her savings in a bank [account].","keep accounts 记账"),
+          c("w9-2-02","expensive","昂贵的，花钱多的",["dear","costly"],"The laptop is too [expensive].","dear 表示“昂贵的”是英式用法"),
+          c("w9-2-03","price","价格，价钱",["cost"],"What's the [price] of the laptop?","at a low price 以低价"),
+          c("w9-2-04","savings","积蓄；银行存款，储蓄金",["deposit"],"Her [savings] grow slowly.","save money 攒钱"),
+          c("w9-2-05","make ends meet","使收支仅能相抵",["live within one's means"],"With a small pay, they can hardly [make ends meet].","固定短语"),
+          c("w9-2-06","date","日期，日子",[],"Write the [date] on the card.","date 还表示“约会”"),
+          c("w9-2-07","sale","出售，销售",[],"The shop has a big [sale].","on sale 出售；for sale 待售"),
+          c("w9-2-08","on sale","出售；廉价出售",["for sale"],"These scarves are [on sale].","美式英语中也指“打折销售”"),
+          c("w9-2-09","T-shirt","T恤（衫）",["tee"],"The [T-shirt] costs twenty dollars.","与七年级词表复现"),
+          c("w9-2-10","website","网站",["web page"],"Find the club on its [website].","web + site 构成“网站”"),
+          c("w9-2-11","worth","值……钱",["valued"],"The old chain is [worth] a lot.","be worth + 金额/doing"),
+          c("w9-2-12","dollar","美元",["buck"],"The book costs ten [dollars].","符号 $"),
+          c("w9-2-13","cent","分，美分",["penny"],"Every [cent] counts.","100 cents = 1 dollar"),
+          c("w9-2-14","penny","一分钱硬币",["cent"],"He saves every [penny].","复数 pennies"),
+          c("w9-2-15","couple","一对夫妇；一对情侣",["pair"],"The old [couple] lives by the sea.","a couple of... 两三个……"),
+          c("w9-2-16","flat","一套住房，单元房",["apartment"],"They move into a small [flat].","英式说法，美式用 apartment"),
+          c("w9-2-17","treasure","珍宝，珍品",["jewel"],"The comb is a family [treasure].","treasure 还可作动词“珍视”"),
+          c("w9-2-18","Christmas Eve","圣诞前夕，平安夜",["Xmas eve"],"We give gifts on [Christmas Eve].","Eve 表示“前夜”"),
+          c("w9-2-19","certainly","当然",["sure","of course"],"[Certainly], I'll help you.","比 sure 更正式"),
+          c("w9-2-20","chain","链子，链条",["link"],"She sells her gold [chain].","a chain of... 一连串……"),
+          c("w9-2-21","comb","梳子",[],"She buys a beautiful wooden [comb].","comb 的 b 不发音"),
+          c("w9-2-22","guest","（某一场合的）嘉宾，宾客",["visitor"],"The [guest] arrives at six.","a guest of honour 贵宾"),
+          c("w9-2-23","remains","遗迹",["ruins"],"The [remains] of the old city lie underground.","常用复数形式"),
+          c("w9-2-24","lie","位于",["be situated"],"The ancient city [lies] in the northwest.","表“位于”：lying, lay"),
+          c("w9-2-25","northwest","西北，西北方",[],"The city is in the [northwest].","north + west 构成“西北”"),
+          c("w9-2-26","such","这样，如此（用于强调）",["so"],"I've never seen [such] a beautiful fan.","such + a/an + 形容词 + 名词"),
+          c("w9-2-27","archaeologist","考古学家",["antiquarian"],"The [archaeologist] studies the remains.","archaeology 是“考古学”"),
+          c("w9-2-28","giant","巨人",["huge person"],"The statue looks like a [giant].","giant 还可作形容词“巨大的”"),
+          c("w9-2-29","the fruit of","……的成果",["the result of"],"The museum is [the fruit of] their hard work.","固定短语"),
+          c("w9-2-30","centre","中心",["center"],"The [centre] of the city is busy.","美式拼写为 center"),
+          c("w9-2-31","period","时期",["time"],"The Han [period] left many treasures.","a period of... 一段……时间"),
+          c("w9-2-32","form","形成",["shape"],"A new idea [forms] in her mind.","form 还可作名词“表格、形式”"),
+          c("w9-2-33","valuable","宝贵的，有价值的",["precious"],"The old silk is very [valuable].","precious 与 valuable 意思相近"),
+          c("w9-2-34","smoothly","顺利地（进行）",["without trouble"],"The project goes [smoothly].","smooth 是形容词“顺利的”"),
+          c("w9-2-35","luck","好运，幸运",["fortune"],"Good [luck] with your exam!","Good luck! 祝你好运"),
+          c("w9-2-36","bring out","使显现",["show"],"The light [brings out] the beauty of the silk.","代词放中间：bring it out"),
+          c("w9-2-37","cartoon","卡通（片），动画片",["animation"],"The [cartoon] comes from a folk story.","a cartoon character 卡通人物"),
+          c("w9-2-38","silk","丝绸",[],"The scarf is made of [silk].","the Silk Road 丝绸之路"),
+          c("w9-2-39","matchbox","火柴盒",[],"He makes a little house from a [matchbox].","match + box 构成“火柴盒”"),
+          c("w9-2-40","weight","（某物的）重量，分量",["heaviness"],"The stone's [weight] surprises everyone.","weigh 是动词“称重”"),
+          c("w9-2-41","around","大约",["about"],"[Around] two hundred fans visit daily.","about 与 around 都表示“大约”"),
+          c("w9-2-42","ton","英吨",["tonne"],"The statue weighs a [ton].","复数 tons"),
+          c("w9-2-43","mystery","神秘事物，谜",["puzzle"],"The giant's smile is a [mystery].","mysterious 是形容词“神秘的”"),
+          c("w9-2-44","coast","海岸，海滨",["seaside"],"They drive along the [coast].","on the coast 在海岸边"),
+          c("w9-2-45","pretty","漂亮的，好看的",["beautiful","lovely"],"What a [pretty] silk fan!","pretty 多形容精致可爱"),
+          c("w9-2-46","hit","风行一时的事物",["success"],"The cartoon becomes a big [hit].","hit 还表示“击打”"),
+          c("w9-2-47","besides","除……之外（还）",[],"[Besides] silk, they also sell tea.","besides 包括在内，except 排除"),
+          c("w9-2-48","creativity","独创性，创造性，创造力",["imagination"],"Paper-cutting shows the artist's [creativity].","creative 是形容词“有创造力的”"),
+          c("w9-2-49","come to life","变得生动",["become lively"],"The puppet characters [come to life] on screen.","固定短语"),
+          c("w9-2-50","technology","科技",["technique"],"New [technology] brings puppets to life.","technical 是形容词“技术的”"),
+          c("w9-2-51","multimedia","多媒体的",[],"The show uses [multimedia] effects.","multi- 前缀表示“多”"),
+          c("w9-2-52","noisy","嘈杂的",["loud"],"The market is [noisy] at noon.","noise 是名词“噪音”"),
+          c("w9-2-53","collection","（一批）收藏品",["gathering"],"He has a large [collection] of fridge magnets.","collect 是动词“收集”"),
+          c("w9-2-54","fever","狂热，亢奋",["craze"],"The puppet show causes a [fever] across the country.","fever 本义是“发烧”"),
+          c("w9-2-55","pride","自豪，骄傲",["self-respect"],"Her eyes shine with [pride].","take pride in... 对……感到自豪"),
+          c("w9-2-56","take pride in","对……感到自豪",["be proud of"],"We [take pride in] our folk arts.","= be proud of"),
+          c("w9-2-57","design","装饰图案",["pattern"],"The [design] on the vase is a fish.","design 还可作动词“设计”"),
+          c("w9-2-58","bat","蝙蝠",[],"A [bat] sleeps in the old tower.","bat 还表示“球棒”"),
+          c("w9-2-59","scarf","围巾；披肩",["muffler"],"She wears a silk [scarf].","复数是 scarves"),
+          c("w9-2-60","fridge","冰箱，冰柜",["refrigerator"],"Put the magnet on the [fridge].","fridge 是 refrigerator 的缩写")
+        ]},
+        { name: "词表 3（121–180 词）", cards: [
+          c("w9-3-01","fridge magnet","冰箱磁贴",[],"The [fridge magnet] is a little puppet.","fridge + magnet 构成“冰箱贴”"),
+          c("w9-3-02","mirror","反映",["reflect"],"Folk arts [mirror] everyday life.","mirror 还可作名词“镜子”"),
+          c("w9-3-03","great-aunt","舅婆；姑婆；姨婆",[],"My [great-aunt] tells old stories.","grandparent 的姐妹"),
+          c("w9-3-04","person","人",["human being"],"Every [person] has a story.","in person 亲自"),
+          c("w9-3-05","fighter","斗士，奋斗者",["warrior"],"The pilot is a brave [fighter].","fight 是动词“战斗”"),
+          c("w9-3-06","later","之后",["afterwards"],"Years [later], his dream comes true.","later on 后来"),
+          c("w9-3-07","footstep","足迹",["step"],"His [footsteps] echo in the hall.","follow in one's footsteps 效仿某人"),
+          c("w9-3-08","name...after","以……的名字给……命名",[],"The city [names a street after] the hero.","固定搭配"),
+          c("w9-3-09","realise","明白；认识到",["understand"],"I [realise] the meaning of the poem.","美式拼写 realize"),
+          c("w9-3-10","could","能，可以",["be able to"],"[Could] you tell me the story?","can 的过去式，也用于礼貌请求"),
+          c("w9-3-11","leave...behind","离开，丢下",["abandon"],"He [leaves his old life behind].","代词放中间：leave it behind"),
+          c("w9-3-12","gentle","温和的，温柔的",["soft"],"She has a [gentle] voice.","gently 是副词形式"),
+          c("w9-3-13","pity","可惜，遗憾",["shame"],"What a [pity] they lost the match!","What a pity! 真可惜"),
+          c("w9-3-14","war","战争",["battle"],"The [war] ends at last.","before/after the war 战前/战后"),
+          c("w9-3-15","battle","战斗，战役",["fight"],"He writes about the [battle] at the front line.","battle 指具体战役"),
+          c("w9-3-16","shock","令人震惊的事",["surprise"],"The news is a [shock] to everyone.","shocked 形容人“吃惊的”"),
+          c("w9-3-17","survivor","生还者，幸存者",[],"The [survivor] returns home safely.","survive 是动词“幸存”"),
+          c("w9-3-18","temperature","温度，气温",[],"The [temperature] drops below zero.","与五年级“体温”义项相通"),
+          c("w9-3-19","front line","前线",["battlefront"],"The doctor works at the [front line].","front 表示“前面的”"),
+          c("w9-3-20","lose","丧失，失去",["miss"],"Don't [lose] heart.","lose heart 灰心；过去式 lost"),
+          c("w9-3-21","post","岗位",["position"],"He stays at his [post] all night.","post 还表示“邮寄、帖子”"),
+          c("w9-3-22","deeply","非常，很深地",["greatly"],"We are [deeply] moved by the story.","deep 是形容词“深的”"),
+          c("w9-3-23","presenter","主持人，主播",["host"],"The [presenter] introduces the guests.","present 是动词“主持、呈现”"),
+          c("w9-3-24","recommend","推荐",["suggest"],"Can you [recommend] a good book?","recommend sth to sb"),
+          c("w9-3-25","co-pilot","（飞机）副驾驶员",["assistant pilot"],"The [co-pilot] checks the engine.","co- 前缀表示“共同”"),
+          c("w9-3-26","engine","发动机，引擎",["motor"],"The [engine] sounds strong.","engineer 是“工程师”"),
+          c("w9-3-27","state","陈述；说明",["say"],"He [states] his view clearly.","state 还可作名词“州、状态”"),
+          c("w9-3-28","dreamer","做梦的人",["visionary"],"The boy is a [dreamer] with big plans.","dream + er 构成“做梦的人”"),
+          c("w9-3-29","pick","采，摘",["gather"],"They [pick] tea leaves in spring.","pick up 捡起、接载"),
+          c("w9-3-30","countless","无数的，数不尽的",["endless"],"[Countless] fans watch the video.","count + less 构成“数不清的”"),
+          c("w9-3-31","thing","东西，物",["object"],"Every little [thing] matters.","things 泛指情况、东西"),
+          c("w9-3-32","experiment","实验",["test"],"We do an [experiment] in the lab.","do/carry out an experiment 做实验"),
+          c("w9-3-33","scientific research","科学研究",["science study"],"She devotes herself to [scientific research].","science 是名词“科学”"),
+          c("w9-3-34","type","类型，种类",["kind"],"What [type] of music do you like?","type 还可作动词“打字”"),
+          c("w9-3-35","poor","差的，不佳的",["bad"],"The soil here is [poor].","poor 还表示“贫穷的”"),
+          c("w9-3-36","soil","土壤，土地，泥土",["earth"],"Plants grow well in this [soil].","soil 不可数"),
+          c("w9-3-37","feed","养活",["support"],"The land [feeds] millions of people.","feed 的过去式是 fed"),
+          c("w9-3-38","pass away","过世，离世",["die"],"His grandfather [passed away] last year.","pass away 是 die 的委婉说法"),
+          c("w9-3-39","socialist","社会主义的",[],"They build a beautiful [socialist] country.","socialism 是“社会主义”"),
+          c("w9-3-40","human","人的，人类的",["mortal"],"[Human] activities change the climate.","human being 人类"),
+          c("w9-3-41","drop","降低",["fall"],"The temperature [drops] quickly at night.","drop 还表示“落下、放弃”"),
+          c("w9-3-42","tourist","游客",["visitor"],"Every [tourist] takes photos here.","tour 是“旅行”，tourism 是“旅游业”"),
+          c("w9-3-43","benefit","受益，得益",["gain"],"Everyone [benefits] from clean energy.","benefit from... 从……中受益"),
+          c("w9-3-44","wonder","奇迹，奇观",["marvel"],"The Great Wall is a [wonder] of the world.","the wonders of the world 世界奇观"),
+          c("w9-3-45","once again","再一次",["once more"],"He tries [once again].","= once more"),
+          c("w9-3-46","admire","欣赏，观赏",["respect"],"Tourists [admire] the ancient walls.","admire sb for... 因……钦佩某人"),
+          c("w9-3-47","throughout","在整个期间，自始至终",["all over"],"The festival lasts [throughout] the week.","throughout 还表示“遍及”"),
+          c("w9-3-48","mark","痕迹；标记",["sign"],"A [mark] on the stone tells its age.","mark 还可作动词“做标记”"),
+          c("w9-3-49","rapid","快速的，迅速的",["quick","fast"],"The city develops at a [rapid] speed.","rapid 较正式，多指变化快"),
+          c("w9-3-50","society","社会",["community"],"Science changes our [society].","in society 在社会中"),
+          c("w9-3-51","cancel","取消",["call off"],"They [cancel] the match because of the storm.","过去式是 cancelled"),
+          c("w9-3-52","start over","重新开始，从头来过",["restart"],"After the fire, the family [starts over].","= start again"),
+          c("w9-3-53","get along with","与……相处融洽",["get on with"],"He [gets along well with] his classmates.","也可说 get on with"),
+          c("w9-3-54","permit","允许",["allow"],"The school [permits] phones only after class.","permit 较正式，allow 更常用"),
+          c("w9-3-55","affect","影响",["influence"],"The dry weather [affects] the crops.","effect 是名词“影响”"),
+          c("w9-3-56","organisation","组织，团体，机构",["group"],"She joins an environmental [organisation].","美式拼写 organization"),
+          c("w9-3-57","harm","伤害",["hurt"],"Plastic waste [harms] sea animals.","harmful 是形容词“有害的”"),
+          c("w9-3-58","punish","处罚，惩罚",["penalize"],"The law [punishes] those who pollute rivers.","punishment 是名词“惩罚”"),
+          c("w9-3-59","global warming","全球变暖",["global heating"],"[Global warming] melts the ice at the poles.","global 是形容词“全球的”"),
+          c("w9-3-60","rubbish","垃圾",["waste"],"Sort the [rubbish] before throwing it away.","rubbish 不可数")
+        ]},
+        { name: "词表 4（181–237 词）", cards: [
+          c("w9-4-01","overfish","过度捕捞",["fish too much"],"People [overfish] the seas.","over- 前缀表示“过度”"),
+          c("w9-4-02","gas","气，气体",["vapour"],"Greenhouse [gases] trap heat.","gas 还表示“汽油”（美式）"),
+          c("w9-4-03","greenhouse gases","温室气体",["heattrapping gases"],"[Greenhouse gases] warm the earth.","greenhouse 是“温室”"),
+          c("w9-4-04","square","平方的",[],"The park covers one [square] kilometre.","square 还表示“正方形”"),
+          c("w9-4-05","logging","伐木",["lumbering"],"[Logging] destroys the rainforest.","log 作动词表示“伐木”"),
+          c("w9-4-06","solar panel","太阳能电池板",["solar cell panel"],"[Solar panels] catch the sunlight.","solar 表示“太阳能的”"),
+          c("w9-4-07","microphone","麦克风，话筒",["mic"],"The [microphone] makes her voice loud.","口语中简称 mic"),
+          c("w9-4-08","alarm","警报",["warning"],"The [alarm] rings at midnight.","alarm 还表示“闹钟”"),
+          c("w9-4-09","guard","警卫；门卫",["watchman"],"The [guard] keeps the gate.","guard 还可作动词“守卫”"),
+          c("w9-4-10","foreigner","外国人",[],"The [foreigner] asks the way kindly.","foreign 是形容词“外国的”"),
+          c("w9-4-11","logo","标识，标志，徽标",["symbol"],"The panda is the [logo] of the event.","来自希腊语"),
+          c("w9-4-12","endangered","濒危的，濒临灭绝的",["threatened"],"Pandas were [endangered] in the past.","endangered species 濒危物种"),
+          c("w9-4-13","vulnerable","易受伤的",["weak"],"Baby birds are [vulnerable] to cold.","be vulnerable to... 易受……伤害"),
+          c("w9-4-14","protection","保护",["defence"],"The law gives animals [protection].","protect 是动词“保护”"),
+          c("w9-4-15","farmland","农田，耕地",[],"The [farmland] turns green in spring.","farm + land 构成“农田”"),
+          c("w9-4-16","consider","认为",["think"],"We [consider] him a true hero.","consider 还表示“考虑”"),
+          c("w9-4-17","material","材料",["stuff"],"Recycled [materials] become new products.","raw materials 原材料"),
+          c("w9-4-18","shape","使成为某种形状，使成形",["form"],"Artists [shape] the clay into a panda.","shape 还可作名词“形状”"),
+          c("w9-4-19","long-lasting","耐用的",["durable"],"The metal toothbrush is [long-lasting].","合成形容词"),
+          c("w9-4-20","cheap","便宜的，廉价的",["inexpensive"],"Plastic bags are [cheap] but harmful.","反义词 expensive"),
+          c("w9-4-21","environmental","自然环境的；生态环境的",[],"We face many [environmental] problems.","environment 是名词“环境”"),
+          c("w9-4-22","toothbrush","牙刷",[],"Change your [toothbrush] every three months.","tooth + brush 构成“牙刷”"),
+          c("w9-4-23","glove","手套",[],"He lost one [glove].","a pair of gloves 一副手套"),
+          c("w9-4-24","former","以前的，从前的",["past"],"The [former] factory is now a museum.","the former... the latter... 前者……后者……"),
+          c("w9-4-25","wing","翅膀，翼",[],"The bird spreads its [wings].","in the wings 准备就绪"),
+          c("w9-4-26","tie","系，扎，拴，捆",["fasten"],"[Tie] the ribbon around the gift.","tie 还表示“领带、平局”"),
+          c("w9-4-27","stuck","卡住的，无法移动的",["trapped"],"The turtle's head is [stuck] in the ring.","be stuck in... 卡在……"),
+          c("w9-4-28","bin","箱，柜；垃圾箱",["dustbin"],"Throw it into the [bin].","英式说法，美式常用 trash can"),
+          c("w9-4-29","mistake...for...","把……错当成",["take...for..."],"Turtles often [mistake plastic bags for] jellyfish.","jellyfish 是水母"),
+          c("w9-4-30","average","平均数",["mean"],"The [average] of 4 and 6 is 5.","average 还可作形容词“平均的”"),
+          c("w9-4-31","on average","平均来看",["generally"],"We use two bottles a day [on average].","固定短语"),
+          c("w9-4-32","gram","克",["gramme"],"A [gram] is a small unit of weight.","缩写 g"),
+          c("w9-4-33","tiny","极（微）小的",["little"],"Even a [tiny] fish can eat plastic.","a tiny bit 一点点"),
+          c("w9-4-34","break down","分解",["decompose"],"Plastic bags [break down] very slowly.","还可表示“出故障、崩溃”"),
+          c("w9-4-35","trouble","麻烦，问题",["problem"],"Plastic causes [trouble] for sea animals.","in trouble 处于困境"),
+          c("w9-4-36","wisely","明智地",["sensibly"],"Use plastic [wisely].","wise 是形容词“明智的”"),
+          c("w9-4-37","highlight","突出，强调",["stress"],"The report [highlights] the plastic problem.","highlight 还表示“亮点”"),
+          c("w9-4-38","pollute","污染",["contaminate"],"Factories [pollute] the rivers.","pollution 是名词“污染”"),
+          c("w9-4-39","electronic","电子的；电子器件的",["electric"],"[Electronic] waste needs special bins.","electron 是“电子”"),
+          c("w9-4-40","truck","货车，卡车",["lorry"],"The [truck] carries old fridges.","英式也用 lorry"),
+          c("w9-4-41","emission","排放物，散发物",["waste gas"],"Car [emissions] warm the planet.","常用复数 emissions"),
+          c("w9-4-42","upcycle","升级改造",["remake"],"We [upcycle] old T-shirts into bags.","up + cycle 构成“升级改造”"),
+          c("w9-4-43","reuse","再使用，重复使用",["use again"],"Please [reuse] your water bottle.","re- 前缀表示“再次”"),
+          c("w9-4-44","fox","狐狸",[],"The [fox] hunts at night.","复数是 foxes"),
+          c("w9-4-45","loudly","响亮地，大声地",["aloud"],"Don't talk so [loudly] in the library.","loud/loudly 都可作副词"),
+          c("w9-4-46","land","掉落",["fall"],"The plastic bag [lands] in the sea.","land 还表示“陆地、登陆”"),
+          c("w9-4-47","village","乡村，村庄",["hamlet"],"The [village] is clean and quiet.","与五年级词表复现"),
+          c("w9-4-48","reporter","记者",["journalist"],"The [reporter] films the turtles.","report 是动词“报道”"),
+          c("w9-4-49","depth","深，深度",["deepness"],"The [depth] of the sea surprises divers.","deep 是形容词“深的”"),
+          c("w9-4-50","suggest","建议，提议",["advise"],"Experts [suggest] using less plastic.","suggest doing sth 建议做某事"),
+          c("w9-4-51","businessman","商人；企业家",["trader"],"The [businessman] supports the beach clean-up.","复数是 businessmen"),
+          c("w9-4-52","industrial","工业的",["manufacturing"],"The [industrial] town recycles metal.","industry 是名词“工业”"),
+          c("w9-4-53","litter","垃圾，废弃物",["rubbish"],"Never leave [litter] on the beach.","litter 不可数；litter bin 垃圾箱"),
+          c("w9-4-54","peace","和平；平静，安宁",["calm"],"The park is a place of [peace].","peaceful 是形容词“和平的”"),
+          c("w9-4-55","business","公司，企业，商业机构",["company"],"He runs a small [business].","business 还表示“生意、事务”"),
+          c("w9-4-56","building","建筑物；楼房",[],"The old [building] becomes a recycling centre.","与七年级词表复现"),
+          c("w9-4-57","imagination","幻想",["fantasy"],"The story fires the reader's [imagination].","use your imagination 展开想象")
+        ]}
+      ]
+    },
+  ];
+
+  // ==================== 元素引用 ====================
+  const $ = id => document.getElementById(id);
+  const unitTag = $("unitTag"), progressText = $("progressText");
+  const cardPanel = $("cardPanel"), modeTag = $("modeTag"), badgeEl = $("badge");
+  const baseWordEl = $("baseWord"), meaningLine = $("meaningLine"), exampleEl = $("example");
+  const hintText = $("hintText"), answerRow = $("answerRow"), answerInput = $("answerInput");
+  const checkBtn = $("checkBtn"), revealBtn = $("revealBtn");
+  const speakWordBtn = $("speakWord"), speakExampleBtn = $("speakExample");
+  const feedbackEl = $("feedback"), tagListEl = $("tagList"), warnEl = $("warnText");
+  const stdListEl = $("stdList"), tipEl = $("tipText");
+  const revealEl = $("reveal"), revealMeaning = $("revealMeaning"), revealTip = $("revealTip");
+  const actionRow = $("actionRow"), knownBtn = $("knownBtn"), unknownBtn = $("unknownBtn");
+  const toastEl = $("insertToast");
+  const summaryBody = $("summaryBody"), retryBtn = $("retryBtn");
+  const gradeList = $("gradeList"), unitList = $("unitList"), unitPageTitle = $("unitPageTitle");
+  const tbTabs = $("tbTabs"), unitChips = $("unitChips"), browList = $("browList");
+  const wrongList = $("wrongList"), wbCount = $("wbCount");
+
+  // ==================== 状态 ====================
+  const state = {
+    tbIndex: -1, unitIndex: -1, mode: "quiz",
+    queue: [], total: 0, done: 0, attempts: 0,
+    fails: {}, toastTimer: null,
+    browTb: 0, browUnit: 0
+  };
+
+  const WB_KEY = "synWrongbookV1";
+  function loadWB() { try { return JSON.parse(localStorage.getItem(WB_KEY) || "{}"); } catch (e) { return {}; } }
+  function saveWB(wb) { try { localStorage.setItem(WB_KEY, JSON.stringify(wb)); } catch (e) {} }
+
+  // ==================== 工具 ====================
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const norm = s => s.trim().toLowerCase().replace(/\s+/g, " ");
+
+  // 英文朗读：浏览器自带语音合成，无需外部资源
+  function speakText(text) {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.85;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  const SPEAK_SVG = '<svg viewBox="0 0 16 16" width="13" height="13"><path d="M2 6 L5 6 L9 2 L9 14 L5 10 L2 10 Z" fill="currentColor"/><path d="M11 5.5 Q13 8 11 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13 3.5 Q16 8 13 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function replayAnim(el) { el.classList.remove("anim-in"); void el.offsetWidth; el.classList.add("anim-in"); }
+  function shakeEl(el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+  function countWords(tb) { return tb.units.reduce((s, u) => s + u.cards.length, 0); }
+
+  function showScreen(name) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $("screen" + name).classList.add("active");
+    if (name === "Home") updateWbBadge();
+    if (name === "Wrong") renderWrongbook();
+    window.scrollTo(0, 0);
+  }
+
+  function updateWbBadge() {
+    const n = Object.keys(loadWB()).length;
+    wbCount.textContent = n;
+    wbCount.style.display = n > 0 ? "inline-block" : "none";
+  }
+
+  // ==================== 首页入口导航 ====================
+  document.querySelectorAll("[data-go]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const go = btn.getAttribute("data-go");
+      if (go === "home") showScreen("Home");
+      else if (go === "browse") { renderBrowse(); showScreen("Browse"); }
+      else if (go === "grade") { state.mode = "quiz"; renderGrades(); showScreen("Grade"); }
+      else if (go === "review") { state.mode = "review"; renderGrades(); showScreen("Grade"); }
+      else if (go === "wrong") showScreen("Wrong");
+    });
+  });
+
+  // ==================== 选年级 → 选单元 ====================
+  function renderGrades() {
+    gradeList.innerHTML = "";
+    TEXTBOOKS.forEach((tb, i) => {
+      const b = document.createElement("button");
+      b.className = "btn pick-btn " + ["btn-green", "btn-blue", "btn-red"][i % 3];
+      b.innerHTML = '<span class="t">' + tb.short + '</span><span class="d">' + tb.name + " · " + tb.units.length + " 个单元 · 共 " + countWords(tb) + " 词</span>";
+      b.addEventListener("click", () => { state.tbIndex = i; renderUnits(); showScreen("Unit"); });
+      gradeList.appendChild(b);
+    });
+  }
+
+  function renderUnits() {
+    const tb = TEXTBOOKS[state.tbIndex];
+    unitPageTitle.textContent = tb.short + " · 选择单元";
+    unitList.innerHTML = "";
+    tb.units.forEach((u, i) => {
+      const b = document.createElement("button");
+      b.className = "btn btn-yellow pick-btn";
+      b.innerHTML = '<span class="t">' + u.name + '</span><span class="d">共 ' + u.cards.length + " 词</span>";
+      b.addEventListener("click", () => startUnit(i));
+      unitList.appendChild(b);
+    });
+  }
+
+  // ==================== 练习核心 ====================
+  function startUnit(unitIndex) {
+    state.unitIndex = unitIndex;
+    state.queue = shuffle(TEXTBOOKS[state.tbIndex].units[unitIndex].cards.slice());
+    state.total = state.queue.length;
+    state.done = 0;
+    state.attempts = 0;
+    state.fails = {};
+    showScreen("Quiz");
+    renderCard();
+  }
+
+  function unitName() { return TEXTBOOKS[state.tbIndex].units[state.unitIndex].name; }
+
+  function updateProgress() {
+    unitTag.textContent = TEXTBOOKS[state.tbIndex].short + " · " + unitName();
+    progressText.textContent = "已完成 " + state.done + " / 共 " + state.total + " 词 · 队列剩 " + state.queue.length + " 张";
+  }
+
+  function renderCard() {
+    updateProgress();
+    if (state.queue.length === 0) { showSummary(); return; }
+    const card = state.queue[0];
+    const isReview = state.mode === "review";
+    const isReplace = card.replace.length > 0;
+
+    baseWordEl.textContent = card.base;
+    meaningLine.classList.add("hidden");
+    renderExample(card.example);
+
+    modeTag.textContent = isReview ? "回忆模式" : (isReplace ? "替换模式" : "释义模式");
+    modeTag.className = "mode-tag " + (isReview ? "recall" : (isReplace ? "replace" : "meaning"));
+
+    // 重置所有区域
+    hintText.classList.add("hidden");
+    answerRow.classList.add("hidden");
+    revealBtn.classList.add("hidden");
+    feedbackEl.classList.add("hidden");
+    revealEl.classList.add("hidden");
+    actionRow.classList.add("hidden");
+    answerInput.value = "";
+    tagListEl.innerHTML = "";
+    warnEl.classList.add("hidden");
+    stdListEl.innerHTML = "";
+    tipEl.textContent = "";
+
+    if (isReview) {
+      // 回忆模式：复习卡片，看释义展开全部内容
+      revealBtn.classList.remove("hidden");
+    } else {
+      // 开始练习：全部是题目（替换模式考替换词 / 释义模式考中文意思）
+      hintText.textContent = isReplace ? "写出合适的同义替换词，可以写多个，用逗号隔开" : "写出这个单词的中文意思";
+      hintText.classList.remove("hidden");
+      answerRow.classList.remove("hidden");
+      answerInput.placeholder = isReplace ? "例如: large, huge" : "用中文回答";
+    }
+
+    // 喇叭键仅回忆模式显示（读单词 / 读例句）
+    speakWordBtn.classList.toggle("hidden", !isReview);
+    speakExampleBtn.classList.toggle("hidden", !isReview);
+
+    const fc = state.fails[card.id] || 0;
+    badgeEl.textContent = "已错 " + fc + " 次";
+    badgeEl.classList.toggle("show", fc > 0);
+
+    replayAnim(cardPanel);
+  }
+
+  function renderExample(text) {
+    exampleEl.innerHTML = "";
+    text.split(/[\[\]]/).forEach((part, idx) => {
+      if (idx % 2 === 0) exampleEl.appendChild(document.createTextNode(part));
+      else {
+        const span = document.createElement("span");
+        span.className = "target";
+        span.textContent = part;
+        exampleEl.appendChild(span);
+      }
+    });
+  }
+
+  // 核对答案：替换模式考替换词，释义模式考中文意思（判分规则不变）
+  function checkAnswer() {
+    const card = state.queue[0];
+    if (card.replace.length === 0) { checkMeaning(); return; }
+    const words = answerInput.value.split(/[,，、;；]/).map(norm).filter(Boolean);
+    if (!words.length) { shakeEl(answerInput); return; }
+    state.attempts++;
+    const reps = card.replace.map(norm);
+    let hasUnknown = false;
+    tagListEl.innerHTML = "";
+    words.forEach(w => {
+      const ok = reps.includes(w);
+      const tag = document.createElement("span");
+      tag.className = "tag " + (ok ? "ok" : "no");
+      tag.textContent = (ok ? "✓ " : "✗ ") + w;
+      tagListEl.appendChild(tag);
+      if (!ok) hasUnknown = true;
+    });
+    warnEl.classList.toggle("hidden", !hasUnknown);
+    $("stdLabel").textContent = "标准替换词";
+    stdListEl.innerHTML = "";
+    card.replace.forEach(r => {
+      const chip = document.createElement("span");
+      chip.className = "std-chip";
+      chip.textContent = r;
+      stdListEl.appendChild(chip);
+    });
+    tipEl.textContent = "小提示：" + card.tip;
+    feedbackEl.classList.remove("hidden");
+    actionRow.classList.remove("hidden");
+    replayAnim(feedbackEl);
+  }
+
+  // 释义模式：核对中文意思（宽松匹配：整体或任一分义词义，忽略空格标点）
+  function checkMeaning() {
+    const card = state.queue[0];
+    const raw = answerInput.value.trim();
+    if (!raw) { shakeEl(answerInput); return; }
+    state.attempts++;
+
+    const strip = s => s.toLowerCase().replace(/[\s，。；、·（）()\-—~～!?,.;:'"“”‘’]+/g, "");
+    const inputN = strip(raw);
+    const segs = card.meaning.split(/[；;，,、]/).map(s => s.trim()).filter(Boolean);
+    const cands = segs.map(strip).concat([strip(card.meaning)]).filter(Boolean);
+    const ok = cands.some(cc =>
+      cc === inputN ||
+      (inputN.length >= 2 && cc.indexOf(inputN) !== -1) ||
+      (cc.length >= 2 && inputN.indexOf(cc) !== -1)
+    );
+
+    tagListEl.innerHTML = "";
+    const tag = document.createElement("span");
+    tag.className = "tag " + (ok ? "ok" : "no");
+    tag.textContent = ok ? "✓ 意思正确" : "✗ " + (raw.length > 14 ? raw.slice(0, 14) + "…" : raw);
+    tagListEl.appendChild(tag);
+    warnEl.classList.add("hidden");
+
+    stdListEl.innerHTML = "";
+    segs.forEach(sg => {
+      const chip = document.createElement("span");
+      chip.className = "std-chip";
+      chip.textContent = sg;
+      stdListEl.appendChild(chip);
+    });
+    $("stdLabel").textContent = "标准中文释义";
+    tipEl.textContent = "小提示：" + card.tip;
+    feedbackEl.classList.remove("hidden");
+    actionRow.classList.remove("hidden");
+    replayAnim(feedbackEl);
+  }
+
+  // 回忆模式：看释义（展开中文释义＋同义替换词＋tip）
+  function revealMeaningFn() {
+    const card = state.queue[0];
+    revealMeaning.textContent = card.meaning;
+    const stdWrap = $("revealStd"), stdList = $("revealStdList");
+    if (card.replace.length) {
+      stdList.innerHTML = "";
+      card.replace.forEach(r => {
+        const chip = document.createElement("span");
+        chip.className = "std-chip";
+        chip.textContent = r;
+        stdList.appendChild(chip);
+      });
+      stdWrap.classList.remove("hidden");
+    } else {
+      stdWrap.classList.add("hidden");
+    }
+    revealTip.textContent = "小提示：" + card.tip;
+    revealEl.classList.remove("hidden");
+    actionRow.classList.remove("hidden");
+    replayAnim(revealEl);
+  }
+
+  // 【记住了】：移出队列（算法不变）
+  function markKnown() {
+    state.queue.shift();
+    state.done++;
+    renderCard();
+  }
+
+  // 【还没记住】：记忆曲线插回（算法不变）+ 记入错题本
+  function markUnknown() {
+    const card = state.queue.shift();
+    const n = (state.fails[card.id] || 0) + 1;
+    state.fails[card.id] = n;
+
+    // 错题本本地记录
+    const wb = loadWB();
+    wb[card.id] = {
+      base: card.base, meaning: card.meaning, count: n,
+      tb: TEXTBOOKS[state.tbIndex].short, unit: unitName()
+    };
+    saveWB(wb);
+
+    const remaining = state.queue;
+    let pos;
+    if (n === 1) pos = 2;
+    else if (n === 2) pos = 4;
+    else if (n === 3) pos = 7;
+    else pos = remaining.length;
+    if (n >= 4) pos -= Math.floor(Math.random() * 3);
+    else pos += Math.floor(Math.random() * 3) - 1;
+    pos = Math.max(0, Math.min(pos, remaining.length));
+    remaining.splice(pos, 0, card);
+
+    renderCard();
+    // 释义模式（考中文意思）没记住时不提示接下来何时出现
+    if (state.mode === "quiz" && card.replace.length === 0) return;
+    toastEl.textContent = "第 " + n + " 次没记住，已放回队列（第 " + (pos + 1) + " 位附近），稍后再遇到它！";
+    toastEl.classList.remove("hidden");
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2400);
+  }
+
+  // ==================== 总结 ====================
+  function showSummary() {
+    showScreen("Summary");
+    const cards = TEXTBOOKS[state.tbIndex].units[state.unitIndex].cards;
+    const rows = cards.map(cc => ({ base: cc.base, n: state.fails[cc.id] || 0 }));
+    const wrong = rows.filter(r => r.n > 0).sort((a, b) => b.n - a.n);
+
+    let html = '<h2 class="summary-head">本单元完成！</h2>' +
+      '<div class="stat-grid">' +
+      '<div class="stat-row"><span>本单元共</span><b>' + state.total + " 词</b></div>" +
+      '<div class="stat-row"><span>已完成</span><b>' + state.done + " 词</b></div>" +
+      '<div class="stat-row"><span>总练习次数</span><b>' + state.attempts + " 次</b></div>" +
+      '<div class="stat-row"><span>出错的单词</span><b class="most">' + (wrong.length ? wrong.length + " 个" : "无，全对！") + "</b></div>" +
+      '<div class="stat-row"><span>出错最多的词</span><b class="most">' +
+      (wrong.length ? wrong[0].base + "（错 " + wrong[0].n + " 次）" : "—") + "</b></div>" +
+      "</div>";
+
+    if (wrong.length) {
+      html += '<p class="wrong-title">每个单词出错次数</p><div class="wrong-list">';
+      rows.forEach(r => {
+        if (r.n > 0) html += '<div class="wrong-row"><span class="w">' + r.base + '</span><span class="n">错 ' + r.n + " 次</span></div>";
+      });
+      html += "</div>";
+    }
+    summaryBody.innerHTML = html;
+  }
+
+  // ==================== 同义替换表（浏览） ====================
+  function renderBrowse() {
+    tbTabs.innerHTML = "";
+    TEXTBOOKS.forEach((tb, i) => {
+      const b = document.createElement("button");
+      b.className = "tb-tab" + (i === state.browTb ? " on" : "");
+      b.textContent = tb.tab;
+      b.addEventListener("click", () => { state.browTb = i; state.browUnit = 0; renderBrowse(); });
+      tbTabs.appendChild(b);
+    });
+    unitChips.innerHTML = "";
+    TEXTBOOKS[state.browTb].units.forEach((u, i) => {
+      const b = document.createElement("button");
+      b.className = "unit-chip" + (i === state.browUnit ? " on" : "");
+      b.textContent = u.name;
+      b.addEventListener("click", () => { state.browUnit = i; renderBrowse(); });
+      unitChips.appendChild(b);
+    });
+    browList.innerHTML = "";
+    TEXTBOOKS[state.browTb].units[state.browUnit].cards.forEach(card => {
+      const row = document.createElement("div");
+      row.className = "brow-row";
+      let chips;
+      if (card.replace.length) {
+        chips = '<div class="chips">' + card.replace.map(r => '<span class="std-chip">' + r + "</span>").join("") + "</div>";
+      } else {
+        chips = '<div class="chips"><span class="chip-none">无固定替换 · 回忆释义即可</span></div>';
+      }
+      row.innerHTML =
+        '<div class="brow-top"><span class="w">' + card.base + '</span>' +
+        '<button class="speak-btn" data-say="' + card.base + '" title="朗读单词">' + SPEAK_SVG + '</button>' +
+        '<span class="m">' + card.meaning + '</span></div>' +
+        chips +
+        '<p class="tip">' + card.tip + "</p>";
+      browList.appendChild(row);
+    });
+  }
+
+  // ==================== 错题本 ====================
+  function renderWrongbook() {
+    const wb = loadWB();
+    const list = Object.values(wb).sort((a, b) => b.count - a.count);
+    wrongList.innerHTML = "";
+    if (!list.length) {
+      wrongList.innerHTML = '<p class="empty-tip">错题本是空的，快去练习吧！</p>';
+      return;
+    }
+    list.forEach(e => {
+      const row = document.createElement("div");
+      row.className = "stack-row";
+      row.innerHTML =
+        '<div class="l"><span class="w">' + e.base + '</span><span class="m">' + e.meaning + " · " + e.tb + " " + e.unit + "</span></div>" +
+        '<span class="r">没记住 ' + e.count + " 次</span>";
+      wrongList.appendChild(row);
+    });
+  }
+
+  // ==================== 事件绑定 ====================
+  browList.addEventListener("click", e => {
+    const btn = e.target.closest(".speak-btn");
+    if (btn) speakText(btn.getAttribute("data-say"));
+  });
+  checkBtn.addEventListener("click", checkAnswer);
+  answerInput.addEventListener("keydown", e => { if (e.key === "Enter") checkAnswer(); });
+  revealBtn.addEventListener("click", revealMeaningFn);
+  speakWordBtn.addEventListener("click", () => {
+    if (state.queue.length) speakText(state.queue[0].base);
+  });
+  speakExampleBtn.addEventListener("click", () => {
+    if (state.queue.length) speakText(state.queue[0].example.replace(/[\[\]]/g, ""));
+  });
+  knownBtn.addEventListener("click", markKnown);
+  unknownBtn.addEventListener("click", markUnknown);
+  retryBtn.addEventListener("click", () => startUnit(state.unitIndex));
+
+  updateWbBadge();
+  showScreen("Home");
+</script>
+</body>
+</html>

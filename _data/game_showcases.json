@@ -4,46 +4,96 @@
       "id": "game-01",
       "order": 1,
       "student": "吕昆峰",
-      "title": "英语挖矿大冒险 · 听音挖金",
-      "file": "/assets/games/modern-education-technology/game-01.html",
+      "title": "英语格斗大冒险 · 漫画双人对战版",
+      "file": "/assets/games/modern-education-technology/game-01-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-01.webp",
-      "genre": "听音挖矿",
-      "genre_en": "Listening · mining",
-      "controls": "点击画面或按空格放钩，听发音寻找目标。",
-      "controls_en": "Click or press Space to drop the hook; listen for the target.",
+      "cover": "/assets/img/games/game-01-latest.webp",
+      "genre": "答题格斗",
+      "genre_en": "Quiz battle",
+      "controls": "选角色，在对战中答英语题。",
+      "controls_en": "Pick a character and answer English questions in a battle.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": true,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-01.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-01-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-02",
       "order": 2,
       "student": "冯铭恒",
-      "title": "黄金矿工 · 单词矿场",
-      "file": "/assets/games/modern-education-technology/game-02.html",
+      "title": "单词法庭 · 逆转裁判英语词汇",
+      "file": "/assets/games/modern-education-technology/game-28.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-02.webp",
-      "genre": "发音挖矿",
-      "genre_en": "Phonics · mining",
-      "controls": "点击或按空格放钩，P 键暂停。",
-      "controls_en": "Click or press Space to drop the hook; press P to pause.",
+      "cover": "/assets/img/games/game-28.webp",
+      "genre": "举证辨错",
+      "genre_en": "Courtroom cross-examination",
+      "controls": "逐句读证人证言，找出语病后指证，从单词法典选用正确的词。",
+      "controls_en": "Read each testimony, spot the error, then accuse with the right word from the codex.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-02.html"
+        },
+        {
+          "label": "黄金矿工（另版）",
+          "label_en": "Gold Miner (alternate)",
+          "file": "/assets/games/modern-education-technology/game-02-mining-alternate.html"
+        },
+        {
+          "label": "单词法庭",
+          "label_en": "Word Court",
+          "file": "/assets/games/modern-education-technology/game-28.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true,
+      "aliases": [
+        28
+      ]
     },
     {
       "id": "game-03",
       "order": 3,
       "student": "黎颖琳",
       "title": "Unit 4 食物闯关小游戏",
-      "file": "/assets/games/modern-education-technology/game-03.html",
+      "file": "/assets/games/modern-education-technology/game-03-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-03.webp",
+      "cover": "/assets/img/games/game-03-latest.webp",
       "genre": "食物闯关",
       "genre_en": "Food · adventure",
       "controls": "用上下方向键或屏幕按钮选择食物。",
       "controls_en": "Use arrow keys or on-screen buttons to choose food.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-03.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-03-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-04",
@@ -94,45 +144,73 @@
       "id": "game-07",
       "order": 7,
       "student": "何秀怡",
-      "title": "食物单词飞行棋",
-      "file": "/assets/games/modern-education-technology/game-07.html",
+      "title": "单词赛马",
+      "file": "/assets/games/modern-education-technology/game-07-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-07.webp",
-      "genre": "多人飞行棋",
-      "genre_en": "Multiplayer board",
-      "controls": "2–3 人同屏，选择角色后轮流掷骰、答题。",
-      "controls_en": "2–3 players share a screen; choose characters, roll and answer in turn.",
-      "single": false,
-      "multiplayer": true
+      "cover": "/assets/img/games/game-07-latest.webp",
+      "genre": "词汇竞速",
+      "genre_en": "Vocabulary race",
+      "controls": "根据提示完成词汇挑战，让小马向前跑。",
+      "controls_en": "Complete vocabulary challenges to move your horse.",
+      "single": true,
+      "multiplayer": false,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-07.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-07-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-08",
       "order": 8,
       "student": "欧阳柏希",
       "title": "食物打地鼠 · Food Whack-a-Mole",
-      "file": "/assets/games/modern-education-technology/game-08.html",
+      "file": "/assets/games/modern-education-technology/game-08-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-08.webp",
-      "genre": "听音打地鼠",
-      "genre_en": "Listening · whack-a-mole",
-      "controls": "听发音，点击对应食物。",
-      "controls_en": "Listen and click the matching food.",
+      "cover": "/assets/img/games/game-08-latest.webp",
+      "genre": "词汇打地鼠",
+      "genre_en": "Vocabulary whack-a-mole",
+      "controls": "选择难度和速度，按提示点击目标；也可导入自定义词表。",
+      "controls_en": "Set difficulty and speed, select targets, or provide a custom word list.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-08.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-08-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-09",
       "order": 9,
       "pinned": true,
       "student": "刘静宜",
-      "title": "Word Wheel - Spelling Game",
-      "file": "/assets/games/modern-education-technology/game-09-v2.html",
+      "title": "Grammar General Hospital · 语法总医院",
+      "file": "/assets/games/modern-education-technology/game-09-current.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-09.webp",
-      "genre": "转盘拼词",
-      "genre_en": "Word wheel",
-      "controls": "点击字母按顺序拼出隐藏单词，转盘会越来越快。",
-      "controls_en": "Click letters in order to spell the hidden word; the wheel speeds up.",
+      "cover": "/assets/img/games/game-09-latest.webp",
+      "genre": "语法诊断",
+      "genre_en": "Grammar diagnosis",
+      "controls": "从病例中找出语法问题，再选择正确的改法。",
+      "controls_en": "Spot the grammar problem in each case and choose the correction.",
       "single": true,
       "multiplayer": false,
       "updated": "2026-12",
@@ -144,10 +222,15 @@
           "file": "/assets/games/modern-education-technology/game-09.html"
         },
         {
-          "label": "改进版",
-          "label_en": "Revised",
+          "label": "转盘拼词改进版",
+          "label_en": "Word Wheel revision",
           "date": "2026-12",
           "file": "/assets/games/modern-education-technology/game-09-v2.html"
+        },
+        {
+          "label": "Grammar General Hospital · 语法总医院",
+          "label_en": "Grammar General Hospital · 语法总医院",
+          "file": "/assets/games/modern-education-technology/game-09-current.html"
         }
       ]
     },
@@ -156,14 +239,14 @@
       "order": 10,
       "pinned": true,
       "student": "唐杏怡",
-      "title": "青菜大战虫子 · Vegetables vs Bugs",
-      "file": "/assets/games/modern-education-technology/game-10-v2.html",
+      "title": "圣诞宝藏寻宝",
+      "file": "/assets/games/modern-education-technology/game-10-current.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-10.webp",
-      "genre": "单词塔防",
-      "genre_en": "Word tower defense",
-      "controls": "点单词听读音，选对中文意思才放得下植物，挡住虫子。",
-      "controls_en": "Tap a word, hear it, pick the right meaning to plant a defender.",
+      "cover": "/assets/img/games/game-10-latest.webp",
+      "genre": "词汇寻宝",
+      "genre_en": "Vocabulary treasure hunt",
+      "controls": "跟随圣诞寻宝线索完成英语挑战。",
+      "controls_en": "Follow the Christmas clues and complete English challenges.",
       "single": true,
       "multiplayer": false,
       "updated": "2026-12",
@@ -175,42 +258,89 @@
           "file": "/assets/games/modern-education-technology/game-10.html"
         },
         {
-          "label": "改进版",
-          "label_en": "Revised",
+          "label": "青菜大战虫子改进版",
+          "label_en": "Vegetables vs Bugs revision",
           "date": "2026-12",
           "file": "/assets/games/modern-education-technology/game-10-v2.html"
+        },
+        {
+          "label": "甜品抓娃娃",
+          "label_en": "Dessert Claw Machine",
+          "file": "/assets/games/modern-education-technology/game-29.html"
+        },
+        {
+          "label": "环保节奏",
+          "label_en": "Recycling Rhythm",
+          "file": "/assets/games/modern-education-technology/game-30.html"
+        },
+        {
+          "label": "圣诞宝藏寻宝",
+          "label_en": "圣诞宝藏寻宝",
+          "file": "/assets/games/modern-education-technology/game-10-current.html"
         }
+      ],
+      "aliases": [
+        29,
+        30
       ]
     },
     {
       "id": "game-11",
       "order": 11,
       "student": "邓滢",
-      "title": "小青蛙洗澡 · 单词闸水流闯关",
-      "file": "/assets/games/modern-education-technology/game-11.html",
+      "title": "Dark Quiz Escape",
+      "file": "/assets/games/modern-education-technology/game-11-v2/Dark Quiz Escape.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-11.webp",
-      "genre": "单词闯关",
-      "genre_en": "Word adventure",
-      "controls": "点击答案，通过单词关卡。",
-      "controls_en": "Click an answer to complete each word challenge.",
+      "cover": "/assets/img/games/game-11-latest.webp",
+      "genre": "密室答题",
+      "genre_en": "Quiz escape room",
+      "controls": "按提示解谜并完成英语答题，尝试逃出密室。",
+      "controls_en": "Solve clues and answer English questions to escape.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-11.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-11-v2/Dark Quiz Escape.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-12",
       "order": 12,
       "student": "谭洁潼",
-      "title": "Escape Room: School Secret 校园密室逃脱 · 五重密室",
-      "file": "/assets/games/modern-education-technology/game-12.html",
+      "title": "Escape Room: School Secret 校园密室逃脱",
+      "file": "/assets/games/modern-education-technology/game-12-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-12.webp",
+      "cover": "/assets/img/games/game-12-latest.webp",
       "genre": "密室解谜",
       "genre_en": "Escape room",
-      "controls": "点击场景线索，按提示解谜。",
-      "controls_en": "Click scene clues and solve the puzzles.",
+      "controls": "任选密室完成英语任务，也可以导入自己的词库。",
+      "controls_en": "Choose a room and complete English tasks, or import your own word list.",
       "single": true,
-      "multiplayer": false
+      "multiplayer": false,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-12.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-12-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-13",
@@ -236,8 +366,8 @@
           "file": "/assets/games/modern-education-technology/game-13.html"
         },
         {
-          "label": "改进版",
-          "label_en": "Revised",
+          "label": "第二版",
+          "label_en": "Second version",
           "date": "2026-12",
           "file": "/assets/games/modern-education-technology/game-13-v2.html"
         }
@@ -322,16 +452,30 @@
       "id": "game-19",
       "order": 19,
       "student": "江霖怡",
-      "title": "Food Word &amp; Picture Matching Memory Game",
-      "file": "/assets/games/modern-education-technology/game-19.html",
+      "title": "森林冰火人 · 英语闯关",
+      "file": "/assets/games/modern-education-technology/game-19-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-19.webp",
-      "genre": "食物记忆配对",
-      "genre_en": "Food memory",
-      "controls": "点击翻牌，将食物单词与图片配对。",
-      "controls_en": "Flip cards to match food words with pictures.",
-      "single": true,
-      "multiplayer": false
+      "cover": "/assets/img/games/game-19-latest.webp",
+      "genre": "平台闯关",
+      "genre_en": "Platform adventure",
+      "controls": "控制角色闯关，按提示完成单词挑战。",
+      "controls_en": "Move the characters through the level and complete vocabulary challenges.",
+      "single": false,
+      "multiplayer": true,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-19.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-19-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-20",
@@ -368,29 +512,43 @@
       "order": 22,
       "student": "张考鸿",
       "title": "单词消消乐",
-      "file": "/assets/games/modern-education-technology/game-22.html",
+      "file": "/assets/games/modern-education-technology/game-22-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-22.webp",
+      "cover": "/assets/img/games/game-22-latest.webp",
       "genre": "单词配对",
       "genre_en": "Word matching",
       "controls": "点击词卡配对；联网 PK 需要双方网络连接。",
       "controls_en": "Click matching cards; online PK requires a connection for both players.",
       "single": true,
-      "multiplayer": true
+      "multiplayer": true,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-22.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-22-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-23",
       "order": 23,
       "pinned": true,
       "student": "张林曦",
-      "title": "英语切单词大闯关 · 手账版",
-      "file": "/assets/games/modern-education-technology/game-23-v2.html",
+      "title": "圣诞英语魔法派对",
+      "file": "/assets/games/modern-education-technology/game-23-current.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-23.webp",
-      "genre": "双向切词闯关",
-      "genre_en": "Slice to match",
-      "controls": "按住拖动切开正确的水果，英译中与中译英两个方向一起练。",
-      "controls_en": "Drag to slice the matching fruit; practise both directions.",
+      "cover": "/assets/img/games/game-23-latest.webp",
+      "genre": "圣诞英语闯关",
+      "genre_en": "Christmas English challenges",
+      "controls": "选择活动，完成五年级英语挑战。",
+      "controls_en": "Pick an activity and play English challenges for Grade 5.",
       "single": true,
       "multiplayer": false,
       "updated": "2026-12",
@@ -402,10 +560,15 @@
           "file": "/assets/games/modern-education-technology/game-23.html"
         },
         {
-          "label": "改进版",
-          "label_en": "Revised",
+          "label": "切单词手账改进版",
+          "label_en": "Word slicing revision",
           "date": "2026-12",
           "file": "/assets/games/modern-education-technology/game-23-v2.html"
+        },
+        {
+          "label": "圣诞英语魔法派对",
+          "label_en": "圣诞英语魔法派对",
+          "file": "/assets/games/modern-education-technology/game-23-current.html"
         }
       ]
     },
@@ -413,31 +576,59 @@
       "id": "game-24",
       "order": 24,
       "student": "吴菁瑛",
-      "title": "单词切水果 · Unit1",
-      "file": "/assets/games/modern-education-technology/game-24.html",
+      "title": "单词切水果 · 五年级上册 Unit 1",
+      "file": "/assets/games/modern-education-technology/game-24-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-24.webp",
+      "cover": "/assets/img/games/game-24-latest.webp",
       "genre": "单词切水果",
       "genre_en": "Word fruit slicing",
       "controls": "按住鼠标或手指滑动切词，可选择对战。",
       "controls_en": "Drag or swipe to slice words; a versus mode is available.",
       "single": true,
-      "multiplayer": true
+      "multiplayer": true,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-24.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-24-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-25",
       "order": 25,
       "student": "劳诗莹",
-      "title": "五年级上册英语 · 单元闯关打地鼠双人PK",
-      "file": "/assets/games/modern-education-technology/game-25.html",
+      "title": "拼图碎片寻宝 · 英语单词闯关",
+      "file": "/assets/games/modern-education-technology/game-25-v2.html",
       "category": "英语学习",
-      "cover": "/assets/img/games/game-25.webp",
-      "genre": "双人打地鼠",
-      "genre_en": "Two-player whack-a-mole",
-      "controls": "双人同屏，听题后点击对应地鼠。",
-      "controls_en": "Two players share a screen; listen and click the matching mole.",
-      "single": false,
-      "multiplayer": true
+      "cover": "/assets/img/games/game-25-latest.webp",
+      "genre": "词汇拼图",
+      "genre_en": "Vocabulary puzzle",
+      "controls": "完成英语答题，收集碎片拼出图片。",
+      "controls_en": "Answer English questions to collect pieces and complete the picture.",
+      "single": true,
+      "multiplayer": false,
+      "versions": [
+        {
+          "label": "初版",
+          "label_en": "First version",
+          "file": "/assets/games/modern-education-technology/game-25.html"
+        },
+        {
+          "label": "第二版",
+          "label_en": "Second version",
+          "file": "/assets/games/modern-education-technology/game-25-v2.html"
+        }
+      ],
+      "updated": "2026-12",
+      "pinned": true
     },
     {
       "id": "game-26",
@@ -463,8 +654,8 @@
           "file": "/assets/games/modern-education-technology/game-26.html"
         },
         {
-          "label": "改进版",
-          "label_en": "Revised",
+          "label": "第二版",
+          "label_en": "Second version",
           "date": "2026-12",
           "file": "/assets/games/modern-education-technology/game-26-v2.html"
         }
@@ -484,57 +675,6 @@
       "controls_en": "Listen for the target and click to drop the hook.",
       "single": true,
       "multiplayer": false
-    },
-    {
-      "id": "game-28",
-      "order": 28,
-      "pinned": true,
-      "student": "冯铭恒",
-      "title": "单词法庭 · 逆转裁判英语词汇",
-      "file": "/assets/games/modern-education-technology/game-28.html",
-      "category": "英语学习",
-      "cover": "/assets/img/games/game-28.webp",
-      "genre": "举证辨错",
-      "genre_en": "Courtroom cross-examination",
-      "controls": "逐句读证人证言，找出语病后指证，从单词法典选用正确的词。",
-      "controls_en": "Read each testimony, spot the error, then accuse with the right word from the codex.",
-      "single": true,
-      "multiplayer": false,
-      "updated": "2026-12"
-    },
-    {
-      "id": "game-29",
-      "order": 29,
-      "pinned": true,
-      "student": "唐杏怡",
-      "title": "甜品单词抓娃娃 · Yummy Words",
-      "file": "/assets/games/modern-education-technology/game-29.html",
-      "category": "英语学习",
-      "cover": "/assets/img/games/game-29.webp",
-      "genre": "抓词配对",
-      "genre_en": "Claw machine",
-      "controls": "先听读音，再操纵抓钩抓住对应的甜品单词。",
-      "controls_en": "Listen first, then use the claw to grab the matching word.",
-      "single": true,
-      "multiplayer": false,
-      "updated": "2026-12"
-    },
-    {
-      "id": "game-30",
-      "order": 30,
-      "pinned": true,
-      "student": "唐杏怡",
-      "title": "环保单词节奏大师 · Word Rhythm",
-      "file": "/assets/games/modern-education-technology/game-30.html",
-      "category": "英语学习",
-      "cover": "/assets/img/games/game-30.webp",
-      "genre": "节奏辨词",
-      "genre_en": "Rhythm matching",
-      "controls": "听中文释义，在四条轨道中选出落下的正确英文单词。",
-      "controls_en": "Hear the meaning, then catch the matching English word on one of four lanes.",
-      "single": true,
-      "multiplayer": false,
-      "updated": "2026-12"
     }
   ]
 }

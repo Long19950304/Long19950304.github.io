@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#eef7ff">
+<title>单词小星球 · 英语闯关乐园</title>
+<style>
+  :root{
+    --ink:#383f5c;
+    --muted:#8b91ab;
+    --blue:#6c8cff;
+    --blue-d:#5a79ec;
+    --pink:#ff7fa8;
+    --mint:#33d6ad;
+    --gold:#ffb340;
+    --purple:#a77bff;
+    --line:#e8ebf6;
+    --shadow:0 12px 26px rgba(97,112,180,.14);
+    --shadow-s:0 6px 14px rgba(97,112,180,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:"Nunito","Baloo 2","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 8% -4%, #ffe9f4 0%, transparent 60%),
+      radial-gradient(760px 380px at 96% 0%, #e2f1ff 0%, transparent 58%),
+      linear-gradient(180deg,#eef8ff 0%,#f6f0ff 52%,#fff9ef 100%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+  }
+  button{font-family:inherit}
+  .sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .sky span{position:absolute;font-size:32px;opacity:.45;animation:drift 9s ease-in-out infinite}
+  .sky span:nth-child(2){animation-delay:-2.5s;font-size:24px}
+  .sky span:nth-child(3){animation-delay:-5s;font-size:28px}
+  .sky span:nth-child(4){animation-delay:-1.2s;font-size:20px}
+  .app{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:14px 16px 48px}
+
+  /* ============ HUD ============ */
+  .hud{
+    position:sticky;top:10px;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 10px;border-radius:22px;background:rgba(255,255,255,.8);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:var(--shadow-s);border:2px solid rgba(255,255,255,.95);margin-bottom:14px;
+  }
+  .hud-user{display:flex;align-items:center;gap:10px;background:none;border:none;padding:2px;cursor:pointer;color:var(--ink);text-align:left}
+  .hud-ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(150deg,#ffe3ef,#e7eaff);display:grid;place-items:center;font-size:24px;box-shadow:inset 0 0 0 2px #fff}
+  .hud-meta{display:flex;flex-direction:column;line-height:1.18}
+  .hud-meta b{font-size:15px}
+  .hud-meta small{font-size:11px;color:var(--muted)}
+  .hud-star{display:flex;align-items:center;gap:6px;border:none;cursor:pointer;font-weight:900;color:#7a4a00;background:linear-gradient(150deg,#ffe08a,#ffbf47);padding:8px 14px;border-radius:999px;box-shadow:0 6px 14px rgba(255,179,64,.4)}
+  .hud-star b{font-size:17px}
+  .hud-star.bump{animation:bump .5s}
+
+  /* ============ 首页 ============ */
+  .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(140deg,#e9f1ff,#fdeaf6 58%,#fff4e2);border-radius:28px;padding:22px 20px;box-shadow:var(--shadow);overflow:hidden}
+  .hero-chip{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;color:#5e6bd8;background:#fff;border-radius:999px;padding:5px 12px;box-shadow:0 4px 10px rgba(108,140,255,.18)}
+  .hero h1{font-size:23px;margin:10px 0 6px;letter-spacing:.3px;line-height:1.35}
+  .hero h1 span{color:var(--blue)}
+  .hero p{margin:0;font-size:12.5px;color:#6c7392;line-height:1.6}
+  .hero-art{position:relative;font-size:62px;flex:0 0 auto;filter:drop-shadow(0 10px 14px rgba(255,120,140,.28));animation:bob 3s ease-in-out infinite}
+  .hero-art .ha-sub{position:absolute;font-size:22px;right:-8px;top:-6px}
+
+  .level-card{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border-radius:22px;padding:14px 16px;margin-top:12px;box-shadow:var(--shadow-s)}
+  .lv-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .lv-icon{width:46px;height:46px;flex:0 0 auto;border-radius:16px;background:linear-gradient(150deg,#fff2d6,#ffe3ef);display:grid;place-items:center;font-size:24px}
+  .lv-name{font-weight:900;font-size:15px;white-space:nowrap}
+  .lv-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+  .lv-right{flex:1;max-width:250px;text-align:right}
+  .lv-bar{height:9px;border-radius:99px;background:#eef0f9;overflow:hidden}
+  .lv-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8ea9ff,#6c8cff);transition:width .6s}
+  .lv-next{font-size:11px;color:var(--muted);margin-top:5px}
+  .lv-today{font-size:11px;color:#c98a00;font-weight:900;margin-top:2px}
+
+  .modules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+  @media(min-width:600px){.modules{grid-template-columns:repeat(3,1fr)}}
+  .mod{position:relative;border:2px solid transparent;text-align:left;background:#fff;border-radius:24px;padding:16px 14px 14px;box-shadow:var(--shadow-s);cursor:pointer;color:var(--ink);overflow:hidden;transition:transform .15s,box-shadow .15s}
+  .mod:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .mod:active{transform:translateY(1px) scale(.99)}
+  .mod-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;font-size:26px;margin-bottom:10px}
+  .mod-title{display:block;font-size:16px;font-weight:900}
+  .mod-desc{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+  .mod-reward{position:absolute;right:12px;top:12px;font-size:10.5px;font-weight:900;color:#7a5a00;background:#fff3cf;padding:4px 8px;border-radius:999px}
+  .m-blue .mod-ico{background:#e8eeff}
+  .m-pink .mod-ico{background:#ffe9f1}
+  .m-mint .mod-ico{background:#e0fbf3}
+  .m-orange .mod-ico{background:#fff0dd}
+  .m-purple .mod-ico{background:#f0e9ff}
+  .m-gold .mod-ico{background:#fff4cf}
+
+  .home-foot{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .link-btn{border:none;background:#fff;color:#5f6785;font-size:12.5px;font-weight:800;padding:9px 16px;border-radius:999px;box-shadow:var(--shadow-s);cursor:pointer}
+  .tip{text-align:center;font-size:11.5px;color:#9aa0b8;margin:16px 0 0;line-height:1.6}
+
+  /* ============ 通用 ============ */
+  .screen{display:none}
+  .screen.active{display:block;animation:fadeUp .3s ease}
+  .sub-head{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+  .back{width:40px;height:40px;border-radius:14px;border:none;background:#fff;font-size:22px;line-height:1;color:#5f6785;box-shadow:var(--shadow-s);cursor:pointer}
+  .sub-title{font-size:17px;font-weight:900}
+  .sub-right{margin-left:auto;font-size:13px;font-weight:800;color:var(--muted)}
+  .dots{display:flex;gap:5px;justify-content:center;margin:2px 0 12px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#dfe3f2;transition:.2s}
+  .dots i.on{background:var(--blue);transform:scale(1.3)}
+  .dots i.done{background:#b9c8ff}
+
+  .q-card{background:#fff;border-radius:26px;padding:20px 18px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+  .q-card::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#ffd36b,#ff9ec4,#8fb0ff,#5ce0bd)}
+  .q-label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px;padding-top:4px}
+  .q-word{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 4px;font-size:clamp(28px,7.5vw,42px);font-weight:900;letter-spacing:.5px;color:#333b60;word-break:break-word}
+  .speaker{width:40px;height:40px;flex:0 0 auto;border:none;border-radius:50%;background:linear-gradient(150deg,#eef2ff,#e2e9ff);font-size:19px;cursor:pointer;box-shadow:0 4px 10px rgba(108,140,255,.2)}
+  .speaker:active{transform:scale(.92)}
+  .q-combo{height:20px;font-size:13px;font-weight:900;color:#ff8a3d;opacity:0;transition:.2s}
+  .q-combo.show{opacity:1}
+
+  .pic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+  .pic{aspect-ratio:1/1;border:none;border-radius:24px;background:#fff;box-shadow:var(--shadow-s);display:flex;align-items:center;justify-content:center;font-size:54px;cursor:pointer;transition:transform .15s,box-shadow .2s;position:relative;overflow:hidden}
+  .pic span{filter:drop-shadow(0 6px 8px rgba(90,80,140,.16));pointer-events:none}
+  .pic img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .pic:hover{transform:translateY(-3px)}
+  .pic.correct{background:linear-gradient(160deg,#e8fff7,#c8ffe9);box-shadow:0 0 0 4px var(--mint),0 12px 24px rgba(63,214,176,.3);animation:pop .4s}
+  .pic.wrong{background:#fff0f3;box-shadow:0 0 0 4px #ff8aa3;animation:shake .4s}
+  .pic:disabled{cursor:default}
+
+  .feedback{min-height:30px;text-align:center;font-weight:900;font-size:15px;margin-top:12px;letter-spacing:.3px}
+  .feedback.ok{color:#0f9f76;animation:pop .3s}
+  .feedback.bad{color:#ef5076;animation:shake .35s}
+
+  /* ============ 开口说 ============ */
+  .speak-card{background:#fff;border-radius:28px;padding:24px 18px;text-align:center;box-shadow:var(--shadow);margin-top:6px}
+  .sp-pic{font-size:84px;line-height:1;filter:drop-shadow(0 12px 14px rgba(255,140,90,.22));animation:bob 3.4s ease-in-out infinite}
+  .sp-pic img{width:172px;height:172px;object-fit:contain;border-radius:26px;background:#fff;box-shadow:0 10px 20px rgba(90,80,140,.16);filter:none}
+  .sp-word{font-size:36px;font-weight:900;margin-top:8px;letter-spacing:.5px;word-break:break-word}
+  .sp-zh{color:var(--muted);font-size:14px;margin-top:2px}
+  .sp-rule{display:inline-block;font-size:11px;font-weight:800;color:#8a5b00;background:#fff4cf;padding:5px 12px;border-radius:999px;margin-top:10px;line-height:1.4}
+  .mic{width:92px;height:92px;border-radius:50%;border:none;background:linear-gradient(150deg,#ffa9c6,#ff7fa8);font-size:40px;margin:16px auto 6px;display:block;cursor:pointer;box-shadow:0 14px 26px rgba(255,127,168,.42);transition:.15s}
+  .mic:active{transform:scale(.94)}
+  .mic:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .mic.listening{animation:pulse 1.1s infinite;background:linear-gradient(150deg,#ff9ec0,#ff6b9a)}
+  .sp-status{font-size:13px;color:var(--muted);margin-top:6px;min-height:20px;font-weight:700}
+  .sp-status.ok{color:#0f9f76}
+  .sp-status.bad{color:#ef5076}
+  .sp-score{margin-top:8px;min-height:10px}
+  .score-stars{font-size:26px;letter-spacing:4px;min-height:30px}
+  .score-num{font-size:30px;font-weight:900;color:#5b6488;line-height:1.1}
+  .score-num small{font-size:12px;color:var(--muted);font-weight:700}
+  .score-num.pass{color:#0f9f76}
+  .score-num.fail{color:#ef5076}
+  .score-heard{font-size:12px;color:var(--muted);margin-top:2px}
+  .score-gain{display:inline-block;margin-top:6px;background:#fff4cf;color:#8a5b00;font-weight:900;padding:4px 12px;border-radius:999px;font-size:13px}
+  .score-pass{font-size:12px;font-weight:900;color:#0f9f76;margin-top:6px}
+  .score-retry{font-size:12px;font-weight:900;color:#ef5076;margin-top:6px}
+  .skip-word{margin-top:8px;border:none;background:none;color:#a4a9c0;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer}
+  .ghost:disabled{opacity:.45;cursor:not-allowed}
+  .sp-actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .ghost{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 16px;font-weight:800;font-size:13px;color:#5f6785;cursor:pointer}
+  .ghost:active{transform:scale(.97)}
+
+  /* ============ 句子 ============ */
+  .sent{font-size:21px;font-weight:900;line-height:1.8;margin:12px 0 4px;color:#333b60;word-break:break-word}
+  .blank{display:inline-block;min-width:72px;border-bottom:3px dashed #a9b7ff;color:#8fa3ff;transform:translateY(-2px)}
+  .sent-zh{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+  .chip{border:none;background:#fff;box-shadow:var(--shadow-s);border-radius:16px;padding:14px 22px;font-weight:900;font-size:17px;color:#3d4570;cursor:pointer;transition:.15s}
+  .chip:hover{transform:translateY(-2px)}
+  .chip.correct{background:linear-gradient(150deg,#d9fff1,#b6ffe6);box-shadow:0 0 0 3px var(--mint)}
+  .chip.wrong{background:#ffeef2;box-shadow:0 0 0 3px #ff8aa3;animation:shake .4s}
+  .chip:disabled{cursor:default}
+
+  /* ============ 单词卡 ============ */
+  .flip-wrap{perspective:1200px;margin-top:8px}
+  .flash{position:relative;width:100%;aspect-ratio:5/4;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.2,.2,1);cursor:pointer}
+  .flash.flip{transform:rotateY(180deg)}
+  .flash-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+  .flash-face.front{background:linear-gradient(160deg,#fff,#f2f6ff)}
+  .flash-face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#fff9ec,#ffeef6);padding:22px;text-align:center}
+  #card-pic{font-size:clamp(70px,19vw,116px);line-height:1;animation:bob 3.2s ease-in-out infinite}
+  #card-pic img{width:min(220px,48vw);height:min(220px,48vw);object-fit:contain;border-radius:26px;background:#fff;box-shadow:0 10px 22px rgba(90,80,140,.16)}
+  #card-word{font-size:clamp(30px,8vw,46px);font-weight:900}
+  #card-zh{font-size:26px;font-weight:900}
+  #card-sent{font-size:16px;color:#6c7392;line-height:1.6}
+  .card-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .card-count{text-align:center;color:var(--muted);font-size:12px;font-weight:800;margin-top:10px}
+
+  /* ============ 奖励 ============ */
+  .wallet{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(150deg,#fff7e0,#ffeccc);border-radius:24px;padding:16px;font-weight:900;color:#7a4a00;box-shadow:var(--shadow-s);font-size:15px;flex-wrap:wrap}
+  .wallet b{font-size:24px}
+  .wallet span{font-size:11.5px;font-weight:700;color:#a07a2e}
+  .rw-grid{display:grid;gap:10px;margin-top:14px}
+  .rw{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:13px 14px;box-shadow:var(--shadow-s)}
+  .rw-ico{flex:0 0 auto;width:54px;height:54px;border-radius:18px;background:#f2f5ff;display:grid;place-items:center;font-size:28px}
+  .rw-info{flex:1;min-width:0}
+  .rw-name{font-weight:900;font-size:15px}
+  .rw-desc{font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rw-cost{font-size:12px;font-weight:900;color:#c98a00;margin-top:3px}
+  .rw-buy{border:none;border-radius:14px;padding:10px 14px;font-weight:900;font-size:13px;background:linear-gradient(150deg,#ffd166,#ffb340);color:#6b4100;cursor:pointer;box-shadow:0 6px 14px rgba(255,179,64,.35);flex:0 0 auto}
+  .rw-buy:disabled{background:#eef0f7;color:#a8adc0;box-shadow:none;cursor:not-allowed}
+  .order{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--shadow-s);margin-top:8px}
+  .order .o-ico{font-size:24px}
+  .order .o-main{flex:1;min-width:0}
+  .order .o-name{font-weight:900;font-size:13.5px}
+  .order .o-sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .pill{font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .pill.pending{background:#fff3d6;color:#a06b00}
+  .pill.done{background:#dcfff3;color:#0b8f6a}
+  .pill.refunded{background:#ffeef2;color:#c94b6c}
+
+  /* ============ 报告 ============ */
+  .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+  .stat{background:#fff;border-radius:20px;padding:14px;box-shadow:var(--shadow-s);text-align:center}
+  .stat b{display:block;font-size:25px;color:#4650a0}
+  .stat span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .sec-title{font-size:15px;font-weight:900;margin:20px 0 8px;display:flex;align-items:center;gap:6px}
+  .badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+  .badge{background:#fff;border-radius:18px;padding:10px 6px;text-align:center;box-shadow:var(--shadow-s)}
+  .badge .b-ico{font-size:26px}
+  .badge .b-name{font-size:10.5px;font-weight:800;margin-top:4px}
+  .badge.locked{filter:grayscale(1);opacity:.42}
+  .wrong-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .wrong-item{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 12px;box-shadow:var(--shadow-s);border:none;cursor:pointer}
+  .wrong-item b{font-size:13px;color:var(--ink)}
+  .wrong-item span{font-size:11px;color:var(--muted)}
+  .empty-note{font-size:12.5px;color:var(--muted);text-align:center;padding:18px 10px;line-height:1.7}
+
+  /* ============ 老师 ============ */
+  .lock-card{background:#fff;border-radius:26px;padding:30px 20px;text-align:center;box-shadow:var(--shadow);margin-top:10px}
+  .lock-ico{font-size:46px}
+  .lock-card h3{margin:8px 0 4px;font-size:18px}
+  .lock-card p{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+  .t-card{background:#fff;border-radius:22px;padding:16px;box-shadow:var(--shadow-s);margin-top:12px}
+  .t-card h4{margin:0 0 10px;font-size:14px}
+  .t-card textarea{width:100%;min-height:88px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-family:inherit;font-size:13px;color:var(--ink);outline:none;background:#fbfcff;resize:vertical}
+  .t-card textarea:focus{border-color:#a9b9ff}
+  .t-hint{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+  .field{display:flex;gap:8px;align-items:center;margin:8px 0}
+  .field input{flex:1;min-width:0;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);outline:none;background:#fbfcff}
+  .field input:focus{border-color:#a9b9ff}
+  .btn{border:none;border-radius:15px;padding:12px 16px;font-weight:900;font-size:14px;background:#eef1fb;color:#4a5170;cursor:pointer;transition:.15s}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(150deg,#8ba3ff,#6c8cff);color:#fff;box-shadow:0 8px 16px rgba(108,140,255,.32)}
+  .btn.danger{background:#ffeef2;color:#c94b6c}
+  .btn.small{padding:8px 12px;font-size:12px;border-radius:12px}
+  .t-reward-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .t-reward-row:last-child{border-bottom:none}
+  .t-reward-row .tr-name{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .t-reward-row small{color:var(--muted);font-size:11px;white-space:nowrap}
+
+  /* 单词 / 图片导入 */
+  .import-entry{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border:2px dashed #cdd8ff;border-radius:22px;background:rgba(255,255,255,.74);cursor:pointer;color:var(--ink);text-align:left;transition:.15s}
+  .import-entry:hover{background:#fff;border-color:#aebfff}
+  .ie-ico{font-size:23px;width:44px;height:44px;flex:0 0 auto;border-radius:14px;background:#eef2ff;display:grid;place-items:center}
+  .ie-txt{flex:1;min-width:0}
+  .ie-txt b{display:block;font-size:14px}
+  .ie-txt small{font-size:11px;color:var(--muted)}
+  .ie-arrow{font-size:22px;color:#a9b2cf}
+  .im-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .im-prev{min-height:120px;border:2px dashed var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:6px 0 12px;color:var(--muted);font-size:12px;background:#fbfcff;overflow:hidden}
+  .im-prev img{width:100%;max-height:190px;object-fit:contain;display:block}
+  .im-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .im-item:last-child{border-bottom:none}
+  .im-thumb{width:52px;height:52px;flex:0 0 auto;border-radius:14px;background:#f2f5ff;display:grid;place-items:center;font-size:24px;overflow:hidden}
+  .im-thumb img{width:100%;height:100%;object-fit:cover}
+  .im-info{flex:1;min-width:0}
+  .im-info b{display:block;font-size:14px}
+  .im-info span{font-size:11px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .im-item .btn{flex:0 0 auto}
+
+  /* ============ 弹窗 ============ */
+  .overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(44,50,80,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .modal{width:100%;max-width:430px;max-height:86vh;overflow:auto;background:#fff;border-radius:26px;padding:22px;box-shadow:0 24px 60px rgba(28,36,72,.3);animation:pop .28s ease}
+  .modal-title{font-size:19px;margin:0 0 4px;font-weight:900}
+  .modal-sub{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.6}
+  .modal-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .modal-actions .btn{flex:1;min-width:118px}
+  .res{text-align:center}
+  .res-emoji{font-size:62px;animation:pop .5s}
+  .res-title{font-size:22px;margin:6px 0 12px}
+  .res-stats{display:flex;justify-content:center;gap:20px}
+  .res-stats div{display:flex;flex-direction:column}
+  .res-stats b{font-size:22px;color:#4650a0}
+  .res-stats span{font-size:11px;color:var(--muted);font-weight:700}
+  .res-tip{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.6}
+  .ava-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .ava{aspect-ratio:1/1;border-radius:16px;border:2px solid var(--line);background:#fbfcff;font-size:28px;cursor:pointer}
+  .ava.on{border-color:var(--blue);background:#eef2ff;box-shadow:0 0 0 3px rgba(108,140,255,.18)}
+
+  /* ============ 提示 / 特效 ============ */
+  .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:300;max-width:88vw;background:rgba(48,54,86,.94);color:#fff;font-size:13px;font-weight:800;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;text-align:center;line-height:1.5}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:fixed;top:-24px;z-index:290;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(106vh) rotate(720deg);opacity:.85}}
+  @keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,122,168,.55),0 14px 26px rgba(255,127,168,.42)}70%{box-shadow:0 0 0 24px rgba(255,122,168,0),0 14px 26px rgba(255,127,168,.42)}100%{box-shadow:0 0 0 0 rgba(255,122,168,0),0 14px 26px rgba(255,127,168,.42)}}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+
+  @media(max-width:420px){
+    .app{padding:10px 12px 40px}
+    .hero{padding:18px 16px}
+    .hero-art{font-size:50px}
+    .mod{padding:14px 12px 12px}
+    .mod-ico{width:42px;height:42px;font-size:23px}
+    .mod-title{font-size:15px}
+    .pic{font-size:46px;border-radius:20px}
+    .sp-word{font-size:31px}
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <span style="left:4%;top:12%">☁️</span>
+  <span style="right:6%;top:9%">✨</span>
+  <span style="left:7%;bottom:12%">🌤️</span>
+  <span style="right:9%;bottom:18%">⭐</span>
+</div>
+
+<div class="app">
+  <header class="hud">
+    <button class="hud-user" id="hud-user" aria-label="编辑我的档案">
+      <span class="hud-ava" id="hud-ava">🐻</span>
+      <span class="hud-meta">
+        <b id="hud-name">小勇士</b>
+        <small id="hud-level">🌱 英语小萌新</small>
+      </span>
+    </button>
+    <button class="hud-star" id="hud-star" aria-label="我的星星">
+      <span>⭐</span><b id="hud-star-num">0</b>
+    </button>
+  </header>
+
+  <main>
+    <!-- ============ 首页 ============ -->
+    <section id="s-home" class="screen active">
+      <div class="hero">
+        <div class="hero-left">
+          <span class="hero-chip" id="home-unit">我的单词本</span>
+          <h1>Hi，<span id="home-name">小勇士</span>！</h1>
+          <p>今天也要大声说英语，<br>收集星星换奖品～</p>
+        </div>
+        <div class="hero-art">🍎<span class="ha-sub">✨</span></div>
+      </div>
+
+      <div class="level-card">
+        <div class="lv-left">
+          <div class="lv-icon" id="home-lv-icon">🌱</div>
+          <div>
+            <div class="lv-name" id="home-lv-name">英语小萌新</div>
+            <div class="lv-sub">累计 <b id="home-lv-points">0</b> ⭐</div>
+          </div>
+        </div>
+        <div class="lv-right">
+          <div class="lv-bar"><i id="home-bar"></i></div>
+          <div class="lv-next" id="home-next">再得 50 颗星升级</div>
+          <div class="lv-today" id="home-today">今日 +0 ⭐</div>
+        </div>
+      </div>
+
+      <div class="modules">
+        <button class="mod m-blue" data-go="word">
+          <span class="mod-ico">🔤</span>
+          <span class="mod-title">单词闯关</span>
+          <span class="mod-desc">看单词 · 选图片</span>
+          <span class="mod-reward">+10 ⭐</span>
+        </button>
+        <button class="mod m-pink" data-go="speak">
+          <span class="mod-ico">🎤</span>
+          <span class="mod-title">开口说</span>
+          <span class="mod-desc">读单词 · 得星星</span>
+          <span class="mod-reward">+12 ⭐</span>
+        </button>
+        <button class="mod m-mint" data-go="sentence">
+          <span class="mod-ico">📖</span>
+          <span class="mod-title">句子乐园</span>
+          <span class="mod-desc">听句子 · 选单词</span>
+          <span class="mod-reward">+15 ⭐</span>
+        </button>
+        <button class="mod m-orange" data-go="cards">
+          <span class="mod-ico">🃏</span>
+          <span class="mod-title">单词卡</span>
+          <span class="mod-desc">课前领读 · 翻卡</span>
+        </button>
+        <button class="mod m-purple" data-go="rewards">
+          <span class="mod-ico">🎁</span>
+          <span class="mod-title">奖励兑换</span>
+          <span class="mod-desc">用星星换奖品</span>
+        </button>
+        <button class="mod m-gold" data-go="report">
+          <span class="mod-ico">🏅</span>
+          <span class="mod-title">我的成就</span>
+          <span class="mod-desc">徽章 · 报告 · 错词</span>
+        </button>
+      </div>
+
+      <button class="import-entry" data-go="import">
+        <span class="ie-ico">📥</span>
+        <span class="ie-txt">
+          <b>导入单词 / 真实图片</b>
+          <small>老师专用 · 支持拍照或选择图片</small>
+        </span>
+        <span class="ie-arrow">›</span>
+      </button>
+
+      <div class="home-foot">
+        <button class="link-btn" id="btn-sound">🔊 音效开</button>
+        <button class="link-btn" id="btn-teacher">👩‍🏫 老师 / 家长</button>
+      </div>
+      <p class="tip">每天玩 10 分钟，记得跟着麦克风大声读出来～<br>语音评分建议使用 Chrome / Edge 浏览器</p>
+    </section>
+
+    <!-- ============ 单词闯关 ============ -->
+    <section id="s-word" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">单词闯关</div>
+        <div class="sub-right"><span id="word-i">1/10</span></div>
+      </div>
+      <div class="dots" id="word-dots"></div>
+      <div class="q-card">
+        <div class="q-label">选出正确的图片</div>
+        <div class="q-word">
+          <span id="word-term">apple</span>
+          <button class="speaker" id="word-say" aria-label="朗读单词">🔊</button>
+        </div>
+        <div class="q-combo" id="word-combo"></div>
+      </div>
+      <div class="pic-grid" id="word-opts"></div>
+      <div class="feedback" id="word-fb"></div>
+    </section>
+
+    <!-- ============ 开口说 ============ -->
+    <section id="s-speak" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">开口说</div>
+        <div class="sub-right"><span id="sp-i">1/8</span></div>
+      </div>
+      <div class="dots" id="sp-dots"></div>
+      <div class="speak-card">
+        <div class="sp-pic" id="sp-pic">🍎</div>
+        <div class="sp-word" id="sp-word">apple</div>
+        <div class="sp-zh" id="sp-zh">苹果</div>
+        <div class="sp-rule">🎯 70 分过关 · 70~84 分 +8 ⭐ · 85 分以上 +12 ⭐</div>
+        <button class="mic" id="mic" aria-label="开始录音">🎤</button>
+        <div class="sp-status" id="sp-status">点击麦克风，大声读出单词</div>
+        <div class="sp-score" id="sp-score"></div>
+        <div class="sp-actions">
+          <button class="ghost" id="sp-hear">🔊 听发音</button>
+          <button class="ghost" id="sp-next" disabled>先读到 70 分 ›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 句子乐园 ============ -->
+    <section id="s-sentence" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">句子乐园</div>
+        <div class="sub-right"><span id="sent-i">1/8</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-label">选词填空</div>
+        <div class="sent" id="sent-text"></div>
+        <div class="sent-zh" id="sent-zh"></div>
+        <button class="speaker" id="sent-say" aria-label="朗读句子">🔊</button>
+      </div>
+      <div class="chips" id="sent-opts"></div>
+      <div class="feedback" id="sent-fb"></div>
+    </section>
+
+    <!-- ============ 单词卡 ============ -->
+    <section id="s-cards" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">单词卡 · 课前领读</div>
+        <div class="sub-right"><span id="card-count">1 / 25</span></div>
+      </div>
+      <div class="flip-wrap">
+        <div class="flash" id="flash">
+          <div class="flash-face front">
+            <div id="card-pic">🍎</div>
+            <div id="card-word">apple</div>
+          </div>
+          <div class="flash-face back">
+            <div id="card-zh">苹果</div>
+            <div id="card-sent">I eat an apple every day.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="ghost" id="card-prev">‹ 上一个</button>
+        <button class="ghost" id="card-flip">🔄 翻一翻</button>
+        <button class="ghost" id="card-say">🔊 发音</button>
+        <button class="ghost" id="card-next">下一个 ›</button>
+      </div>
+      <div class="card-count">轻点卡片也能翻面哦</div>
+    </section>
+
+    <!-- ============ 奖励兑换 ============ -->
+    <section id="s-rewards" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">奖励兑换</div>
+      </div>
+      <div class="wallet">⭐ <b id="rw-points">0</b> 颗星 <span>攒够就能兑换啦</span></div>
+      <div class="rw-grid" id="rw-list"></div>
+      <h3 class="sec-title">🎟️ 我的兑换券</h3>
+      <div id="rw-orders"></div>
+    </section>
+
+    <!-- ============ 成就报告 ============ -->
+    <section id="s-report" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">我的成就</div>
+      </div>
+      <div class="stat-grid" id="stat-grid"></div>
+      <h3 class="sec-title">🏅 我的徽章</h3>
+      <div class="badge-grid" id="badge-list"></div>
+      <h3 class="sec-title">📕 错词本</h3>
+      <div class="wrong-grid" id="wrong-list"></div>
+    </section>
+
+    <!-- ============ 单词 / 图片导入 ============ -->
+    <section id="s-import" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">导入单词 / 图片</div>
+      </div>
+      <div id="import-body"></div>
+    </section>
+
+    <!-- ============ 老师面板 ============ -->
+    <section id="s-teacher" class="screen">
+      <div class="sub-head">
+        <button class="back" data-go="home" aria-label="返回首页">‹</button>
+        <div class="sub-title">老师 / 家长专区</div>
+      </div>
+      <div id="teacher-body"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<script>
+/* =========================================================
+   1. 基础数据
+   ========================================================= */
+const DB = [
+  {w:'apple',       zh:'苹果',       pic:'🍎', tag:'fruit',   sent:'I eat an ___ every day.',           sentZh:'我每天吃一个苹果。'},
+  {w:'banana',      zh:'香蕉',       pic:'🍌', tag:'fruit',   sent:'Monkeys like ___ very much.',        sentZh:'猴子很喜欢香蕉。'},
+  {w:'orange',      zh:'橙子',       pic:'🍊', tag:'fruit',   sent:'This ___ is sweet and juicy.',       sentZh:'这个橙子又甜又多汁。'},
+  {w:'watermelon',  zh:'西瓜',       pic:'🍉', tag:'fruit',   sent:'The ___ is big and green.',          sentZh:'这个西瓜又大又绿。'},
+  {w:'robot',       zh:'机器人',     pic:'🤖', tag:'object',  sent:'This ___ can walk and talk.',        sentZh:'这个机器人会走也会说话。'},
+  {w:'piano',       zh:'钢琴',       pic:'🎹', tag:'object',  sent:'I can play the ___ very well.',      sentZh:'我钢琴弹得很好。'},
+  {w:'chess',       zh:'国际象棋',   pic:'♟️', tag:'object',  sent:'We play ___ after school.',          sentZh:'我们放学后下国际象棋。'},
+  {w:'star',        zh:'星星',       pic:'⭐', tag:'object',  sent:'The ___ is shining in the sky.',     sentZh:'星星在天空中闪耀。'},
+  {w:'jump',        zh:'跳；跳跃',   pic:'🤸', tag:'action',  sent:'I can ___ very high.',               sentZh:'我能跳得很高。'},
+  {w:'rope',        zh:'绳子',       pic:'🪢', tag:'object',  sent:'The ___ is long and red.',           sentZh:'这根绳子又长又红。'},
+  {w:'science',     zh:'科学',       pic:'🔬', tag:'object',  sent:'I like ___ class very much.',        sentZh:'我很喜欢科学课。'},
+  {w:'team',        zh:'团队；小组', pic:'👨‍👩‍👧‍👦', tag:'people', sent:'Our ___ is the best!',               sentZh:'我们的团队是最棒的！'},
+  {w:'player',      zh:'运动员；选手', pic:'🏃', tag:'people', sent:'He is a football ___.',              sentZh:'他是一名足球运动员。'},
+  {w:'young',       zh:'年轻的',     pic:'👶', tag:'adj',     sent:'My teacher is ___ and kind.',        sentZh:'我的老师年轻又和善。'},
+  {w:'clever',      zh:'聪明的',     pic:'🧠', tag:'adj',     sent:'She is a ___ girl.',                 sentZh:'她是个聪明的女孩。'},
+  {w:'lovely',      zh:'可爱的',     pic:'🥰', tag:'adj',     sent:'What a ___ cat!',                    sentZh:'多可爱的一只猫！'},
+  {w:'wonderful',   zh:'极好的；精彩的', pic:'🤩', tag:'adj',  sent:'The show is ___!',                   sentZh:'这场演出太精彩了！'},
+  {w:'easy',        zh:'容易的',     pic:'😌', tag:'adj',     sent:'This book is very ___.',             sentZh:'这本书很容易。'},
+  {w:'hard-working',zh:'勤奋的',     pic:'💪', tag:'adj',     sent:'Tom is a ___ student.',              sentZh:'汤姆是个勤奋的学生。'},
+  {w:'front',       zh:'前面；前方', pic:'🚶', tag:'adj',     sent:'Please sit in ___ of me.',           sentZh:'请坐在我前面。'},
+  {w:'Australia',   zh:'澳大利亚',   pic:'🦘', tag:'country', sent:'I want to visit ___ one day.',       sentZh:'我想有一天去澳大利亚。'},
+  {w:'him',         zh:'他（宾格）', pic:'👦', tag:'people',  sent:'I like ___ very much.',              sentZh:'我非常喜欢他。'},
+  {w:'cat',         zh:'猫',         pic:'🐱', tag:'animal',  sent:'The ___ is sleeping on the sofa.',   sentZh:'猫在沙发上睡觉。'},
+  {w:'dog',         zh:'狗',         pic:'🐶', tag:'animal',  sent:'My ___ can run fast.',               sentZh:'我的狗跑得很快。'},
+  {w:'bird',        zh:'鸟',         pic:'🐦', tag:'animal',  sent:'A ___ is singing in the tree.',      sentZh:'一只鸟在树上唱歌。'}
+];
+
+const LEVELS = [
+  {min:0,   name:'英语小萌新', icon:'🌱'},
+  {min:50,  name:'闪亮小星星', icon:'⭐'},
+  {min:150, name:'单词小能手', icon:'🎯'},
+  {min:300, name:'英语小达人', icon:'🚀'},
+  {min:600, name:'单词大魔王', icon:'👑'}
+];
+
+const BADGES = [
+  {id:'first',    name:'初次闯关', icon:'🐣', desc:'完成第一轮单词闯关', test:d => d.stats.rounds >= 1},
+  {id:'combo5',   name:'连击小将', icon:'🔥', desc:'单轮连击达到 5',     test:d => d.stats.bestCombo >= 5},
+  {id:'combo10',  name:'连击王者', icon:'⚡', desc:'单轮连击达到 10',    test:d => d.stats.bestCombo >= 10},
+  {id:'speak10',  name:'开口达人', icon:'🎤', desc:'完成 10 次跟读',     test:d => d.stats.speak >= 10},
+  {id:'reader',   name:'句子高手', icon:'📖', desc:'句子答对 10 次',     test:d => d.stats.sentenceCorrect >= 10},
+  {id:'collector',name:'兑换能手', icon:'🎁', desc:'成功兑换 1 次奖励',  test:d => d.orders.length >= 1},
+  {id:'star100',  name:'闪亮之星', icon:'🌟', desc:'累计获得 100 颗星',  test:d => d.earned >= 100}
+];
+
+const DEFAULT_REWARDS = [
+  {id:'r1', name:'课堂小贴纸',     icon:'🌟', cost:20,  stock:20, desc:'老师亲手贴纸一枚'},
+  {id:'r2', name:'作业免做券',     icon:'📝', cost:50,  stock:5,  desc:'免写一次英语作业'},
+  {id:'r3', name:'当一天小老师',   icon:'🎓', cost:80,  stock:3,  desc:'带全班读单词一次'},
+  {id:'r4', name:'挑选英文绘本',   icon:'📚', cost:120, stock:2,  desc:'从书架上挑一本带回家'},
+  {id:'r5', name:'和老师共进午餐', icon:'🍱', cost:200, stock:1,  desc:'和老师边吃边聊英语'}
+];
+
+const LS_KEY = 'planet.data.v1';
+
+/* =========================================================
+   2. 工具函数
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* 词条图片：有真实图片用 <img>，否则退回表情图 */
+function picHTML(item){
+  if (item && item.img) return '<img src="' + item.img + '" alt="">';
+  return '<span>' + (item ? item.pic : '📘') + '</span>';
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lev(a, b){
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m + 1}, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++){
+    for (let j = 1; j <= n; j++){
+      dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+  }
+  return dp[m][n];
+}
+function norm(s){ return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
+function similarity(target, heard){
+  const a = norm(target), b = norm(heard);
+  if (!a || !b) return 0;
+  if (a === b) return 100;
+  let sc = Math.round((1 - lev(a, b) / Math.max(a.length, b.length)) * 100);
+  if (b.includes(a)) sc = Math.max(sc, 88);
+  return clamp(sc, 0, 100);
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function fmtTime(ts){
+  try { return new Date(ts).toLocaleString('zh-CN', {month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}); }
+  catch(e){ return ''; }
+}
+
+/* =========================================================
+   3. 存储
+   ========================================================= */
+function defaultData(){
+  return {
+    name:'小勇士', avatar:'🐻',
+    unitName:'我的单词本',
+    points:0, earned:0,
+    sound:true, pin:'1234',
+    today:todayStr(), todayEarned:0,
+    stats:{wordCorrect:0, wordWrong:0, speak:0, sentenceCorrect:0, sentenceWrong:0, bestCombo:0, rounds:0},
+    wrong:[], badges:[],
+    rewards:DEFAULT_REWARDS.map(r => ({...r})),
+    orders:[],
+    custom:[],
+    images:{}
+  };
+}
+function loadData(){
+  const def = defaultData();
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e){}
+  if (!raw || typeof raw !== 'object') return def;
+  const d = {...def, ...raw, stats:{...def.stats, ...(raw.stats || {})}};
+  if (!Array.isArray(d.rewards) || !d.rewards.length) d.rewards = def.rewards;
+  if (!Array.isArray(d.orders)) d.orders = [];
+  if (!Array.isArray(d.wrong)) d.wrong = [];
+  if (!Array.isArray(d.badges)) d.badges = [];
+  if (!Array.isArray(d.custom)) d.custom = [];
+  if (!d.images || typeof d.images !== 'object') d.images = {};
+  if (!d.unitName) d.unitName = '我的单词本';
+  if (d.today !== todayStr()) { d.today = todayStr(); d.todayEarned = 0; }
+  return d;
+}
+let D = loadData();
+
+/* 把老师导入的自定义单词并入词库（句子模块仍使用内置句子） */
+function mergeCustomWords(){
+  (D.custom || []).forEach(c => {
+    if (!c || !c.w) return;
+    const w = String(c.w).trim();
+    if (!w) return;
+    if (DB.some(x => x.w.toLowerCase() === w.toLowerCase())) return;
+    DB.push({w, zh:c.zh || '', pic:c.pic || '📘', tag:'custom', sent:'', sentZh:''});
+  });
+}
+mergeCustomWords();
+
+/* 给词条挂上老师导入的真实图片 */
+function applyImages(){
+  DB.forEach(x => {
+    const url = D.images && D.images[x.w.toLowerCase()];
+    if (url) x.img = url;
+  });
+}
+applyImages();
+function save(){
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(D));
+    return true;
+  } catch(e){
+    toast('保存失败：本地空间不足，请删除一些图片再试');
+    return false;
+  }
+}
+
+/* =========================================================
+   4. 音效 / 朗读
+   ========================================================= */
+const Sfx = {
+  ctx:null,
+  ensure(){
+    if (!this.ctx){
+      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(freq, dur, type = 'sine', vol = .06, delay = 0, endFreq = null){
+    if (!D.sound) return;
+    this.ensure();
+    const c = this.ctx;
+    if (!c) return;
+    const t0 = c.currentTime + delay;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start(t0);
+    o.stop(t0 + dur + .03);
+  },
+  click(){ this.tone(520, .05, 'square', .025); },
+  pop(){ this.tone(720, .08, 'triangle', .05); },
+  correct(){ [660, 880, 1100].forEach((f, i) => this.tone(f, .16, 'sine', .065, i * .07)); },
+  wrong(){ this.tone(300, .14, 'sawtooth', .045); this.tone(200, .22, 'sawtooth', .045, .12); },
+  level(){ [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, .26, 'sine', .065, i * .12)); }
+};
+
+let ttsVoice = null;
+function pickVoice(){
+  if (!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  ttsVoice = vs.find(v => /^en-(US|GB)/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if ('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function say(text){
+  if (!('speechSynthesis' in window) || !text) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = 'en-US';
+    u.rate = .82;
+    u.pitch = 1.02;
+    if (ttsVoice) u.voice = ttsVoice;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+/* =========================================================
+   5. 提示 / 弹窗 / 特效
+   ========================================================= */
+let toastTimer = null;
+function toast(msg, ms = 1800){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+function openModal(html){
+  const m = $('#modal');
+  m.innerHTML = html;
+  m.scrollTop = 0;
+  $('#overlay').classList.add('show');
+}
+function closeModal(){ $('#overlay').classList.remove('show'); }
+function confirmModal(title, text, okText = '确定'){
+  return new Promise(resolve => {
+    openModal(`
+      <h2 class="modal-title">${esc(title)}</h2>
+      <p class="modal-sub">${esc(text)}</p>
+      <div class="modal-actions">
+        <button class="btn" id="cf-no">取消</button>
+        <button class="btn primary" id="cf-yes">${esc(okText)}</button>
+      </div>`);
+    $('#cf-no').onclick = () => { closeModal(); resolve(false); };
+    $('#cf-yes').onclick = () => { closeModal(); resolve(true); };
+  });
+}
+function confetti(n = 18){
+  const colors = ['#ff7aa8','#ffcf5c','#6c8cff','#3fd6b0','#a97bff','#ff9a5c'];
+  for (let i = 0; i < n; i++){
+    const s = document.createElement('span');
+    s.className = 'confetti';
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.background = colors[i % colors.length];
+    s.style.animationDelay = (Math.random() * .25) + 's';
+    s.style.animationDuration = (.9 + Math.random() * .7) + 's';
+    s.style.width = (6 + Math.random() * 7) + 'px';
+    s.style.height = (8 + Math.random() * 8) + 'px';
+    s.style.borderRadius = Math.random() > .5 ? '50%' : '3px';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1900);
+  }
+}
+
+/* =========================================================
+   6. 积分 / 等级 / 徽章
+   ========================================================= */
+function levelOf(n){
+  let i = 0;
+  for (let k = 0; k < LEVELS.length; k++) if (n >= LEVELS[k].min) i = k;
+  return {i, ...LEVELS[i], next: LEVELS[i + 1] || null};
+}
+function renderHud(){
+  $('#hud-ava').textContent = D.avatar;
+  $('#hud-name').textContent = D.name;
+  $('#hud-star-num').textContent = D.points;
+  const lv = levelOf(D.earned);
+  $('#hud-level').textContent = lv.icon + ' ' + lv.name;
+}
+function addPoints(n){
+  n = Math.round(n);
+  if (!n) return;
+  if (n > 0){
+    const before = levelOf(D.earned).i;
+    D.points += n;
+    D.earned += n;
+    D.todayEarned += n;
+    const after = levelOf(D.earned).i;
+    if (after > before){
+      setTimeout(() => {
+        Sfx.level();
+        confetti(26);
+        toast('🎊 升级啦！你成为了「' + LEVELS[after].name + '」');
+      }, 260);
+    }
+    const pill = $('#hud-star');
+    pill.classList.remove('bump');
+    void pill.offsetWidth;
+    pill.classList.add('bump');
+  } else {
+    D.points = Math.max(0, D.points + n);
+  }
+  save();
+  renderHud();
+  checkBadges();
+}
+function checkBadges(){
+  const newly = BADGES.filter(b => !D.badges.includes(b.id) && b.test(D));
+  if (!newly.length) return;
+  newly.forEach(b => D.badges.push(b.id));
+  save();
+  Sfx.level();
+  confetti(20);
+  setTimeout(() => toast('🏅 解锁徽章「' + newly.map(b => b.name).join('、') + '」'), 420);
+}
+function recordWrong(q){
+  const f = D.wrong.find(x => x.w === q.w);
+  if (f) f.n = (f.n || 1) + 1;
+  else D.wrong.unshift({w:q.w, zh:q.zh, pic:q.pic, n:1});
+  D.wrong = D.wrong.slice(0, 60);
+}
+
+/* =========================================================
+   7. 首页
+   ========================================================= */
+function renderHome(){
+  const lv = levelOf(D.earned);
+  $('#home-name').textContent = D.name;
+  $('#home-unit').textContent = D.unitName || '我的单词本';
+  $('#home-today').textContent = '今日 +' + D.todayEarned + ' ⭐';
+  $('#home-lv-icon').textContent = lv.icon;
+  $('#home-lv-name').textContent = lv.name;
+  $('#home-lv-points').textContent = D.earned;
+  const bar = $('#home-bar');
+  if (lv.next){
+    const span = lv.next.min - lv.min;
+    const done = D.earned - lv.min;
+    bar.style.width = clamp(done / span * 100, 0, 100) + '%';
+    $('#home-next').textContent = '还差 ' + Math.max(0, lv.next.min - D.earned) + ' 颗星升到「' + lv.next.name + '」';
+  } else {
+    bar.style.width = '100%';
+    $('#home-next').textContent = '已经是最高等级，太厉害啦！';
+  }
+  $('#btn-sound').textContent = D.sound ? '🔊 音效开' : '🔇 音效关';
+}
+function toggleSound(){
+  D.sound = !D.sound;
+  save();
+  renderHome();
+  if (D.sound) { Sfx.click(); toast('音效已开启'); }
+  else toast('音效已关闭');
+}
+function openProfile(){
+  openModal(`
+    <h2 class="modal-title">我的小档案</h2>
+    <p class="modal-sub">取一个喜欢的名字，再挑一个头像吧。</p>
+    <div class="field"><input id="pf-name" maxlength="8" value="${esc(D.name)}" placeholder="你的名字"></div>
+    <div class="ava-grid" id="pf-avas">
+      ${['🐻','🐰','🦊','🐼','🐯','🐨','🐵','🦄'].map(a => `<button class="ava ${a === D.avatar ? 'on' : ''}" data-ava="${a}">${a}</button>`).join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="pf-cancel">取消</button>
+      <button class="btn primary" id="pf-save">保存</button>
+    </div>`);
+  let ava = D.avatar;
+  $$('#pf-avas .ava').forEach(b => {
+    b.onclick = () => {
+      ava = b.dataset.ava;
+      $$('#pf-avas .ava').forEach(x => x.classList.toggle('on', x === b));
+      Sfx.pop();
+    };
+  });
+  $('#pf-cancel').onclick = closeModal;
+  $('#pf-save').onclick = () => {
+    const n = $('#pf-name').value.trim();
+    if (n) D.name = n;
+    D.avatar = ava;
+    save();
+    renderHud();
+    renderHome();
+    closeModal();
+    toast('已保存，继续闯关吧！');
+  };
+}
+
+/* =========================================================
+   8. 导航
+   ========================================================= */
+let curScreen = 'home';
+function go(name){
+  curScreen = name;
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
+  window.scrollTo({top:0, behavior:'smooth'});
+  Sfx.click();
+  if (name === 'home') renderHome();
+  else if (name === 'word') startWordRound();
+  else if (name === 'speak') startSpeakRound();
+  else if (name === 'sentence') startSentenceRound();
+  else if (name === 'cards') startCards();
+  else if (name === 'rewards') renderRewards();
+  else if (name === 'report') renderReport();
+  else if (name === 'teacher') renderTeacher();
+  else if (name === 'import') renderImport();
+}
+
+/* =========================================================
+   9. 单词闯关
+   ========================================================= */
+const WQ = {list:[], i:0, correct:0, combo:0, best:0, earned:0, locked:false, cur:null, ride:0};
+
+function startWordRound(){
+  WQ.ride++;
+  WQ.list = shuffle(DB).slice(0, 10);
+  WQ.i = 0; WQ.correct = 0; WQ.combo = 0; WQ.best = 0; WQ.earned = 0;
+  WQ.locked = false;
+  renderWordQ();
+}
+function makeWordOptions(q){
+  const others = shuffle(DB.filter(x => x.w !== q.w));
+  const same = others.filter(x => x.tag === q.tag).slice(0, 1);
+  const rest = others.filter(x => !same.includes(x));
+  return shuffle([q, ...same, ...rest.slice(0, 3 - same.length)]);
+}
+function renderWordQ(){
+  const q = WQ.list[WQ.i];
+  if (!q) return;
+  WQ.cur = q;
+  WQ.locked = false;
+  $('#word-i').textContent = (WQ.i + 1) + '/10';
+  $('#word-dots').innerHTML = WQ.list.map((_, i) =>
+    `<i class="${i < WQ.i ? 'done' : i === WQ.i ? 'on' : ''}"></i>`).join('');
+  $('#word-term').textContent = q.w;
+  const combo = $('#word-combo');
+  combo.textContent = WQ.combo >= 2 ? '🔥 连击 x' + WQ.combo : '';
+  combo.classList.toggle('show', WQ.combo >= 2);
+  const fb = $('#word-fb');
+  fb.textContent = '';
+  fb.className = 'feedback';
+  const opts = makeWordOptions(q);
+  const grid = $('#word-opts');
+  grid.innerHTML = opts.map(o =>
+    `<button class="pic" data-word="${o.w}" aria-label="图片选项">${picHTML(o)}</button>`).join('');
+  $$('.pic', grid).forEach(btn => {
+    btn.onclick = () => pickWord(btn, opts.find(o => o.w === btn.dataset.word));
+  });
+  say(q.w);
+}
+function pickWord(btn, opt){
+  if (WQ.locked || !opt) return;
+  WQ.locked = true;
+  const q = WQ.cur;
+  const ok = opt.w === q.w;
+  const grid = $('#word-opts');
+  if (ok){
+    btn.classList.add('correct');
+    WQ.correct++;
+    WQ.combo++;
+    WQ.best = Math.max(WQ.best, WQ.combo);
+    let gain = 10;
+    if (WQ.combo >= 3) gain += 5;
+    WQ.earned += gain;
+    D.stats.wordCorrect++;
+    D.stats.bestCombo = Math.max(D.stats.bestCombo, WQ.best);
+    addPoints(gain);
+    Sfx.correct();
+    confetti(6);
+    setFb('#word-fb', 'Great！+ ' + gain + ' ⭐', 'ok');
+    if (WQ.combo === 3) setTimeout(() => toast('🔥 连击 x3！之后每题额外 +5'), 500);
+  } else {
+    btn.classList.add('wrong');
+    $$('.pic', grid).forEach(b => { if (b.dataset.word === q.w) b.classList.add('correct'); });
+    WQ.combo = 0;
+    D.stats.wordWrong++;
+    recordWrong(q);
+    addPoints(-2);
+    Sfx.wrong();
+    setFb('#word-fb', '再想想～正确答案是「' + q.zh + '」', 'bad');
+  }
+  $$('.pic', grid).forEach(b => b.disabled = true);
+  save();
+  renderHud();
+  const ride = WQ.ride;
+  setTimeout(() => {
+    if (ride !== WQ.ride || curScreen !== 'word') return;
+    nextWordQ();
+  }, ok ? 950 : 1500);
+}
+function nextWordQ(){
+  if (WQ.i >= WQ.list.length - 1){ endWordRound(); return; }
+  WQ.i++;
+  renderWordQ();
+}
+function endWordRound(){
+  D.stats.rounds++;
+  D.stats.bestCombo = Math.max(D.stats.bestCombo, WQ.best);
+  save();
+  checkBadges();
+  const acc = Math.round(WQ.correct / 10 * 100);
+  openModal(`
+    <div class="res">
+      <div class="res-emoji">${acc >= 8 ? '🏆' : acc >= 5 ? '🎉' : '🌱'}</div>
+      <h2 class="res-title">本轮完成！</h2>
+      <div class="res-stats">
+        <div><b>${WQ.correct}/10</b><span>答对</span></div>
+        <div><b>+${WQ.earned}</b><span>星星</span></div>
+        <div><b>x${WQ.best}</b><span>最高连击</span></div>
+      </div>
+      <p class="res-tip">${acc >= 8 ? '太厉害了，继续保持！' : acc >= 5 ? '不错哦，再快一点就更棒啦！' : '再来一轮，你一定可以的！'}</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="res-again">再来一轮</button>
+        <button class="btn" id="res-home">回首页</button>
+      </div>
+    </div>`);
+  $('#res-again').onclick = () => { closeModal(); startWordRound(); };
+  $('#res-home').onclick = () => { closeModal(); go('home'); };
+}
+function setFb(sel, text, tone){
+  const el = $(sel);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'feedback ' + tone;
+}
+
+/* =========================================================
+   10. 开口说
+   ========================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const SX = {list:[], i:0, cur:null, busy:false, ride:0, passed:false, awarded:new Set(), scores:[], gain:0, tries:0};
+
+function startSpeakRound(){
+  SX.ride++;
+  SX.list = shuffle(DB).slice(0, 8);
+  SX.i = 0;
+  SX.busy = false;
+  SX.awarded = new Set();
+  SX.scores = [];
+  SX.gain = 0;
+  renderSpeak();
+}
+function renderSpeak(){
+  const q = SX.list[SX.i];
+  if (!q) return;
+  SX.cur = q;
+  SX.passed = false;
+  SX.tries = 0;
+  $('#sp-pic').innerHTML = picHTML(q);
+  $('#sp-word').textContent = q.w;
+  $('#sp-zh').textContent = q.zh;
+  $('#sp-i').textContent = (SX.i + 1) + '/8';
+  $('#sp-dots').innerHTML = SX.list.map((_, i) =>
+    `<i class="${i < SX.i ? 'done' : i === SX.i ? 'on' : ''}"></i>`).join('');
+  $('#sp-status').textContent = '点击麦克风，大声读出单词';
+  $('#sp-status').className = 'sp-status';
+  $('#sp-score').innerHTML = '';
+  const mic = $('#mic');
+  mic.classList.remove('listening');
+  mic.disabled = false;
+  const next = $('#sp-next');
+  next.disabled = true;
+  next.textContent = '先读到 70 分 ›';
+  say(q.w);
+}
+function listen(){
+  if (!SR){ noSpeechModal(); return; }
+  if (SX.busy || SX.passed) return;
+  SX.busy = true;
+  const mic = $('#mic');
+  mic.classList.add('listening');
+  $('#sp-status').textContent = '正在听… 请大声读出来';
+  $('#sp-status').className = 'sp-status';
+  $('#sp-score').innerHTML = '';
+  let recog;
+  try {
+    recog = new SR();
+    recog.lang = 'en-US';
+    recog.interimResults = false;
+    recog.maxAlternatives = 1;
+    recog.onresult = e => {
+      const t = e.results[0] && e.results[0][0] ? e.results[0][0].transcript : '';
+      handleHeard(t);
+    };
+    recog.onerror = e => {
+      mic.classList.remove('listening');
+      const st = $('#sp-status');
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+        st.textContent = '麦克风被禁止了，请在浏览器里允许麦克风';
+      } else if (e.error === 'no-speech'){
+        st.textContent = '没有听到声音，再靠近一点试试';
+      } else {
+        st.textContent = '识别没成功，再试一次吧';
+      }
+      st.className = 'sp-status bad';
+    };
+    recog.onend = () => {
+      mic.classList.remove('listening');
+      SX.busy = false;
+    };
+    recog.start();
+  } catch(err){
+    mic.classList.remove('listening');
+    SX.busy = false;
+    noSpeechModal();
+  }
+}
+function handleHeard(transcript){
+  if (!SX.cur) return;
+  const q = SX.cur;
+  const sc = similarity(q.w, transcript);
+  const passed = sc >= 70;
+  SX.tries++;
+  let gain = 0;
+
+  if (passed){
+    SX.passed = true;
+    if (!SX.awarded.has(q.w)){
+      SX.awarded.add(q.w);
+      gain = sc >= 85 ? 12 : 8;
+      SX.gain += gain;
+      SX.scores.push(sc);
+      D.stats.speak++;
+      addPoints(gain);
+      confetti(sc >= 85 ? 14 : 6);
+    }
+    Sfx.correct();
+    $('#mic').disabled = true;
+    const next = $('#sp-next');
+    next.disabled = false;
+    next.textContent = '下一个 ›';
+  } else {
+    Sfx.wrong();
+  }
+  showSpeakScore(sc, transcript, gain, passed);
+  save();
+  checkBadges();
+}
+function showSpeakScore(sc, transcript, gain, passed){
+  const stars = sc >= 85 ? 3 : sc >= 70 ? 2 : sc >= 50 ? 1 : 0;
+  const label = passed
+    ? (sc >= 85 ? '太棒了！发音很标准' : '过关啦！再清晰一点会更好')
+    : '还差 ' + Math.max(0, 70 - sc) + ' 分，再读一次吧';
+  const canSkip = !passed && SX.tries >= 5;
+  $('#sp-score').innerHTML = `
+    <div class="score-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <div class="score-num ${passed ? 'pass' : 'fail'}">${sc}<small> 分</small></div>
+    <div class="score-heard">听到：${esc(transcript)}</div>
+    ${gain ? `<div class="score-gain">+${gain} ⭐</div>` : ''}
+    ${passed ? '<div class="score-pass">✓ 已过关，可以进入下一个单词</div>' : '<div class="score-retry">再读一次，70 分才能过关</div>'}
+    ${canSkip ? '<button class="skip-word" id="sp-skip">跳过这个单词（不得分）</button>' : ''}`;
+  const st = $('#sp-status');
+  st.textContent = label;
+  st.className = 'sp-status ' + (passed ? 'ok' : 'bad');
+  if (canSkip && $('#sp-skip')) $('#sp-skip').onclick = skipSpeakWord;
+}
+function skipSpeakWord(){
+  SX.passed = true;
+  const next = $('#sp-next');
+  next.disabled = false;
+  next.textContent = '下一个 ›';
+  $('#mic').disabled = true;
+  const st = $('#sp-status');
+  st.textContent = '已跳过，记得课后多读几遍哦';
+  st.className = 'sp-status';
+  const retry = $('#sp-score .score-retry');
+  if (retry) retry.remove();
+  const skip = $('#sp-skip');
+  if (skip) skip.remove();
+  const box = $('#sp-score');
+  if (box) box.insertAdjacentHTML('beforeend', '<div class="score-pass" style="color:#a4a9c0">已跳过本词</div>');
+  Sfx.pop();
+}
+function endSpeakRound(){
+  save();
+  checkBadges();
+  const done = SX.scores.length;
+  const avg = done ? Math.round(SX.scores.reduce((a, b) => a + b, 0) / done) : 0;
+  openModal(`
+    <div class="res">
+      <div class="res-emoji">${avg >= 85 ? '🏆' : '🎤'}</div>
+      <h2 class="res-title">开口说完成！</h2>
+      <div class="res-stats">
+        <div><b>${done}/8</b><span>过关单词</span></div>
+        <div><b>${avg}</b><span>平均分</span></div>
+        <div><b>+${SX.gain}</b><span>星星</span></div>
+      </div>
+      <p class="res-tip">${avg >= 85 ? '发音非常标准，太棒了！' : '多听多读，下次一定更流利！'}</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="sp-again">再来一轮</button>
+        <button class="btn" id="sp-home">回首页</button>
+      </div>
+    </div>`);
+  $('#sp-again').onclick = () => { closeModal(); startSpeakRound(); };
+  $('#sp-home').onclick = () => { closeModal(); go('home'); };
+}
+function noSpeechModal(){
+  openModal(`
+    <h2 class="modal-title">这个浏览器不支持语音评分</h2>
+    <p class="modal-sub">语音评分需要 Chrome / Edge 浏览器，并允许使用麦克风。<br>你也可以先听发音、跟着大声读，再点「我读完了」获得参与星星。</p>
+    <div class="modal-actions">
+      <button class="btn" id="ns-hear">🔊 听发音</button>
+      <button class="btn primary" id="ns-done">我读完了 +5</button>
+    </div>`);
+  $('#ns-hear').onclick = () => { if (SX.cur) say(SX.cur.w); };
+  $('#ns-done').onclick = () => {
+    const q = SX.cur;
+    closeModal();
+    if (!q) return;
+    if (!SX.awarded.has(q.w)){
+      SX.awarded.add(q.w);
+      D.stats.speak++;
+      SX.gain += 5;
+      SX.scores.push(70);
+      addPoints(5);
+      save();
+      checkBadges();
+      confetti(6);
+    }
+    SX.passed = true;
+    $('#sp-score').innerHTML = `
+      <div class="score-stars">🎤🎤🎤</div>
+      <div class="score-num pass">完成<small> 跟读</small></div>
+      <div class="score-gain">+5 ⭐</div>
+      <div class="score-pass">已记录，可以进入下一个单词</div>`;
+    const st = $('#sp-status');
+    st.textContent = '真棒！继续下一个单词吧';
+    st.className = 'sp-status ok';
+    const next = $('#sp-next');
+    next.disabled = false;
+    next.textContent = '下一个 ›';
+    $('#mic').disabled = true;
+  };
+}
+
+/* =========================================================
+   11. 句子乐园
+   ========================================================= */
+const SQ = {list:[], i:0, correct:0, earned:0, locked:false, cur:null, ride:0};
+
+function startSentenceRound(){
+  SQ.ride++;
+  const pool = DB.filter(x => x.sent && x.sent.includes('___'));
+  SQ.list = shuffle(pool).slice(0, 8);
+  SQ.i = 0; SQ.correct = 0; SQ.earned = 0;
+  SQ.locked = false;
+  renderSentQ();
+}
+function renderSentQ(){
+  const q = SQ.list[SQ.i];
+  if (!q) return;
+  SQ.cur = q;
+  SQ.locked = false;
+  $('#sent-i').textContent = (SQ.i + 1) + '/8';
+  const parts = q.sent.split('___');
+  $('#sent-text').innerHTML = esc(parts[0]) + '<span class="blank">?</span>' + esc(parts[1] || '');
+  $('#sent-zh').textContent = q.sentZh;
+  const pool = DB.filter(x => x.sent && x.sent.includes('___'));
+  const opts = shuffle([q, ...shuffle(pool.filter(x => x.w !== q.w)).slice(0, 2)]);
+  const box = $('#sent-opts');
+  box.innerHTML = opts.map(o =>
+    `<button class="chip" data-word="${o.w}">${esc(o.w)}</button>`).join('');
+  $$('.chip', box).forEach(btn => {
+    btn.onclick = () => pickSent(btn, opts.find(o => o.w === btn.dataset.word));
+  });
+  const fb = $('#sent-fb');
+  fb.textContent = '';
+  fb.className = 'feedback';
+  say(q.sent.replace('___', q.w));
+}
+function pickSent(btn, opt){
+  if (SQ.locked || !opt) return;
+  SQ.locked = true;
+  const q = SQ.cur;
+  const ok = opt.w === q.w;
+  if (ok){
+    btn.classList.add('correct');
+    SQ.correct++;
+    SQ.earned += 15;
+    D.stats.sentenceCorrect++;
+    addPoints(15);
+    Sfx.correct();
+    confetti(6);
+    setFb('#sent-fb', 'Great！+ 15 ⭐', 'ok');
+  } else {
+    btn.classList.add('wrong');
+    $$('#sent-opts .chip').forEach(b => { if (b.dataset.word === q.w) b.classList.add('correct'); });
+    D.stats.sentenceWrong++;
+    addPoints(-2);
+    Sfx.wrong();
+    setFb('#sent-fb', '正确答案是 ' + q.w + '（' + q.zh + '）', 'bad');
+  }
+  $$('#sent-opts .chip').forEach(b => b.disabled = true);
+  save();
+  renderHud();
+  const ride = SQ.ride;
+  setTimeout(() => {
+    if (ride !== SQ.ride || curScreen !== 'sentence') return;
+    nextSentQ();
+  }, ok ? 950 : 1600);
+}
+function nextSentQ(){
+  if (SQ.i >= SQ.list.length - 1){ endSentenceRound(); return; }
+  SQ.i++;
+  renderSentQ();
+}
+function endSentenceRound(){
+  save();
+  checkBadges();
+  const acc = Math.round(SQ.correct / 8 * 100);
+  openModal(`
+    <div class="res">
+      <div class="res-emoji">${acc >= 75 ? '📖' : '🌱'}</div>
+      <h2 class="res-title">句子乐园完成！</h2>
+      <div class="res-stats">
+        <div><b>${SQ.correct}/8</b><span>答对</span></div>
+        <div><b>+${SQ.earned}</b><span>星星</span></div>
+      </div>
+      <p class="res-tip">${acc >= 75 ? '句子读得真棒，继续保持！' : '多听几遍再选，会更准确哦。'}</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="sq-again">再来一轮</button>
+        <button class="btn" id="sq-home">回首页</button>
+      </div>
+    </div>`);
+  $('#sq-again').onclick = () => { closeModal(); startSentenceRound(); };
+  $('#sq-home').onclick = () => { closeModal(); go('home'); };
+}
+
+/* =========================================================
+   12. 单词卡
+   ========================================================= */
+const CD = {i:0, flip:false, order:[]};
+
+function startCards(){
+  CD.order = DB.map((_, i) => i);
+  CD.i = 0;
+  CD.flip = false;
+  renderCard();
+}
+function renderCard(){
+  const q = DB[CD.order[CD.i]];
+  if (!q) return;
+  $('#card-pic').innerHTML = picHTML(q);
+  $('#card-word').textContent = q.w;
+  $('#card-zh').textContent = q.zh;
+  $('#card-sent').textContent = q.sent.replace('___', q.w);
+  $('#card-count').textContent = (CD.i + 1) + ' / ' + CD.order.length;
+  $('#flash').classList.toggle('flip', CD.flip);
+  say(q.w);
+}
+function cardStep(dir){
+  CD.i = (CD.i + dir + CD.order.length) % CD.order.length;
+  CD.flip = false;
+  renderCard();
+}
+
+/* =========================================================
+   13. 奖励兑换
+   ========================================================= */
+function renderRewards(){
+  $('#rw-points').textContent = D.points;
+  const list = $('#rw-list');
+  if (!D.rewards.length){
+    list.innerHTML = '<div class="empty-note">老师还没有设置奖励，先去老师专区添加吧。</div>';
+  } else {
+    list.innerHTML = D.rewards.map(r => `
+      <div class="rw">
+        <div class="rw-ico">${r.icon || '🎁'}</div>
+        <div class="rw-info">
+          <div class="rw-name">${esc(r.name)}</div>
+          <div class="rw-desc">${esc(r.desc || '老师准备的奖励')}</div>
+          <div class="rw-cost">⭐ ${r.cost} 颗星 · 剩余 ${r.stock} 份</div>
+        </div>
+        <button class="rw-buy" data-buy="${r.id}" ${r.stock <= 0 ? 'disabled' : ''}>${r.stock <= 0 ? '已兑完' : '兑换'}</button>
+      </div>`).join('');
+    $$('[data-buy]', list).forEach(b => { b.onclick = () => redeem(b.dataset.buy); });
+  }
+  const box = $('#rw-orders');
+  if (!D.orders.length){
+    box.innerHTML = '<div class="empty-note">还没有兑换记录，攒够星星来换第一份奖品吧！</div>';
+  } else {
+    box.innerHTML = D.orders.slice(0, 20).map(o => `
+      <div class="order">
+        <div class="o-ico">${o.icon || '🎁'}</div>
+        <div class="o-main">
+          <div class="o-name">${esc(o.name)}</div>
+          <div class="o-sub">${fmtTime(o.time)} · 花费 ⭐${o.cost}</div>
+        </div>
+        <span class="pill ${o.status}">${o.status === 'pending' ? '待老师发放' : o.status === 'done' ? '已发放' : '已退回'}</span>
+      </div>`).join('');
+  }
+}
+async function redeem(id){
+  const r = D.rewards.find(x => x.id === id);
+  if (!r) return;
+  if (r.stock <= 0){ toast('这个奖励已经兑完啦'); return; }
+  if (D.points < r.cost){ toast('还差 ' + (r.cost - D.points) + ' 颗星，继续加油！'); Sfx.wrong(); return; }
+  const ok = await confirmModal('兑换「' + r.name + '」？', '将花费 ' + r.cost + ' 颗星，剩余 ' + (D.points - r.cost) + ' 颗。兑换后把券给老师看就可以领取啦。', '确认兑换');
+  if (!ok) return;
+  D.points -= r.cost;
+  r.stock -= 1;
+  D.orders.unshift({id:uid(), rid:r.id, name:r.name, icon:r.icon, cost:r.cost, time:Date.now(), status:'pending'});
+  save();
+  Sfx.correct();
+  confetti(18);
+  toast('🎉 兑换成功！兑换券已放进「我的兑换券」');
+  renderHud();
+  renderRewards();
+  checkBadges();
+}
+
+/* =========================================================
+   14. 成就 / 报告
+   ========================================================= */
+function renderReport(){
+  const s = D.stats;
+  const total = s.wordCorrect + s.wordWrong;
+  const acc = total ? Math.round(s.wordCorrect / total * 100) : 0;
+  const all = s.wordCorrect + s.sentenceCorrect;
+  const tiles = [
+    {n: acc + '%', t:'单词正确率'},
+    {n: all, t:'累计答对'},
+    {n: s.speak, t:'跟读次数'},
+    {n: s.bestCombo, t:'最高连击'},
+    {n: s.rounds, t:'完成轮数'},
+    {n: D.orders.length, t:'兑换次数'}
+  ];
+  $('#stat-grid').innerHTML = tiles.map(x => `<div class="stat"><b>${x.n}</b><span>${x.t}</span></div>`).join('');
+
+  $('#badge-list').innerHTML = BADGES.map(b => {
+    const on = D.badges.includes(b.id);
+    return `<div class="badge ${on ? '' : 'locked'}" title="${esc(b.desc)}">
+      <div class="b-ico">${b.icon}</div>
+      <div class="b-name">${esc(b.name)}</div>
+    </div>`;
+  }).join('');
+
+  const list = $('#wrong-list');
+  if (!D.wrong.length){
+    list.innerHTML = '<div class="empty-note">还没有错词，继续保持！</div>';
+  } else {
+    list.innerHTML = D.wrong.map(w => `
+      <button class="wrong-item" data-say="${esc(w.w)}">
+        <b>${esc(w.w)}</b><span>${esc(w.zh)}</span>
+      </button>`).join('');
+    $$('.wrong-item', list).forEach(b => {
+      b.onclick = () => { say(b.dataset.say); Sfx.pop(); };
+    });
+  }
+}
+
+/* =========================================================
+   15. 老师 / 家长
+   ========================================================= */
+let teacherOK = false;
+
+function renderTeacher(){
+  const box = $('#teacher-body');
+  if (!teacherOK){
+    box.innerHTML = `
+      <div class="lock-card">
+        <div class="lock-ico">🔒</div>
+        <h3>老师 / 家长专区</h3>
+        <p>设置奖励、调整积分、处理兑换</p>
+        <button class="btn primary" id="t-unlock">输入密码进入</button>
+      </div>`;
+    $('#t-unlock').onclick = askPin;
+    return;
+  }
+  box.innerHTML = `
+    <div class="t-card">
+      <h4>⭐ 积分调整</h4>
+      <p class="t-hint">当前 ${D.points} 颗星（累计 ${D.earned}）。可用于奖励课堂表现。</p>
+      <div class="field">
+        <input id="adj-num" type="number" value="10" min="1" step="1" inputmode="numeric">
+        <button class="btn primary small" id="adj-add">奖励</button>
+        <button class="btn small" id="adj-sub">扣除</button>
+      </div>
+    </div>
+    <div class="t-card">
+      <h4>🎁 奖励管理</h4>
+      <p class="t-hint">学生用星星兑换后，会出现在下面的「兑换处理」里。</p>
+      <div id="t-rewards"></div>
+      <div class="field" style="margin-top:12px">
+        <input id="nr-icon" maxlength="2" value="🎁" style="max-width:64px;text-align:center;flex:0 0 auto">
+        <input id="nr-name" placeholder="奖励名称" maxlength="12">
+      </div>
+      <div class="field">
+        <input id="nr-cost" type="number" min="1" value="30" placeholder="所需星星" inputmode="numeric">
+        <input id="nr-stock" type="number" min="1" value="10" placeholder="数量" inputmode="numeric">
+      </div>
+      <button class="btn primary" id="nr-add">添加奖励</button>
+    </div>
+    <div class="t-card">
+      <h4>📦 兑换处理</h4>
+      <div id="t-orders"></div>
+    </div>
+    <div class="t-card">
+      <h4>📚 单词与图片</h4>
+      <p class="t-hint">导入新单词，或给已有单词换上真实图片。</p>
+      <button class="btn primary small" data-go="import">📥 打开单词导入</button>
+    </div>
+    <div class="t-card">
+      <h4>⚙️ 数据</h4>
+      <p class="t-hint">默认密码：1234。清空后积分、徽章、错词都会重置。</p>
+      <button class="btn danger" id="t-reset">重置全部数据</button>
+    </div>`;
+  renderTeacherRewards();
+  renderTeacherOrders();
+  $('#adj-add').onclick = () => adjustPoints(1);
+  $('#adj-sub').onclick = () => adjustPoints(-1);
+  $('#nr-add').onclick = addRewardFromForm;
+  $('#t-reset').onclick = resetAll;
+}
+function askPin(){
+  openModal(`
+    <h2 class="modal-title">老师 / 家长验证</h2>
+    <p class="modal-sub">请输入 4 位密码（默认 1234）</p>
+    <div class="field"><input id="pin-inp" type="password" inputmode="numeric" maxlength="8" placeholder="请输入密码"></div>
+    <div class="modal-actions">
+      <button class="btn" id="pin-cancel">取消</button>
+      <button class="btn primary" id="pin-ok">进入</button>
+    </div>`);
+  $('#pin-cancel').onclick = closeModal;
+  $('#pin-ok').onclick = () => {
+    if ($('#pin-inp').value === String(D.pin)){
+      teacherOK = true;
+      closeModal();
+      if (curScreen === 'import') renderImport();
+      else renderTeacher();
+    } else {
+      Sfx.wrong();
+      toast('密码不对，再试一次');
+    }
+  };
+  setTimeout(() => { const i = $('#pin-inp'); if (i) i.focus(); }, 100);
+}
+function adjustPoints(sign){
+  const n = Math.abs(parseInt($('#adj-num').value, 10) || 0);
+  if (!n){ toast('请输入星星数量'); return; }
+  addPoints(sign * n);
+  toast(sign > 0 ? '已奖励 ' + n + ' 颗星' : '已扣除 ' + n + ' 颗星');
+  renderTeacher();
+}
+function renderTeacherRewards(){
+  const box = $('#t-rewards');
+  if (!D.rewards.length){
+    box.innerHTML = '<div class="empty-note">还没有奖励</div>';
+    return;
+  }
+  box.innerHTML = D.rewards.map(r => `
+    <div class="t-reward-row">
+      <span>${r.icon || '🎁'}</span>
+      <span class="tr-name">${esc(r.name)}</span>
+      <small>⭐${r.cost} · ${r.stock}份</small>
+      <button class="btn danger small" data-del="${r.id}">删除</button>
+    </div>`).join('');
+  $$('[data-del]', box).forEach(b => {
+    b.onclick = async () => {
+      const r = D.rewards.find(x => x.id === b.dataset.del);
+      if (!r) return;
+      const ok = await confirmModal('删除「' + r.name + '」？', '已兑换的券不受影响。', '删除');
+      if (!ok) return;
+      D.rewards = D.rewards.filter(x => x.id !== r.id);
+      save();
+      renderTeacherRewards();
+      toast('已删除');
+    };
+  });
+}
+function addRewardFromForm(){
+  const name = $('#nr-name').value.trim();
+  const icon = $('#nr-icon').value.trim() || '🎁';
+  const cost = Math.max(1, parseInt($('#nr-cost').value, 10) || 30);
+  const stock = Math.max(1, parseInt($('#nr-stock').value, 10) || 10);
+  if (!name){ toast('先给奖励起个名字吧'); return; }
+  D.rewards.push({id:uid(), name, icon, cost, stock, desc:'老师准备的奖励'});
+  save();
+  $('#nr-name').value = '';
+  $('#nr-icon').value = '🎁';
+  renderTeacherRewards();
+  toast('已添加奖励「' + name + '」');
+}
+function importWords(){
+  const raw = ($('#cw-text').value || '').trim();
+  if (!raw){ toast('先粘贴要导入的单词吧'); return; }
+  const added = [];
+  raw.split(/\r?\n/).forEach(line => {
+    line = line.trim();
+    if (!line) return;
+    let parts = line.split(/[,，\t]+/).map(s => s.trim()).filter(Boolean);
+    if (parts.length < 2) parts = line.split(/\s+/).map(s => s.trim()).filter(Boolean);
+    const w = parts[0] || '';
+    const zh = parts[1] || '';
+    const pic = parts[2] || '📘';
+    if (!/^[A-Za-z][A-Za-z\s\-']*$/.test(w)) return;
+    if (DB.some(x => x.w.toLowerCase() === w.toLowerCase())) return;
+    D.custom.push({w, zh, pic});
+    DB.push({w, zh, pic, tag:'custom', sent:'', sentZh:''});
+    added.push(w);
+  });
+  if (!added.length){ toast('没有新增单词，检查格式或是否重复'); return; }
+  save();
+  toast('已导入 ' + added.length + ' 个单词，去闯关试试吧');
+  $('#cw-text').value = '';
+  if ($('#im-list')) renderImportList();
+}
+function clearCustom(){
+  if (!D.custom.length){ toast('还没有自定义单词'); return; }
+  confirmModal('清空自定义单词？', '导入的单词会从词库移除，学习记录不受影响。', '清空').then(ok => {
+    if (!ok) return;
+    for (let i = DB.length - 1; i >= 0; i--) if (DB[i].tag === 'custom') DB.splice(i, 1);
+    D.custom.forEach(c => { if (D.images) delete D.images[String(c.w).toLowerCase()]; });
+    D.custom = [];
+    save();
+    renderImportList();
+    toast('已清空自定义单词');
+  });
+}
+function renderTeacherOrders(){
+  const box = $('#t-orders');
+  if (!D.orders.length){
+    box.innerHTML = '<div class="empty-note">还没有学生兑换</div>';
+    return;
+  }
+  box.innerHTML = D.orders.map(o => `
+    <div class="order">
+      <div class="o-ico">${o.icon || '🎁'}</div>
+      <div class="o-main">
+        <div class="o-name">${esc(o.name)}</div>
+        <div class="o-sub">${fmtTime(o.time)} · ⭐${o.cost} · ${o.status === 'pending' ? '待处理' : o.status === 'done' ? '已发放' : '已退回'}</div>
+      </div>
+      ${o.status === 'pending' ? `
+        <button class="btn primary small" data-give="${o.id}">发放</button>
+        <button class="btn small" data-back="${o.id}">退回</button>` : ''}
+    </div>`).join('');
+  $$('[data-give]', box).forEach(b => {
+    b.onclick = () => {
+      const o = D.orders.find(x => x.id === b.dataset.give);
+      if (!o) return;
+      o.status = 'done';
+      save();
+      renderTeacherOrders();
+      toast('已标记发放，记得把奖品给学生哦');
+    };
+  });
+  $$('[data-back]', box).forEach(b => {
+    b.onclick = () => {
+      const o = D.orders.find(x => x.id === b.dataset.back);
+      if (!o) return;
+      o.status = 'refunded';
+      D.points += o.cost;
+      const r = D.rewards.find(x => x.id === o.rid);
+      if (r) r.stock += 1;
+      save();
+      renderHud();
+      renderTeacherOrders();
+      toast('已退回，星星已还给学生');
+    };
+  });
+}
+async function resetAll(){
+  const ok = await confirmModal('重置全部数据？', '积分、等级、徽章、错词、兑换记录都会清空，且无法恢复。', '确认重置');
+  if (!ok) return;
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  location.reload();
+}
+
+/* =========================================================
+   16. 单词 / 图片导入
+   ========================================================= */
+const IM = {img:null};
+
+function renderImport(){
+  const box = $('#import-body');
+  if (!teacherOK){
+    box.innerHTML = `
+      <div class="lock-card">
+        <div class="lock-ico">🔒</div>
+        <h3>老师 / 家长专区</h3>
+        <p>导入单词、给单词配真实图片</p>
+        <button class="btn primary" id="im-unlock">输入密码进入</button>
+      </div>`;
+    $('#im-unlock').onclick = askPin;
+    return;
+  }
+  box.innerHTML = `
+    <div class="t-card">
+      <h4>🏷️ 词库名称</h4>
+      <p class="t-hint">显示在首页顶部，比如「五上 Unit 1」「期末复习」。留空则显示「我的单词本」。</p>
+      <div class="field">
+        <input id="un-name" maxlength="16" value="${esc(D.unitName || '我的单词本')}" placeholder="我的单词本">
+        <button class="btn primary small" id="un-save">保存</button>
+      </div>
+    </div>
+    <div class="t-card">
+      <h4>➕ 添加 / 更新单词</h4>
+      <p class="t-hint">输入英文单词和中文，再选一张真实图片。单词已存在时，会更新它的图片。</p>
+      <div class="field"><input id="im-word" placeholder="英文单词，如 apple" autocomplete="off"></div>
+      <div class="field"><input id="im-zh" placeholder="中文意思，如 苹果"></div>
+      <div class="im-btns">
+        <input type="file" id="im-file" accept="image/*" hidden>
+        <button class="btn small" id="im-pick">📷 选择图片</button>
+        <button class="btn small" id="im-rm">清除已选</button>
+      </div>
+      <div class="im-prev" id="im-prev">还没有选择图片</div>
+      <button class="btn primary" id="im-save">保存单词</button>
+    </div>
+    <div class="t-card">
+      <h4>📋 批量导入（不带图片）</h4>
+      <p class="t-hint">每行一个，格式：单词,中文,表情（可选）。例如：apple,苹果,🍎</p>
+      <textarea id="cw-text" rows="4" placeholder="apple,苹果,🍎&#10;banana,香蕉,🍌"></textarea>
+      <div class="field">
+        <button class="btn primary small" id="cw-add">批量导入</button>
+      </div>
+    </div>
+    <div class="t-card">
+      <h4>🖼️ 已导入 / 有图片的单词</h4>
+      <div id="im-list"></div>
+      <button class="btn danger small" id="im-clear-custom" style="margin-top:10px">清空自定义单词</button>
+    </div>`;
+  IM.img = null;
+  showImPrev(null);
+  $('#un-save').onclick = saveUnitName;
+  $('#im-pick').onclick = () => $('#im-file').click();
+  $('#im-file').onchange = onPickImage;
+  $('#im-rm').onclick = () => {
+    IM.img = null;
+    const f = $('#im-file');
+    if (f) f.value = '';
+    showImPrev(null);
+  };
+  $('#im-save').onclick = saveImportWord;
+  $('#cw-add').onclick = importWords;
+  $('#im-clear-custom').onclick = clearCustom;
+  renderImportList();
+}
+
+function saveUnitName(){
+  const v = ($('#un-name').value || '').trim();
+  D.unitName = v || '我的单词本';
+  save();
+  Sfx.pop();
+  toast('词库名称已更新为「' + D.unitName + '」');
+}
+
+function showImPrev(url){
+  const box = $('#im-prev');
+  if (!box) return;
+  if (url) box.innerHTML = '<img src="' + url + '" alt="图片预览">';
+  else box.textContent = '还没有选择图片（不选则继续用表情图）';
+}
+
+/* 把图片压缩成适合本地保存的小尺寸 */
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type)){ reject(new Error('type')); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 360;
+        let w = img.width, h = img.height;
+        const scale = Math.min(1, max / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        let q = .82;
+        let url = canvas.toDataURL('image/jpeg', q);
+        while (url.length > 110000 && q > .4){
+          q -= .1;
+          url = canvas.toDataURL('image/jpeg', q);
+        }
+        resolve(url);
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function onPickImage(e){
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const prev = $('#im-prev');
+  if (prev) prev.textContent = '正在处理图片…';
+  try {
+    const url = await compressImage(file);
+    IM.img = url;
+    showImPrev(url);
+    Sfx.pop();
+  } catch(err){
+    toast('图片读取失败，换一张试试');
+    showImPrev(null);
+  }
+}
+
+function saveImportWord(){
+  const wInput = $('#im-word');
+  const zInput = $('#im-zh');
+  const w = wInput.value.trim();
+  const zh = zInput.value.trim();
+  if (!/^[A-Za-z][A-Za-z\s\-']*$/.test(w)){ toast('请输入正确的英文单词'); return; }
+  if (!zh){ toast('请填写中文意思'); return; }
+  const key = w.toLowerCase();
+  let item = DB.find(x => x.w.toLowerCase() === key);
+  if (!item){
+    item = {w, zh, pic:'📘', tag:'custom', sent:'', sentZh:''};
+    DB.push(item);
+    D.custom.push({w, zh, pic:'📘'});
+  } else {
+    item.zh = zh;
+  }
+  if (IM.img){
+    D.images[key] = IM.img;
+    item.img = IM.img;
+    const c = D.custom.find(x => x.w.toLowerCase() === key);
+    if (c) c.img = IM.img;
+  }
+  if (!save()) return;
+  toast(IM.img ? '已保存「' + w + '」和图片' : '已保存「' + w + '」');
+  wInput.value = '';
+  zInput.value = '';
+  IM.img = null;
+  showImPrev(null);
+  const f = $('#im-file');
+  if (f) f.value = '';
+  renderImportList();
+  Sfx.correct();
+}
+
+function renderImportList(){
+  const box = $('#im-list');
+  if (!box) return;
+  const items = DB.filter(x => x.tag === 'custom' || x.img || (D.images && D.images[x.w.toLowerCase()]));
+  if (!items.length){
+    box.innerHTML = '<div class="empty-note">还没有导入单词或图片，从上面添加一个试试吧。</div>';
+    return;
+  }
+  box.innerHTML = items.map(x => `
+    <div class="im-item">
+      <div class="im-thumb">${picHTML(x)}</div>
+      <div class="im-info">
+        <b>${esc(x.w)}</b>
+        <span>${esc(x.zh)}${x.tag === 'custom' ? ' · 自定义' : ' · 内置词'}</span>
+      </div>
+      ${x.img ? `<button class="btn small" data-rmimg="${esc(x.w)}">删图</button>` : ''}
+      ${x.tag === 'custom' ? `<button class="btn danger small" data-delword="${esc(x.w)}">删除</button>` : ''}
+    </div>`).join('');
+  $$('[data-rmimg]', box).forEach(b => {
+    b.onclick = () => removeWordImage(b.dataset.rmimg);
+  });
+  $$('[data-delword]', box).forEach(b => {
+    b.onclick = () => deleteCustomWord(b.dataset.delword);
+  });
+}
+
+function removeWordImage(word){
+  const key = String(word).toLowerCase();
+  if (D.images) delete D.images[key];
+  const item = DB.find(x => x.w.toLowerCase() === key);
+  if (item) delete item.img;
+  const c = D.custom.find(x => x.w.toLowerCase() === key);
+  if (c) delete c.img;
+  save();
+  renderImportList();
+  toast('已删除「' + word + '」的图片，恢复表情图');
+}
+async function deleteCustomWord(word){
+  const key = String(word).toLowerCase();
+  const ok = await confirmModal('删除单词「' + word + '」？', '会从词库中移除，学习记录不受影响。', '删除');
+  if (!ok) return;
+  const idx = DB.findIndex(x => x.w.toLowerCase() === key && x.tag === 'custom');
+  if (idx >= 0) DB.splice(idx, 1);
+  D.custom = D.custom.filter(x => x.w.toLowerCase() !== key);
+  if (D.images) delete D.images[key];
+  save();
+  renderImportList();
+  toast('已删除');
+}
+
+/* =========================================================
+   17. 初始化 / 事件绑定
+   ========================================================= */
+function bindEvents(){
+  $('#hud-user').onclick = openProfile;
+  $('#hud-star').onclick = () => go('rewards');
+  $('#btn-sound').onclick = toggleSound;
+  $('#btn-teacher').onclick = () => go('teacher');
+
+  $('#word-say').onclick = () => { if (WQ.cur) say(WQ.cur.w); };
+  $('#mic').onclick = listen;
+  $('#sp-hear').onclick = () => { if (SX.cur) say(SX.cur.w); };
+  $('#sp-next').onclick = () => {
+    if (!SX.passed){
+      toast('先大声读到 70 分，才能进入下一个单词');
+      Sfx.wrong();
+      return;
+    }
+    if (SX.i >= SX.list.length - 1){ endSpeakRound(); return; }
+    SX.i++;
+    renderSpeak();
+  };
+  $('#sent-say').onclick = () => { if (SQ.cur) say(SQ.cur.sent.replace('___', SQ.cur.w)); };
+
+  $('#flash').onclick = () => { CD.flip = !CD.flip; $('#flash').classList.toggle('flip', CD.flip); Sfx.pop(); };
+  $('#card-prev').onclick = () => cardStep(-1);
+  $('#card-next').onclick = () => cardStep(1);
+  $('#card-flip').onclick = () => { CD.flip = !CD.flip; $('#flash').classList.toggle('flip', CD.flip); Sfx.pop(); };
+  $('#card-say').onclick = () => { const q = DB[CD.order[CD.i]]; if (q) say(q.w); };
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-go]');
+    if (t) go(t.dataset.go);
+  });
+  document.addEventListener('pointerdown', () => Sfx.ensure(), {once:true});
+}
+
+renderHud();
+renderHome();
+bindEvents();
+</script>
+</body>
+</html>

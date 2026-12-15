@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="light">
+<title>TalkEase · AI 口语陪练</title>
+<style>
+/* ============================================================
+   TalkEase 设计系统 —— 粉色系 · 柔和可爱 · 单一色族
+   全套仅使用「樱花粉」一个色族 + 奶白，保证色系统一不廉价
+   ============================================================ */
+:root{
+  --bg:#FFF7F5;           /* 奶油白底 */
+  --surface:#FFFFFF;
+  --ink:#5A4048;          /* 玫瑰深棕（主文字）*/
+  --ink-2:#93737D;        /* 次级文字 */
+  --ink-3:#C1A8B1;        /* 弱文字 */
+  --line:#F6E7EA;         /* 粉调发丝线 */
+  --line-strong:#EBD3D9;
+  --accent:#F7C6C7;       /* 主粉 · 低饱和樱花粉 */
+  --accent-ink:#C98A97;   /* 深粉（文字强调）*/
+  --accent-soft:#FCEFF1;  /* 粉色浅底 */
+  --terra:#D4899B;        /* 录音中强调色 */
+  --terra-soft:#F9E4E9;
+  --amber:#B98B94;        /* 提示色（粉族内）*/
+  --amber-soft:#FCEFF1;
+  --user-bubble:#FCE7EB;  /* 用户气泡 */
+  --radius-lg:24px;
+  --radius-md:16px;
+  --radius-sm:12px;
+  --shadow-1:0 2px 8px rgba(209,106,135,.08);
+  --shadow-2:0 4px 12px rgba(209,106,135,.1),0 14px 34px rgba(209,106,135,.12);
+  --serif:"Georgia","Times New Roman","Songti SC",serif;
+  --sans:-apple-system,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  background:linear-gradient(180deg,#FFFBF9 0%,#FFF4F1 100%);
+  color:var(--ink);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  padding:18px 20px 12px;display:flex;align-items:center;gap:12px;z-index:2;
+  border-bottom:1px solid var(--line);
+  background:rgba(247,245,241,.9);backdrop-filter:blur(8px);
+}
+.topbar .back-btn{
+  width:36px;height:36px;border:none;border-radius:50%;
+  background:transparent;font-size:20px;cursor:pointer;color:var(--ink);
+  transition:background .2s ease;flex-shrink:0;line-height:1;
+}
+.topbar .back-btn:hover{background:var(--line)}
+.topbar h1{font-size:18px;font-weight:700;letter-spacing:.2px;font-family:var(--sans)}
+.topbar .top-sub{font-size:12px;color:var(--ink-2);margin-top:2px}
+
+/* ---------- 页面切换 ---------- */
+main{flex:1;overflow-y:auto;padding:0 22px 110px;position:relative;z-index:1}
+.page{display:none;animation:pageIn .4s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- 底部导航 ---------- */
+#tabbar{
+  position:absolute;bottom:0;left:0;right:0;z-index:5;
+  display:none;justify-content:space-around;align-items:stretch;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+  padding:8px 10px 16px;
+}
+#tabbar.show{display:flex}
+#tabbar button{
+  border:none;background:none;cursor:pointer;font-size:10.5px;color:var(--ink-3);
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;border-radius:12px;
+  transition:color .25s ease;font-family:var(--sans);letter-spacing:.3px;
+}
+#tabbar button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#tabbar button.on{color:var(--ink)}
+#tabbar button.on::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--accent);margin-top:1px}
+
+/* ---------- 通用 ---------- */
+.card{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--line);padding:20px;margin-bottom:14px}
+.btn{
+  border:1px solid var(--line-strong);cursor:pointer;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink);
+  padding:11px 24px;background:var(--surface);
+  transition:transform .2s ease,background .25s ease,color .25s ease,opacity .25s ease;font-family:var(--sans);
+  box-shadow:var(--shadow-1);
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#6E4A52;border-color:#F2BDC4}
+.btn.accent{background:var(--accent);color:#6E4A52;border-color:#F2BDC4}
+.btn.accent:hover{background:#F3B9C0}
+.btn.quiet{border-color:var(--line-strong);color:var(--ink-2);background:var(--surface)}
+.btn.quiet:hover{color:var(--ink);border-color:var(--ink-3)}
+.btn.danger{border-color:#C48A8A;color:#9C4A4A;background:#FBF1F1}
+.btn.big{width:100%;padding:14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{border:1px dashed var(--line-strong);background:transparent;color:var(--ink-2)}
+
+/* 章节小标 · 字距拉开的小号标签 */
+.kicker{
+  font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-3);margin:26px 4px 12px;
+}
+.tag{
+  display:inline-block;font-size:10.5px;padding:3px 10px;border-radius:999px;font-weight:600;letter-spacing:.05em;
+  border:1px solid var(--line-strong);color:var(--ink-2);background:transparent;
+}
+.tag.core{border-color:var(--terra);color:var(--terra);background:var(--terra-soft)}
+.tag.mid{border-color:var(--line-strong);color:var(--ink-2)}
+.tag.hard{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+/* ---------- 首页 ---------- */
+.hero{padding:44px 4px 8px}
+.hero .kicker{margin:0 0 10px;color:var(--accent)}
+.hero h2{font-size:30px;font-weight:800;line-height:1.25;letter-spacing:.02em}
+.hero h2 .bloom{color:var(--accent)}
+.hero p{font-size:13.5px;color:var(--ink-2);margin-top:10px;line-height:1.7}
+.scene-card{
+  background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--line);
+  padding:18px 20px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start;
+  cursor:pointer;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  position:relative;overflow:hidden;
+}
+.scene-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-2)}
+.scene-card:active{transform:scale(.985)}
+.scene-card.featured{border-color:var(--accent);border-width:1.5px;background:linear-gradient(135deg,#FFF4F7 0%,#FFFFFF 55%)}
+.scene-card .sc-ic{
+  width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;background:var(--bg);border:1px solid var(--line);
+}
+.scene-card .sc-ic svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.scene-card.featured .sc-ic{background:var(--accent);border-color:#F2BDC4}
+.scene-card.featured .sc-ic svg{stroke:#6E4A52}
+.scene-card h3{font-size:15.5px;font-weight:700;margin-bottom:5px;letter-spacing:.1px}
+.scene-card p{font-size:12.5px;color:var(--ink-2);line-height:1.65}
+.scene-card .sc-tags{margin-top:10px;display:flex;gap:6px}
+.scene-card .sc-arrow{
+  position:absolute;right:18px;top:50%;transform:translateY(-50%);
+  color:var(--ink-3);font-size:16px;transition:transform .25s ease,color .25s ease;
+}
+.scene-card:hover .sc-arrow{transform:translateY(-50%) translateX(3px);color:var(--ink)}
+
+/* ---------- 聊天页 ---------- */
+#page-chat.active{display:flex;flex-direction:column;height:100%}
+.chat-wrap{width:100%;flex:1;display:flex;flex-direction:column;min-height:0}
+#chatScroll{flex:1;overflow-y:auto;padding:16px 4px 10px}
+.bubble-row{display:flex;margin-bottom:16px;animation:bubbleIn .35s ease}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bubble-row.user{flex-direction:row-reverse}
+.bubble{
+  max-width:76%;padding:12px 16px;border-radius:20px;font-size:14.5px;line-height:1.65;
+  white-space:pre-wrap;word-break:break-word;
+}
+.bubble-row.ai .bubble{background:var(--surface);border:1px solid var(--line);border-top-left-radius:6px;color:var(--ink)}
+.bubble-row.user .bubble{background:var(--user-bubble);border-top-right-radius:6px;color:var(--ink)}
+.bubble .b-actions{margin-top:8px;display:flex;gap:6px;justify-content:flex-end}
+.b-actions button{
+  border:none;background:transparent;border-radius:999px;font-size:11.5px;
+  padding:3px 10px;cursor:pointer;color:var(--ink-2);transition:all .2s ease;font-family:var(--sans);
+  border:1px solid var(--line);background:var(--surface);
+}
+.b-actions button:hover{color:var(--ink);border-color:var(--ink-3)}
+.bubble-row .avatar{
+  width:32px;height:32px;border-radius:50%;font-size:10px;font-weight:700;letter-spacing:.05em;
+  display:flex;align-items:center;justify-content:center;margin:0 10px;flex-shrink:0;
+}
+.avatar.ai-av{background:var(--accent);color:#6E4A52}
+.avatar.user-av{background:var(--terra-soft);color:var(--terra);border:1px solid #E3CFC2}
+.system-tip{text-align:center;font-size:11.5px;color:var(--ink-3);margin:14px 0;letter-spacing:.04em}
+.system-tip .tip-pill{
+  display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;
+  padding:6px 16px;color:var(--ink-2);font-weight:600;
+}
+.system-tip.exam-pill .tip-pill{border-color:var(--line-strong);color:var(--ink)}
+
+/* 输入区 */
+.input-bar{
+  padding:12px 18px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);
+}
+.rec-status{text-align:center;font-size:11.5px;color:var(--ink-2);height:18px;margin-bottom:8px;letter-spacing:.03em}
+.rec-status .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--terra);margin-right:6px;animation:pulse 1.2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.5}}
+/* 实时音量条：直观显示麦克风是否拾到声音 */
+.mic-meter{width:72px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 8px;overflow:hidden;display:none}
+.mic-meter.show{display:block}
+.mic-meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .1s linear}
+.mic-meter.big{width:200px;height:8px;margin:20px auto}
+.input-row{display:flex;gap:10px;align-items:center}
+.input-row input[type=text]{
+  flex:1;border:none;outline:none;background:var(--bg);border-radius:999px;padding:13px 18px;
+  font-size:14px;color:var(--ink);font-family:var(--sans);border:1px solid var(--line);
+  transition:border-color .25s ease;
+}
+.input-row input[type=text]:focus{border-color:var(--ink-3)}
+.mic-btn{
+  width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--accent);color:#6E4A52;display:flex;align-items:center;justify-content:center;
+  transition:transform .2s ease,background .3s ease;flex-shrink:0;
+}
+.mic-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mic-btn.listening{background:var(--terra)}
+.mic-btn.listening::after{content:"";position:absolute;width:50px;height:50px;border-radius:50%;border:2px solid var(--terra);animation:micRing 1.6s ease infinite}
+@keyframes micRing{from{transform:scale(1);opacity:.6}to{transform:scale(1.7);opacity:0}}
+.send-btn{
+  width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--accent);color:#6E4A52;display:flex;align-items:center;justify-content:center;
+  transition:transform .2s ease;flex-shrink:0;
+}
+.send-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.send-btn:hover{background:#F3B9C0}
+.mic-btn:active,.send-btn:active{transform:scale(.92)}
+.end-test-btn{width:100%;margin-top:10px;font-size:12.5px;padding:10px;color:var(--ink-2);border-color:var(--line-strong);background:transparent;font-weight:500}
+.end-test-btn:hover{color:var(--ink)}
+
+/* ---------- Part2 话题卡 & 倒计时 ---------- */
+.topic-modal .card-inner{background:var(--bg);border:1px solid var(--line)}
+.topic-title{font-size:17px;font-weight:800;line-height:1.5;margin-bottom:12px}
+.topic-points{font-size:13px;line-height:1.9;color:var(--ink-2)}
+.countdown-num{font-family:var(--serif);font-size:52px;text-align:center;color:var(--ink);margin:6px 0}
+.countdown-num.low{color:var(--terra)}
+.count-ring{display:block;margin:0 auto}
+.count-caption{text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:4px}
+
+/* ---------- 列表卡（生词/历史） ---------- */
+.word-card{display:flex;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:15px 18px;margin-bottom:10px}
+.word-card .w-main{flex:1;min-width:0}
+.word-card .w-word{font-size:16px;font-weight:800}
+.word-card .w-phon{font-size:12px;color:var(--ink-3);margin:2px 0}
+.word-card .w-mean{font-size:13px;margin:3px 0}
+.word-card .w-ex{font-size:12px;color:var(--ink-2);font-style:italic;line-height:1.55}
+.word-card .w-ops{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.w-ops button{border:1px solid var(--line);border-radius:8px;width:32px;height:32px;font-size:13px;cursor:pointer;background:var(--surface);color:var(--ink-2);display:flex;align-items:center;justify-content:center;transition:all .2s ease}
+.w-ops button:hover{border-color:var(--ink-3);color:var(--ink)}
+.w-ops button.faved{background:var(--amber-soft);border-color:#E5B9CB;color:var(--amber)}
+.empty-tip{text-align:center;color:var(--ink-3);font-size:13px;padding:56px 0;line-height:2.1}
+.empty-tip .big-ic{font-family:var(--serif);font-size:34px;display:block;color:var(--line-strong);font-style:italic}
+
+/* ---------- 报告页 ---------- */
+.report-banner{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:28px 20px;text-align:center;margin:20px 0 14px;
+}
+.report-banner .rb-kicker{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+.report-banner .score-big{font-family:var(--serif);font-size:56px;line-height:1;color:var(--ink)}
+.report-banner .score-sub{font-size:12px;color:var(--ink-2);margin-top:10px}
+.dims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.dim-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:16px 14px;text-align:center}
+.dim-card .d-name{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);line-height:1.5}
+.dim-card .d-score{font-family:var(--serif);font-size:26px;margin-top:8px}
+.sec-title{font-size:16px;font-weight:800;margin:26px 4px 12px}
+.hl-item{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:10px;font-size:13.5px;line-height:1.65}
+.hl-item .hl-note{font-size:12px;color:var(--ink-2);margin-top:6px;font-family:var(--sans);font-style:normal}
+.wk-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:10px;font-size:13.5px;line-height:1.7}
+.wk-item .wk-cat{font-weight:700;font-size:13px;display:block;margin-bottom:4px}
+.wk-item .wk-sug{color:var(--ink-2);font-size:12.5px;margin-top:5px}
+.fix-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:10px;font-size:13.5px;line-height:1.7}
+.fix-item .fix-old{color:var(--ink-3);text-decoration:line-through wavy #C4A5A5}
+.fix-item .fix-new{margin-top:6px;font-weight:600;color:var(--accent-ink)}
+.disclaim{
+  background:var(--accent-soft);border:1px solid var(--line-strong);border-radius:var(--radius-md);
+  font-size:11.5px;color:var(--accent-ink);padding:11px 15px;line-height:1.75;margin:14px 0;
+}
+
+/* ---------- 历史页 ---------- */
+.hist-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:15px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .25s ease}
+.hist-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-1)}
+.hist-card:active{transform:scale(.985)}
+.hist-card .h-info{flex:1;min-width:0}
+.hist-card .h-scene{font-size:14px;font-weight:700}
+.hist-card .h-meta{font-size:11.5px;color:var(--ink-3);margin-top:4px}
+.hist-card .h-score{font-family:var(--serif);font-size:20px;flex-shrink:0}
+.hist-card .h-del{border:1px solid var(--line);background:var(--surface);width:32px;height:32px;border-radius:8px;font-size:12px;cursor:pointer;flex-shrink:0;color:var(--ink-3);transition:all .2s ease}
+.hist-card .h-del:hover{color:#9C4A4A;border-color:#C48A8A}
+
+/* ---------- 设置页 ---------- */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:15px 2px;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:none}
+.set-row .s-label{font-size:14px;font-weight:600}
+.set-row .s-sub{font-size:11.5px;color:var(--ink-3);margin-top:3px;font-weight:400}
+.toggle{width:46px;height:26px;border-radius:999px;background:var(--line-strong);position:relative;cursor:pointer;transition:background .3s ease;flex-shrink:0}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--shadow-1);transition:left .3s ease}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{left:23px}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.seg button{border:none;background:none;font-size:12px;padding:5px 13px;border-radius:999px;cursor:pointer;color:var(--ink-3);font-family:var(--sans);transition:all .25s ease}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:var(--shadow-1)}
+.api-input{
+  width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-sm);
+  padding:11px 14px;font-size:12.5px;color:var(--ink);margin-top:8px;font-family:var(--sans);outline:none;
+  transition:border-color .25s ease;
+}
+.api-input:focus{border-color:var(--ink-3)}
+
+/* ---------- 弹窗 ---------- */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(31,30,27,.4);z-index:50;
+  display:none;align-items:center;justify-content:center;padding:26px;
+}
+.modal-mask.show{display:flex;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--surface);border-radius:var(--radius-lg);padding:26px;width:100%;max-width:400px;
+  box-shadow:var(--shadow-2);animation:popIn .35s cubic-bezier(.32,1.25,.55,1);
+  max-height:82vh;overflow-y:auto;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal h3{font-size:18px;font-weight:800;text-align:center;margin-bottom:16px}
+.modal .m-kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);text-align:center;margin-bottom:6px}
+.role-opt{
+  display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-md);padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:all .25s ease;
+}
+.role-opt:active{transform:scale(.98)}
+.role-opt.sel{border-color:var(--accent);border-width:1.5px;background:var(--accent-soft)}
+.role-opt .r-ic{
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);border:1px solid var(--line);flex-shrink:0;
+}
+.role-opt.sel .r-ic{background:var(--accent);border-color:var(--accent)}
+.role-opt .r-ic svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.role-opt.sel .r-ic svg{stroke:#6E4A52}
+.role-opt .r-name{font-size:14.5px;font-weight:700}
+.role-opt .r-desc{font-size:11.5px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+.modal .modal-ops{display:flex;gap:10px;margin-top:18px}
+.modal .modal-ops .btn{flex:1;text-align:center}
+.word-pop .w-word{font-size:24px;font-weight:800;text-align:center}
+.word-pop .w-phon{text-align:center;font-size:13px;color:var(--ink-3);margin:6px 0}
+.word-pop .w-mean{text-align:center;font-size:14.5px;margin:12px 0;font-weight:600}
+.word-pop .w-ex{font-size:12.5px;color:var(--ink-2);font-style:italic;text-align:center;line-height:1.6;font-family:var(--serif)}
+.modal p.m-body{font-size:13px;line-height:1.9;color:var(--ink)}
+
+/* ---------- 加载动画（极简细环） ---------- */
+#loader{position:fixed;inset:0;background:rgba(247,245,241,.9);z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#loader.show{display:flex;animation:fadeIn .25s ease}
+.loader-ring{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader p{font-size:12px;color:var(--ink-2);letter-spacing:.08em}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;top:12%;left:50%;transform:translateX(-50%) translateY(-16px);z-index:100;
+  background:var(--ink);color:#fff;font-size:12.5px;padding:10px 22px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:all .35s ease;max-width:82vw;text-align:center;letter-spacing:.02em;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 自测 ---------- */
+.quiz-word{font-size:30px;font-weight:800;text-align:center;margin:18px 0 4px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.quiz-opts button{
+  border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-sm);padding:13px 8px;font-size:13px;
+  cursor:pointer;color:var(--ink);font-family:var(--sans);transition:all .25s ease;
+}
+.quiz-opts button:hover{border-color:var(--ink-3)}
+.quiz-opts button.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.quiz-opts button.bad{background:#FBF1F1;border-color:#C48A8A;color:#9C4A4A}
+.quiz-score{text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
+
+/* 滚动条 */
+main::-webkit-scrollbar,#chatScroll::-webkit-scrollbar,.modal::-webkit-scrollbar{width:0}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar" id="topbar" style="display:none">
+    <button class="back-btn" id="backBtn">‹</button>
+    <div>
+      <h1 id="pageTitle">对话</h1>
+      <div class="top-sub" id="pageSub"></div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- ============ 场景选择页 ============ -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="kicker">TalkEase · AI 口语陪练</div>
+        <h2>轻轻开口，<br>把英语说出来 <span class="bloom">✿</span></h2>
+        <p>以雅思口语考场仿真为核心，在真实的对话节奏中，练出从容的表达。</p>
+      </div>
+
+      <div class="kicker">练习场景</div>
+
+      <div class="scene-card featured" data-scene="ielts">
+        <div class="sc-ic"><svg viewBox="0 0 24 24"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5v4.2c0 1.3 2.7 2.8 6 2.8s6-1.5 6-2.8v-4.2"/><path d="M22 9.5v5"/></svg></div>
+        <div>
+          <h3>雅思口语模拟</h3>
+          <p>仿真考官严格按 Part 1 → Part 2 → Part 3 全流程提问，结束后生成四维评分报告。</p>
+          <div class="sc-tags"><span class="tag core">核心功能</span><span class="tag hard">仿真考试</span></div>
+        </div>
+        <span class="sc-arrow">→</span>
+      </div>
+
+      <div class="scene-card" data-scene="daily">
+        <div class="sc-ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l1.6-3.2A8 8 0 1 1 21 12z"/></svg></div>
+        <div>
+          <h3>日常英语对话</h3>
+          <p>轻松的日常闲聊练习，把英语说出自然感。</p>
+          <div class="sc-tags"><span class="tag">轻松入门</span></div>
+        </div>
+        <span class="sc-arrow">→</span>
+      </div>
+
+      <div class="scene-card" data-scene="teach">
+        <div class="sc-ic"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3z"/><path d="M8 20h8M12 16v4"/><path d="M7 12c1.5-1.5 3.5-1.5 5 0s3.5 1.5 5 0"/></svg></div>
+        <div>
+          <h3>课堂说课练习</h3>
+          <p>适配师范生：模拟说课与教学问答，练出讲台自信。</p>
+          <div class="sc-tags"><span class="tag mid">师范专项</span></div>
+        </div>
+        <span class="sc-arrow">→</span>
+      </div>
+
+      <div class="scene-card" data-scene="interview">
+        <div class="sc-ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></div>
+        <div>
+          <h3>英语面试模拟</h3>
+          <p>自我介绍、常见 HR 问题与追问，求职面试不再紧张。</p>
+          <div class="sc-tags"><span class="tag mid">求职进阶</span></div>
+        </div>
+        <span class="sc-arrow">→</span>
+      </div>
+    </section>
+
+    <!-- ============ 对话页 ============ -->
+    <section class="page" id="page-chat">
+      <div class="chat-wrap">
+        <div id="chatScroll"></div>
+        <div class="input-bar">
+          <div class="mic-meter" id="recMeter"><i id="recMeterFill"></i></div>
+          <div class="rec-status" id="recStatus"></div>
+          <div class="input-row">
+            <button class="mic-btn" id="micBtn" title="语音输入"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+            <input type="text" id="textInput" placeholder="Type in English…" autocomplete="off">
+            <button class="send-btn" id="sendBtn" title="发送"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+          </div>
+          <button class="btn end-test-btn" id="endBtn">结束练习 · 生成报告</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 报告页 ============ -->
+    <section class="page" id="page-report"></section>
+
+    <!-- ============ 生词本页 ============ -->
+    <section class="page" id="page-vocab">
+      <div class="kicker" style="margin-top:22px">Vocabulary</div>
+      <div id="vocabList"></div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn accent" style="flex:1" id="quizBtn">生词自测 · 英译汉</button>
+        <button class="btn quiet" id="addWordBtn">手动添加</button>
+      </div>
+    </section>
+
+    <!-- ============ 历史复盘页 ============ -->
+    <section class="page" id="page-history">
+      <div class="kicker" style="margin-top:22px">Session History</div>
+      <div id="histList"></div>
+    </section>
+
+    <!-- ============ 历史详情页 ============ -->
+    <section class="page" id="page-histdetail"></section>
+
+    <!-- ============ 设置页 ============ -->
+    <section class="page" id="page-settings">
+      <div class="kicker" style="margin-top:22px">Preferences</div>
+      <div class="card" style="margin-top:0">
+        <div class="set-row">
+          <div><div class="s-label">AI 语音音色</div><div class="s-sub">雅思场景将默认使用英式发音</div></div>
+          <div class="seg" id="segAccent">
+            <button data-v="uk">英音</button><button data-v="us">美音</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><div class="s-label">语音识别方案（三选一）</div><div class="s-sub">方案C：本地 Whisper 模型，首次使用自动下载约 40MB（国内镜像），之后离线可用，推荐｜方案A：AI 接口转写（需配置 Key）｜方案B：浏览器实时（国内网络可能无法连接 Google 语音服务）</div></div>
+          <div class="seg" id="segStt">
+            <button data-v="local">C · 本地模型</button><button data-v="api">A · AI 转写</button><button data-v="browser">B · 浏览器</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><div class="s-label">自动朗读 AI 回复</div><div class="s-sub">关闭后需手动点击气泡播放</div></div>
+          <div class="toggle on" id="tgTTS"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="s-label">自动抓取生词</div><div class="s-sub">对话中自动发现新单词并弹窗</div></div>
+          <div class="toggle on" id="tgVocab"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="s-label">保存我的语音录音</div><div class="s-sub">支持回放自己的发言（更占用存储）</div></div>
+          <div class="toggle on" id="tgRec"></div>
+        </div>
+      </div>
+
+      <div class="kicker">AI Interface</div>
+      <div class="card" style="margin-top:0">
+        <div class="set-row" style="border:none;padding-bottom:6px">
+          <div><div class="s-label">AI 接口配置</div><div class="s-sub">填写 OpenAI 兼容接口后，AI 对话、评分与语音转写更智能；不填则使用内置演示考官模式</div></div>
+        </div>
+        <input class="api-input" id="apiEndpoint" placeholder="API 地址，如 https://api.openai.com/v1/chat/completions">
+        <input class="api-input" id="apiModel" placeholder="对话模型名称，如 gpt-4o-mini">
+        <input class="api-input" id="sttModel" placeholder="语音转写模型，如 whisper-1">
+        <input class="api-input" id="apiKey" type="password" placeholder="API Key（仅保存在本机）">
+        <p style="font-size:11px;color:var(--ink-3);margin-top:10px;line-height:1.7">
+          提示：AI 转写调用 接口地址/audio/transcriptions（兼容 OpenAI Whisper 格式），兼容国内主流中转服务。
+        </p>
+      </div>
+
+      <div class="kicker">About</div>
+      <div class="card" style="margin-top:0">
+        <div class="set-row">
+          <div><div class="s-label">麦克风检测</div><div class="s-sub">说话时音量条应有起伏；若一直为 0，请检查系统权限</div></div>
+          <button class="btn quiet" style="padding:8px 18px;font-size:12.5px" id="micTestBtn">检测</button>
+        </div>
+        <div class="set-row">
+          <div><div class="s-label">免责提示</div><div class="s-sub">雅思分数仅 AI 模拟参考</div></div>
+          <button class="btn quiet" style="padding:8px 18px;font-size:12.5px" id="showDisclaimBtn">查看</button>
+        </div>
+        <div class="set-row">
+          <div><div class="s-label">清除本地缓存</div><div class="s-sub">删除全部对话历史、生词本与录音</div></div>
+          <button class="btn danger" style="padding:8px 18px;font-size:12.5px" id="clearBtn">清除</button>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:11px;color:var(--ink-3);padding:10px 0 20px;letter-spacing:.05em">
+        TalkEase v1.3 · 数据全部保存在本机<br>语音识别 / 合成 / AI 对话均调用外部 API
+      </p>
+    </section>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav id="tabbar" class="show">
+    <button data-page="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>场景</button>
+    <button data-page="vocab"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/><path d="M9 7h6"/></svg>生词本</button>
+    <button data-page="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>历史</button>
+    <button data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>设置</button>
+  </nav>
+</div>
+
+<!-- 弹窗：选择角色 -->
+<div class="modal-mask" id="modal-role">
+  <div class="modal">
+    <div class="m-kicker">Choose Your Partner</div>
+    <h3>选择练习方式</h3>
+    <div class="role-opt sel" data-role="examiner">
+      <div class="r-ic"><svg viewBox="0 0 24 24"><path d="M4 15V9.5L20 6v6.5"/><path d="M4 15c0 1.4 3.6 3 8 3s8-1.6 8-3"/><path d="M17 13v4.5"/><path d="M9 17.5v2.5M15 17.5v2.5"/></svg></div>
+      <div><div class="r-name">考官模式</div><div class="r-desc" id="roleDesc1">礼貌中立、按流程提问，不主动给提示</div></div>
+    </div>
+    <div class="role-opt" data-role="companion">
+      <div class="r-ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9A5.4 5.4 0 0 1 12 6.7 5.4 5.4 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9z"/></svg></div>
+      <div><div class="r-name">友好陪练搭档</div><div class="r-desc" id="roleDesc2">温柔鼓励、轻松互动，帮你消除紧张</div></div>
+    </div>
+    <div class="modal-ops">
+      <button class="btn quiet" id="roleCancel">取消</button>
+      <button class="btn primary" id="roleOk">开始练习</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：Part2 话题卡 + 倒计时 -->
+<div class="modal-mask" id="modal-topic">
+  <div class="modal topic-modal">
+    <div class="m-kicker">Part 2 · Topic Card</div>
+    <h3 id="topicModalTitle">话题卡</h3>
+    <div class="card-inner card" style="margin-bottom:0" id="topicCardContent"></div>
+    <div id="prepArea" style="display:none;margin-top:18px;text-align:center">
+      <svg class="count-ring" width="160" height="6" viewBox="0 0 160 6">
+        <rect x="0" y="1" width="160" height="4" rx="2" fill="var(--line)"/>
+        <rect id="prepBar" x="0" y="1" width="0" height="4" rx="2" fill="var(--accent)" style="transition:width 1s linear"/>
+      </svg>
+      <div class="countdown-num" id="prepNum">60</div>
+      <div class="count-caption">准备时间 · 可以记笔记</div>
+    </div>
+    <div class="modal-ops" id="topicOps">
+      <button class="btn primary big" id="prepStartBtn">了解完毕 · 开始 1 分钟准备</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：发现新单词 -->
+<div class="modal-mask" id="modal-word">
+  <div class="modal word-pop">
+    <div class="m-kicker">New Word</div>
+    <h3 style="margin-bottom:4px">发现新单词</h3>
+    <div class="w-word" id="wpWord"></div>
+    <div class="w-phon" id="wpPhon"></div>
+    <div class="w-mean" id="wpMean"></div>
+    <div class="w-ex" id="wpEx"></div>
+    <div class="modal-ops">
+      <button class="btn quiet" id="wpSkip">跳过</button>
+      <button class="btn primary" id="wpAdd">加入生词本</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：通用确认 -->
+<div class="modal-mask" id="modal-confirm">
+  <div class="modal">
+    <h3 id="cfTitle">确认</h3>
+    <p id="cfText" class="m-body" style="text-align:center"></p>
+    <div class="modal-ops">
+      <button class="btn quiet" id="cfNo">再想想</button>
+      <button class="btn danger" id="cfYes">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：免责声明 -->
+<div class="modal-mask" id="modal-disclaim">
+  <div class="modal">
+    <div class="m-kicker">Disclaimer</div>
+    <h3>免责提示</h3>
+    <p class="m-body">
+      TalkEase 中的雅思口语分数（含四项维度分与总分，0–9 分）为 <b>AI 仿真参考分</b>，
+      仅用于练习复盘参考，<b>非官方成绩</b>，不代表雅思官方（IELTS / British Council / IDP / Cambridge）评分结果。
+      发音维度基于语音识别文本间接估算，仅供参考。请以官方考试为准。
+    </p>
+    <div class="modal-ops"><button class="btn primary big" id="disclaimOk">我明白了</button></div>
+  </div>
+</div>
+
+<!-- 弹窗：生词自测 -->
+<div class="modal-mask" id="modal-quiz">
+  <div class="modal">
+    <div class="m-kicker">Quick Quiz</div>
+    <h3>生词自测</h3>
+    <div class="quiz-score" id="quizScore">第 1 / 10 题 · 得分 0</div>
+    <div class="quiz-word" id="quizWord"></div>
+    <p style="text-align:center;font-size:12px;color:var(--ink-3)">选出正确的中文释义</p>
+    <div class="quiz-opts" id="quizOpts"></div>
+  </div>
+</div>
+
+<!-- 弹窗：手动添加生词 -->
+<div class="modal-mask" id="modal-addword">
+  <div class="modal">
+    <div class="m-kicker">Add Word</div>
+    <h3>手动添加生词</h3>
+    <input class="api-input" id="awWord" placeholder="单词，如：gorgeous" style="font-size:14px">
+    <input class="api-input" id="awPhon" placeholder="音标（可留空），如：/ˈɡɔːdʒəs/">
+    <input class="api-input" id="awMean" placeholder="中文释义">
+    <input class="api-input" id="awEx" placeholder="例句（可留空）">
+    <div class="modal-ops">
+      <button class="btn quiet" id="awCancel">取消</button>
+      <button class="btn primary" id="awOk">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：麦克风检测 -->
+<div class="modal-mask" id="modal-mictest">
+  <div class="modal">
+    <div class="m-kicker">Microphone Test</div>
+    <h3>麦克风检测</h3>
+    <div class="mic-meter big show" id="mtMeter"><i id="mtFill"></i></div>
+    <p id="mtStatus" style="text-align:center;font-size:13px;color:var(--ink-2);line-height:1.9">请对着麦克风说几句话…</p>
+    <div class="modal-ops"><button class="btn primary big" id="mtClose">完成</button></div>
+  </div>
+</div>
+
+<!-- 加载动画 -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <p id="loaderText">Loading…</p>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================================================================
+   TalkEase · AI 英语口语陪练
+   技术约定：
+   - 语音识别：双通道 ——
+     ① Web Speech API 实时识别（webkitSpeechRecognition）【STT.start】
+     ② OpenAI 兼容 Whisper 转写接口（录音后转写）【transcribeAudio】
+        国内网络下 ① 常因无法访问 Google 语音服务失败，自动降级 ②
+   - 语音合成：Web Speech API（speechSynthesis）【TTS.speak】
+   - AI 对话 / 雅思评分 / 生词释义：OpenAI 兼容 Chat Completions API【AI.chat】
+   - 录音保存：MediaRecorder + IndexedDB【Recorder / AudioDB】
+   - 本地存储：localStorage（生词/历史/设置）+ IndexedDB（录音）
+   ================================================================ */
+
+/* ---------------- 工具 ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2200);}
+function showLoader(text='请稍候'){ $('#loaderText').textContent=text; $('#loader').classList.add('show'); }
+function hideLoader(){ $('#loader').classList.remove('show'); }
+const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- 本地存储 Store ---------------- */
+const Store = {
+  get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v))},
+  settings:null,
+  loadSettings(){
+    this.settings = Object.assign({
+      accent:'uk',        // uk=英音 us=美音
+      sttMode:'local',    // 方案A 'api'=AI接口转写 / 方案B 'browser'=浏览器实时 / 方案C 'local'=本地Whisper模型（默认推荐）
+      autoTTS:true,
+      autoVocab:true,
+      saveRec:true,
+      apiEndpoint:'https://api.openai.com/v1/chat/completions',
+      apiModel:'gpt-4o-mini',
+      sttModel:'whisper-1',
+      apiKey:''
+    }, this.get('te_settings',{}));
+    // 旧配置迁移：'auto' 或国内不可用的方案B（未配Key） → 方案C 本地模型
+    if(!this.settings.sttMode || this.settings.sttMode==='auto'){
+      this.settings.sttMode = this.settings.apiKey ? 'api' : 'local';
+    } else if(this.settings.sttMode==='browser' && !this.settings.apiKey){
+      console.log('[TalkEase] 方案B 在国内网络下通常无法返回结果，已自动切换为方案C（本地模型）');
+      this.settings.sttMode = 'local';
+      this.saveSettings();
+    }
+  },
+  saveSettings(){this.set('te_settings',this.settings)},
+  vocab(){return this.get('te_vocab',[])},
+  saveVocab(v){this.set('te_vocab',v)},
+  history(){return this.get('te_history',[])},
+  saveHistory(h){this.set('te_history',h)}
+};
+Store.loadSettings();
+
+/* ---------------- IndexedDB：录音存储 AudioDB ----------------
+   用于保存用户语音输入的原始录音（base64），支持回放 */
+const AudioDB = {
+  db:null,
+  open(){
+    return new Promise(res=>{
+      if(this.db) return res(this.db);
+      const req = indexedDB.open('talease_audio',1);
+      req.onupgradeneeded = e => e.target.result.createObjectStore('audios');
+      req.onsuccess = e => {this.db=e.target.result;res(this.db)};
+      req.onerror = ()=>res(null);
+    });
+  },
+  async put(key,base64){
+    const db=await this.open(); if(!db)return;
+    const tx=db.transaction('audios','readwrite');
+    tx.objectStore('audios').put(base64,key);
+  },
+  async get(key){
+    const db=await this.open(); if(!db)return null;
+    return new Promise(res=>{
+      const rq=db.transaction('audios','readonly').objectStore('audios').get(key);
+      rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null);
+    });
+  },
+  async del(key){
+    const db=await this.open(); if(!db)return;
+    db.transaction('audios','readwrite').objectStore('audios').delete(key);
+  },
+  async clear(){
+    const db=await this.open(); if(!db)return;
+    db.transaction('audios','readwrite').objectStore('audios').clear();
+  }
+};
+
+/* ---------------- TTS 语音合成 ----------------
+   【外部 API 调用】Web Speech API speechSynthesis
+   雅思场景强制英音；其他场景按设置 */
+const TTS = {
+  getVoice(){
+    const vs = speechSynthesis.getVoices();
+    const wantUK = (session && session.scene==='ielts') || Store.settings.accent==='uk';
+    const pref = wantUK ? ['en-GB'] : ['en-US'];
+    for(const p of pref){
+      const v = vs.find(v=>v.lang===p && /female|Sonia|Libby|Hazel|Google UK|Samantha|Google US/i.test(v.name))
+            || vs.find(v=>v.lang===p);
+      if(v) return v;
+    }
+    return vs.find(v=>v.lang.startsWith('en'))||null;
+  },
+  speak(text, onend){
+    if(!('speechSynthesis' in window)){ onend&&onend(); return; }
+    speechSynthesis.cancel();
+    // 长句按句切分，避免合成中断
+    const chunks = text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g) || [text];
+    const voice = this.getVoice();
+    chunks.forEach((c,i)=>{
+      const u = new SpeechSynthesisUtterance(c.trim());
+      if(voice) u.voice = voice;
+      u.lang = voice ? voice.lang : 'en-GB';
+      u.rate = 0.92; u.pitch = 1.0; u.volume = 0.9;
+      if(i===chunks.length-1 && onend) u.onend = onend;
+      speechSynthesis.speak(u);
+    });
+  },
+  stop(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+};
+
+/* ---------------- STT 语音识别（通道①：浏览器实时识别） ----------------
+   【外部 API 调用】Web Speech API SpeechRecognition（Chrome 内置云端识别，
+   需能访问 Google 语音服务；国内网络可能 network 错误 → 自动降级 AI 转写） */
+const STT = {
+  rec:null, listening:false, finalText:'', lastError:'',
+  supported(){return 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window},
+  start(onResult){
+    const RC = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!RC) return false;
+    this.stop();
+    this.lastError='';
+    this.rec = new RC();
+    // 语言参数校验：英语口语练习 / 雅思场景强制英文，绝不默认中文
+    const forcedLang = ((session&&session.scene==='ielts')||Store.settings.accent==='uk')?'en-GB':'en-US';
+    this.rec.lang = forcedLang;
+    console.log('[TalkEase][STT-方案B] language 参数 =', forcedLang, '| 场景 =', session?session.scene:'(无)');
+    this.rec.interimResults = true;
+    this.rec.continuous = true;
+    this.finalText='';
+    this.rec.onresult = e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal){ this.finalText += e.results[i][0].transcript+' '; }
+        else interim += e.results[i][0].transcript;
+      }
+      if(this.finalText.trim()) console.log('[TalkEase][STT-方案B] 识别原文 =', this.finalText.trim());
+      onResult(this.finalText, interim);
+    };
+    this.rec.onend = ()=>{ this.listening=false; };
+    this.rec.onerror = e=>{ this.lastError = e.error; this.listening=false; };
+    try{this.rec.start();this.listening=true;return true;}
+    catch(e){return false;}
+  },
+  stop(){ if(this.rec){try{this.rec.stop()}catch(e){}} this.listening=false; }
+};
+
+/* ---------------- 语音转写（通道②/A 方案：OpenAI 兼容 Whisper 接口） ----------------
+   【外部 API 调用】POST {接口基址}/audio/transcriptions
+   音频链路：MediaRecorder(webm) → 解码 → 重采样 16kHz / 单声道 / 16bit WAV → 上传
+   语言参数强制英文(language=en)，参数与接口对齐，不裸传 webm */
+async function blobToWav16kMono(blob){
+  const ab = await blob.arrayBuffer();
+  const tmp = new OfflineAudioContext(1,1,48000);
+  const buf = await tmp.decodeAudioData(ab);
+  const rate = 16000;
+  const off = new OfflineAudioContext(1, Math.max(1,Math.ceil(buf.duration*rate)), rate);
+  const src = off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
+  const rendered = await off.startRendering();   // 重采样 + 混合为单声道
+  const ch = rendered.getChannelData(0);
+  // 编码 16bit PCM WAV
+  const buffer = new ArrayBuffer(44+ch.length*2);
+  const view = new DataView(buffer);
+  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};
+  wstr(0,'RIFF'); view.setUint32(4,36+ch.length*2,true); wstr(8,'WAVE'); wstr(12,'fmt ');
+  view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,1,true);
+  view.setUint32(24,rate,true); view.setUint32(28,rate*2,true); view.setUint16(32,2,true); view.setUint16(34,16,true);
+  wstr(36,'data'); view.setUint32(40,ch.length*2,true);
+  let o=44;
+  for(let i=0;i<ch.length;i++,o+=2){ const v=Math.max(-1,Math.min(1,ch[i])); view.setInt16(o,v*0x7FFF,true); }
+  return new Blob([view],{type:'audio/wav'});
+}
+/* 识别结果校验：口语练习必须是英文，中文/乱码占比过高视为失败，不进气泡 */
+function looksLikeEnglish(t){
+  if(!t) return false;
+  const cjk = (t.match(/[\u4e00-\u9fff\u3040-\u30ff]/g)||[]).length;
+  return cjk/t.length < 0.3;
+}
+/* 录音 blob → 16kHz 单声道 Float32 PCM（供本地 Whisper 使用） */
+async function blobToMono16kFloat32(blob){
+  const ab = await blob.arrayBuffer();
+  const tmp = new OfflineAudioContext(1,1,48000);
+  const buf = await tmp.decodeAudioData(ab);
+  const off = new OfflineAudioContext(1, Math.max(1,Math.ceil(buf.duration*16000)), 16000);
+  const src = off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
+  const rendered = await off.startRendering();
+  return rendered.getChannelData(0);
+}
+/* ---------------- 方案C：本地 Whisper 语音识别（离线，无需 API Key） ----------------
+   【外部资源调用】transformers.js（CDN）+ Whisper tiny.en 模型（约 40MB，首次自动下载，
+   模型走国内可达的 hf-mirror.com 镜像，下载后缓存在浏览器中，之后完全离线运行） */
+const LocalASR = {
+  pipe:null, loading:null,
+  ready(){ return !!this.pipe; },
+  ensure(onProgress){
+    if(this.pipe) return Promise.resolve(this.pipe);
+    if(!this.loading){
+      this.loading = (async ()=>{
+        console.log('[TalkEase][ASR-方案C] 加载 transformers.js 与本地 Whisper 模型…');
+        // 使用 v2 版（onnxruntime-web 1.17 纯 CPU WASM，无 JSEP/WebGPU 依赖，
+        // 在普通页面与 file:// 下稳定；v3 的 jsep wasm 在无跨域隔离页面会卡死）
+        const {pipeline, env} = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+        try{ env.remoteHost = 'https://hf-mirror.com'; }catch(e){}   // 国内镜像
+        env.allowLocalModels = false;
+        // 强制单线程 CPU WASM：多线程需要 SharedArrayBuffer（跨域隔离），否则卡死
+        try{
+          env.backends.onnx.wasm.numThreads = 1;
+          env.backends.onnx.wasm.proxy = false;
+        }catch(e){}
+        this.pipe = await pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{
+          quantized:true,         // 8bit 量化，约 40MB
+          progress_callback: p=>{
+            if(onProgress && p.status==='progress' && p.total){
+              onProgress(p.loaded/p.total*100);
+            }
+          }
+        });
+        console.log('[TalkEase][ASR-方案C] 本地模型加载完成，此后离线可用');
+        return this.pipe;
+      })();
+      this.loading.catch(()=>{ this.loading=null; });   // 失败允许重试
+      // 初始化超时保护（首次含模型下载，慢网络也给足 8 分钟）
+      this.loading = Promise.race([
+        this.loading,
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('本地引擎初始化超时，请检查网络后重试或切换其他方案')),480000))
+      ]).catch(err=>{ this.loading=null; this.pipe=null; throw err; });
+    }
+    return this.loading;
+  },
+  async transcribe(pcm16k){
+    const pipe = await this.pipe;
+    const out = await pipe(pcm16k, {chunk_length_s:30, stride_length_s:5});
+    console.log('[TalkEase][ASR-方案C/本地Whisper] 返回原文 =', JSON.stringify(out.text||''));
+    return (out.text||'').trim();
+  }
+};
+async function transcribeAudio(wavBlob){
+  const s = Store.settings;
+  const base = s.apiEndpoint.replace(/\/chat\/completions\/?$/,'').replace(/\/$/,'');
+  const fd = new FormData();
+  fd.append('file', wavBlob, 'speech.wav');
+  fd.append('model', s.sttModel || 'whisper-1');
+  fd.append('language', 'en');   // 强制英文，避免识别成中文/乱语
+  console.log('[TalkEase][ASR-方案A] 参数: model =', s.sttModel, '| language = en | 格式 = WAV/16kHz/单声道/16bit | bytes =', wavBlob.size);
+  const res = await fetch(base+'/audio/transcriptions',{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+s.apiKey},
+    body:fd
+  });
+  if(!res.ok) throw new Error('ASR '+res.status);
+  const data = await res.json();
+  console.log('[TalkEase][ASR-方案A] 返回原文 =', JSON.stringify(data.text||''));
+  return (data.text||'').trim();
+}
+
+/* ---------------- 录音 Recorder（MediaRecorder） ----------------
+   【外部 API】浏览器原生 MediaRecorder；录音以 base64 存入 IndexedDB */
+const Recorder = {
+  media:null, chunks:[], stream:null,
+  ctx:null, an:null, _raf:null, hasSound:false, onLevel:null, // 实时音量
+  _startedAt:0, _frames:0, _voiced:0, clipped:false,   // VAD 质量统计
+  get voicedRatio(){ return this._frames? this._voiced/this._frames : 0; },
+  async start(){
+    if(!navigator.mediaDevices || !window.MediaRecorder) return null;
+    try{
+      this.stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      const mime = MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'';
+      this.media = new MediaRecorder(this.stream, mime?{mimeType:mime}:undefined);
+      this.chunks=[];
+      this._startedAt = Date.now();
+      this._frames=0; this._voiced=0; this.clipped=false; this.hasSound=false;
+      this.media.ondataavailable = e=>{ if(e.data.size) this.chunks.push(e.data); };
+      this.media.start();
+      console.log('[TalkEase][录音] 开始，MediaRecorder MIME =', this.media.mimeType||'(默认)', '| codec:', this.media.audioBitsPerSecond||'');
+      // 实时音量分析（仅 UI 提示 + VAD 质量，不代表送识别的音频有效）
+      try{
+        this.ctx = new (window.AudioContext||window.webkitAudioContext)();
+        if(this.ctx.resume) this.ctx.resume();
+        const src = this.ctx.createMediaStreamSource(this.stream);
+        this.an = this.ctx.createAnalyser(); this.an.fftSize = 512;
+        src.connect(this.an);
+        const buf = new Uint8Array(this.an.frequencyBinCount);
+        const tick = ()=>{
+          if(!this.an) return;
+          this.an.getByteTimeDomainData(buf);
+          let peak=0;
+          for(let i=0;i<buf.length;i++){const d=Math.abs(buf[i]-128);if(d>peak)peak=d;}
+          this._frames++;
+          if(peak>10) this._voiced++;
+          if(peak>=126) this.clipped=true;
+          if(peak>8) this.hasSound=true;
+          if(this.onLevel) this.onLevel(Math.min(100,Math.round(peak/60*100)));
+          this._raf = requestAnimationFrame(tick);
+        };
+        tick();
+      }catch(e){}
+      return this.media.mimeType||'audio/webm';
+    }catch(e){ return null; }
+  },
+  _cleanupMeter(){
+    this.an=null;
+    if(this._raf) cancelAnimationFrame(this._raf);
+    if(this.ctx){ try{this.ctx.close()}catch(e){} this.ctx=null; }
+    if(this.onLevel) this.onLevel(0);
+  },
+  async stopAndSave(){
+    return new Promise(res=>{
+      if(!this.media){ this._cleanupMeter(); res(null); return; }
+      const mime = this.media.mimeType||'audio/webm';
+      // 等 onstop 回调完成、blob 完整生成后才返回，绝不提前上传
+      this.media.onstop = async ()=>{
+        this._cleanupMeter();
+        const blob = new Blob(this.chunks.slice(),{type:mime});
+        const duration = Math.round((Date.now()-this._startedAt)/100)/10;
+        const r = new FileReader();
+        r.onload = ()=>{ res({blob, b64:r.result.split(',')[1], mime, duration}); };
+        r.readAsDataURL(blob);
+        this.stream && this.stream.getTracks().forEach(t=>t.stop());
+        this.media=null;
+      };
+      try{this.media.stop()}catch(e){ this._cleanupMeter(); res(null); }
+    });
+  }
+};
+
+/* ---------------- AI 接口 ----------------
+   【外部 API 调用】OpenAI 兼容 Chat Completions（地址/模型/Key 在设置页配置）
+   未配置 Key 时自动降级为内置演示考官模式（离线可演示） */
+const AI = {
+  enabled(){return !!Store.settings.apiKey},
+  async chat(messages,{json=false,temperature=0.7}={}){
+    const s = Store.settings;
+    const body = {model:s.apiModel, messages, temperature};
+    if(json) body.response_format = {type:'json_object'};
+    const res = await fetch(s.apiEndpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.apiKey},
+      body:JSON.stringify(body)
+    });
+    if(!res.ok) throw new Error('API '+res.status);
+    const data = await res.json();
+    let txt = data.choices[0].message.content.trim();
+    return json ? JSON.parse(txt) : txt;
+  }
+};
+
+/* ---------------- 题库（雅思流程核心） ---------------- */
+/* Part1：先自我介绍，再抽 2 组话题，每组 2 题，循序渐进 */
+const P1_INTRO = [
+  "Good afternoon. My name is Emily, and I will be your examiner today. Can you tell me your full name, please?",
+  "Thank you. And where are you from?"
+];
+const P1_BANK = [
+  {topic:"Work or Studies", qs:[
+    "Do you work, or are you a student?",
+    "Why did you choose that subject or job?"]},
+  {topic:"Hometown", qs:[
+    "Can you tell me about your hometown?",
+    "Has your hometown changed much in recent years?"]},
+  {topic:"Free Time", qs:[
+    "What do you usually do in your free time?",
+    "Do you prefer spending free time alone or with friends?"]},
+  {topic:"Food", qs:[
+    "What kind of food do you enjoy most?",
+    "Did you often eat that food when you were a child?"]},
+  {topic:"Weather", qs:[
+    "What's the weather like in your country?",
+    "Do you prefer hot or cold weather? Why?"]},
+  {topic:"Transport", qs:[
+    "How do you usually travel around your city?",
+    "Is public transport popular where you live?"]}
+];
+/* Part2：话题卡（随机抽一张） */
+const P2_CARDS = [
+  {theme:"A person", title:"Describe a person who has influenced you.",
+   points:["who this person is","how you know this person","what this person has done","and explain why this person has influenced you."]},
+  {theme:"A place", title:"Describe a place you like to visit.",
+   points:["where it is","how often you go there","what you do there","and explain why you like visiting it."]},
+  {theme:"An object", title:"Describe something you own which is very important to you.",
+   points:["what it is","when and how you got it","how you use it","and explain why it is important to you."]},
+  {theme:"An event", title:"Describe a celebration or event you remember well.",
+   points:["what the event was","when and where it happened","what you did","and explain why you remember it well."]},
+  {theme:"A skill", title:"Describe a skill you would like to learn.",
+   points:["what the skill is","how you would learn it","how long you think it would take","and explain why you want to learn it."]},
+  {theme:"A book or film", title:"Describe a book or a film that you enjoyed.",
+   points:["what it was about","when you read or watched it","what happened in the story","and explain why you enjoyed it."]},
+  {theme:"A journey", title:"Describe a long journey you made.",
+   points:["where you went","how you travelled","what you did during the journey","and explain how you felt about the journey."]},
+  {theme:"A helpful act", title:"Describe a time when someone helped you.",
+   points:["who helped you","when and where it happened","how this person helped you","and explain how you felt about the help."]}
+];
+/* Part3：按话题卡主题的深度拓展问题（每主题 3 题，逐题拔高） */
+const P3_BANK = {
+  "A person":[
+    "What qualities do you think make someone a good role model for young people?",
+    "Do you think famous people have a responsibility to set a good example? Why?",
+    "How have role models in society changed compared with the past?"
+  ],
+  "A place":[
+    "Why do you think some places become popular with tourists?",
+    "What are the advantages and disadvantages of developing tourism in a region?",
+    "Do you think cities in the future will be designed differently from today? In what ways?"
+  ],
+  "An object":[
+    "Why do some people attach great importance to the things they own?",
+    "Do you think modern society is too materialistic? Why or why not?",
+    "How do you think consumer habits will change in the next twenty years?"
+  ],
+  "An event":[
+    "Why do you think celebrations and festivals are important in every culture?",
+    "How have ways of celebrating changed in your country in recent years?",
+    "Do you think globalisation will make national festivals lose their uniqueness? Why?"
+  ],
+  "A skill":[
+    "Do you think practical skills are as important as academic knowledge? Why?",
+    "How has technology changed the way people learn new skills?",
+    "In the future, which skills do you think will be most valuable in the workplace?"
+  ],
+  "A book or film":[
+    "Do you think people read less than they did in the past? Why might that be?",
+    "What impact do films have on people's attitudes and behaviour?",
+    "Do you think content produced by artificial intelligence will replace traditional books and films? Why?"
+  ],
+  "A journey":[
+    "What are the benefits of travelling to a different country?",
+    "Do you think travelling broadens the mind? Why or why not?",
+    "How might travel be different in fifty years' time?"
+  ],
+  "A helpful act":[
+    "Why do you think some people are more willing to help others than others are?",
+    "Should helping others be taught in schools? Why?",
+    "How do you think communities can encourage people to support each other?"
+  ]
+};
+/* 其他场景题库（循环出题） */
+const SCENE_BANKS = {
+  daily:[
+    "Hi, good to have you here. Could you introduce yourself first?",
+    "What did you do last weekend? Tell me all about it.",
+    "What's your favourite season? Why do you like it?",
+    "If you could travel anywhere in the world, where would you go and why?",
+    "What kind of movies or shows do you enjoy watching?",
+    "Do you prefer coffee or tea? What do you usually drink in the morning?",
+    "Tell me about a friend who is really important to you.",
+    "What's something new you learned recently?"
+  ],
+  teach:[
+    "Good morning. Could you present a mini-lesson plan on any topic you like, as if you were giving a 说课 (lesson presentation)?",
+    "How would you introduce new vocabulary to a class of beginner learners?",
+    "What would you do if most students seemed distracted during your lesson?",
+    "How do you design classroom activities for mixed-ability students?",
+    "How would you assess whether students have achieved the lesson objectives?",
+    "What inspired you to become a teacher?",
+    "How would you use technology in your English classroom?"
+  ],
+  interview:[
+    "Thank you for joining us today. To start, could you briefly introduce yourself and your background?",
+    "What do you consider your greatest strength, and how has it helped you?",
+    "Can you describe a challenge you faced and how you handled it?",
+    "Why are you interested in this position?",
+    "Where do you see yourself in five years?",
+    "Do you prefer working in a team or independently? Why?",
+    "Do you have any questions you'd like to ask us?"
+  ]
+};
+
+/* 演示模式下的考官过渡语（离线兜底） */
+const ACK_POOL = ["Thank you.","Thank you. That's clear.","All right.","Thank you for your answer.","Mm, I see. Thank you."];
+const COMP_ACK = ["That's lovely, thank you for sharing!","I really enjoyed hearing that.","Nice — let's keep going.","What a great answer, thank you."];
+
+/* ---------------- 会话状态 ---------------- */
+let session = null;
+
+/* ---------------- 页面路由 ---------------- */
+const TAB_PAGES = ['home','vocab','history','settings'];
+let curPage = 'home';
+function showPage(name, opts={}){
+  TTS.stop(); STT.stop();
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $('#page-'+name).classList.add('active');
+  curPage = name;
+  const isTab = TAB_PAGES.includes(name);
+  $('#tabbar').classList.toggle('show', isTab);
+  $$('#tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.page===name));
+  $('#topbar').style.display = isTab ? 'none':'flex';
+  $('#main').style.paddingBottom = name==='chat' ? '10px' : (isTab? '110px':'30px');
+  const titles = {
+    chat:['对话练习',''], report:['练习报告',''], histdetail:['历史复盘','']
+  };
+  if(titles[name]){
+    $('#pageTitle').textContent = titles[name][0];
+    $('#pageSub').textContent = opts.sub || titles[name][1];
+    $('#backBtn').style.display = name==='report' ? 'none':'flex';
+  }
+  $('#main').scrollTop = 0;
+}
+$('#backBtn').onclick = ()=>{
+  if(curPage==='chat'){
+    confirmBox('结束练习','结束练习将生成复盘报告并返回首页。',()=>{
+      endSession(true);
+    },()=>{ showPage('chat'); });
+  } else if(curPage==='histdetail'){ showPage('history'); }
+  else showPage('home');
+};
+$$('#tabbar button').forEach(b=>b.onclick=()=>{
+  const p=b.dataset.page;
+  if(p==='vocab') renderVocab();
+  if(p==='history') renderHistory();
+  if(p==='settings') renderSettings();
+  showPage(p);
+});
+
+/* ---------------- 确认弹窗 ---------------- */
+let cfCb=null;
+function confirmBox(title,text,yes,no){
+  $('#cfTitle').textContent=title; $('#cfText').textContent=text; cfCb=yes;
+  confirmBox._no = no;
+  $('#modal-confirm').classList.add('show');
+}
+$('#cfNo').onclick=()=>{$('#modal-confirm').classList.remove('show'); confirmBox._no && confirmBox._no();};
+$('#cfYes').onclick=()=>{$('#modal-confirm').classList.remove('show'); cfCb&&cfCb();};
+
+/* ---------------- 场景选择 → 角色选择 ---------------- */
+let pendingScene=null, pendingRole='examiner';
+const SCENE_INFO = {
+  ielts:{name:'雅思口语模拟'},
+  daily:{name:'日常英语对话'},
+  teach:{name:'课堂说课练习'},
+  interview:{name:'英语面试模拟'}
+};
+$$('.scene-card').forEach(c=>c.onclick=()=>{
+  pendingScene = c.dataset.scene;
+  const examinerDesc = pendingScene==='ielts'
+    ? '仿真雅思考官：礼貌中立、按流程提问、不主动给提示（推荐）'
+    : '严肃专业、循序渐进提问，不给提示';
+  $('#roleDesc1').textContent = examinerDesc;
+  $('#roleDesc2').textContent = pendingScene==='ielts'
+    ? '温柔练习搭档，仍按雅思流程，但语气更鼓励'
+    : '温柔鼓励、轻松互动，帮你消除紧张';
+  $$('#modal-role .role-opt').forEach(o=>o.classList.toggle('sel', o.dataset.role==='examiner'));
+  pendingRole='examiner';
+  $('#modal-role').classList.add('show');
+});
+$$('#modal-role .role-opt').forEach(o=>o.onclick=()=>{
+  pendingRole=o.dataset.role;
+  $$('#modal-role .role-opt').forEach(x=>x.classList.toggle('sel',x===o));
+});
+$('#roleCancel').onclick=()=>$('#modal-role').classList.remove('show');
+$('#roleOk').onclick=()=>{
+  $('#modal-role').classList.remove('show');
+  if(pendingScene==='ielts'){
+    confirmBox('雅思模拟说明',
+      '流程：Part 1 常规问答 → Part 2 话题卡 + 1 分钟准备 → Part 3 深度讨论。AI 考官不会打断或纠正你，全部结束后生成四维评分报告。\n\n注意：分数为 AI 仿真参考分，非官方成绩。',
+      ()=>startSession(pendingScene,pendingRole));
+  } else startSession(pendingScene,pendingRole);
+};
+
+/* ---------------- 开始会话 ---------------- */
+function startSession(scene,role){
+  session = {
+    scene, role, part:'p1', msgs:[], ended:false,
+    p1Queue:[], p1Idx:0, p2Card:null,
+    p3Queue:[], p3Idx:0,
+    qBank: SCENE_BANKS[scene].slice(), qIdx:0,
+    vocabFound:[], startedAt: Date.now(),
+    recKey: 'rec_'+Date.now(), recIdx:0
+  };
+  const topics = P1_BANK.slice().sort(()=>Math.random()-.5).slice(0,2);
+  session.p1Queue = P1_INTRO.concat(topics.flatMap(t=>t.qs));
+  showPage('chat',{sub:SCENE_INFO[scene].name + (role==='companion'?' · 搭档模式':' · 考官模式')});
+  $('#chatScroll').innerHTML='';
+  addSys('练习开始 · 用英语开口说吧');
+  setTimeout(()=>examinerNext(),600);
+}
+
+/* ---------------- 聊天 UI ---------------- */
+function addBubble(role,text,recKey){
+  const row=document.createElement('div');
+  row.className='bubble-row '+(role==='user'?'user':'ai');
+  const av = role==='user' ? '<div class="avatar user-av">YOU</div>' : '<div class="avatar ai-av">AI</div>';
+  row.innerHTML = `${av}<div class="bubble"><div class="b-text">${esc(text)}</div>
+    <div class="b-actions">
+      ${role==='user'&&recKey?`<button data-act="audio" data-key="${recKey}">播放录音</button>`:''}
+      ${role==='ai'?`<button data-act="tts">播放</button>`:''}
+    </div></div>`;
+  row.querySelectorAll('.b-actions button').forEach(btn=>btn.onclick=async ()=>{
+    if(btn.dataset.act==='tts'){ TTS.speak(text); }
+    else{
+      const b64 = await AudioDB.get(btn.dataset.key);
+      if(!b64){toast('未找到录音');return;}
+      playBase64(b64.b64||b64);
+    }
+  });
+  $('#chatScroll').appendChild(row);
+  scrollChat();
+  return row;
+}
+function playBase64(b64){
+  const audio = new Audio('data:audio/webm;base64,'+b64);
+  audio.play().catch(()=>toast('录音无法播放'));
+}
+function addSys(text, exam=false){
+  const d=document.createElement('div');
+  d.className='system-tip'+(exam?' exam-pill':'');
+  d.innerHTML=`<span class="tip-pill">${esc(text)}</span>`;
+  $('#chatScroll').appendChild(d);
+  scrollChat();
+}
+function addSysButton(text,cb){
+  const d=document.createElement('div');
+  d.className='system-tip';
+  d.innerHTML=`<button class="btn" style="padding:8px 22px;font-size:12.5px;border-color:var(--ink);color:var(--ink);background:var(--surface)">${esc(text)}</button>`;
+  d.querySelector('button').onclick=()=>{d.remove();cb();};
+  $('#chatScroll').appendChild(d);
+  scrollChat();
+}
+function scrollChat(){const s=$('#chatScroll');s.scrollTop=s.scrollHeight;}
+$('#chatScroll').addEventListener('click',()=>TTS.stop());
+
+/* ---------------- 考官出题引擎（雅思流程核心） ----------------
+   严格按 Part1 → Part2（话题卡+60s准备）→ Part3 推进 */
+function autoSpeak(text){
+  if(Store.settings.autoTTS) TTS.speak(text);
+}
+async function examinerNext(userJustSpoke){
+  if(!session||session.ended) return;
+  const isCompanion = session.role==='companion';
+  let ack='';
+  if(userJustSpoke){
+    ack = isCompanion ? COMP_ACK[Math.floor(Math.random()*COMP_ACK.length)]
+                      : ACK_POOL[Math.floor(Math.random()*ACK_POOL.length)];
+    if(AI.enabled()){
+      try{
+        ack = await AI.chat([
+          {role:'system', content: isCompanion
+            ? 'You are a warm friendly English speaking partner. Reply with ONE short encouraging sentence (max 12 words) acknowledging what the learner just said. No questions.'
+            : 'You are a polite, neutral IELTS examiner. Reply with ONE short neutral acknowledgment (max 8 words) e.g. "Thank you." No questions, no corrections, no hints.'},
+          {role:'user', content:'The learner just said: "'+lastUserText()+'"'}
+        ],{temperature:0.8});
+      }catch(e){/* 降级为内置过渡语 */}
+    }
+  }
+  let nextQ=null;
+  if(session.scene==='ielts'){
+    if(session.part==='p1'){
+      if(session.p1Idx < session.p1Queue.length){
+        nextQ = session.p1Queue[session.p1Idx++];
+      }else{
+        session.part='p2';
+        addSys('Part 1 结束 · 进入 Part 2',true);
+        return showTopicCard();
+      }
+    }else if(session.part==='p2'){
+      session.part='p3';
+      nextQ = P3_BANK[session.p2Card.theme][0];
+      session.p3Idx=1;
+      addSys('进入 Part 3 · 深度讨论，问题难度提升',true);
+    }else if(session.part==='p3'){
+      if(session.p3Idx < P3_BANK[session.p2Card.theme].length){
+        nextQ = P3_BANK[session.p2Card.theme][session.p3Idx++];
+      }else{
+        return endSession();   // Part3 结束 → 报告
+      }
+    }
+  }else{
+    nextQ = session.qBank[session.qIdx % session.qBank.length];
+    session.qIdx++;
+  }
+  const text = (ack? ack+'\n':'') + nextQ;
+  pushMsg('ai', nextQ, ack);
+  addBubble('ai',text);
+  autoSpeak(text);
+  saveDraft();
+}
+function lastUserText(){
+  for(let i=session.msgs.length-1;i>=0;i--)
+    if(session.msgs[i].role==='user') return session.msgs[i].text;
+  return '';
+}
+function pushMsg(role,text,extra,audioKey){
+  session.msgs.push({role,text,ts:Date.now(),extra,audioKey:audioKey||null});
+}
+
+/* ---------------- Part2 话题卡 + 倒计时 ---------------- */
+function showTopicCard(){
+  session.p2Card = P2_CARDS[Math.floor(Math.random()*P2_CARDS.length)];
+  const c = session.p2Card;
+  $('#topicModalTitle').textContent = '话题卡';
+  $('#topicCardContent').innerHTML =
+    `<div class="topic-title">${esc(c.title)}</div>
+     <div class="topic-points">You should say:<br>· ${c.points.slice(0,3).map(esc).join('<br>· ')}<br>· ${esc(c.points[3])}</div>
+     <p style="margin-top:12px;font-size:12px;color:var(--ink-2)">You will have <b>1 minute to prepare</b>, then speak for <b>1–2 minutes</b>.</p>`;
+  $('#prepArea').style.display='none';
+  $('#topicOps').innerHTML = `<button class="btn primary big" id="prepStartBtn">了解完毕 · 开始 1 分钟准备</button>`;
+  $('#modal-topic').classList.add('show');
+  $('#prepStartBtn').onclick = startPrep;
+}
+let prepTimer=null;
+function startPrep(){
+  $('#topicOps').innerHTML='';
+  $('#prepArea').style.display='block';
+  let left=60;
+  const num=$('#prepNum'), bar=$('#prepBar');
+  num.textContent=left; num.classList.remove('low'); bar.style.width='0%';
+  prepTimer=setInterval(()=>{
+    left--;
+    num.textContent=left;
+    bar.style.width=((60-left)/60*100)+'%';
+    if(left<=10){ num.classList.add('low'); }
+    if(left<=0){
+      clearInterval(prepTimer);
+      $('#modal-topic').classList.remove('show');
+      TTS.speak("Thank you. Now, please start speaking.");
+      addSys('准备时间到 · 请开始作答（约 1–2 分钟）',true);
+      startSpeakTimer();
+      addSysButton('我说完了 · 进入 Part 3',()=>{
+        stopListening();
+        setTimeout(finishPart2Answer,600);
+      });
+      $('#micBtn').click();   // 自动开始录音聆听
+    }
+  },1000);
+}
+let speakTimer=null, speakLeft=0;
+function startSpeakTimer(){
+  clearInterval(speakTimer);
+  speakLeft=120;
+  speakTimer=setInterval(()=>{
+    speakLeft--;
+    if(speakLeft<=0){
+      clearInterval(speakTimer);
+      toast('答题时间到');
+      stopListening();
+      setTimeout(finishPart2Answer,800);
+    }
+  },1000);
+}
+function finishPart2Answer(){
+  clearInterval(speakTimer);
+  if(session.part!=='p2'||session.ended) return;
+  addSys('本段作答结束',true);
+  examinerNext(true);
+}
+
+/* ---------------- 输入：语音 + 文字 ----------------
+   语音双通道：
+   - 点击麦克风：同时启动 MediaRecorder 录音 + 浏览器实时识别（若可用）
+   - 松开/再点停止：实时识别有结果 → 直接用；
+     无结果且配置了 AI 接口 → 录音发给 Whisper 兼容转写接口 */
+const micBtn=$('#micBtn'), textInput=$('#textInput'), sendBtn=$('#sendBtn'), recStatus=$('#recStatus');
+let recording=false, recKeyPending=null, recMimePending=null;
+
+let recWarnTimer=null;
+micBtn.onclick = ()=>{
+  if(!session||session.ended){toast('请先选择场景开始练习');return;}
+  if(recording){ stopListening(); return; }
+  TTS.stop();
+  (async ()=>{
+    const mode = Store.settings.sttMode||'local';   // 'local'=方案C / 'api'=方案A / 'browser'=方案B
+    recKeyPending=null; recMimePending=null;
+    // 方案B：浏览器实时识别；方案A/C：必须录音（识别用）；实时识别仅在方案B启动
+    let okRec=null, okStt=false;
+    if(mode==='browser'){
+      if(STT.supported()){
+        okStt = STT.start((final,interim)=>{
+          recStatus.innerHTML = (final||interim)
+            ? '<span class="dot"></span>'+esc((final+' '+interim).trim().slice(-60))
+            : '<span class="dot"></span>正在聆听…';
+        });
+        if(!okStt) STT.lastError = STT.lastError||'unsupported';
+      }else{
+        toast('当前浏览器不支持实时识别，请切换到方案A或方案C');
+      }
+      if(Store.settings.saveRec) okRec = await Recorder.start();
+    }else{
+      okRec = await Recorder.start();
+      if(mode==='api' && !Store.settings.apiKey){
+        toast('方案A 需要先在设置中配置 AI 接口；或切换到方案C（本地模型）');
+        return;
+      }
+    }
+    if(!okStt && !okRec){
+      toast('无法访问麦克风：请在浏览器弹窗中允许「麦克风」，并检查系统设置（设置页有麦克风检测工具）');
+      return;
+    }
+    recording=true;
+    micBtn.classList.add('listening');
+    $('#recMeter').classList.add('show');
+    Recorder.onLevel = lvl=>{ $('#recMeterFill').style.width = lvl+'%'; };
+    recStatus.innerHTML = okStt
+      ? '<span class="dot"></span>正在聆听…（说英语吧）'
+      : '<span class="dot"></span>正在录音 · 说完后点麦克风停止';    // VAD 提示：2.5 秒后仍无声 → 声音偏小
+    clearTimeout(recWarnTimer);
+    recWarnTimer = setTimeout(()=>{
+      if(recording && !Recorder.hasSound) toast('声音偏小，请靠近麦克风');
+    },2500);
+    if(okRec){
+      recMimePending = okRec;
+      if(Store.settings.saveRec) recKeyPending = session.recKey+':'+session.recIdx;
+    }
+  })();
+};
+async function stopListening(){
+  if(!recording) return;
+  recording=false;
+  micBtn.classList.remove('listening');
+  clearTimeout(recWarnTimer);
+  const mode = Store.settings.sttMode||'local';
+  STT.stop();
+  $('#recMeter').classList.remove('show');
+  recStatus.textContent = mode==='api' ? '正在识别英文…' : (mode==='local' ? '本地识别中…' : '正在整理…');
+  const rec = await Recorder.stopAndSave();   // 等 onstop 完成、blob 完整生成
+  // 本地调试导出：确认录出来的音频人耳可听懂
+  if(rec && rec.blob && rec.blob.size>0){
+    try{
+      const dbgUrl = URL.createObjectURL(rec.blob);
+      window.__lastRecordingUrl = dbgUrl;
+      console.log('%c[TalkEase][录音调试] 试听地址（新标签页打开）:','color:#C98A97;font-weight:bold', dbgUrl);
+      console.log('[TalkEase][录音调试] MIME:', rec.mime, '| 大小:', rec.blob.size, 'bytes | 时长:', rec.duration+'s');
+    }catch(e){}
+  }
+  // 音量质量判断
+  if(!rec || !Recorder.hasSound){
+    recStatus.textContent='';
+    toast('没有检测到声音：请靠近麦克风或检查系统/浏览器权限。可用下方输入框手动输入');
+    textInput.focus();
+    return;
+  }
+  if(Recorder.clipped) toast('声音过大出现失真，建议离麦克风稍远一些');
+  else if(Recorder.voicedRatio < 0.12) toast('环境噪声较大或音量偏小，识别可能不准');
+  let text='';
+  if(mode==='browser'){
+    // 方案B：浏览器实时识别结果
+    text = STT.finalText.trim();
+    if(!text){
+      recStatus.textContent='';
+      toast('实时识别没有返回内容（国内网络无法连接 Google 语音服务时会出现）。建议切换到方案C（本地模型），或用下方输入框手动输入');
+      textInput.focus();
+      return;
+    }
+  }else if(mode==='local'){
+    // 方案C：本地 Whisper 模型（首次使用自动下载约 40MB，之后离线）
+    try{
+      const pcm = await blobToMono16kFloat32(rec.blob);
+      showLoader(LocalASR.ready() ? '本地识别中…' : '正在加载本地语音模型…');
+      await LocalASR.ensure(p=>{
+        if(p===undefined || p>=100) $('#loaderText').textContent = '正在初始化本地推理引擎…';
+        else $('#loaderText').textContent = '模型下载中 '+Math.round(p)+'%（首次使用需下载，之后离线可用）';
+      });
+      hideLoader();
+      recStatus.textContent='本地识别中…';
+      text = await LocalASR.transcribe(pcm);
+    }catch(e){
+      hideLoader();
+      console.log('[TalkEase][ASR-方案C] 失败:', e.message);
+      toast('本地识别失败（'+e.message+'）。请检查网络后重试，或用下方输入框手动输入');
+      textInput.focus();
+      recStatus.textContent='';
+      return;
+    }
+  }else{
+    // 方案A：重采样 WAV 16kHz 单声道 → AI 接口转写（强制英文）
+    if(!Store.settings.apiKey){
+      recStatus.textContent='';
+      toast('方案A 需要配置 AI 接口。可用下方输入框手动输入，或切换方案C');
+      textInput.focus();
+      return;
+    }
+    try{
+      const wav = await blobToWav16kMono(rec.blob);
+      text = await transcribeAudio(wav);
+    }catch(e){
+      recStatus.textContent='';
+      toast('AI 语音转写失败（'+e.message+'）。可用下方输入框手动输入');
+      textInput.focus();
+      return;
+    }
+  }
+  recStatus.textContent='';
+  // 剥离 Whisper 对静音/噪声的幻觉文本（如 [MUSIC PLAYING]、[APPLAUSE]）
+  const cleaned = text.replace(/[\[(][^\])]*[\])]/g,' ').replace(/\s+/g,' ').trim();
+  console.log('[TalkEase][校验] 原文 =', JSON.stringify(text), '→ 清理后 =', JSON.stringify(cleaned));
+  // 识别结果校验：空 / 中文乱码 / 纯幻觉标记 → 友好提示，不把乱文字丢进气泡
+  if(!looksLikeEnglish(cleaned)){
+    toast('没有识别到有效的英文语音（可能是环境噪声）。请重说一遍，或用下方输入框手动输入');
+    textInput.focus();
+    return;
+  }
+  submitUser(cleaned, rec&&rec.b64, recKeyPending);
+}
+sendBtn.onclick = ()=>{
+  const t=textInput.value.trim();
+  if(!t) return;
+  textInput.value='';
+  TTS.stop();
+  submitUser(t,null,null);
+};
+textInput.addEventListener('keydown',e=>{if(e.key==='Enter')sendBtn.onclick();});
+
+async function submitUser(text, audioB64, recKey){
+  if(!session||session.ended||!text) return;
+  pushMsg('user',text,null,recKey);
+  addBubble('user',text, recKey&&audioB64 ? recKey : null);
+  if(audioB64&&recKey){ AudioDB.put(recKey,audioB64); session.recIdx++; }
+  recKeyPending=null;
+  if(Store.settings.autoVocab) detectWords(text);
+  // 雅思 Part2 答题中：先不回应，等「我说完了」/计时结束后统一回应
+  if(session.scene==='ielts'&&session.part==='p2'){
+    return;
+  }
+  showLoader('考官正在聆听…');
+  try{ await examinerNext(true); }
+  finally{ hideLoader(); saveDraft(); }
+}
+
+$('#endBtn').onclick = ()=>{
+  if(!session||session.ended) return;
+  confirmBox('结束练习','现在结束并生成复盘报告吗？',()=>endSession());
+};
+
+/* ---------------- 生词检测 ----------------
+   优先调用 AI 提取+释义；未配置 API 时用内置高频学术词表启发式检测 */
+const MINI_DICT = {
+  "gorgeous":["/ˈɡɔːdʒəs/","极好的；非常漂亮的","The garden looked gorgeous in the sunlight."],
+  "cozy":["/ˈkəʊzi/","温暖舒适的","I love the cozy atmosphere of my bedroom."],
+  "convenient":["/kənˈviːniənt/","方便的","The supermarket is very convenient for us."],
+  "atmosphere":["/ˈætməsfɪə(r)/","气氛；氛围","The restaurant has a relaxing atmosphere."],
+  "opportunity":["/ˌɒpəˈtjuːnəti/","机会","This job is a great opportunity for me."],
+  "experience":["/ɪkˈspɪəriəns/","经历；经验","Travelling gave me valuable experience."],
+  "traditional":["/trəˈdɪʃənl/","传统的","We enjoy traditional food during festivals."],
+  "celebrate":["/ˈselɪbreɪt/","庆祝","My family celebrates the Spring Festival together."],
+  "fascinating":["/ˈfæsɪneɪtɪŋ/","迷人的；极有趣的","History is a fascinating subject for me."],
+  "memorable":["/ˈmemərəbl/","难忘的","It was a truly memorable trip."],
+  "relaxing":["/rɪˈlæksɪŋ/","令人放松的","Reading is a relaxing hobby."],
+  "beneficial":["/ˌbenɪˈfɪʃl/","有益的","Exercise is beneficial to health."],
+  "essential":["/ɪˈsenʃl/","必要的；至关重要的","Practice is essential to language learning."],
+  "impressive":["/ɪmˈpresɪv/","令人印象深刻的","Her presentation was really impressive."],
+  "challenging":["/ˈtʃælɪndʒɪŋ/","有挑战性的","Learning English can be challenging but fun."],
+  "comfortable":["/ˈkʌmftəbl/","舒适的","My hometown is a comfortable place to live."],
+  "diverse":["/daɪˈvɜːs/","多样的","My city has a diverse culture."],
+  "vibrant":["/ˈvaɪbrənt/","充满活力的","Shanghai is a vibrant city."],
+  "temporary":["/ˈtemprəri/","暂时的","This is only a temporary solution."],
+  "sustainable":["/səˈsteɪnəbl/","可持续的","We should develop sustainable transport."],
+  "volunteer":["/ˌvɒlənˈtɪə(r)/","志愿者；自愿做","I volunteered at a local school."],
+  "recommend":["/ˌrekəˈmend/","推荐","I'd recommend this book to everyone."],
+  "participate":["/pɑːˈtɪsɪpeɪt/","参与","All students participated in the activity."],
+  "favourite":["/ˈfeɪvərɪt/","最喜爱的","Reading is my favourite hobby."],
+  "attractive":["/əˈtræktɪv/","有吸引力的","The city park is very attractive in spring."],
+  "equipment":["/ɪˈkwɪpmənt/","设备","The gym has modern equipment."],
+  "generation":["/ˌdʒenəˈreɪʃn/","一代人","My generation grew up with the internet."],
+  "pollution":["/pəˈluːʃn/","污染","Air pollution is a serious problem in big cities."],
+  "suburb":["/ˈsʌbɜːb/","郊区","I live in a quiet suburb."],
+  "skyscraper":["/ˈskaɪskreɪpə(r)/","摩天大楼","There are many skyscrapers downtown."]
+};
+const COMMON_WORDS = new Set(('the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been am has had did does said says tell asked thing things really very much many lot lots kind sort okay ok yeah yes thanks thank please maybe such more less little few own same next last every another both each other others something anything nothing someone anyone everyone always never often sometimes usually rarely seldom still yet already ago since during while where when why how what who whom whose which that this these those there here can could may might must shall should will would do does did done doing gone going made making got getting took taken came coming saw seen knew known thought felt felt found given told spoken talked heard listened read read wrote written watched played studied learn learnt live lived loved liked wanted needed helped started stopped opened closed began bought brought sat stood ran walked ate drank slept woke drove rode flew swam call called try tried ask asked feel feel become become leave left put put mean meant keep kept let let seem seem turn turned show shown move moved believe held happen happen write written provide provided sit stand lose lost pay paid meet met include continue set set change change lead led understand followed follow create speak spend spent grow grew win offered offer remember consider appear appear wait served serve die send sent expect expected build built stay stayed fall fell cut reach reach kill remain remain suggest suggest raise passed pass sell sold require required report reported decide pull pulled grow').split(' '));
+function contentWords(text){
+  return (text.toLowerCase().match(/[a-z']{4,}/g)||[]).filter(w=>!COMMON_WORDS.has(w)&&!session.vocabFound.includes(w));
+}
+async function detectWords(text){
+  const cands = contentWords(text).filter(w=>w.length>=5).slice(0,2);
+  if(!cands.length) return;
+  for(const w of cands){
+    if(session.vocabFound.includes(w)) continue;
+    let info=null;
+    // 【外部 API 调用】AI 生词释义
+    if(AI.enabled()){
+      try{
+        info = await AI.chat([
+          {role:'system',content:'Given an English word, return strict JSON: {"word":"","phonetic":"","meaning":"简体中文释义","example":"short English example sentence"}'},
+          {role:'user',content:'Word: '+w}
+        ],{json:true});
+      }catch(e){}
+    }
+    if(!info && MINI_DICT[w]) info = {word:w,phonetic:MINI_DICT[w][0],meaning:MINI_DICT[w][1],example:MINI_DICT[w][2]};
+    if(!info) continue;
+    session.vocabFound.push(w);
+    await showWordPopup(info);
+  }
+}
+function showWordPopup(info){
+  return new Promise(res=>{
+    $('#wpWord').textContent=info.word;
+    $('#wpPhon').textContent=info.phonetic||'';
+    $('#wpMean').textContent=info.meaning||'';
+    $('#wpEx').textContent=info.example||'';
+    $('#wpAdd').onclick=()=>{
+      addVocab({word:info.word,phonetic:info.phonetic||'',meaning:info.meaning||'',example:info.example||'',fav:false,time:Date.now()});
+      $('#modal-word').classList.remove('show');
+      toast('已加入生词本');
+      res();
+    };
+    $('#wpSkip').onclick=()=>{
+      $('#modal-word').classList.remove('show');
+      res();
+    };
+    $('#modal-word').classList.add('show');
+  });
+}
+
+/* ---------------- 生词本 ---------------- */
+function addVocab(w){
+  const list=Store.vocab();
+  if(list.some(x=>x.word.toLowerCase()===w.word.toLowerCase())) return false;
+  list.unshift(w); Store.saveVocab(list); return true;
+}
+function renderVocab(){
+  const list=Store.vocab(), box=$('#vocabList');
+  if(!list.length){
+    box.innerHTML=`<div class="empty-tip"><span class="big-ic">V</span>生词本还是空的<br>对话中遇到新单词会自动收集</div>`;
+    return;
+  }
+  box.innerHTML=list.map((w,i)=>`
+    <div class="word-card">
+      <div class="w-main">
+        <div class="w-word">${esc(w.word)} <span class="w-phon" style="display:inline">${esc(w.phonetic)}</span></div>
+        <div class="w-mean">${esc(w.meaning)}</div>
+        <div class="w-ex">${esc(w.example)}</div>
+      </div>
+      <div class="w-ops">
+        <button data-i="${i}" class="fav ${w.fav?'faved':''}" title="收藏">${w.fav?'★':'☆'}</button>
+        <button data-i="${i}" class="del" title="删除">✕</button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('.fav').forEach(b=>b.onclick=()=>{
+    const l=Store.vocab(); l[b.dataset.i].fav=!l[b.dataset.i].fav; Store.saveVocab(l); renderVocab();
+  });
+  box.querySelectorAll('.del').forEach(b=>b.onclick=()=>{
+    const l=Store.vocab(); l.splice(b.dataset.i,1); Store.saveVocab(l); renderVocab(); toast('已删除');
+  });
+}
+$('#addWordBtn').onclick=()=>$('#modal-addword').classList.add('show');
+$('#awCancel').onclick=()=>$('#modal-addword').classList.remove('show');
+$('#awOk').onclick=()=>{
+  const word=$('#awWord').value.trim();
+  if(!word){toast('请输入单词');return;}
+  addVocab({word,phonetic:$('#awPhon').value.trim(),meaning:$('#awMean').value.trim()||'（待补充）',example:$('#awEx').value.trim(),fav:false,time:Date.now()});
+  $('#modal-addword').classList.remove('show');
+  ['awWord','awPhon','awMean','awEx'].forEach(id=>$('#'+id).value='');
+  renderVocab(); toast('已加入生词本');
+};
+
+/* 生词自测（英译汉） */
+let quizState=null;
+$('#quizBtn').onclick=()=>{
+  const list=Store.vocab();
+  if(list.length<4){toast('生词本至少需要 4 个单词才能自测');return;}
+  quizState={list:list.slice().sort(()=>Math.random()-.5).slice(0,10),idx:0,score:0};
+  $('#modal-quiz').classList.add('show');
+  renderQuiz();
+};
+function renderQuiz(){
+  const q=quizState;
+  if(q.idx>=q.list.length){
+    $('#quizScore').textContent=`完成 · 得分 ${q.score} / ${q.list.length}`;
+    $('#quizWord').textContent='—';
+    $('#quizOpts').innerHTML=`<button style="grid-column:1/3" onclick="document.getElementById('modal-quiz').classList.remove('show')">关闭</button>`;
+    return;
+  }
+  const w=q.list[q.idx];
+  $('#quizScore').textContent=`第 ${q.idx+1} / ${q.list.length} 题 · 得分 ${q.score}`;
+  $('#quizWord').textContent=w.word;
+  const others=Store.vocab().filter(x=>x.word!==w.word&&x.meaning);
+  const distract=others.sort(()=>Math.random()-.5).slice(0,3).map(x=>x.meaning);
+  const opts=[w.meaning,...distract].sort(()=>Math.random()-.5);
+  const box=$('#quizOpts'); box.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button'); b.textContent=o;
+    b.onclick=()=>{
+      if(o===w.meaning){b.classList.add('ok');quizState.score++;}
+      else{b.classList.add('bad');
+        box.querySelectorAll('button').forEach(x=>{if(x.textContent===w.meaning)x.classList.add('ok');});}
+      box.querySelectorAll('button').forEach(x=>x.style.pointerEvents='none');
+      setTimeout(()=>{quizState.idx++;renderQuiz();},700);
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------------- 结束会话 → 生成报告 ---------------- */
+async function endSession(auto=false){
+  if(!session||session.ended) return;
+  if(!session.msgs.some(m=>m.role==='user')){
+    toast('还没有开口说话哦'); return;
+  }
+  session.ended=true;
+  clearInterval(speakTimer); clearInterval(prepTimer);
+  $('#modal-topic').classList.remove('show');
+  STT.stop(); TTS.stop();
+  showLoader('正在评分 · 请稍候');
+  try{
+    const report = await buildReport();
+    const rec = {
+      id:'h'+Date.now(), time:Date.now(), scene:session.scene, role:session.role,
+      msgs:session.msgs, report, vocab:session.vocabFound.slice(),
+      score: report.overall ?? report.rating ?? null
+    };
+    const h=Store.history(); h.unshift(rec);
+    Store.saveHistory(h.slice(0,50));
+    renderReport(report, rec);
+    showPage('report');
+  }catch(e){
+    toast('报告生成失败，请重试');
+  }finally{ hideLoader(); }
+}
+
+/* ---------------- 报告生成 ----------------
+   【外部 API 调用】AI 评分；未配置 API 时使用本地启发式评分 */
+async function buildReport(){
+  const transcript = session.msgs.filter(m=>m.role!=='sys')
+    .map(m=>(m.role==='user'?'Learner':'Examiner')+': '+m.text).join('\n');
+  const isIelts = session.scene==='ielts';
+  if(AI.enabled()){
+    const sys = isIelts
+      ? `You are an IELTS speaking assessor. Score the LEARNER's spoken English strictly by IELTS band descriptors (0-9, allow .5).
+Return strict JSON:
+{"overall":number,"fluency":number,"lexical":number,"grammar":number,"pronunciation":number,
+"highlights":[{"sentence":"learner's good sentence","note":"为什么好(中文)"}],
+"weaknesses":[{"category":"流利度|连接词使用|语法|词汇多样性|发音","detail":"具体问题(中文)","suggestion":"具体改进建议(中文)"}],
+"corrections":[{"original":"learner's sentence","improved":"更地道的英文改写"}],
+"vocab":[{"word":"","phonetic":"IPA","meaning":"简体中文","example":""}]}
+weaknesses 必须覆盖5个分类并逐一给具体反馈（哪怕该分类表现良好也要说明）；corrections 2-5条；vocab 收集本次对话中值得学习的新词2-6个；pronunciation 基于语音识别文本间接估计。`
+      : `You are an English speaking coach. Rate the learner with an overall 1-5 star rating.
+Return strict JSON: {"rating":"★★★☆☆","ratingNote":"中文评级说明","highlights":[{"sentence":"","note":"中文"}],"weaknesses":[{"category":"流利度|连接词使用|语法|词汇多样性|发音","detail":"中文","suggestion":"中文"}],"corrections":[{"original":"","improved":""}],"vocab":[{"word":"","phonetic":"","meaning":"中文","example":""}]}
+weaknesses 覆盖5个分类逐一反馈；corrections 2-5条；vocab 2-6个。`;
+    try{
+      const rep = await AI.chat([
+        {role:'system',content:sys},
+        {role:'user',content:'Conversation transcript:\n'+transcript}
+      ],{json:true,temperature:0.4});
+      rep._ai = true;
+      return rep;
+    }catch(e){/* 降级 */}
+  }
+  return heuristicReport(transcript, isIelts);
+}
+
+/* 本地启发式评分（演示模式兜底） */
+function heuristicReport(transcript,isIelts){
+  const answers = session.msgs.filter(m=>m.role==='user').map(m=>m.text);
+  const allText = answers.join(' ');
+  const words = (allText.toLowerCase().match(/[a-z']+/g)||[]);
+  const total = words.length||1;
+  const uniq = new Set(words).size;
+  const sents = allText.split(/[.!?]+/).filter(s=>s.trim().length>1);
+  const avgSent = sents.length? total/sents.length : total;
+  const connects = (allText.match(/\b(however|moreover|therefore|besides|in addition|on the other hand|for instance|for example|as a result|firstly|secondly|finally|in conclusion|although|whereas|because of|due to|which|when|while)\b/gi)||[]).length;
+  const advanced = words.filter(w=>MINI_DICT[w]||w.length>=9).length;
+  const errors = [];
+  if(/\b(very very|really really)\b/i.test(allText)) errors.push(['语法','出现重复强调（如 very very），可以换成 advanced 副词如 extremely']);
+  if(/\bi\s+is\b|\bhe\s+are\b|\bshe\s+are\b|\bthey\s+was\b|\bwe\s+was\b/i.test(allText)) errors.push(['语法','存在主谓不一致（如 I is / they was）']);
+  if(/\ba\s+[aeiou]/.test(allText)&&/\ban\s+[^aeiou]/.test(allText)) errors.push(['语法','a/an 冠词使用可能混淆，注意元音前用 an']);
+  const short = answers.filter(a=>a.split(/\s+/).length<12).length;
+  if(short>=Math.max(1,answers.length-1)) errors.push(['流利度','多数回答偏短，建议每题扩展到 3-4 句，用原因+例子支撑']);
+  const band = b=>Math.max(4,Math.min(7.5,Math.round(b*2)/2));
+  const fS = band(3+Math.min(avgSent/10,1.5)+(short<answers.length/2?.5:0));
+  const lS = band(4+(uniq/total*6)+(advanced>=3?1:0));
+  const gS = band(6-errors.length*0.5+(avgSent>14?.5:0));
+  const pS = 5.5; // 文本评估无法直接判断发音，给出保守参考分
+  const rep = { _ai:false, highlights:[], weaknesses:[], corrections:[], vocab:[] };
+  const best = sents.sort((a,b)=>b.length-a.length).slice(0,2);
+  best.forEach(s=>{if(s.trim().length>25) rep.highlights.push({sentence:s.trim().slice(0,120),note:'句子较完整，表达有内容，继续保持。'})});
+  if(advanced>=3) rep.highlights.push({sentence:'（词汇）',note:'使用了较多高级词汇（如 '+words.filter(w=>MINI_DICT[w]).slice(0,3).join(', ')+'），很出彩。'});
+  rep.weaknesses.push(
+    {category:'流利度',detail:short?'部分回答偏短、展开不足':'整体篇幅可以，注意减少长时间停顿',suggestion:'每题尝试"观点→原因→例子"三步展开，至少 3 句'},
+    {category:'连接词使用',detail:connects<3?'连接词使用较少，句子之间衔接较弱':'连接词使用较自然',suggestion:'多使用 however / moreover / as a result / for instance 等衔接表达'},
+    {category:'语法',detail:errors.filter(e=>e[0]==='语法').map(e=>e[1]).join('；')||'未发现明显语法错误',suggestion:'注意主谓一致与冠词使用，复杂句与简单句交替使用'},
+    {category:'词汇多样性',detail:uniq/total<0.55?'用词重复率较高':'词汇有一定多样性',suggestion:'尝试同义替换，如 important → crucial / vital；good → fantastic / rewarding'},
+    {category:'发音表达',detail:'发音无法由文本直接评估，此项为保守参考',suggestion:'注意重音与连读，可用 App 回放自己的录音对照模仿'}
+  );
+  if(isIelts){
+    rep.fluency=fS; rep.lexical=lS; rep.grammar=gS; rep.pronunciation=pS;
+    rep.overall=Math.round((fS+lS+gS+pS)/4*2)/2;
+  }else{
+    const stars=Math.max(1,Math.min(5,Math.round((lS+fS)/2/1.8)));
+    rep.rating='★'.repeat(stars)+'☆'.repeat(5-stars);
+    rep.ratingNote='基于表达长度、词汇与语法综合评估（演示模式）';
+  }
+  return rep;
+}
+
+/* ---------------- 报告页渲染 ---------------- */
+function renderReport(rep,rec){
+  const isIelts = rec.scene==='ielts';
+  let html = `<div class="report-banner">
+      <div class="rb-kicker">${isIelts?'IELTS Speaking · Simulated Score':'Overall Rating'}</div>
+      ${isIelts
+        ?`<div class="score-big">${rep.overall}</div><div class="score-sub">雅思口语 · AI 仿真参考总分</div>`
+        :`<div class="score-big" style="font-size:38px">${esc(rep.rating||'★★★☆☆')}</div><div class="score-sub">${esc(rep.ratingNote||'能力评级')}</div>`}
+    </div>`;
+  if(isIelts){
+    const dims=[['Fluency & Coherence',rep.fluency],['Lexical Resource',rep.lexical],
+      ['Grammatical Range',rep.grammar],['Pronunciation',rep.pronunciation]];
+    html+=`<div class="dims">`+dims.map(d=>`<div class="dim-card"><div class="d-name">${d[0]}</div><div class="d-score">${d[1]}</div></div>`).join('')+`</div>`;
+    html+=`<div class="disclaim">注意：本分数为 <b>AI 仿真参考分</b>，非官方成绩，仅供练习复盘参考。</div>`;
+  }
+  html+=`<div class="sec-title">Highlights · 亮点回顾</div>`;
+  html+= rep.highlights&&rep.highlights.length
+    ? rep.highlights.map(h=>`<div class="hl-item">"${esc(h.sentence)}"<div class="hl-note">${esc(h.note)}</div></div>`).join('')
+    : `<div class="wk-item">本次暂未识别到特别突出的句子，多开口就会越来越自然。</div>`;
+  html+=`<div class="sec-title">Areas to Improve · 薄弱点反馈</div>`;
+  html+= (rep.weaknesses||[]).map(w=>`<div class="wk-item"><span class="wk-cat">${esc(w.category)}</span>${esc(w.detail)}<div class="wk-sug">建议：${esc(w.suggestion)}</div></div>`).join('');
+  html+=`<div class="sec-title">Better Versions · 更地道的改写</div>`;
+  html+= rep.corrections&&rep.corrections.length
+    ? rep.corrections.map(c=>`<div class="fix-item"><div class="fix-old">${esc(c.original)}</div><div class="fix-new">${esc(c.improved)}</div></div>`).join('')
+    : `<div class="wk-item">本次表达整体地道，暂无明显需要改写的句子。</div>`;
+  const wv=(rep.vocab||[]).filter(v=>v.word);
+  html+=`<div class="sec-title">Words from This Session · 本次生词（${wv.length}）</div>`;
+  html+= wv.length? wv.map((v,i)=>`
+      <div class="word-card"><div class="w-main">
+        <div class="w-word">${esc(v.word)} <span class="w-phon" style="display:inline">${esc(v.phonetic||'')}</span></div>
+        <div class="w-mean">${esc(v.meaning||'')}</div><div class="w-ex">${esc(v.example||'')}</div></div>
+        <div class="w-ops"><button data-add="${i}" title="加入生词本">＋</button>
+        <button data-say="${i}" title="朗读">▶</button></div></div>`).join('')
+    : `<div class="wk-item">本次对话没有收集到新单词。</div>`;
+  html+=`<div style="display:flex;gap:10px;margin:20px 0 8px">
+    <button class="btn quiet" style="flex:1" data-nav="home">回到首页</button>
+    <button class="btn primary" style="flex:1" data-retry="${rec.scene}|${rec.role}">再练一次</button>
+  </div>`;
+  const page=$('#page-report');
+  page.innerHTML=html;
+  page.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+    const v=wv[+b.dataset.add];
+    addVocab({word:v.word,phonetic:v.phonetic||'',meaning:v.meaning||'',example:v.example||'',fav:false,time:Date.now()});
+    toast('已加入生词本');
+  });
+  page.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>TTS.speak(wv[+b.dataset.say].word));
+  const nav=page.querySelector('[data-nav]'); if(nav) nav.onclick=()=>showPage('home');
+  const retry=page.querySelector('[data-retry]');
+  if(retry) retry.onclick=()=>{const [sc,rl]=retry.dataset.retry.split('|'); startSession(sc,rl);};
+}
+
+/* ---------------- 历史复盘 ---------------- */
+function renderHistory(){
+  const h=Store.history(), box=$('#histList');
+  if(!h.length){
+    box.innerHTML=`<div class="empty-tip"><span class="big-ic">H</span>还没有练习记录<br>去首页开始第一次对话</div>`;
+    return;
+  }
+  box.innerHTML=h.map((r,i)=>`
+    <div class="hist-card" data-id="${r.id}">
+      <div class="h-info">
+        <div class="h-scene">${SCENE_INFO[r.scene].name}${r.role==='companion'?' · 搭档模式':''}</div>
+        <div class="h-meta">${new Date(r.time).toLocaleString('zh-CN')}</div>
+      </div>
+      <div class="h-score">${r.score??'—'}</div>
+      <button class="h-del" data-del="${i}">✕</button>
+    </div>`).join('');
+  box.querySelectorAll('.hist-card').forEach(c=>c.onclick=e=>{
+    if(e.target.dataset.del!==undefined) return;
+    openHistory(c.dataset.id);
+  });
+  box.querySelectorAll('.h-del').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const h2=Store.history(); const rec=h2[+b.dataset.del];
+    confirmBox('删除记录','删除这条练习记录（含报告）吗？录音文件也会一并删除。',()=>{
+      (rec.msgs||[]).forEach(m=>{ if(m.audioKey) AudioDB.del(m.audioKey); });
+      h2.splice(+b.dataset.del,1); Store.saveHistory(h2); renderHistory(); toast('已删除');
+    });
+  });
+}
+function openHistory(id){
+  const rec=Store.history().find(r=>r.id===id);
+  if(!rec) return;
+  const page=$('#page-histdetail');
+  let html=`<div class="kicker" style="margin-top:22px">Conversation</div>
+    <button class="btn accent big" id="replayAllBtn">连续回放本次对话录音</button>
+    <div style="margin-top:16px">`;
+  rec.msgs.filter(m=>m.role!=='sys').forEach((m)=>{
+    html+=`<div class="bubble-row ${m.role==='user'?'user':'ai'}" style="max-width:100%">
+      <div class="bubble">
+        ${m.role!=='user'?'<b>考官：</b>':''}${esc(m.text)}
+        <div class="b-actions">
+          ${(m.role==='user'&&m.audioKey)?`<button data-reckey="${m.audioKey}">播放录音</button>`:''}
+          <button data-tts="${esc(m.text)}">播放</button>
+        </div></div></div>`;
+  });
+  html+=`</div><div class="kicker">Report</div>`;
+  html+=`<div class="card" style="font-size:13px;line-height:1.8">`;
+  const rep=rec.report||{};
+  if(rec.scene==='ielts'){
+    html+=`<b>总分（AI 仿真参考分，非官方）：${rep.overall??'—'}</b><br>
+      Fluency ${rep.fluency??'—'} · Lexical ${rep.lexical??'—'} · Grammar ${rep.grammar??'—'} · Pronunciation ${rep.pronunciation??'—'}`;
+  }else{
+    html+=`<b>能力评级：${esc(rep.rating||'—')}</b> ${esc(rep.ratingNote||'')}`;
+  }
+  html+=(rep.weaknesses||[]).map(w=>`<br><br><b>${esc(w.category)}</b>：${esc(w.detail)}<br>建议：${esc(w.suggestion)}`).join('');
+  html+=`</div>`;
+  const wv=rec.vocab||[];
+  html+=`<div class="kicker">Words</div>`;
+  html+= wv.length? wv.map(w=>`<div class="word-card"><div class="w-main"><div class="w-word">${esc(w)}</div></div></div>`).join('')
+    : `<div class="wk-item">无</div>`;
+  html+=`<div style="display:flex;gap:10px;margin:14px 0 24px">
+    <button class="btn quiet" style="flex:1" data-back="1">返回历史</button></div>`;
+  page.innerHTML=html;
+  page.querySelectorAll('[data-reckey]').forEach(b=>b.onclick=async ()=>{
+    const v=await AudioDB.get(b.dataset.reckey);
+    if(v) playBase64(v.b64||v); else toast('未找到录音');
+  });
+  page.querySelectorAll('[data-tts]').forEach(b=>b.onclick=()=>TTS.speak(b.dataset.tts));
+  page.querySelector('[data-back]').onclick=()=>showPage('history');
+  page.querySelector('#replayAllBtn').onclick=async ()=>{
+    toast('开始连续回放');
+    for(const m of rec.msgs){
+      if(m.role==='user'&&m.audioKey){
+        const v=await AudioDB.get(m.audioKey);
+        if(v) await playBase64Await(v.b64||v);
+      }else if(m.role==='ai'){
+        await ttsAwait(m.text);
+      }
+    }
+    toast('回放结束');
+  };
+  showPage('histdetail',{sub:SCENE_INFO[rec.scene].name});
+}
+function playBase64Await(b64){
+  return new Promise(res=>{
+    const a=new Audio('data:audio/webm;base64,'+b64);
+    a.onended=res; a.onerror=res;
+    a.play().catch(res);
+  });
+}
+function ttsAwait(text){
+  return new Promise(res=>TTS.speak(text,res));
+}
+
+/* ---------------- 设置页 ---------------- */
+function renderSettings(){
+  const s=Store.settings;
+  $$('#segAccent button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.accent));
+  $$('#segStt button').forEach(b=>b.classList.toggle('on',b.dataset.v===(s.sttMode||'auto')));
+  $('#tgTTS').classList.toggle('on',s.autoTTS);
+  $('#tgVocab').classList.toggle('on',s.autoVocab);
+  $('#tgRec').classList.toggle('on',s.saveRec);
+  $('#apiEndpoint').value=s.apiEndpoint;
+  $('#apiModel').value=s.apiModel;
+  $('#sttModel').value=s.sttModel||'whisper-1';
+  $('#apiKey').value=s.apiKey;
+}
+$$('#segAccent button').forEach(b=>b.onclick=()=>{
+  Store.settings.accent=b.dataset.v; Store.saveSettings(); renderSettings();
+  toast('已切换为'+(b.dataset.v==='uk'?'英音':'美音'));
+});
+$$('#segStt button').forEach(b=>b.onclick=()=>{
+  Store.settings.sttMode=b.dataset.v; Store.saveSettings(); renderSettings();
+  toast(b.dataset.v==='local'?'方案C · 本地 Whisper 模型（首次使用自动下载，之后离线）':b.dataset.v==='api'?'方案A · AI 接口转写（WAV 16kHz，英文）':'方案B · 浏览器实时识别');
+});
+[['tgTTS','autoTTS'],['tgVocab','autoVocab'],['tgRec','saveRec']].forEach(([id,key])=>{
+  $('#'+id).onclick=()=>{
+    Store.settings[key]=!Store.settings[key]; Store.saveSettings(); renderSettings();
+  };
+});
+['apiEndpoint','apiModel','sttModel','apiKey'].forEach(id=>{
+  $('#'+id).addEventListener('change',()=>{
+    Store.settings[id]=$('#'+id).value.trim(); Store.saveSettings();
+    toast('已保存');
+  });
+});
+$('#showDisclaimBtn').onclick=()=>$('#modal-disclaim').classList.add('show');
+$('#disclaimOk').onclick=()=>$('#modal-disclaim').classList.remove('show');
+
+/* ---------------- 麦克风检测工具 ----------------
+   帮助排查「听不到声音」：实时显示拾音音量，3 秒后给出诊断结论 */
+let mtStream=null,mtCtx=null,mtRaf=null,mtTimer=null,mtHeard=false;
+$('#micTestBtn').onclick=async ()=>{
+  $('#modal-mictest').classList.add('show');
+  $('#mtStatus').textContent='请对着麦克风说几句话…';
+  $('#mtFill').style.width='0%';
+  mtHeard=false;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $('#mtStatus').textContent='当前环境不支持麦克风访问（请使用 Chrome/Edge 并通过 http:// 或 https:// 打开）';
+    return;
+  }
+  try{
+    mtStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mtCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(mtCtx.resume) mtCtx.resume();
+    const src = mtCtx.createMediaStreamSource(mtStream);
+    const an = mtCtx.createAnalyser(); an.fftSize=512;
+    src.connect(an);
+    const buf = new Uint8Array(an.frequencyBinCount);
+    mtTimer = setTimeout(()=>{
+      if(mtHeard) $('#mtStatus').textContent='麦克风正常，可以开始练习了';
+      else $('#mtStatus').innerHTML='没有检测到声音。请依次检查：<br>① 系统麦克风设备与音量是否正常<br>② Windows 设置 → 隐私 → 麦克风，允许应用访问<br>③ 浏览器地址栏左侧图标 → 允许「麦克风」';
+    },3000);
+    const tick=()=>{
+      an.getByteTimeDomainData(buf);
+      let peak=0;
+      for(let i=0;i<buf.length;i++){const d=Math.abs(buf[i]-128);if(d>peak)peak=d;}
+      const lvl=Math.min(100,Math.round(peak/60*100));
+      if(lvl>8) mtHeard=true;
+      $('#mtFill').style.width=lvl+'%';
+      mtRaf=requestAnimationFrame(tick);
+    };
+    tick();
+  }catch(e){
+    $('#mtStatus').innerHTML='无法访问麦克风：请在浏览器弹窗中选择「允许」，或检查系统权限设置';
+  }
+};
+$('#mtClose').onclick=()=>{
+  $('#modal-mictest').classList.remove('show');
+  cancelAnimationFrame(mtRaf); clearTimeout(mtTimer);
+  if(mtCtx){ try{mtCtx.close()}catch(e){} mtCtx=null; }
+  if(mtStream){ mtStream.getTracks().forEach(t=>t.stop()); mtStream=null; }
+};
+$('#clearBtn').onclick=()=>{
+  confirmBox('清除本地缓存','将删除全部对话历史、生词本与录音，此操作不可恢复。确定吗？',async ()=>{
+    localStorage.removeItem('te_history'); localStorage.removeItem('te_vocab');
+    await AudioDB.clear();
+    renderHistory(); renderVocab(); toast('已清除');
+  });
+};
+
+/* ---------------- 草稿持久化（对话中断保护） ---------------- */
+function saveDraft(){
+  if(!session||session.ended) return;
+  Store.set('te_draft',{msgs:session.msgs,scene:session.scene,role:session.role,part:session.part,time:Date.now()});
+}
+
+/* ---------------- 初始化 ---------------- */
+if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = ()=>{}; }
+window.addEventListener('beforeunload',()=>{STT.stop();TTS.stop();});
+renderVocab(); renderHistory(); renderSettings();
+</script>
+</body>
+</html>

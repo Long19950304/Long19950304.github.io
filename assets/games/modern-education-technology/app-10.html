@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>高中英语语法速学</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;min-height:100vh;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d1d1f}
+  
+  /* 容器 */
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;position:relative;padding-bottom:72px}
+  
+  /* 屏幕切换 */
+  .screen{display:none;animation:in .25s}
+  .screen.active{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  
+  /* 顶部栏 */
+  .nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(14px);border-bottom:.5px solid #e5e5ea;padding:12px 16px;display:flex;align-items:center;z-index:20}
+  .nav .back{width:32px;height:32px;border-radius:50%;background:#f2f2f7;border:none;color:#007aff;font-size:18px;margin-right:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .nav .title{font-size:17px;font-weight:600;flex:1}
+  .nav .right{display:flex;gap:8px}
+  .nav .icon-btn{background:none;border:none;font-size:20px;cursor:pointer}
+  
+  /* ===== 首页 ===== */
+  .hero{padding:28px 20px 18px}
+  .hero h1{font-size:26px;font-weight:700;letter-spacing:.5px}
+  .hero p{color:#86868b;font-size:14px;margin-top:4px}
+  
+  .list{padding:4px 12px 20px}
+  .unit{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:10px;overflow:hidden;cursor:pointer}
+  .unit:active{transform:scale(.98)}
+  .unit .row{display:flex;align-items:center;padding:14px 16px;gap:12px}
+  .unit .dot{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .unit .info{flex:1;min-width:0}
+  .unit .info .n{font-size:16px;font-weight:600}
+  .unit .info .d{font-size:13px;color:#86868b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .unit .arrow{color:#c7c7cc;font-size:18px}
+  .unit .chips{padding:0 16px 12px 72px;display:flex;gap:6px;flex-wrap:wrap}
+  .unit .chips span{font-size:11px;color:#636366;background:#f2f2f7;padding:3px 8px;border-radius:6px}
+  
+  .c-welcome .dot{background:#fff3d6}
+  .c-u1 .dot{background:#d6f5d6}
+  .c-u2 .dot{background:#d6e8ff}
+  .c-u3 .dot{background:#ffd6d6}
+  .c-u4 .dot{background:#e8d6ff}
+  .c-u5 .dot{background:#ffebd6}
+  
+  /* ===== 讲解页 ===== */
+  .content{padding:16px 20px}
+  .sect{margin-bottom:22px}
+  .sect h3{font-size:15px;color:#636366;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .sect h3::before{content:"";width:3px;height:14px;background:#007aff;border-radius:2px}
+  
+  .kpts{font-size:15px;line-height:1.85;color:#1d1d1f;white-space:pre-wrap}
+  .kpts b{color:#007aff}
+  .kpts ul{padding-left:18px;margin-top:4px}
+  .kpts li{margin:4px 0}
+  .kpts code{background:#f2f2f7;padding:1px 6px;border-radius:4px;font-size:13px;color:#007aff}
+  .kpts .warn{background:#fff5f5;border-left:3px solid #ff3b30;padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px;color:#ff3b30;white-space:normal}
+  .kpts .tip{background:#f0f9ff;border-left:3px solid #007aff;padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px;color:#0a84ff;white-space:normal}
+  .kpts table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+  .kpts th,.kpts td{border:1px solid #e5e5ea;padding:6px 8px;text-align:left}
+  .kpts th{background:#f2f2f7;font-weight:600}
+  
+  .comic img{width:100%;border-radius:12px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  
+  .mnemonic{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:12px;padding:14px 16px;margin-top:4px;font-size:15px;font-weight:600;line-height:1.9;color:#78350f;white-space:pre-wrap}
+  .mnemonic .label{font-size:12px;font-weight:400;color:#92400e;margin-bottom:4px}
+  
+  /* 底部按钮 */
+  .cta-bar{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);display:flex;gap:8px}
+  .cta-bar button{flex:1;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer}
+  .cta-bar .primary{background:#007aff;color:#fff}
+  .cta-bar .ghost{background:#f2f2f7;color:#007aff}
+  
+  /* ===== 练习：选单元 ===== */
+  .quiz-unit-list{padding:12px}
+  .quiz-unit-list .unit{padding:16px}
+  
+  /* ===== 模式弹窗 ===== */
+  .modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .modal-mask.show{display:flex}
+  .modal{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:20px 20px 28px;animation:slideUp .25s}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+  .modal h3{font-size:17px;font-weight:600;margin-bottom:16px;text-align:center}
+  .modal .opt{display:block;width:100%;padding:14px;border:1px solid #e5e5ea;border-radius:12px;margin-bottom:10px;background:#fff;text-align:left;cursor:pointer;font-size:15px}
+  .modal .opt:active{background:#f2f2f7}
+  .modal .opt .em{font-size:20px;margin-right:10px}
+  .modal .opt .sub{display:block;font-size:12px;color:#86868b;margin-top:3px}
+  .modal .cancel{width:100%;padding:14px;border:none;border-radius:12px;background:#f2f2f7;font-size:15px;color:#86868b;cursor:pointer}
+  
+  /* ===== 做题 ===== */
+  .quiz-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#fff;border-bottom:.5px solid #e5e5ea;position:sticky;top:0;z-index:10}
+  .quiz-head .prog{font-size:13px;color:#86868b}
+  .quiz-head .prog b{color:#007aff;font-size:18px;margin-right:2px}
+  .quiz-head .type{font-size:12px;color:#fff;background:#007aff;padding:3px 10px;border-radius:10px}
+  
+  .quiz-body{padding:16px 20px}
+  .q-card{background:#fff;border:1px solid #e5e5ea;border-radius:12px;padding:16px;margin-bottom:12px}
+  .q-card .q-num{font-size:12px;color:#007aff;font-weight:600;margin-bottom:6px}
+  .q-card .q-text{font-size:15px;line-height:1.65;margin-bottom:10px}
+  .q-card .q-text .blank{display:inline-block;min-width:60px;border-bottom:1.5px solid #1d1d1f;text-align:center;margin:0 4px;color:#007aff;font-weight:600}
+  .q-card textarea,.q-card input{width:100%;border:1px solid #e5e5ea;border-radius:8px;padding:10px;font-size:15px;font-family:inherit;outline:none}
+  .q-card textarea:focus,.q-card input:focus{border-color:#007aff}
+  .q-card textarea{min-height:70px;resize:vertical}
+  
+  .submit-bar{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+  .submit-bar button{width:100%;padding:13px;border:none;border-radius:10px;background:#007aff;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  
+  /* ===== 结果页 ===== */
+  .result-head{text-align:center;padding:32px 20px 20px;background:#f0f9ff}
+  .result-head .score{font-size:56px;font-weight:700;color:#007aff;line-height:1}
+  .result-head .total{font-size:18px;color:#86868b;margin-top:4px}
+  .result-head .msg{font-size:14px;color:#636366;margin-top:8px}
+  
+  .ans-list{padding:4px 12px 20px}
+  .ans-card{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;border:1px solid #e5e5ea}
+  .ans-card .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .ans-card .q{font-size:14px;color:#1d1d1f}
+  .ans-card .a{font-size:13px;margin-top:8px}
+  .ans-card .a .lbl{color:#86868b;margin-right:4px}
+  .ans-card .a .val{color:#007aff;font-weight:600}
+  .ans-card .a .wrong{color:#ff3b30;text-decoration:line-through;margin-right:6px}
+  .ans-card .expl{background:#fffbe6;border-left:3px solid #ffd60a;padding:8px 12px;border-radius:0 8px 8px 0;margin-top:8px;font-size:13px;color:#78350f;line-height:1.6}
+  .ans-card .expl .mnem{font-weight:600;color:#b45309}
+  .ans-card .go-btn{display:inline-block;margin-top:8px;padding:5px 12px;background:#007aff;color:#fff;font-size:12px;border:none;border-radius:6px;cursor:pointer}
+  
+  /* ===== Tab ===== */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:480px;width:100%;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(14px);border-top:.5px solid #e5e5ea;display:flex;height:58px;z-index:30}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#86868b;font-size:11px}
+  .tab .em{font-size:22px}
+  .tab.active{color:#007aff}
+  .tab:active{background:#f2f2f7}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<!-- 模式选择弹窗 -->
+<div class="modal-mask" id="modeModal">
+  <div class="modal">
+    <h3>请选择练习模式</h3>
+    <button class="opt" onclick="startQuiz('learnFirst')">
+      <span class="em">📖</span>先看语法讲解，再做题
+      <span class="sub">跳转本单元讲解页，看完后点右下角开始练习</span>
+    </button>
+    <button class="opt" onclick="startQuiz('direct')">
+      <span class="em">⚡</span>直接开始刷题
+      <span class="sub">语法填空 10 题 + 句子翻译 5 题</span>
+    </button>
+    <button class="cancel" onclick="closeModal()">取消</button>
+  </div>
+</div>
+
+<script>
+/* ========== 数据 ========== */
+const UNITS = [
+  {
+    id:'welcome', key:'W',
+    name:'Welcome Unit 基础句子结构',
+    title:'五大基本简单句',
+    emoji:'🏰', cls:'c-welcome',
+    comic:'Welcome UnitAPP语法点讲解文案设计.png',
+    mnemonic:'S 主 V 动 O 宾语，P 表描述主人公；\n双宾人物分两家，宾补补全宾语话。',
+    short:`<b>符号速记：</b>S 主语｜V 谓语｜O 宾语｜P 表语｜IO 间宾｜DO 直宾｜C 宾补｜A 状语
+
+<b>1. SV 主谓</b> — S + 不及物动词（不需宾语）
+例：We laughed.
+
+<b>2. SVO 主谓宾</b> — S + 及物动词 + O（必须接宾语）
+例：I miss my grandma.
+
+<b>3. SP 主系表</b> — S + 系动词(be/look/become) + P(adj./n.)
+例：The teacher was kind.
+
+<b>4. SV IO DO 主谓双宾</b> — S + V + 人(IO) + 物(DO)
+例：He told us a story. （人在前，物在后）
+
+<b>5. SVOC 主谓宾补</b> — S + V + O + C（C 补充说明 O，去掉句意残缺）
+例：I found the classmates friendly.
+
+<b>拓展句型：</b>SVA / SVOA / There be 存在句
+
+<div class="warn">⚠ 系动词不是实义动词，不能用 do/does 提问或否定！</div>`,
+    
+    fill:[
+      {q:'He smiled. 这个句子属于____句型。',a:'SV',exp:'不及物动词 smiled 动作完整，主谓结构。'},
+      {q:'The flowers smell sweet. 属于____句型。',a:'SP',exp:'smell 是系动词，sweet 是表语，主系表。'},
+      {q:'My mum bought me a gift. 其中 me 是____，a gift 是____。',a:'IO;DO',exp:'buy sb sth：sb 间接宾语（人），sth 直接宾语（物）。'},
+      {q:'We found the room clean. clean 是____。',a:'C',exp:'clean 补充说明 room 的状态，宾补。'},
+      {q:'I had my first class this morning. this morning 是____。',a:'A',exp:'时间状语。'},
+      {q:'There ____(be) a lot of homework to finish.',a:'is',exp:'homework 不可数，there be 用单数。'},
+      {q:'She told me an interesting story. IO:____  DO:____',a:'me;an interesting story',exp:'双宾：人在前物在后。'},
+      {q:'The sun rises. 属于____句型。',a:'SV',exp:'rise 不及物动词，主谓。'},
+      {q:'The teacher keeps us busy. busy 是____。',a:'C',exp:'busy 补充说明 us 的状态，宾补。'},
+      {q:'I saw him ____(cross) the street.',a:'cross',exp:'see sb do sth，do 作宾补。'},
+    ],
+    
+    translate:[
+      {q:'孩子们大笑起来。',a:'The children laughed.',exp:'SV 主谓句型，laughed 不及物。'},
+      {q:'这个蛋糕尝起来很美味。',a:'The cake tastes delicious.',exp:'SP 主系表，taste 是系动词。'},
+      {q:'爷爷给我讲了一个故事。',a:'Grandpa told me a story.',exp:'SV IO DO 双宾。'},
+      {q:'我们发现这个教室很安静。',a:'We found the classroom quiet.',exp:'SVOC 宾补，quiet 补充 classroom。'},
+      {q:'有很多事情要去探索。',a:'There are many things to explore.',exp:'There be 存在句。'},
+    ],
+  },
+  {
+    id:'u1', key:'U1',
+    name:'Unit 1 名词·形容词·副词短语',
+    title:'名词短语 NP / 形容词短语 AdjP / 副词短语 AdvP',
+    emoji:'🌿', cls:'c-u1',
+    comic:'U1 APP语法点讲解文案设计.png',
+    mnemonic:'名短语，形容词来打扮；\n形短语，副词站前面；\nenough 特殊记，形副后面去栖息。',
+    short:`<b>什么是短语？</b>一组单词，有核心词，但<b>没有主谓，不是完整句子</b>。
+
+<b>1. NP 名词短语</b> — (限定词) + adj. + n.
+作用：作主语、宾语
+例：the first week / some school clubs
+
+<b>2. AdjP 形容词短语</b> — adv. + adj.
+例：a little confusing
+
+<div class="warn">⚠ enough 修饰形容词，<b>必须放在形容词后面</b>！
+✔ good enough  ❌ enough good</div>
+
+<b>3. AdvP 副词短语</b> — adv. + adv.
+作用：修饰动词、形容词、整个句子
+例：quite quickly / very well
+
+<div class="tip">💡 写作升级技巧：用短语给简单句加细节，句子瞬间变丰满！
+原句：I tried out for the team.
+升级：Yesterday, I tried out for my school's new cheerleading team.</div>`,
+    
+    fill:[
+      {q:'<code>the confusing situation</code> 属于____短语。',a:'NP',exp:'核心名词 situation，名词短语。'},
+      {q:'She runs ____(quick).',a:'quickly',exp:'副词 quickly 修饰动词 runs。'},
+      {q:'The task is hard ____.（enough / enough hard）',a:'enough',exp:'enough 修饰形容词必须后置。'},
+      {q:'<code>very suitable</code> 是____短语。',a:'AdjP',exp:'very 修饰形容词 suitable，形容词短语。'},
+      {q:'I like those interesting books. 划出名词短语：________',a:'those interesting books',exp:'限定词 + 形容词 + 名词，完整名词短语。'},
+      {q:'He finished his homework <b>(pretty soon)</b>. 短语类型：____',a:'AdvP',exp:'副词短语修饰整个句子。'},
+      {q:'The ____(confuse) boy didn’t know what to do.',a:'confused',exp:'confused 形容词修饰 boy。'},
+      {q:'We need ____(some new) chairs.',a:'some new',exp:'some new 修饰 chairs，名词短语。'},
+      {q:'He speaks English <b>(quite well)</b>. 短语类型：____',a:'AdvP',exp:'副词短语 quite well 修饰动词 speak。'},
+      {q:'The room is big ____ for us.（enough / enough big）',a:'enough',exp:'enough 修饰形容词后置。'},
+    ],
+    
+    translate:[
+      {q:'这个有点令人困惑的问题很难回答。',a:'The a little confusing question is hard to answer.',exp:'a little confusing 修饰 question。'},
+      {q:'他跑得足够快。',a:'He runs fast enough.',exp:'enough 后置修饰 fast。'},
+      {q:'这些有趣的社团吸引了很多学生。',a:'These interesting clubs attract many students.',exp:'these interesting clubs 名词短语。'},
+      {q:'她相当迅速地完成了作业。',a:'She finished her homework quite quickly.',exp:'quite quickly 副词短语修饰动作。'},
+      {q:'这间足够大的教室可以容纳 50 名学生。',a:'The big-enough classroom can hold 50 students.',exp:'big-enough 修饰 classroom。'},
+    ],
+  },
+  {
+    id:'u2', key:'U2',
+    name:'Unit 2 Travelling Around 三种将来魔法',
+    title:'现在进行时表将来',
+    emoji:'✈️', cls:'c-u2',
+    comic:'U2 APP语法点讲解文案设计.png',
+    mnemonic:'行程已定 be doing，心中打算 be going to；\n临时决定用 will，静态动词不能用！',
+    short:`<b>核心含义：</b>be + doing 不只是"正在做"，还表示<b>已经计划、安排好的将来行动</b>（有确定时间）。
+
+<b>区分三种将来：</b>
+🟢 <b>be doing</b>：✅ 已定行程（票/安排全部订好）
+🟡 <b>be going to do</b>：主观打算，不一定落实
+🔴 <b>will do</b>：现场临时做出的决定
+
+<b>例句对照：</b>
+• I'm flying to Germany next Monday.（机票订好 → be doing）
+• I am going to travel.（只打算 → be going to）
+• I will buy some water!（突然想到 → will）
+
+<div class="warn">⚠ 静态动词 know/like/believe 不能用 be doing 表将来！
+✗ I'm knowing him tomorrow
+✓ I will know him tomorrow</div>`,
+    
+    fill:[
+      {q:'We ________(fly) to Xi’an next Saturday.（机票已买）',a:'are flying',exp:'行程已定，现在进行时表将来。'},
+      {q:'—I forgot my pen. —Don’t worry. I ________(lend) you mine.',a:'will lend',exp:'对话现场临时决定，用 will。'},
+      {q:'I ________(visit) the museum one day.（打算，还未订票）',a:'am going to visit',exp:'只打算没落实，be going to。'},
+      {q:'He ________(leave) for Peru tomorrow. 全部安排就绪。',a:'is leaving',exp:'安排已落实，现在进行时。'},
+      {q:'Look at those clouds! It ________(rain).（迹象预测）',a:'is going to rain',exp:'根据迹象预测，be going to。'},
+      {q:'—What ____ you ____(do) this weekend? —I’m going hiking.',a:'are;doing',exp:'询问已定安排，现在进行时。'},
+      {q:'I know he ________(come) back next week. 安排好。',a:'is coming',exp:'安排好的行程。'},
+      {q:'I ________(not know) him tomorrow.（静态动词）',a:'will not know',exp:'know 静态动词，不能用 be doing。'},
+      {q:'We ________(rent) a car during the holiday. 预订完毕。',a:'are renting',exp:'预订完毕，现在进行时。'},
+      {q:'A: The box is too heavy.  B: I ________(help) you. 临时。',a:'will help',exp:'现场临时决定。'},
+    ],
+    
+    translate:[
+      {q:'下周一我们动身去秘鲁。（be doing）',a:'We are leaving for Peru next Monday.',exp:'be leaving 表已定行程。'},
+      {q:'我打算有一天去游览长城。（be going to）',a:'I am going to visit the Great Wall one day.',exp:'打算但未落实。'},
+      {q:'— 箱子太重。— 我来帮你。（will）',a:'—The box is too heavy. —I will help you.',exp:'现场临时决定，用 will。'},
+      {q:'他们下周五坐飞机去成都（机票已订好）。',a:'They are flying to Chengdu next Friday.',exp:'be flying 表已定行程。'},
+      {q:'这个暑假我计划租一辆小汽车。',a:'I am going to rent a car this summer holiday.',exp:'计划但未完全落实。'},
+    ],
+  },
+  {
+    id:'u3', key:'U3',
+    name:'Unit 3 Sports and Fitness 反意疑问句',
+    title:'反意疑问句 Tag Questions',
+    emoji:'🏐', cls:'c-u3',
+    comic:'U3 APP语法点讲解文案设计.png',
+    mnemonic:'前肯后否，前否后肯；\n见到否定词，尾巴要翻身；\n回答看事实，Yes/No 跟着真相奔。',
+    short:`结构：<b>陈述句，+ 简短疑问尾巴？</b>
+
+<b>规则口诀：前肯后否，前否后肯</b>
+• He likes sports, <b>doesn't he?</b>（前肯 → 尾巴否定）
+• He has never played basketball, <b>has he?</b>（前否 → 尾巴肯定）
+
+<div class="warn">❗ <b>never / hardly / seldom / few / nobody</b> 都视作否定句，尾巴变肯定！</div>
+
+<b>回答看事实（重点易错！别管中文翻译）</b>
+— You aren't tired, are you?
+— Yes, I am. ← 事实累就答 Yes！
+
+<b>祈使句特殊搭配：</b>
+• Open the door, will you?
+• Let's go, <b>shall we?</b>`,
+    
+    fill:[
+      {q:'You like sports, ________?',a:'don\'t you',exp:'前肯后否，一般现在时用 don’t。'},
+      {q:'He has never given up, ________?',a:'has he',exp:'never 算否定，前否后肯。'},
+      {q:'They won the match last week, ________?',a:'didn\'t they',exp:'前肯后否，一般过去时。'},
+      {q:'She can play badminton well, ________?',a:'can\'t she',exp:'前肯后否，情态动词 can’t。'},
+      {q:'Don’t make noise, ________?',a:'will you',exp:'否定祈使句反意疑问用 will you。'},
+      {q:'Let’s work out together, ________?',a:'shall we',exp:'Let’s 固定 shall we。'},
+      {q:'Few people know the secret, ________?',a:'do they',exp:'few 否定含义，前否后肯。'},
+      {q:'There will be a sports meeting, ________?',a:'won\'t there',exp:'前肯后否，will won’t。'},
+      {q:'You are not tired, ________?',a:'are you',exp:'前否后肯。'},
+      {q:'Nobody came, ________?',a:'did they',exp:'nobody 否定含义，前否后肯。'},
+    ],
+    
+    translate:[
+      {q:'你喜欢锻炼，对吗？',a:'You like working out, don’t you?',exp:'前肯后否。'},
+      {q:'他从未放弃，是吗？',a:'He has never given up, has he?',exp:'never 算否定，前否后肯。'},
+      {q:'咱们一起看比赛，好吗？',a:'Let’s watch the match together, shall we?',exp:'Let’s 固定 shall we。'},
+      {q:'— 你不累是吗？— 不，我很累。',a:'—You are not tired, are you? —Yes, I am.',exp:'回答看事实，累就 Yes。'},
+      {q:'他们上周赢了比赛，不是吗？',a:'They won the game last week, didn’t they?',exp:'前肯后否。'},
+    ],
+  },
+  {
+    id:'u4', key:'U4',
+    name:'Unit 4 Natural Disasters 关系代词',
+    title:'定语从句①：关系代词 who / which / that / whose',
+    emoji:'🏠', cls:'c-u4',
+    comic:'U4 APP语法点讲解文案设计.png',
+    mnemonic:'who 指人，which 指物；\nthat 人物两者都兼顾；\nwhose 表"某某的"，从句里面当定语；\n宾语位置可跑路。',
+    short:`<b>定语从句：</b>修饰前面名词（先行词），翻译"<b>…… 的</b>"
+
+<b>关系代词一张表：</b>
+👤 <b>who</b>：指人，主语 / 宾语
+👤 <b>whom</b>：指人，<b>只作宾语</b>
+🏠 <b>which</b>：指物，主语 / 宾语
+👤🏠 <b>that</b>：人 / 物都能管，主语 / 宾语
+🔑 <b>whose</b>：表"<b>…… 的</b>"，所属关系
+
+<b>例句：</b>
+• The soldier <u>who saved us</u> is brave. → 救了我们的士兵
+• The girl <u>whose home was lost</u> is sad. → 家园被毁的女孩
+
+<div class="tip">💡 关系代词作宾语时，<b>可以省略！</b>
+The man (whom) we met → whom 可直接隐身，句子照样成立</div>`,
+    
+    fill:[
+      {q:'The soldier ____ saved many people is very brave.（人，主语）',a:'who/that',exp:'先行词是人，主语位置。'},
+      {q:'The house ____ was destroyed in the quake will be rebuilt.（物，主语）',a:'which/that',exp:'先行词是物，主语位置。'},
+      {q:'The girl ____ home was lost needs help.（所属）',a:'whose',exp:'whose 表"…… 的"。'},
+      {q:'The doctor ____ we met yesterday works here.（人，宾语，可省略）',a:'whom/who/that',exp:'宾语位置，关系代词可省略。'},
+      {q:'All ____ you told me is true.',a:'that',exp:'先行词是 all，只能用 that。'},
+      {q:'This is the book ____ I bought last week.',a:'which/that',exp:'物，宾语位置。'},
+      {q:'People ____ live here suffered a lot.',a:'who/that',exp:'人，主语位置。'},
+      {q:'The boy ____ father is a rescue worker wants to be a soldier.',a:'whose',exp:'whose 表归属。'},
+      {q:'The animals ____ we saw were hurt.',a:'which/that',exp:'物，宾语位置。'},
+      {q:'The man to ____ we talked is a survivor.',a:'whom',exp:'介词 to 后面只能用 whom。'},
+    ],
+    
+    translate:[
+      {q:'那个救了很多人的士兵很勇敢。',a:'The soldier who/that saved many people is very brave.',exp:'who/that 指人作主语。'},
+      {q:'在地震中被毁的房子将要重建。',a:'The house which/that was destroyed in the earthquake will be rebuilt.',exp:'which/that 指物。'},
+      {q:'家园被洪水摧毁的女孩得到了帮助。',a:'The girl whose home was destroyed by the flood got help.',exp:'whose 表归属。'},
+      {q:'我们昨天见到的医生是一位救援人员。',a:'The doctor (whom/who/that) we met yesterday is a rescue worker.',exp:'关系代词作宾语可省略。'},
+      {q:'我们交谈过的那个人是幸存者。',a:'The man to whom we talked is a survivor.',exp:'介词 to + whom。'},
+    ],
+  },
+  {
+    id:'u5', key:'U5',
+    name:'Unit 5 Languages Around the World 关系副词',
+    title:'定语从句②：关系副词 when / where / why + 介词+which',
+    emoji:'🏺', cls:'c-u5',
+    comic:'U5 APP语法点讲解文案设计.png',
+    mnemonic:'时间 when 地点 where，reason 后面跟着 why；\n从句缺主宾用代词，句子完整副词来；\n介词 + which 要记牢，介词看从句里面的搭配找。',
+    short:`先行词是<b>时间、地点、原因</b>，用关系副词。
+
+<b>三副词对照表：</b>
+🕐 <b>when</b>：先行词【时间】 = on / in which
+📍 <b>where</b>：先行词【地点】 = in / at which
+❓ <b>why</b>：先行词【reason】 = for which
+
+<b>判断技巧（关键！）</b>
+从句<b>缺主语 / 宾语</b> → 关系代词 who / which / that
+从句<b>主谓宾完整</b>（只缺时间/地点/原因状语）→ 关系副词 when / where / why
+
+<b>介词 + which 彩蛋：</b>
+These are bones <u>on which</u> symbols were carved.
+介词 <b>on</b> 来自从句内部搭配 <code>carve symbols on bones</code>
+
+<div class="tip">💡 介词一定看<b>从句里面的词组搭配</b>，不是看先行词！</div>`,
+    
+    fill:[
+      {q:'I will never forget the day ____ we learnt calligraphy.（时间）',a:'when/on which',exp:'先行词时间，从句完整。'},
+      {q:'This is the school ____ I studied three years ago.（地点）',a:'where/in which',exp:'先行词地点。'},
+      {q:'Tell me the reason ____ you want to learn a foreign language.',a:'why/for which',exp:'先行词 reason。'},
+      {q:'These are bones ____ symbols were carved.（搭配 carve on）',a:'on which',exp:'介词 on 来自 carve on bones。'},
+      {q:'2000 is the year ____ this old system appeared.',a:'when/in which',exp:'先行词 year。'},
+      {q:'This is the room ____ we practise handwriting.',a:'where/in which',exp:'先行词地点。'},
+      {q:'The reason ____ he gave up is unknown.（give up 缺宾语）',a:'that/which',exp:'从句 give up 缺宾语，用代词。'},
+      {q:'The place ____ we saw oracle-bones is a museum.',a:'where/in which',exp:'先行词地点。'},
+      {q:'I still remember the day ____ I first saw Chinese characters.',a:'when/on which',exp:'先行词 day。'},
+      {q:'This is the goal ____ we are working hard.（work hard for）',a:'for which',exp:'介词 for 来自 work hard for the goal。'},
+    ],
+    
+    translate:[
+      {q:'我永远不会忘记我们第一次学习书法的那一天。',a:'I will never forget the day when/on which we first learnt calligraphy.',exp:'先行词时间。'},
+      {q:'这是我三年前学习的学校。',a:'This is the school where/in which I studied three years ago.',exp:'先行词地点。'},
+      {q:'告诉我你想学外语的理由。',a:'Tell me the reason why/for which you want to learn a foreign language.',exp:'先行词 reason。'},
+      {q:'这些是刻有符号的甲骨。',a:'These are bones on which symbols were carved.',exp:'介词 on 来自 carve on bones。'},
+      {q:'那就是我们为之努力奋斗的目标。',a:'That is the goal for which we are working hard.',exp:'介词 for 来自 work hard for。'},
+    ],
+  },
+];
+
+/* ========== 状态 ========== */
+const state = {
+  tab: 'home',        // home | practice
+  screen: 'home',
+  unitId: null,
+  quiz: null,         // 'fill' | 'translate'
+  answers: {},        // 存储用户答案
+  results: null,      // 计算结果
+};
+const FAV_KEY = 'grammar_app_favs';
+
+/* ========== 工具 ========== */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+const app = () => $('#app');
+
+function goHome(){ state.tab='home'; state.screen='home'; state.unitId=null; state.quiz=null; render(); }
+function back(){ 
+  if(state.quiz){ state.quiz=null; render(); return; }
+  if(state.results){ state.results=null; state.quiz=null; render(); return; }
+  if(state.unitId && state.screen==='explain'){ state.unitId=null; render(); return; }
+  if(state.screen==='quiz'){ state.screen='explain'; render(); return; }
+  goHome();
+}
+
+function favs(){ try{ return JSON.parse(localStorage.getItem(FAV_KEY)||'[]'); }catch(e){ return []; } }
+function toggleFav(id){
+  let f = favs();
+  const i = f.indexOf(id);
+  if(i>=0) f.splice(i,1); else f.push(id);
+  localStorage.setItem(FAV_KEY, JSON.stringify(f));
+  render();
+}
+function isFav(id){ return favs().includes(id); }
+
+/* ========== 渲染 ========== */
+function render(){
+  if(state.tab==='home' && state.screen==='home') return renderHome();
+  if(state.tab==='practice' && state.screen==='home') return renderPracticeHome();
+  if(state.screen==='explain') return renderExplain();
+  if(state.screen==='quiz') return renderQuiz();
+  if(state.screen==='result') return renderResult();
+}
+
+/* 首页 */
+function renderHome(){
+  let h = `
+  <div class="hero">
+    <h1>高中英语语法速学</h1>
+    <p>人教版必修第一册 · 6 单元系统精讲</p>
+  </div>
+  <div class="list">`;
+  UNITS.forEach(u => {
+    h += `
+    <div class="unit ${u.cls}" onclick="openUnit('${u.id}')">
+      <div class="row">
+        <div class="dot">${u.emoji}</div>
+        <div class="info">
+          <div class="n">${u.name}</div>
+          <div class="d">${u.title}</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="chips">
+        <span>精简讲解</span><span>4 格漫画</span><span>口诀</span>
+      </div>
+    </div>`;
+  });
+  h += `</div>`;
+  app().innerHTML = h + tabBar('home');
+}
+
+/* 练习首页 */
+function renderPracticeHome(){
+  let h = `
+  <div class="nav"><div class="title">📝 练习 · 选择单元</div></div>
+  <div class="quiz-unit-list">`;
+  UNITS.forEach(u => {
+    h += `
+    <div class="unit ${u.cls}" onclick="openPractice('${u.id}')">
+      <div class="row">
+        <div class="dot">${u.emoji}</div>
+        <div class="info">
+          <div class="n">${u.name}</div>
+          <div class="d">${u.title} · 填空10题 + 翻译5题</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </div>`;
+  });
+  h += `</div>`;
+  app().innerHTML = h + tabBar('practice');
+}
+
+/* 讲解页 */
+function renderExplain(){
+  const u = UNITS.find(x=>x.id===state.unitId);
+  const fav = isFav(u.id);
+  let h = `
+  <div class="nav">
+    <button class="back" onclick="back()">‹</button>
+    <div class="title">${u.name}</div>
+    <div class="right">
+      <button class="icon-btn" onclick="toggleFav('${u.id}')" title="收藏">${fav?'⭐':'☆'}</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="sect">
+      <h3>📖 核心知识点</h3>
+      <div class="kpts">${u.short}</div>
+    </div>
+    <div class="sect comic">
+      <h3>🎨 漫画小故事</h3>
+      <img src="${u.comic}" alt="${u.name} 漫画">
+    </div>
+    <div class="sect">
+      <h3>🎵 记忆口诀</h3>
+      <div class="mnemonic"><div class="label">截图背诵 · 口诀</div>${u.mnemonic.replace(/\n/g,'<br>')}</div>
+    </div>
+    <div style="height:72px"></div>
+  </div>
+  <div class="cta-bar">
+    <button class="ghost" onclick="openPractice('${u.id}',true)">📝 开始练习</button>
+  </div>`;
+  app().innerHTML = h + tabBar(state.tab);
+}
+
+/* 做题页 */
+function renderQuiz(){
+  const u = UNITS.find(x=>x.id===state.unitId);
+  const mode = state.quiz; // 'fill' | 'translate'
+  const list = mode==='fill' ? u.fill : u.translate;
+  const typeLabel = mode==='fill' ? '语法填空' : '句子翻译';
+  
+  let h = `
+  <div class="quiz-head">
+    <div class="prog"><b>${Object.keys(state.answers).filter(k=>state.answers[k]&&state.answers[k].trim()).length}</b> / ${list.length}</div>
+    <div class="type">${typeLabel}</div>
+  </div>
+  <div class="quiz-body">`;
+  list.forEach((item, i) => {
+    const key = `${u.id}-${mode}-${i}`;
+    const val = state.answers[key] || '';
+    const input = mode==='fill' 
+      ? `<input placeholder="填写答案…" value="${val.replace(/"/g,'&quot;')}" oninput="updateAns('${key}',this.value)">`
+      : `<textarea placeholder="翻译成英文…" oninput="updateAns('${key}',this.value)">${val}</textarea>`;
+    h += `
+    <div class="q-card">
+      <div class="q-num">第 ${i+1} 题 / ${list.length}</div>
+      <div class="q-text">${item.q}</div>
+      ${input}
+    </div>`;
+  });
+  h += `</div>`;
+  
+  const nextType = mode==='fill' ? 'translate' : null;
+  const btnText = nextType ? `下一步：${nextType==='translate'?'句子翻译':'语法填空'} →` : '提交查看答案';
+  const btnAction = nextType 
+    ? `goQuiz('${u.id}','${nextType}')` 
+    : `submitQuiz('${u.id}')`;
+  h += `
+  <div class="submit-bar">
+    <button onclick="${btnAction}">${btnText}</button>
+  </div>`;
+  
+  app().innerHTML = h + tabBar(state.tab);
+}
+
+/* 结果页 */
+function renderResult(){
+  const u = UNITS.find(x=>x.id===state.unitId);
+  const {fillScore, translateScore, total, fillAns, translateAns} = state.results;
+  
+  let h = `
+  <div class="nav"><button class="back" onclick="goHome()">‹</button><div class="title">练习结果</div></div>
+  <div class="result-head">
+    <div class="score">${total}</div>
+    <div class="total">满分 ${u.fill.length + u.translate.length * 2}</div>
+    <div class="msg">填空 ${fillScore}/${u.fill.length}　翻译 ${translateScore*2}/${u.translate.length*2}</div>
+    <div class="msg" style="color:#007aff;font-weight:600;margin-top:8px">📌 口诀：${u.mnemonic.split('\n')[0]}</div>
+  </div>
+  <div class="ans-list">`;
+  
+  // 填空解析
+  h += `<div style="padding:12px 4px 4px;color:#636366;font-weight:600">📝 语法填空 · 解析</div>`;
+  u.fill.forEach((item, i) => {
+    const key = `${u.id}-fill-${i}`;
+    const userAns = state.answers[key] || '';
+    const correctAns = item.a.split('/')[0].trim();
+    const ok = fillAns[i];
+    h += `
+    <div class="ans-card">
+      <div class="h"><span class="q">第 ${i+1} 题</span><span>${ok?'✅':'❌'}</span></div>
+      <div class="q">${item.q}</div>
+      <div class="a">
+        ${!ok && userAns ? `<span class="lbl">你的：</span><span class="wrong">${userAns}</span>` : ''}
+        <span class="lbl">正确：</span><span class="val">${item.a}</span>
+      </div>
+      <div class="expl"><span class="mnem">💡 解析：</span>${item.exp}<br><span class="mnem">📌 口诀：</span>${u.mnemonic.split('\n')[Math.min(1,i%3)]}</div>
+      <button class="go-btn" onclick="openUnit('${u.id}')">📖 查看语法 & 漫画</button>
+    </div>`;
+  });
+  
+  // 翻译解析
+  h += `<div style="padding:16px 4px 4px;color:#636366;font-weight:600">🌐 句子翻译 · 参考译文</div>`;
+  u.translate.forEach((item, i) => {
+    const key = `${u.id}-translate-${i}`;
+    const userAns = state.answers[key] || '';
+    h += `
+    <div class="ans-card">
+      <div class="h"><span class="q">第 ${i+1} 题</span></div>
+      <div class="q">中文：${item.q}</div>
+      <div class="a"><span class="lbl">参考译文：</span><span class="val">${item.a}</span></div>
+      ${userAns ? `<div class="a"><span class="lbl">你的翻译：</span>${userAns}</div>` : ''}
+      <div class="expl"><span class="mnem">💡 解析：</span>${item.exp}<br><span class="mnem">📌 口诀：</span>${u.mnemonic.split('\n')[Math.min(1,i%3)]}</div>
+      <button class="go-btn" onclick="openUnit('${u.id}')">📖 查看语法 & 漫画</button>
+    </div>`;
+  });
+  
+  h += `</div>
+  <div class="submit-bar" style="display:flex;gap:8px">
+    <button onclick="openPractice('${u.id}')" style="background:#f2f2f7;color:#007aff;flex:1">🔄 再练一次</button>
+    <button onclick="goHome()" style="flex:1">🏠 回到首页</button>
+  </div>`;
+  
+  app().innerHTML = h + tabBar(state.tab);
+}
+
+/* 底部 Tab */
+function tabBar(active){
+  return `
+  <div class="tabbar">
+    <div class="tab ${active==='home'?'active':''}" onclick="switchTab('home')">
+      <span class="em">🏠</span><span>首页</span>
+    </div>
+    <div class="tab ${active==='practice'?'active':''}" onclick="switchTab('practice')">
+      <span class="em">📝</span><span>练习</span>
+    </div>
+  </div>`;
+}
+
+/* ========== 交互 ========== */
+function switchTab(tab){
+  state.tab = tab;
+  state.screen = 'home';
+  state.unitId = null;
+  state.quiz = null;
+  state.results = null;
+  render();
+}
+
+function openUnit(id){
+  state.unitId = id;
+  state.screen = 'explain';
+  state.tab = 'home';
+  render();
+}
+
+function openPractice(id, skipModal){
+  state.unitId = id;
+  if(skipModal){
+    // 从讲解页直接开始练习
+    goQuiz(id, 'fill');
+    return;
+  }
+  // 显示模式选择弹窗
+  $('#modeModal').classList.add('show');
+}
+
+function closeModal(){ $('#modeModal').classList.remove('show'); }
+
+function startQuiz(mode){
+  closeModal();
+  if(mode==='learnFirst'){
+    state.tab='home';
+    state.screen='explain';
+    render();
+  } else {
+    goQuiz(state.unitId, 'fill');
+  }
+}
+
+function goQuiz(id, type){
+  state.unitId = id;
+  state.quiz = type;
+  state.screen = 'quiz';
+  state.tab = 'practice';
+  render();
+}
+
+function updateAns(key, val){
+  state.answers[key] = val;
+}
+
+function submitQuiz(id){
+  const u = UNITS.find(x=>x.id===id);
+  
+  // 填空评分：完全匹配（忽略大小写）或包含
+  const fillAns = u.fill.map((item,i)=>{
+    const key = `${id}-fill-${i}`;
+    const user = (state.answers[key]||'').trim().toLowerCase();
+    const corr = item.a.toLowerCase().split('/')[0].trim();
+    return user === corr;
+  });
+  const fillScore = fillAns.filter(Boolean).length;
+  
+  // 翻译：保守给分，按关键词给半分，简化处理
+  const translateAns = u.translate.map((item,i)=>{
+    const key = `${id}-translate-${i}`;
+    const user = (state.answers[key]||'').trim().toLowerCase();
+    const corr = item.a.toLowerCase();
+    if(!user) return 0;
+    if(user===corr) return 2;
+    // 关键词数
+    const words = corr.split(/[^a-z]+/).filter(w=>w.length>3);
+    const hits = words.filter(w=>user.includes(w)).length;
+    const pct = hits / Math.max(1, words.length);
+    return pct>0.6 ? 2 : (pct>0.3 ? 1 : 0);
+  });
+  const translateScore = translateAns.reduce((a,b)=>a+b,0);
+  
+  const total = fillScore + translateScore;
+  
+  state.results = {
+    fillScore, translateScore, total,
+    fillAns, translateAns: translateAns.map(s=>s>0)
+  };
+  state.screen = 'result';
+  render();
+}
+
+// 弹窗点击遮罩关闭
+document.addEventListener('click', e=>{
+  if(e.target.id==='modeModal') closeModal();
+});
+
+/* 启动 */
+render();
+</script>
+</body>
+</html>

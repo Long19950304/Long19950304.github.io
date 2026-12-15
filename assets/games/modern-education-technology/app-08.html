@@ -1,0 +1,4127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundSpace · AI 听力游戏课堂</title>
+<style>
+:root{
+  --bg:#070a16;
+  --card:rgba(255,255,255,.055);
+  --stroke:rgba(255,255,255,.1);
+  --txt:#eef1ff;
+  --muted:#96a0c6;
+  --pri:#7c5cff;
+  --pri2:#4be0c3;
+  --accent:#ffd166;
+  --danger:#ff5d7a;
+  --ok:#4be0c3;
+  --r:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Helvetica Neue',sans-serif;
+  background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font-family:inherit}
+.bg-glow{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 620px at 10% -12%,rgba(124,92,255,.38),transparent 62%),
+    radial-gradient(820px 600px at 92% -4%,rgba(75,224,195,.2),transparent 60%),
+    radial-gradient(760px 520px at 50% 112%,rgba(255,209,102,.12),transparent 62%);
+}
+.hidden{display:none !important}
+.grow{flex:1}
+.topbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:13px 26px;background:rgba(7,10,22,.76);border-bottom:1px solid rgba(255,255,255,.07);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:15px;letter-spacing:.3px;cursor:pointer}
+.brand small{display:block;font-size:9px;color:var(--muted);font-weight:600;letter-spacing:2.2px;margin-top:2px}
+.logo{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#0a0d1c;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));
+  box-shadow:0 8px 22px -8px rgba(124,92,255,.9);
+}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.voice-tag{font-size:11px;color:var(--muted);border:1px dashed rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 22px 60px}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .38s cubic-bezier(.2,.8,.3,1)}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .32s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 20px;border-radius:14px;border:1px solid var(--stroke);
+  background:rgba(255,255,255,.06);color:var(--txt);font-size:14px;font-weight:700;
+  cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s,border-color .18s;
+  text-decoration:none;white-space:nowrap;
+}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.13)}
+.btn:active{transform:translateY(0)}
+.btn.sm{padding:8px 14px;font-size:12.5px;border-radius:11px}
+.btn.primary{
+  background:linear-gradient(135deg,#7c5cff,#5b8cff);border-color:transparent;color:#fff;
+  box-shadow:0 12px 28px -12px rgba(124,92,255,.95);
+}
+.btn.primary:hover{box-shadow:0 16px 34px -12px rgba(124,92,255,1)}
+.btn.mint{background:linear-gradient(135deg,#2fd3b4,#4be0c3);color:#06251f;border-color:transparent;box-shadow:0 12px 28px -12px rgba(75,224,195,.85)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+.icon-btn{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--stroke);background:rgba(255,255,255,.06);
+  color:var(--muted);font-size:20px;line-height:1;cursor:pointer;transition:.18s;
+}
+.icon-btn:hover{color:#fff;background:rgba(255,93,122,.2);border-color:rgba(255,93,122,.5)}
+
+.hero{padding:54px 0 26px;text-align:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;
+  font-size:12px;color:#cfc6ff;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.34);
+}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--pri2);box-shadow:0 0 0 0 rgba(75,224,195,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(75,224,195,0)}100%{box-shadow:0 0 0 0 rgba(75,224,195,0)}}
+.hero h1{
+  font-size:clamp(34px,6vw,58px);margin:16px 0 10px;letter-spacing:-1.5px;line-height:1.1;
+  background:linear-gradient(115deg,#fff 10%,#bda9ff 46%,#7ef0d8 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{color:var(--muted);font-size:15px;margin:0 auto;max-width:560px;line-height:1.7}
+.hero-stats{display:flex;justify-content:center;gap:38px;margin-top:28px}
+.hero-stats div{display:flex;flex-direction:column;gap:4px}
+.hero-stats b{font-size:26px;letter-spacing:-.5px}
+.hero-stats span{font-size:11.5px;color:var(--muted);letter-spacing:1px}
+
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:18px;margin-top:20px}
+.mode-card{
+  position:relative;overflow:hidden;text-align:left;padding:26px 24px 22px;border-radius:26px;
+  border:1px solid var(--stroke);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  color:var(--txt);cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.mode-card::after{
+  content:'';position:absolute;width:220px;height:220px;right:-90px;top:-110px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,92,255,.35),transparent 70%);opacity:.7;transition:.3s;
+}
+.mode-card.m-pk::after{background:radial-gradient(circle,rgba(255,209,102,.3),transparent 70%)}
+.mode-card.m-draw::after{background:radial-gradient(circle,rgba(75,224,195,.3),transparent 70%)}
+.mode-card:hover{transform:translateY(-6px);border-color:rgba(124,92,255,.55);box-shadow:0 26px 50px -28px rgba(124,92,255,.9)}
+.mode-card:hover::after{opacity:1;transform:scale(1.12)}
+.mode-icon{
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:18px;
+  background:linear-gradient(135deg,rgba(124,92,255,.9),rgba(91,140,255,.75));color:#fff;
+  box-shadow:0 12px 26px -14px rgba(124,92,255,1);
+}
+.m-pk .mode-icon{background:linear-gradient(135deg,#ffb84d,#ffd166);color:#3a2600;box-shadow:0 12px 26px -14px rgba(255,209,102,.9)}
+.m-draw .mode-icon{background:linear-gradient(135deg,#2fd3b4,#4be0c3);color:#06251f;box-shadow:0 12px 26px -14px rgba(75,224,195,.9)}
+.mode-card h3{margin:0 0 8px;font-size:20px;letter-spacing:.2px}
+.mode-card p{margin:0 0 18px;font-size:13.5px;color:var(--muted);line-height:1.65;min-height:44px}
+.mode-go{font-size:12.5px;font-weight:700;color:#c9bcff;display:inline-flex;align-items:center;gap:6px}
+.mode-go i{font-style:normal;transition:transform .2s}
+.mode-card:hover .mode-go i{transform:translateX(5px)}
+
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.028));
+  border:1px solid var(--stroke);border-radius:var(--r);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.library{margin-top:26px;padding:22px 24px}
+.library-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.library-head h2{margin:0;font-size:16px}
+.chip-row{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:12.5px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#d7dcf5;
+}
+.chip b{color:#fff;font-weight:700}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--pri2)}
+.chip.empty{color:var(--muted);border-style:dashed}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:32px 0 22px}
+.page-head h2{margin:14px 0 6px;font-size:26px;letter-spacing:-.4px}
+.page-head p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap}
+.page-actions .btn{position:relative}
+
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px}
+.mat-card{
+  text-align:left;padding:18px 20px;border-radius:18px;border:1px solid var(--stroke);
+  background:rgba(255,255,255,.042);color:var(--txt);cursor:pointer;transition:.2s;position:relative;
+}
+.mat-card:hover{border-color:rgba(124,92,255,.55);background:rgba(124,92,255,.1);transform:translateY(-3px)}
+.mat-card.sel{border-color:var(--pri2);background:rgba(75,224,195,.1);box-shadow:inset 0 0 0 1px rgba(75,224,195,.35)}
+.mat-card h4{margin:0 0 8px;font-size:15px;line-height:1.4;padding-right:22px}
+.mat-card .mat-meta{font-size:11.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.mat-card .tick{
+  position:absolute;right:14px;top:14px;width:20px;height:20px;border-radius:50%;display:none;
+  background:var(--pri2);color:#06251f;font-size:12px;font-weight:900;place-items:center;
+}
+.mat-card.sel .tick{display:grid}
+.level-pill{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(124,92,255,.18);color:#c9bcff;font-size:10.5px;font-weight:700;margin-bottom:10px}
+
+.material-list{display:flex;flex-direction:column;gap:12px}
+.mat-row{display:flex;align-items:center;gap:18px;padding:16px 20px;flex-wrap:wrap}
+.mat-row .mr-main{flex:1;min-width:220px}
+.mat-row h4{margin:0 0 6px;font-size:15.5px}
+.mat-row p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6;max-height:42px;overflow:hidden}
+.mat-row .mr-meta{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.mr-meta span{font-size:11px;color:#b9c0de;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:3px 9px;border-radius:999px}
+.mat-row .mr-actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty-box{padding:46px 20px;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed rgba(255,255,255,.16);border-radius:18px}
+
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.field>span{font-size:12px;color:#b6bdd9;font-weight:600;letter-spacing:.2px}
+.field input,.field textarea,.field select{
+  width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(6,9,20,.55);color:var(--txt);font-size:13.5px;outline:none;transition:.18s;resize:vertical;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(124,92,255,.75);box-shadow:0 0 0 3px rgba(124,92,255,.16)}
+.field.inline{margin:0}
+.field.inline input{min-width:150px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}
+.row-between h4{margin:0;font-size:14px}
+.hint{font-size:11.5px;color:var(--muted)}
+.divider{height:1px;background:rgba(255,255,255,.09);margin:24px 0 4px}
+/* ---- 音频卡 ---- */
+.audio-card{display:flex;align-items:center;gap:20px;padding:20px 24px;margin:6px 0 20px;flex-wrap:wrap}
+.wave{display:flex;align-items:center;gap:4px;height:46px;width:64px;justify-content:center}
+.wave i{display:block;width:5px;height:10px;border-radius:3px;background:linear-gradient(180deg,var(--pri),var(--pri2));opacity:.5}
+body.is-speaking .wave i{animation:wave .9s ease-in-out infinite;opacity:1}
+body.is-speaking .wave i:nth-child(2){animation-delay:.12s}
+body.is-speaking .wave i:nth-child(3){animation-delay:.24s}
+body.is-speaking .wave i:nth-child(4){animation-delay:.36s}
+body.is-speaking .wave i:nth-child(5){animation-delay:.48s}
+body.is-speaking .wave i:nth-child(6){animation-delay:.6s}
+@keyframes wave{0%,100%{height:9px}50%{height:34px}}
+.audio-info{flex:1;min-width:180px}
+.audio-info h3{margin:0 0 5px;font-size:16px}
+.audio-info p{margin:0;font-size:12px;color:var(--muted)}
+.audio-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rate-chips{display:flex;gap:4px;padding:4px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.rate-chip{
+  border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;
+  padding:5px 9px;border-radius:8px;cursor:pointer;transition:.16s;
+}
+.rate-chip.active{background:rgba(124,92,255,.8);color:#fff}
+.prac-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 10px;flex-wrap:wrap}
+.progress-dots{display:flex;gap:7px;align-items:center}
+.progress-dots .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);transition:.2s}
+.progress-dots .dot.done{background:var(--pri2)}
+.progress-dots .dot.now{width:26px;border-radius:6px;background:linear-gradient(90deg,var(--pri),var(--pri2))}
+.score-pill{font-size:12.5px;color:var(--muted);border:1px solid var(--stroke);padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.05)}
+.score-pill b{color:var(--pri2);font-size:15px;margin-left:4px}
+
+/* ---- 题目 ---- */
+.q-card{padding:26px 28px}
+.q-meta{font-size:11.5px;letter-spacing:1.4px;color:#a99cff;font-weight:700;text-transform:uppercase;margin-bottom:10px}
+.q-title{margin:0 0 22px;font-size:22px;line-height:1.5;letter-spacing:-.2px}
+.options{display:grid;gap:11px}
+.option{
+  display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:15px;text-align:left;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:var(--txt);
+  font-size:14.5px;cursor:pointer;transition:.18s;position:relative;
+}
+.option:hover:not(:disabled){border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.12);transform:translateX(4px)}
+.option:disabled{cursor:default}
+.option .opt-key{
+  flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);font-size:12.5px;font-weight:800;color:#c6cdf0;
+}
+.option.correct{border-color:rgba(75,224,195,.7);background:rgba(75,224,195,.14)}
+.option.correct .opt-key{background:var(--pri2);color:#06251f}
+.option.wrong{border-color:rgba(255,93,122,.7);background:rgba(255,93,122,.14)}
+.option.wrong .opt-key{background:var(--danger);color:#fff}
+.option.locked{opacity:.55}
+.option.correct.locked{opacity:1}
+.option .opt-keys{display:flex;gap:6px;margin-left:auto}
+.option .opt-keys b{
+  font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;
+  background:rgba(124,92,255,.22);color:#c9bcff;
+}
+.option .opt-keys b.k2{background:rgba(255,209,102,.2);color:var(--accent)}
+.option .miss-dot{width:8px;height:8px;border-radius:50%;background:var(--pri);margin-left:6px}
+.option .miss-dot.p2{background:var(--accent)}
+
+.feedback{margin-top:20px;border-radius:18px;padding:18px 20px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);animation:fadeUp .3s ease}
+.feedback.ok{border-color:rgba(75,224,195,.35);background:rgba(75,224,195,.08)}
+.feedback.no{border-color:rgba(255,93,122,.35);background:rgba(255,93,122,.07)}
+.fb-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fb-badge{font-size:12px;font-weight:800;letter-spacing:.4px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1)}
+.feedback.ok .fb-badge{background:rgba(75,224,195,.22);color:#8df5e3}
+.feedback.no .fb-badge{background:rgba(255,93,122,.2);color:#ffa9b9}
+.fb-answer{margin:0 0 8px;font-size:13.5px;color:#dfe4ff}
+.fb-exp{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+.fb-exp b{color:#b9c0de}
+.feedback .btn{margin-top:16px}
+.ai-loading{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin-top:20px}
+.ai-loading i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--pri2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---- 结果 ---- */
+.result-wrap{padding:12px 0}
+.result-card{padding:36px 30px;text-align:center}
+.ring{
+  width:170px;height:170px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--pri2) calc(var(--pct)*1%),rgba(255,255,255,.08) 0);
+  transition:.6s;
+}
+.ring::before{content:'';position:absolute;inset:12px;border-radius:50%;background:#0b0f22}
+.ring b{position:relative;font-size:38px;letter-spacing:-1px}
+.ring b small{font-size:14px;color:var(--muted);font-weight:600}
+.result-card h2{margin:0 0 8px;font-size:24px}
+.result-card>p{margin:0 0 22px;color:var(--muted);font-size:13.5px}
+.review{display:flex;flex-direction:column;gap:10px;margin-top:26px;text-align:left}
+.review-item{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.review-item .ri-head{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5}
+.ri-mark{flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900}
+.ri-mark.ok{background:var(--pri2);color:#06251f}
+.ri-mark.no{background:var(--danger);color:#fff}
+.review-item .ri-ans{margin:8px 0 0 30px;font-size:12px;color:var(--muted);line-height:1.7}
+.transcript{margin-top:20px;text-align:left;padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.transcript b{font-size:11.5px;letter-spacing:1px;color:#a99cff}
+.transcript p{margin:8px 0 0;font-size:13px;line-height:1.85;color:#c9d0ea}
+/* ---- 设置条 ---- */
+.setup-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 22px;margin-top:20px;flex-wrap:wrap;position:sticky;bottom:16px;z-index:20}
+.setup-info{display:flex;flex-direction:column;gap:4px;min-width:200px}
+.setup-info b{font-size:14.5px}
+.setup-info span{font-size:12px;color:var(--muted)}
+.setup-fields{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.check-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c2c9e6}
+.check-row input{width:16px;height:16px;accent-color:var(--pri)}
+.tips{padding:14px 18px;margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.tips b{color:#d9ddff;background:rgba(255,255,255,.09);padding:2px 7px;border-radius:6px;font-size:11.5px}
+
+/* ---- PK ---- */
+.pk-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 12px;flex-wrap:wrap}
+.pk-round{font-size:12.5px;color:var(--muted)}
+.pk-round b{color:var(--accent);font-size:15px}
+.scoreboard{display:grid;grid-template-columns:1fr 230px 1fr;gap:16px;align-items:stretch;margin-bottom:18px}
+.player-card{
+  padding:16px 18px;border-radius:20px;border:1px solid var(--stroke);
+  background:linear-gradient(180deg,rgba(124,92,255,.18),rgba(255,255,255,.03));text-align:center;
+  transition:.2s;position:relative;overflow:hidden;
+}
+.player-card.p2{background:linear-gradient(180deg,rgba(255,209,102,.16),rgba(255,255,255,.03))}
+.player-card.active{box-shadow:0 0 0 2px rgba(124,92,255,.55) inset;animation:cardGlow 1.6s infinite}
+.player-card.p2.active{box-shadow:0 0 0 2px rgba(255,209,102,.55) inset}
+@keyframes cardGlow{50%{background:rgba(124,92,255,.3)}}
+.player-card.locked{opacity:.45}
+.p-name{font-size:13px;font-weight:700;color:#dfe4ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-score{font-size:40px;font-weight:900;letter-spacing:-2px;line-height:1.15;margin:4px 0 6px;
+  background:linear-gradient(180deg,#fff,#b9a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.player-card.p2 .p-score{background:linear-gradient(180deg,#fff,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p-keys{display:flex;justify-content:center;gap:5px;margin-bottom:8px}
+.p-keys span{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.1);color:#cdd3ee}
+.p-state{font-size:11px;color:var(--muted)}
+.pk-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
+.timer-num{font-size:34px;font-weight:900;letter-spacing:-1px}
+.timer-track{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.timer-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,var(--pri2),var(--accent),var(--danger));transition:width .1s linear}
+.pk-status{font-size:12px;color:#c9d0ea;text-align:center;min-height:18px}
+.pk-btns{display:flex;gap:6px}
+.pk-question .q-title{font-size:20px}
+
+/* ---- 听画 ---- */
+.draw-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 14px}
+.draw-score{font-size:20px;font-weight:900;letter-spacing:2px;padding:6px 18px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--stroke)}
+.draw-timer{font-size:14px;font-weight:700;color:var(--accent);padding:6px 14px;border-radius:999px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.3)}
+.draw-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.canvas-panel{padding:14px;display:flex;flex-direction:column;gap:12px}
+.board-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.swatches{display:flex;gap:6px}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.15s;padding:0}
+.swatch:hover{transform:scale(1.15)}
+.swatch.active{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.tool-sizes{display:flex;gap:5px;margin-left:auto}
+.size-btn{width:28px;height:28px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);cursor:pointer;display:grid;place-items:center;padding:0}
+.size-btn i{display:block;border-radius:50%;background:#dfe4ff}
+.size-btn.active{border-color:var(--pri2);background:rgba(75,224,195,.16)}
+.board-wrap{position:relative;flex:1;min-height:440px;border-radius:16px;overflow:hidden;background:#fbfbff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.board-hint{font-size:11.5px;color:var(--muted);text-align:center}
+.side-panel{display:flex;flex-direction:column;gap:14px}
+.secret{padding:16px 18px;border-color:rgba(255,209,102,.3);background:linear-gradient(180deg,rgba(255,209,102,.12),rgba(255,255,255,.03))}
+.secret-label{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--accent);margin-bottom:9px}
+.secret-text{
+  margin:0 0 12px;font-size:13px;line-height:1.8;color:#f0ead6;min-height:46px;
+  filter:blur(7px);transition:filter .18s;user-select:none;
+}
+.secret-text.reveal{filter:none}
+.secret-btns{display:flex;gap:8px;flex-wrap:wrap}
+.guess{padding:16px 18px}
+.role-line{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.role-line b{color:var(--txt)}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(0,0,0,.25);margin-bottom:12px}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:8px;border-radius:9px;cursor:pointer;transition:.16s}
+.tab.active{background:rgba(124,92,255,.85);color:#fff}
+#guessText input{width:100%;padding:11px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(6,9,20,.55);color:var(--txt);font-size:13px;outline:none;margin-bottom:10px}
+#guessText input:focus{border-color:rgba(124,92,255,.7)}
+#guessText .btn{width:100%}
+.choice-list{display:flex;flex-direction:column;gap:8px}
+.choice-btn{
+  text-align:left;padding:11px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);color:var(--txt);font-size:12.5px;line-height:1.5;cursor:pointer;transition:.16s;
+}
+.choice-btn:hover{border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.12)}
+.choice-btn.correct{border-color:var(--pri2);background:rgba(75,224,195,.16)}
+.choice-btn.wrong{border-color:var(--danger);background:rgba(255,93,122,.14)}
+.choice-btn:disabled{cursor:default;opacity:.6}
+.choice-btn.correct:disabled{opacity:1}
+#guessFeedback{margin-top:12px;font-size:12px;line-height:1.7;color:var(--muted)}
+#guessFeedback b{color:#dbe0ff}
+
+.overlay{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:22px;background:rgba(4,6,14,.72);backdrop-filter:blur(7px);animation:fadeUp .25s ease}
+.overlay-card{padding:32px 28px;max-width:460px;width:100%;text-align:center}
+.overlay-card .ov-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.4px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1);color:#cfd5f0;margin-bottom:16px}
+.overlay-card .ov-tag.win{background:rgba(75,224,195,.2);color:#8df5e3}
+.overlay-card .ov-tag.lose{background:rgba(255,93,122,.18);color:#ffa9b9}
+.overlay-card h2{margin:0 0 10px;font-size:24px;letter-spacing:-.3px}
+.overlay-card p{margin:0 0 8px;font-size:13.5px;color:var(--muted);line-height:1.8}
+.overlay-card .ov-answer{margin:16px 0 22px;padding:14px 16px;border-radius:12px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.3);font-size:13px;color:#d7d0ff;line-height:1.7}
+.overlay-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.toast{
+  position:fixed;left:50%;bottom:36px;transform:translate(-50%,26px);z-index:120;
+  padding:12px 22px;border-radius:14px;font-size:13px;font-weight:600;
+  background:rgba(20,25,45,.96);border:1px solid rgba(255,255,255,.16);color:#e9edff;
+  opacity:0;pointer-events:none;transition:.25s;box-shadow:0 20px 44px -18px rgba(0,0,0,.9);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:rgba(75,224,195,.5)}
+.toast.warn{border-color:rgba(255,209,102,.5)}
+.toast.err{border-color:rgba(255,93,122,.5)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:110;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.15}}
+.foot{position:relative;z-index:1;text-align:center;font-size:11.5px;color:#5c668c;padding:18px 20px 34px}
+/* ---- 弹窗编辑器 ---- */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,6,14,.74);backdrop-filter:blur(8px);animation:fadeUp .22s ease}
+.modal-card{width:min(780px,100%);max-height:90vh;display:flex;flex-direction:column;background:#0c1124;border-color:rgba(255,255,255,.14);box-shadow:0 40px 90px -40px #000}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.08)}
+.modal-head h3{margin:0;font-size:17px}
+.modal-body{padding:22px 24px;overflow-y:auto}
+.modal-body::-webkit-scrollbar{width:8px}
+.modal-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+.modal-foot{display:flex;align-items:center;gap:10px;padding:16px 24px;border-top:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);border-radius:0 0 var(--r) var(--r)}
+.q-editor{display:flex;flex-direction:column;gap:12px}
+.q-edit{padding:16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);position:relative}
+.q-edit .qe-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.q-edit .qe-head span{font-size:11.5px;font-weight:800;letter-spacing:1px;color:#a99cff}
+.q-del{border:0;background:rgba(255,93,122,.14);color:#ff9aae;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer}
+.q-del:hover{background:rgba(255,93,122,.26)}
+.qe-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.qe-opt-row{display:flex;align-items:center;gap:7px}
+.qe-opt-row input[type=radio]{width:15px;height:15px;accent-color:var(--pri2);flex:0 0 auto}
+.q-edit input[type=text],.q-edit textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.11);background:rgba(6,9,20,.55);color:var(--txt);font-size:12.5px;outline:none;resize:vertical}
+.q-edit input[type=text]:focus,.q-edit textarea:focus{border-color:rgba(124,92,255,.7)}
+.qe-exp{margin-top:8px}
+.opt-edit-grid{display:grid;gap:8px}
+.opt-row{display:flex;align-items:center;gap:9px}
+.opt-row input[type=text]{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.11);background:rgba(6,9,20,.55);color:var(--txt);font-size:13px;outline:none}
+.opt-row input[type=radio]{width:16px;height:16px;accent-color:var(--pri2);flex:0 0 auto}
+.opt-row .opt-tag{font-size:11px;font-weight:800;color:#8d97bd;width:16px}
+
+@media (max-width:900px){
+  .draw-layout{grid-template-columns:1fr}
+  .board-wrap{min-height:360px}
+  .scoreboard{grid-template-columns:1fr 1fr;gap:12px}
+  .pk-center{grid-column:1/-1;order:-1}
+}
+/* ================= 浅色彩虹温馨主题 ================= */
+:root{
+  --bg:#fff8f4;
+  --card:rgba(255,255,255,.78);
+  --stroke:rgba(214,176,206,.42);
+  --txt:#4a3d5c;
+  --muted:#8d7f9e;
+  --pri:#ff7fae;
+  --pri2:#43c9b0;
+  --accent:#e08a2b;
+  --danger:#f2556f;
+  --ok:#2fbfa0;
+}
+body{
+  background:linear-gradient(140deg,#ffdcea 0%,#fff0cd 24%,#e2fff1 50%,#e1edff 74%,#f3e3ff 100%);
+  background-attachment:fixed;
+  color:var(--txt);
+}
+.bg-glow{
+  background:
+    radial-gradient(720px 480px at 8% -8%,rgba(255,151,187,.40),transparent 62%),
+    radial-gradient(680px 460px at 96% 2%,rgba(255,214,140,.36),transparent 60%),
+    radial-gradient(760px 520px at 78% 98%,rgba(120,222,201,.32),transparent 62%),
+    radial-gradient(620px 460px at 20% 104%,rgba(163,178,255,.30),transparent 64%);
+}
+.topbar{
+  background:rgba(255,255,255,.74);border-bottom:1px solid rgba(255,255,255,.9);
+  box-shadow:0 14px 34px -30px rgba(120,80,120,.6);
+}
+.logo{
+  background:linear-gradient(135deg,#ff9fc6,#a99cff 55%,#5fd6c0);color:#fff;
+  box-shadow:0 10px 24px -14px rgba(255,140,180,.95);
+}
+.voice-tag{color:#8d7f9e;border-color:rgba(255,148,186,.45);background:rgba(255,255,255,.7)}
+.btn{
+  background:rgba(255,255,255,.82);border-color:rgba(255,190,215,.75);color:var(--txt);
+  box-shadow:0 10px 22px -20px rgba(130,100,150,.8);
+}
+.btn:hover{background:#fff;border-color:rgba(255,160,195,.9)}
+.btn.primary{
+  background:linear-gradient(135deg,#ff8fb8,#a78bfa);border-color:transparent;color:#fff;
+  box-shadow:0 12px 28px -14px rgba(255,140,180,.95);
+}
+.btn.primary:hover{box-shadow:0 16px 34px -14px rgba(255,140,180,1)}
+.btn.mint{background:linear-gradient(135deg,#4bd3b8,#7be8d0);color:#0b4a3d;border-color:transparent}
+.btn#bgmToggle{color:#8d7f9e}
+.btn#bgmToggle::before{content:'♫';color:var(--pri)}
+.hero-badge{color:#b0567f;background:rgba(255,255,255,.72);border-color:rgba(255,148,186,.5)}
+.hero h1{background:linear-gradient(115deg,#ff6fa4 6%,#a678ff 48%,#26b79c 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{color:var(--muted)}
+.mode-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.72));
+  border-color:rgba(255,255,255,.95);box-shadow:0 20px 44px -34px rgba(140,100,150,.95);
+}
+.mode-card::after{background:radial-gradient(circle,rgba(255,151,190,.5),transparent 70%)}
+.mode-card.m-pk::after{background:radial-gradient(circle,rgba(255,209,130,.55),transparent 70%)}
+.mode-card.m-draw::after{background:radial-gradient(circle,rgba(120,224,198,.5),transparent 70%)}
+.mode-card:hover{border-color:rgba(255,148,186,.8);box-shadow:0 26px 52px -32px rgba(255,140,180,.95)}
+.mode-card p{color:var(--muted)}
+.mode-go{color:#b06bd6}
+.card{background:rgba(255,255,255,.78);border-color:rgba(255,255,255,.95);box-shadow:0 22px 48px -36px rgba(130,100,150,.6)}
+.chip{border-color:rgba(255,190,215,.75);background:rgba(255,255,255,.82);color:#6a5b80}
+.chip b{color:#443a56}
+.chip.empty{color:var(--muted);border-color:rgba(214,176,206,.55)}
+.empty-box{border-color:rgba(214,176,206,.55);color:var(--muted)}
+.mat-card{background:rgba(255,255,255,.84);border-color:rgba(255,255,255,.95)}
+.mat-card:hover{background:#fff;border-color:rgba(255,148,186,.75)}
+.mat-card.sel{border-color:var(--pri2);background:rgba(67,201,176,.12);box-shadow:inset 0 0 0 1px rgba(67,201,176,.4)}
+.mat-card .tick{color:#fff}
+.level-pill{background:rgba(255,127,174,.16);color:#c2477c}
+.mr-meta span{color:#6f6188;background:rgba(255,255,255,.88);border-color:rgba(255,196,220,.7)}
+.field>span{color:#7a6b91}
+.field input,.field textarea,.field select{background:#fff;border-color:rgba(214,180,210,.6);color:var(--txt)}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(255,148,186,.85);box-shadow:0 0 0 3px rgba(255,127,174,.16)}
+.divider{background:rgba(214,176,206,.4)}
+.hint{color:var(--muted)}
+.rate-chips{background:rgba(255,255,255,.85);border-color:rgba(255,190,215,.7)}
+.rate-chip{color:#8d7f9e}
+.rate-chip.active{background:linear-gradient(135deg,#ff92b8,#a78bfa);color:#fff}
+.audio-info p{color:var(--muted)}
+.progress-dots .dot{background:rgba(140,110,150,.22)}
+.score-pill{color:#7a6b91;border-color:rgba(255,190,215,.75);background:rgba(255,255,255,.85)}
+.score-pill b{color:#d23f7c}
+.q-meta{color:#c2477c}
+.option{border-color:rgba(214,180,210,.6);background:#fff;color:var(--txt)}
+.option:hover:not(:disabled){border-color:rgba(255,148,186,.8);background:rgba(255,236,244,.95)}
+.option .opt-key{background:rgba(255,190,215,.4);color:#8a5f80}
+.option.correct{border-color:rgba(67,201,176,.75);background:rgba(67,201,176,.14)}
+.option.correct .opt-key{background:var(--pri2);color:#fff}
+.option.wrong{border-color:rgba(242,85,111,.65);background:rgba(242,85,111,.1)}
+.option.wrong .opt-key{background:var(--danger);color:#fff}
+.option .opt-keys b{background:rgba(255,127,174,.2);color:#c2477c}
+.option .opt-keys b.k2{background:rgba(224,138,43,.18);color:#b47514}
+.feedback{border-color:rgba(214,180,210,.55);background:rgba(255,255,255,.88)}
+.feedback.ok{border-color:rgba(67,201,176,.42);background:rgba(226,250,244,.92)}
+.feedback.no{border-color:rgba(242,85,111,.35);background:rgba(255,236,240,.94)}
+.fb-badge{background:rgba(140,110,150,.12);color:#6a5b80}
+.feedback.ok .fb-badge{background:rgba(67,201,176,.2);color:#1d8b78}
+.feedback.no .fb-badge{background:rgba(242,85,111,.16);color:#c33a54}
+.fb-answer{color:#4a3d5c}
+.fb-exp{color:#7a6b91}
+.fb-exp b{color:#4a3d5c}
+.ai-loading i{border-color:rgba(150,120,160,.25);border-top-color:var(--pri2)}
+.ring{background:conic-gradient(var(--pri2) calc(var(--pct)*1%),rgba(150,120,160,.18) 0)}
+.ring::before{background:#fff}
+.ring b small{color:var(--muted)}
+.result-card>p{color:var(--muted)}
+.review-item{background:#fff;border-color:rgba(255,190,215,.65)}
+.ri-mark.ok{background:var(--pri2);color:#fff}
+.ri-mark.no{background:var(--danger);color:#fff}
+.review-item .ri-ans{color:#7a6b91}
+.transcript{background:rgba(255,250,246,.92);border-color:rgba(255,200,220,.7)}
+.transcript b{color:#c2477c}
+.transcript p{color:#5d5070}
+.check-row{color:#6a5b80}
+.tips{color:#7a6b91}
+.tips b{color:#4a3d5c;background:rgba(255,190,215,.38)}
+.player-card{background:linear-gradient(180deg,rgba(255,190,215,.42),rgba(255,255,255,.8));border-color:rgba(255,255,255,.95)}
+.player-card.p2{background:linear-gradient(180deg,rgba(255,224,160,.5),rgba(255,255,255,.8))}
+.player-card.active{animation:none;box-shadow:0 0 0 3px rgba(255,127,174,.55) inset}
+.player-card.p2.active{box-shadow:0 0 0 3px rgba(224,138,43,.5) inset}
+.p-name{color:#5d5070}
+.p-score{background:linear-gradient(180deg,#c2477c,#a678ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.player-card.p2 .p-score{background:linear-gradient(180deg,#d9781f,#e8b64c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p-keys span{background:rgba(255,255,255,.9);color:#7a6b91}
+.p-state{color:var(--muted)}
+.timer-track{background:rgba(140,110,150,.18)}
+.pk-status{color:#7a6b91}
+.draw-score{background:rgba(255,255,255,.88);border-color:rgba(255,190,215,.75)}
+.draw-timer{color:#b47514;background:rgba(255,221,150,.4);border-color:rgba(224,138,43,.45)}
+.swatch.active{border-color:#fff;box-shadow:0 0 0 2px rgba(140,110,150,.4)}
+.size-btn{border-color:rgba(214,180,210,.6);background:#fff}
+.size-btn i{background:#6a5b80}
+.size-btn.active{border-color:var(--pri2);background:rgba(67,201,176,.16)}
+.board-wrap{background:#fffdfb;box-shadow:inset 0 0 0 1px rgba(214,176,206,.4)}
+.board-hint{color:var(--muted)}
+.secret{background:linear-gradient(180deg,rgba(255,232,180,.5),rgba(255,255,255,.85));border-color:rgba(224,138,43,.4)}
+.secret-label{color:#b47514}
+.secret-text{color:#5d5070}
+.tabs{background:rgba(255,214,230,.45)}
+.tab{color:#8d7f9e}
+.tab.active{background:linear-gradient(135deg,#ff8fb8,#a78bfa);color:#fff}
+#guessText input{background:#fff;border-color:rgba(214,180,210,.6);color:var(--txt)}
+#guessText input:focus{border-color:rgba(255,148,186,.85)}
+.choice-btn{background:#fff;border-color:rgba(214,180,210,.6);color:var(--txt)}
+.choice-btn:hover{border-color:rgba(255,148,186,.8);background:rgba(255,236,244,.95)}
+.choice-btn.correct{border-color:rgba(67,201,176,.8);background:rgba(67,201,176,.14)}
+.choice-btn.wrong{border-color:rgba(242,85,111,.7);background:rgba(242,85,111,.1)}
+#guessFeedback{color:#7a6b91}
+#guessFeedback b{color:#4a3d5c}
+.role-line b{color:#4a3d5c}
+.overlay{background:rgba(255,248,252,.78)}
+.overlay-card .ov-tag{background:rgba(255,255,255,.9);color:#7a6b91}
+.overlay-card .ov-tag.win{background:rgba(67,201,176,.22);color:#1d8b78}
+.overlay-card .ov-tag.lose{background:rgba(242,85,111,.18);color:#c33a54}
+.overlay-card p{color:var(--muted)}
+.overlay-card .ov-answer{background:rgba(255,236,244,.95);border-color:rgba(255,160,195,.55);color:#8a4a6c}
+.toast{background:rgba(255,255,255,.97);border-color:rgba(255,190,215,.8);color:#4a3d5c;box-shadow:0 20px 44px -22px rgba(130,100,150,.6)}
+.foot{color:#a99bb8}
+.modal{background:rgba(255,248,252,.78)}
+.modal-card{background:#fffdfb;border-color:rgba(255,190,215,.75)}
+.modal-head{border-bottom-color:rgba(214,176,206,.32)}
+.modal-foot{background:rgba(255,247,242,.9);border-top-color:rgba(214,176,206,.32)}
+.modal-body::-webkit-scrollbar-thumb{background:rgba(214,176,206,.5)}
+.q-edit{background:#fffaf7;border-color:rgba(255,190,215,.6)}
+.q-edit .qe-head span{color:#c2477c}
+.q-del{background:rgba(242,85,111,.12);color:#c33a54}
+.q-del:hover{background:rgba(242,85,111,.22)}
+.q-edit input[type=text],.q-edit textarea{background:#fff;border-color:rgba(214,180,210,.6);color:var(--txt)}
+.q-edit input[type=text]:focus,.q-edit textarea:focus{border-color:rgba(255,148,186,.85)}
+.opt-row input[type=text]{background:#fff;border-color:rgba(214,180,210,.6);color:var(--txt)}
+.opt-row .opt-tag{color:#8d7f9e}
+.icon-btn{background:rgba(255,255,255,.88);border-color:rgba(255,190,215,.75);color:#8d7f9e}
+.icon-btn:hover{color:#c33a54;background:rgba(242,85,111,.12);border-color:rgba(242,85,111,.4)}
+
+/* ===== 班级 / 网络状态 ===== */
+.net-tag{font-size:11px;color:#7a6b91;border:1px solid rgba(214,176,210,.55);background:rgba(255,255,255,.8);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.net-tag.ok{border-color:rgba(67,201,176,.5);color:#1d8b78;background:rgba(226,250,244,.9)}
+.net-tag.bad{border-color:rgba(242,85,111,.5);color:#c33a54;background:rgba(255,236,240,.9)}
+
+.role-switch{display:inline-flex;border:1px solid rgba(255,190,215,.7);border-radius:12px;overflow:hidden;background:#fff}
+.role-switch button{border:0;background:transparent;padding:7px 12px;font-size:12.5px;font-weight:700;color:#8d7f9e;cursor:pointer;transition:.16s}
+.role-switch button.active{background:linear-gradient(135deg,#ff8fb8,#a78bfa);color:#fff}
+
+.class-panel{
+  position:fixed;top:58px;right:18px;z-index:70;width:340px;max-width:calc(100vw - 36px);max-height:min(78vh,640px);overflow-y:auto;
+  background:rgba(255,255,255,.96);border:1px solid rgba(255,190,215,.8);border-radius:18px;
+  box-shadow:0 40px 80px -44px rgba(120,80,130,.6);padding:18px;backdrop-filter:blur(10px);
+}
+.class-panel.hidden{display:none}
+.class-panel h3{margin:0 0 10px;font-size:15px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.class-panel h3 .role-badge{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#ff8fb8,#a78bfa);color:#fff}
+.class-panel h3 .role-badge.student{background:linear-gradient(135deg,#4bd3b8,#7be8d0);color:#0b4a3d}
+.class-code-box{display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(255,190,215,.4),rgba(167,139,250,.2));border:1px solid rgba(255,148,186,.5)}
+.class-code-box b{font-size:30px;letter-spacing:6px;color:#c2477c;font-family:'Menlo','Consolas',monospace}
+.class-code-box .cc-hint{flex:1;font-size:11px;color:#8d7f9e;line-height:1.5}
+.member-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.member-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#fff5f7;border:1px solid rgba(255,190,215,.5)}
+.member-list li b{font-size:13px;color:#4a3d5c}
+.member-list li small{font-size:10px;color:#8d7f9e}
+.member-list li .m-dot{width:8px;height:8px;border-radius:50%;background:var(--pri2);box-shadow:0 0 0 3px rgba(67,201,176,.18)}
+.member-list li.teacher .m-dot{background:#ff8fb8;box-shadow:0 0 0 3px rgba(255,143,184,.2)}
+.member-list li.pending{opacity:.75}
+.class-empty{font-size:12px;color:#8d7f9e;text-align:center;padding:18px 10px;border:1px dashed rgba(214,176,210,.55);border-radius:12px}
+.class-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* 用户登录态 */
+.user-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#fff0f4,#f4f0ff);border:1px solid rgba(255,148,186,.5);font-size:12.5px}
+.user-chip b{color:#c2477c;font-weight:800;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-chip .role-pill{font-size:10px;color:#fff;background:linear-gradient(135deg,#ff8fb8,#a78bfa);padding:2px 7px;border-radius:999px;font-weight:700}
+.user-chip .role-pill.student{background:linear-gradient(135deg,#4bd3b8,#7be8d0);color:#0b4a3d}
+.user-chip .chip-close{border:0;background:rgba(255,127,174,.18);color:#c2477c;width:18px;height:18px;border-radius:50%;font-size:13px;font-weight:900;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
+.user-chip .chip-close:hover{background:rgba(255,93,122,.3)}
+.user-chip .chip-gear{border:0;background:rgba(167,139,250,.18);color:#7a5cc4;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
+.user-chip .chip-gear:hover{background:rgba(167,139,250,.32)}
+
+/* 设置面板 */
+.set-sec{border-top:1px dashed rgba(214,176,206,.45);padding:12px 0 4px}
+.set-sec:first-of-type{border-top:0;padding-top:4px}
+.set-sec-title{font-size:12px;font-weight:800;color:#a8769a;letter-spacing:.06em;margin-bottom:8px}
+.set-inline{display:flex;gap:8px;align-items:center}
+.set-inline input{flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(214,176,206,.6);background:#fff;font-size:13px;color:#4a3d5c;outline:none}
+.set-inline input:focus{border-color:#ffa8c9;box-shadow:0 0 0 3px rgba(255,168,201,.2)}
+.avatar-row{display:flex;gap:14px;align-items:center}
+.avatar-current{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#ffe7f0,#efe8ff);border:1px solid rgba(255,168,201,.6)}
+.avatar-grid{display:flex;flex-wrap:wrap;gap:6px}
+.avatar-opt{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;cursor:pointer;border:1px solid rgba(214,176,206,.5);background:#fff;transition:.15s}
+.avatar-opt:hover{transform:translateY(-1px);border-color:#ffa8c9}
+.avatar-opt.active{border-color:#ff7fae;box-shadow:0 0 0 2px rgba(255,127,174,.25);background:#fff2f7}
+.chip-avatar{font-size:14px;line-height:1}
+.hw-tip{font-size:11px;color:#8d7f9e;margin:8px 0 0;line-height:1.6}
+/* 首页作业入口 */
+.hw-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0;padding:16px 20px}
+.hw-entry-main h3{margin:0 0 4px;font-size:15px;color:#4a3d5c}
+.hw-entry-main p{margin:0;font-size:12.5px;color:#8d7f9e}
+.dot-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:7px;border-radius:999px;background:#ff5d7a;color:#fff;font-size:11px;font-weight:800;line-height:1;vertical-align:middle}
+/* 作业界面 */
+.hw-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.hw-card{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:14px 16px;margin-bottom:10px;border-radius:14px;background:#fff;border:1px solid rgba(255,190,215,.55)}
+.hw-card h4{margin:0 0 4px;font-size:14px;color:#4a3d5c}
+.hw-card p{margin:0 0 6px;font-size:12.5px;color:#7d7089;line-height:1.6;white-space:pre-wrap}
+.hw-card .hw-meta{font-size:11px;color:#a296b0;display:flex;gap:10px;flex-wrap:wrap}
+.hw-card .hw-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.hw-state{font-size:11px;padding:2px 8px;border-radius:999px;background:#f0f4ff;color:#6a7bb5}
+.hw-state.done{background:rgba(67,201,176,.16);color:#1d8b78}
+.hw-submit-bar{margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:rgba(67,201,176,.14);color:#1d8b78;font-size:13px;font-weight:700}
+.hw-submit-bar.pending{background:#f6f2ff;color:#7a5cc4}
+.hw-pick .hw-card{cursor:pointer}
+.hw-pick .hw-card.sel{border-color:#ff7fae;box-shadow:0 0 0 2px rgba(255,127,174,.2)}
+.auto-next-hint{font-size:11.5px;color:#a296b0;margin:8px 0 0}
+.transcript{scroll-margin:90px}
+/* 联机 PK */
+.pk-net-entry{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;margin:4px 0 14px}
+.pk-net-entry h4{margin:0 0 4px;font-size:14px;color:#4a3d5c}
+.pk-net-entry p{margin:0;font-size:12px;color:#8d7f9e}
+.pk-net-board{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 16px}
+.pk-net-side{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:112px;padding:10px 14px;border-radius:14px;background:#fff;border:1px solid rgba(255,190,215,.6);font-size:12px;color:#6d6079}
+.pk-net-side b{font-size:26px;color:#ff5d92}
+.pk-net-side.opp{border-color:rgba(150,180,255,.55)}
+.pk-net-side.opp b{color:#5a7cf0}
+.pk-net-vs{font-size:12px;font-weight:800;color:#b6a9c4;letter-spacing:1px}
+.pk-net-card{padding:20px}
+.pk-net-status{font-size:12px;color:#8d7f9e;margin:0 0 8px}
+.pk-net-feedback{margin-top:12px}
+/* 邀请对象选择 */
+.pick-people,.pick-mats{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;padding:2px}
+.pick-check{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#faf7ff;font-size:13px;color:#4a3d5c;cursor:pointer}
+.pick-check small{color:#9b8fab;font-size:11px}
+.pick-designate{margin-top:8px}
+.hw-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.hw-item{padding:10px 12px;border-radius:10px;background:#fff7fa;border:1px solid rgba(255,190,215,.55)}
+.hw-item h5{margin:0 0 4px;font-size:13px;color:#4a3d5c}
+.hw-item p{margin:0;font-size:12px;color:#7d7089;line-height:1.6;white-space:pre-wrap}
+.hw-item .hw-meta{margin-top:6px;font-size:10.5px;color:#a296b0;display:flex;gap:10px;flex-wrap:wrap}
+.set-rows{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:#fff6f8;border:1px solid rgba(255,190,215,.55);font-size:13px;color:#8d7f9e}
+.set-row b{color:#4a3d5c}
+.set-delete{border-top:1px dashed rgba(214,176,206,.6);padding-top:14px;margin-top:4px}
+.set-delete p{font-size:11.5px;color:#8d7f9e;line-height:1.7;margin:0 0 10px}
+.btn.danger{background:linear-gradient(135deg,#ff7d92,#f2556f);border-color:transparent;color:#fff;box-shadow:0 12px 26px -16px rgba(242,85,111,.9)}
+.btn.danger:hover{box-shadow:0 16px 32px -14px rgba(242,85,111,1)}
+
+.choice-btn.pending{opacity:.55;border-style:dashed}
+
+/* 听画联机：猜者端隐藏画手工具 */
+#drawGame.guesser-mode .board-tools{display:none}
+#drawGame.guesser-mode .secret{display:none}
+#drawGame.guesser-mode .board-wrap{cursor:not-allowed}
+#drawGame.drawer-mode .guess{opacity:.55;pointer-events:none}
+
+/* 听画邀请大厅 */
+.class-lobby{position:fixed;right:18px;bottom:18px;z-index:75;width:320px;max-width:calc(100vw - 36px);padding:16px;border-radius:16px;background:rgba(255,255,255,.97);border:1px solid rgba(255,148,186,.55);box-shadow:0 30px 60px -34px rgba(120,80,130,.65)}
+.class-lobby h4{margin:0 0 6px;font-size:14px;color:#c2477c}
+.class-lobby .lobby-sub{margin:0 0 8px;font-size:12px;color:#8d7f9e}
+.class-lobby .lobby-sub b{color:#4a3d5c}
+.lobby-players{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:26px}
+.lobby-chip{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(67,201,176,.16);color:#1d8b78;border:1px solid rgba(67,201,176,.4)}
+
+/* 登录弹窗 */
+.auth-hint{color:#8d7f9e;font-size:12.5px;margin:0 0 16px;line-height:1.6}
+.auth-foot{font-size:11px;color:#8d7f9e;margin:10px 0 0;text-align:center}
+
+/* 邀请弹窗 */
+.invite-card{padding:20px;text-align:center}
+.invite-card .ic-code{font-size:12px;color:#c2477c;background:rgba(255,148,186,.18);padding:4px 10px;border-radius:999px;display:inline-block;margin-bottom:12px;font-weight:700;letter-spacing:1px}
+.invite-card h3{margin:0 0 6px;font-size:20px;color:#4a3d5c}
+.invite-card p{margin:0 0 18px;color:#7a6b91;font-size:13px;line-height:1.7}
+.invite-card .ic-meta{font-size:11px;color:#8d7f9e;margin-bottom:16px}
+
+/* Draw 游戏多人面板 */
+#drawGame .draw-class-bar{
+  display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;margin-bottom:10px;
+  background:rgba(255,255,255,.85);border:1px solid rgba(255,190,215,.6);font-size:12px;color:#7a6b91;flex-wrap:wrap;
+}
+#drawGame .draw-class-bar b{color:#c2477c}
+#drawGame .draw-class-bar .dot{width:8px;height:8px;border-radius:50%;background:var(--pri2);display:inline-block;margin:0 2px}
+
+@media (max-width:640px){
+  .topbar{padding:11px 14px}
+  .top-actions .voice-tag{display:none}
+  main{padding:0 14px 50px}
+  .hero{padding:34px 0 18px}
+  .hero-stats{gap:24px}
+  .q-card{padding:20px 18px}
+  .q-title{font-size:18px}
+  .audio-card{padding:16px}
+  .grid-2{grid-template-columns:1fr}
+  .qe-opts{grid-template-columns:1fr}
+  .draw-score{font-size:16px;padding:5px 12px}
+  .result-card{padding:26px 18px}
+  .ring{width:140px;height:140px}
+  .modal{padding:12px}
+  .modal-card{max-height:94vh}
+  .setup-bar{position:static}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<header class="topbar">
+  <div class="brand" data-go="home">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="13" width="4" height="7" rx="2"/><rect x="18" y="13" width="4" height="7" rx="2"/></svg>
+    </div>
+    <div>
+      SoundSpace
+      <small>AI LISTENING GAME</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="voice-tag" id="voiceTag">语音：加载中…</span>
+    <span class="net-tag" id="netTag">⚪ 未连接</span>
+    <span class="user-chip hidden" id="userChip">
+      <span class="chip-avatar" id="userChipAvatar">🙂</span>
+      <b id="userChipName">—</b><span class="role-pill" id="userChipRole">老师</span>
+      <button class="chip-close" id="logoutBtn" title="退出登录">×</button>
+    </span>
+    <button class="btn ghost sm" id="loginBtn">登录</button>
+    <button class="btn ghost sm" id="settingsBtn">设置</button>
+    <button class="btn ghost sm" id="classOpen">班级</button>
+    <button class="btn ghost sm" id="bgmToggle" title="背景音乐开关">背景音乐 开</button>
+    <button class="btn ghost sm" data-go="teacher">教师素材库</button>
+    <button class="btn ghost sm" data-go="home">首页</button>
+  </div>
+</header>
+
+<main>
+  <!-- ========== 首页 ========== -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="hero-badge"><span class="pulse"></span> 教师上传素材 · AI 自动生成听力音频</div>
+      <h1>SoundSpace</h1>
+      <p class="hero-sub">一套素材，三种玩法：单人听力练习、双人抢答 PK、听画猜猜看</p>
+    </div>
+
+    <!-- 跨域联机提示（仅本地访问时显示） -->
+    <div class="card cloud-tip hidden" id="cloudTip" style="margin-top:18px;padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(75,224,195,.12),rgba(124,92,255,.12));border:1px solid rgba(75,224,195,.3)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(75,224,195,.25)">🌐</div>
+        <div style="flex:1;min-width:0">
+          <b style="font-size:14px;color:#fff">让朋友在手机/另一城市也能一起玩！</b>
+          <div style="font-size:12px;color:#96a0c6;margin-top:4px;line-height:1.6">你现在用的是本地地址 <code id="cloudLocalAddr" style="background:rgba(0,0,0,.25);padding:1px 7px;border-radius:5px">—</code>，同一 Wi-Fi 外的朋友连不上。双击运行根目录下的 <code style="background:rgba(0,0,0,.25);padding:1px 7px;border-radius:5px">start-cloud.bat</code> 即可生成公网链接发给朋友。</div>
+        </div>
+        <button class="btn ghost sm" id="cloudCopy" style="white-space:nowrap">复制当前地址</button>
+        <button class="icon-btn" id="cloudClose" title="稍后再说" style="width:28px;height:28px;font-size:14px">×</button>
+      </div>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card m-practice" data-go="practice">
+        <div class="mode-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="13" width="4" height="7" rx="2"/><rect x="18" y="13" width="4" height="7" rx="2"/></svg>
+        </div>
+        <h3>单人练习</h3>
+        <p>听音频 → 做选择题 → AI 判分、核对答案并给出解析</p>
+        <span class="mode-go">开始练习 <i>→</i></span>
+      </button>
+
+      <button class="mode-card m-pk" data-go="pk">
+        <div class="mode-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        </div>
+        <h3>双人 PK 赛</h3>
+        <p>同步播放音频，两人同屏抢答，先答对者得分</p>
+        <span class="mode-go">发起对战 <i>→</i></span>
+      </button>
+
+      <button class="mode-card m-draw" data-go="draw">
+        <div class="mode-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 4.8 19.2 8.8 8.6 19.4l-5 1.4 1.4-5z"/><path d="M13.4 6.6l4 4"/></svg>
+        </div>
+        <h3>听画猜猜看</h3>
+        <p>一人听后作画，一人看图猜答案，听说 + 视觉互动</p>
+        <span class="mode-go">进入画室 <i>→</i></span>
+      </button>
+    </div>
+
+    <!-- 作业入口（老师：布置作业 / 学生：作业消息） -->
+    <div class="hw-entry card hidden" id="hwEntry">
+      <div class="hw-entry-main">
+        <h3 id="hwEntryTitle">作业</h3>
+        <p id="hwEntryDesc">登录后可见</p>
+      </div>
+      <button class="btn primary" id="hwEntryBtn">打开<span class="dot-badge hidden" id="hwDot">0</span></button>
+    </div>
+
+    <div class="library card">
+      <div class="library-head">
+        <h2>素材库</h2>
+        <button class="btn ghost sm" data-go="teacher">管理素材</button>
+      </div>
+      <div class="chip-row" id="homeChips"></div>
+    </div>
+  </section>
+
+  <!-- ========== 教师素材库 ========== -->
+  <section id="screen-teacher" class="screen">
+    <div class="page-head">
+      <div>
+        <button class="btn ghost sm" data-go="home">← 返回首页</button>
+        <h2>教师素材库</h2>
+        <p>录入英语文本、题目与参考答案，系统自动把文本转成听力音频（TTS）</p>
+      </div>
+      <div class="page-actions">
+        <label class="btn ghost sm">导入文件<input type="file" id="importFile" accept=".json,.txt" hidden></label>
+        <button class="btn ghost sm" id="exportAll">导出全部</button>
+        <button class="btn primary sm" id="newMaterial">+ 新建素材</button>
+      </div>
+    </div>
+    <div id="teacherList" class="material-list"></div>
+  </section>
+
+  <!-- ========== 单人练习 ========== -->
+  <section id="screen-practice" class="screen">
+    <div class="view active" id="pracSetup"></div>
+
+    <div class="view" id="pracSession">
+      <div class="prac-top">
+        <button class="btn ghost sm" data-go="practice">← 退出</button>
+        <div class="progress-dots" id="pDots"></div>
+        <div class="score-pill">得分 <b id="pScore">0</b></div>
+      </div>
+
+      <div class="audio-card card">
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="audio-info">
+          <h3 id="pracTitle">听力音频</h3>
+          <p>点击播放，可反复收听 · AI 语音合成</p>
+        </div>
+        <div class="audio-actions">
+          <button class="btn primary" id="pPlay">播放</button>
+          <button class="btn ghost" id="pStop">停止</button>
+          <div class="rate-chips" id="pTimes">
+            <button class="rate-chip active" data-times="1">听1次</button>
+            <button class="rate-chip" data-times="2">听2次</button>
+          </div>
+          <div class="rate-chips" id="pRates">
+            <button class="rate-chip" data-rate="0.8">0.8x</button>
+            <button class="rate-chip active" data-rate="1">1.0x</button>
+            <button class="rate-chip" data-rate="1.2">1.2x</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pQCard"></div>
+    </div>
+  </section>
+
+  <!-- ========== 作业 ========== -->
+  <section id="screen-hw" class="screen">
+    <div class="view active" id="hwView"></div>
+  </section>
+
+  <!-- ========== 双人 PK ========== -->
+  <section id="screen-pk" class="screen">
+    <div class="view active" id="pkSetup"></div>
+
+    <div class="view" id="pkGame">
+      <div class="pk-top">
+        <button class="btn ghost sm" data-go="pk">← 退出比赛</button>
+        <div class="progress-dots" id="pkProgress"></div>
+        <div class="pk-round">第 <b id="pkQNum">1</b> / <span id="pkQTotal">4</span> 题</div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="player-card p1" id="pkCard0">
+          <div class="p-name" id="pkName0">玩家 1</div>
+          <div class="p-score" id="pkScore0">0</div>
+          <div class="p-keys"><span>A</span><span>S</span><span>D</span><span>F</span></div>
+          <div class="p-state" id="pkState0">待抢答</div>
+        </div>
+
+        <div class="pk-center">
+          <div class="timer-num" id="pkTimer">20</div>
+          <div class="timer-track"><i id="pkTimerBar"></i></div>
+          <div class="pk-status" id="pkStatus">准备中…</div>
+          <div class="pk-btns">
+            <button class="btn ghost sm" id="pkSkip">跳过音频 → 抢答</button>
+            <button class="btn ghost sm hidden" id="pkReplay">重听 1/1</button>
+          </div>
+        </div>
+
+        <div class="player-card p2" id="pkCard1">
+          <div class="p-name" id="pkName1">玩家 2</div>
+          <div class="p-score" id="pkScore1">0</div>
+          <div class="p-keys"><span>←</span><span>↑</span><span>→</span><span>↓</span></div>
+          <div class="p-state" id="pkState1">待抢答</div>
+        </div>
+      </div>
+
+      <div class="q-card card" id="pkQCard"></div>
+      <div class="tips card">键盘抢答：玩家 1 用 <b>A S D F</b> 选择 1–4 号选项，玩家 2 用 <b>← ↑ → ↓</b> 选择 1–4 号选项 · 先答对者加 1 分 · 也可用鼠标点击选项（视为玩家 1 作答）</div>
+    </div>
+
+    <!-- 联机 PK（跨客户端） -->
+    <div class="view" id="pkNet">
+      <div class="pk-top">
+        <button class="btn ghost sm" id="pkNetQuit">← 退出比赛</button>
+        <div class="pk-round">第 <b id="pkNetIdx">1</b> / <span id="pkNetTotal">4</span> 题</div>
+      </div>
+      <div class="pk-net-board">
+        <div class="pk-net-side"><span id="pkNetMeName">我</span><b id="pkNetMeScore">0</b></div>
+        <div class="pk-net-vs">VS</div>
+        <div class="pk-net-side opp"><span id="pkNetOppName">对手</span><b id="pkNetOppScore">0</b></div>
+      </div>
+      <div class="card pk-net-card">
+        <div class="pk-net-status" id="pkNetStatus">等待对手…</div>
+        <h2 class="q-title" id="pkNetQ">—</h2>
+        <div class="options" id="pkNetOptions"></div>
+        <div class="pk-net-feedback" id="pkNetFeedback"></div>
+      </div>
+    </div>
+  </section>
+  <!-- ========== 听画猜猜看 ========== -->
+  <section id="screen-draw" class="screen">
+    <div class="view active" id="drawSetup"></div>
+
+    <div class="view" id="drawGame">
+      <div class="draw-top">
+        <button class="btn ghost sm" data-go="draw">← 退出</button>
+        <div class="draw-score" id="drawScore">0 : 0</div>
+        <div class="draw-timer">⏱ <span id="drawTimer">60</span>s</div>
+      </div>
+      <div class="draw-class-bar hidden" id="drawClassBar"></div>
+
+      <div class="draw-layout">
+        <div class="canvas-panel card">
+          <div class="board-tools">
+            <div class="swatches" id="swatches"></div>
+            <div class="tool-sizes" id="sizes"></div>
+            <button class="btn ghost sm" id="toolEraser">橡皮</button>
+            <button class="btn ghost sm" id="toolUndo">撤销</button>
+            <button class="btn ghost sm" id="toolClear">清空</button>
+          </div>
+          <div class="board-wrap" id="boardWrap"><canvas id="board"></canvas></div>
+          <div class="board-hint" id="boardHint">画手请根据听到的内容作画</div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="secret card">
+            <div class="secret-label">画手私密提示 · 猜者请回避</div>
+            <p class="secret-text" id="secretText">尚未开始</p>
+            <div class="secret-btns">
+              <button class="btn ghost sm" id="secretHold">按住查看</button>
+              <button class="btn primary sm" id="secretPlay">播放听力</button>
+            </div>
+          </div>
+
+          <div class="guess card">
+            <div class="role-line">猜者：<b id="guesserName">—</b></div>
+            <div class="tabs">
+              <button class="tab active" data-guessmode="text">文字输入</button>
+              <button class="tab" data-guessmode="choice">选择答案</button>
+            </div>
+            <div id="guessText">
+              <input id="guessInput" placeholder="描述你从画中读到的信息…" maxlength="120">
+              <button class="btn primary" id="guessSubmit">提交答案</button>
+            </div>
+            <div id="guessChoice" class="hidden"></div>
+            <div id="guessFeedback"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="overlay hidden" id="drawOverlay"><div class="overlay-card card" id="drawOverlayCard"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ========== 班级面板 ========== -->
+<div class="class-panel hidden" id="classPanel">
+  <h3 id="classPanelTitle">班级 <span class="role-badge" id="classRoleBadge">教师端</span></h3>
+  <!-- 未加入班级：创建（教师）/ 加入（学生） -->
+  <div id="classPanelEmpty">
+    <div class="role-switch" id="roleSwitch" style="margin-bottom:12px">
+      <button data-role="teacher" class="active">教师端</button>
+      <button data-role="student">学生端</button>
+    </div>
+    <div class="class-empty" id="classEmptyHint">
+      还没有加入班级<br>教师端可以创建班级，学生端可以输入邀请码加入
+    </div>
+    <div class="class-row" id="classCreateRow">
+      <input id="teacherName" placeholder="请输入老师姓名" class="field" style="flex:1">
+      <button class="btn primary sm" id="classCreate">创建班级</button>
+    </div>
+    <div class="class-row hidden" id="classJoinRow">
+      <input id="studentName" placeholder="请输入你的昵称" class="field" style="flex:1">
+      <input id="classCodeInput" placeholder="4 位邀请码" maxlength="4" class="field" style="width:120px">
+      <button class="btn primary sm" id="classJoin">加入班级</button>
+    </div>
+  </div>
+  <!-- 已加入班级 -->
+  <div id="classPanelJoined" class="hidden">
+    <div class="class-code-box" id="classCodeBox">
+      <b id="classCodeText">----</b>
+      <span class="cc-hint">
+        <span id="classOwnerHint">老师：<b id="classOwnerName">—</b></span><br>
+        让其他设备打开 SoundSpace，用学生端输入这个 4 位码加入
+      </span>
+    </div>
+    <div class="class-row" id="classInviteBtnRow">
+      <button class="btn primary sm" id="classInviteDraw">发起听画猜猜看</button>
+      <button class="btn ghost sm" id="classLeave">退出班级</button>
+    </div>
+    <div class="class-row hidden" id="classLeaveBtnRow">
+      <button class="btn ghost sm" id="classLeave2">退出班级</button>
+    </div>
+    <div style="margin:14px 0 6px;font-size:12px;color:#8d7f9e;letter-spacing:.5px">
+      当前班级成员 · <span id="memberCount">0</span> 人
+    </div>
+    <ul class="member-list" id="memberList"><li class="class-empty">暂无成员</li></ul>
+  </div>
+</div>
+
+<!-- ========== 班级邀请弹窗 ========== -->
+<div class="overlay hidden" id="classInviteOverlay">
+  <div class="overlay-card card invite-card">
+    <span class="ic-code">班级邀请</span>
+    <h3 id="inviteTitle">有人邀请你玩听画猜猜看</h3>
+    <p id="inviteBody">老师发起了一次全班听画猜猜看</p>
+    <div class="ic-meta" id="inviteMeta">等待响应中…</div>
+    <div class="overlay-actions">
+      <button class="btn primary" id="inviteAccept">接受邀请</button>
+      <button class="btn ghost" id="inviteDecline">稍后再说</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 选择邀请对象 ========== -->
+<div class="overlay hidden" id="pickOverlay">
+  <div class="overlay-card card" style="max-width:460px;max-height:88vh;overflow-y:auto">
+    <span class="ic-code">邀请</span>
+    <h3 id="pickTitle">邀请一起玩</h3>
+    <p id="pickSub">勾选要邀请的人，再选一套素材</p>
+    <div class="pick-people" id="pickPeople"></div>
+    <div class="pick-designate hidden" id="pickDesignate">
+      <label class="pick-check"><input type="checkbox" id="pickRefOnly"> 我只做裁判，指定两名学生互相对战</label>
+    </div>
+    <div class="set-sec-title" style="margin-top:14px">选择素材</div>
+    <div class="pick-mats" id="pickMats"></div>
+    <div class="overlay-actions">
+      <button class="btn primary" id="pickSend">发出邀请</button>
+      <button class="btn ghost" id="pickCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 登录 / 注册 ========== -->
+<div class="overlay hidden" id="authOverlay">
+  <div class="overlay-card card" style="max-width:420px">
+    <span class="ic-code" id="authTag">登录</span>
+    <h3 id="authTitle">登录 SoundSpace</h3>
+    <p class="auth-hint" id="authHint">用手机号 + 密码登录后，班级成员和聊天记录会持久保存</p>
+    <div class="field"><span>手机号（11 位）</span><input id="authPhone" placeholder="请输入 11 位手机号" inputmode="numeric" maxlength="11"></div>
+    <div class="field"><span>密码</span><input id="authPwd" type="password" placeholder="至少 4 位"></div>
+    <div class="field hidden" id="authNameField"><span>昵称（注册时填）</span><input id="authName" placeholder="例如 李老师 / 小明"></div>
+    <div class="role-switch" id="authRoleSwitch" style="margin:4px 0 14px">
+      <button data-role="teacher" class="active">我是老师</button>
+      <button data-role="student">我是学生</button>
+    </div>
+    <div class="overlay-actions">
+      <button class="btn primary" id="authSubmit">登录</button>
+      <button class="btn ghost" id="authSwitch">去注册</button>
+    </div>
+    <p class="auth-foot">登录后账号会持久保存在本地，退出登录可在顶栏点击 ×</p>
+  </div>
+</div>
+
+<!-- ========== 设置 ========== -->
+<div class="overlay hidden" id="settingsOverlay">
+  <div class="overlay-card card" style="max-width:460px;max-height:88vh;overflow-y:auto">
+    <span class="ic-code">设置</span>
+    <h3>账号设置</h3>
+
+    <div class="set-sec">
+      <div class="set-sec-title">头像</div>
+      <div class="avatar-row">
+        <div class="avatar-current" id="avatarCurrent">🙂</div>
+        <div class="avatar-grid" id="avatarGrid"></div>
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-sec-title">昵称</div>
+      <div class="set-inline">
+        <input id="setNick" placeholder="输入新昵称" maxlength="12">
+        <button class="btn primary sm" id="saveNick">保存</button>
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-sec-title">账号信息</div>
+      <div class="set-rows">
+        <div class="set-row"><span>手机号</span><b id="setPhone">—</b></div>
+        <div class="set-row"><span>身份</span><b id="setRole">—</b></div>
+        <div class="set-row"><span>班级</span><b id="setClass">—</b></div>
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-sec-title">修改密码</div>
+      <div class="field"><span>当前密码</span><input id="pwdOld" type="password" placeholder="当前密码"></div>
+      <div class="field"><span>新密码</span><input id="pwdNew" type="password" placeholder="至少 4 位"></div>
+      <div class="field"><span>确认新密码</span><input id="pwdNew2" type="password" placeholder="再输入一次"></div>
+      <button class="btn primary sm" id="savePwd">修改密码</button>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-sec-title">账号操作</div>
+      <div class="set-inline">
+        <button class="btn ghost sm" id="settingsLogout">退出登录</button>
+      </div>
+      <div class="set-delete">
+        <p>注销账号后，你的账号、班级与成员关系都会被清除，手机号可以重新注册。</p>
+        <div class="field"><span>输入密码确认注销</span><input id="setPwd" type="password" placeholder="当前账号密码"></div>
+        <button class="btn danger" id="accountDelete">注销账号</button>
+      </div>
+    </div>
+
+    <div class="overlay-actions">
+      <button class="btn ghost" id="settingsClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 听画邀请大厅（发起者） ========== -->
+<div class="class-lobby hidden" id="classDrawLobby">
+  <h4 id="lobbyTitle">听画邀请</h4>
+  <p class="lobby-sub">已接受 <b id="lobbyCount">0</b> 人：</p>
+  <div class="lobby-players" id="lobbyPlayers"><span class="hint">等待同学接受邀请…</span></div>
+  <div class="class-row">
+    <button class="btn primary sm" id="lobbyStart">开始游戏</button>
+    <button class="btn ghost sm" id="lobbyCancel">取消邀请</button>
+  </div>
+</div>
+
+<footer class="foot">SoundSpace · 用浏览器语音合成生成听力音频 · 支持教师自主上传素材</footer>
+
+<div id="toast" class="toast"></div>
+<div id="confetti" class="confetti"></div>
+<div id="modal" class="modal hidden">
+  <div class="modal-card card">
+    <div class="modal-head">
+      <h3 id="modalTitle">编辑素材</h3>
+      <button class="icon-btn" id="modalClose">×</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div class="grid-2">
+        <label class="field"><span>素材标题</span><input id="eTitle" placeholder="例如：My Weekend Plan"></label>
+        <label class="field"><span>难度标签</span><input id="eLevel" placeholder="A2 · 初级"></label>
+      </div>
+      <label class="field"><span>听力文本（英文，将自动转成音频）</span><textarea id="eText" rows="6" placeholder="Paste your English listening text here..."></textarea></label>
+
+      <div class="row-between">
+        <h4>听力题目</h4>
+        <button class="btn ghost sm" id="addQ">+ 添加题目</button>
+      </div>
+      <div id="eQList" class="q-editor"></div>
+
+      <div class="divider"></div>
+      <div class="row-between">
+        <h4>听画猜猜看素材</h4>
+        <span class="hint">描述性语段 + 标准答案关键词</span>
+      </div>
+      <label class="field"><span>描述语段（画手听到的内容）</span><textarea id="ePrompt" rows="3" placeholder="Draw a small garden with ..."></textarea></label>
+      <label class="field"><span>标准答案 / 关键词（逗号分隔，用于 AI 判分）</span><input id="eKeywords" placeholder="garden, red bench, orange trees, cat"></label>
+      <div class="field">
+        <span>猜者选项（单选，勾选正确答案）</span>
+        <div class="opt-edit-grid" id="eOptGrid"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="ePreview">试听文本</button>
+      <div class="grow"></div>
+      <button class="btn ghost" id="modalCancel">取消</button>
+      <button class="btn primary" id="eSave">保存素材</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= SoundSpace 云部署常量 ================= */
+// 公网永久地址，HTML 文件在任何设备上打开都能连云服务器
+const CLOUD_HOST = '37ppc7cwrysc0wr8ybe.traesite.cn';
+const CLOUD_WS = 'wss://' + CLOUD_HOST + '/ws';
+const CLOUD_HTTP = 'https://' + CLOUD_HOST;
+// 判断当前是否为 file:// 打开（脱离服务器）
+const IS_STANDALONE = location.protocol === 'file:' || !location.hostname;
+
+/* ================= 基础工具 ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ================= 默认素材 ================= */
+const DEFAULT_MATERIALS = [
+  {
+    id: 'm-weekend',
+    title: 'My Weekend Plan',
+    level: 'A2 · 初级',
+    text: "Hi, I'm Lily. On Saturday morning, I usually go to the park with my dog. We run for thirty minutes and then I buy a cup of hot chocolate. In the afternoon, I visit my grandmother. She lives near a small library. On Sunday, I stay at home and finish my homework. Sometimes I watch a movie with my brother at seven o'clock.",
+    questions: [
+      { q: 'Where does Lily go on Saturday morning?', options: ['She visits a small library', 'She goes to the park with her dog', 'She stays at home', 'She watches a movie'], answer: 1, explain: '原文：On Saturday morning, I usually go to the park with my dog.' },
+      { q: 'How long does Lily run in the park?', options: ['Ten minutes', 'Twenty minutes', 'Thirty minutes', 'Forty minutes'], answer: 2, explain: '原文：We run for thirty minutes. 数字细节题，注意 thirty 与 thirteen 的区分。' },
+      { q: 'Who does Lily visit on Saturday afternoon?', options: ['Her brother', 'Her teacher', 'Her grandmother', 'Her friend'], answer: 2, explain: '原文：In the afternoon, I visit my grandmother.' },
+      { q: "When does Lily watch a movie with her brother?", options: ["At seven o'clock on Sunday", "At nine o'clock on Saturday", "At six o'clock on Friday", "At eight o'clock on Sunday"], answer: 0, explain: "原文：Sometimes I watch a movie with my brother at seven o'clock.（时间在周日）" }
+    ],
+    draw: {
+      prompt: 'Draw a small garden. In the garden there is a red bench, two orange trees, and a cat sleeping under the bench.',
+      answer: 'A small garden with a red bench, two orange trees and a cat sleeping under the bench.',
+      keywords: ['garden', 'bench', 'red', 'orange', 'trees', 'cat', 'sleeping'],
+      options: ['A garden with a red bench, two orange trees and a sleeping cat', 'A busy street with a yellow bus and a dog', 'A classroom with desks and a blackboard', 'A kitchen with a table and two chairs'],
+      answerIndex: 0
+    }
+  },
+  {
+    id: 'm-science',
+    title: 'The School Science Fair',
+    level: 'B1 · 中级',
+    text: "Every spring, our school holds a science fair in the gym. Students work in groups of three and build small projects. Last year, my group made a robot that could pick up paper cups. We spent two weeks designing it and used old boxes and plastic bottles. On the final day, more than two hundred visitors came to the gym. Our robot won second prize, and we received a blue ribbon. This year, we want to build a machine that saves water.",
+    questions: [
+      { q: 'Where is the science fair held?', options: ['In the gym', 'In the library', 'On the playground', 'In the classroom'], answer: 0, explain: '原文：our school holds a science fair in the gym.' },
+      { q: 'How many students are in each group?', options: ['Two', 'Three', 'Four', 'Five'], answer: 1, explain: '原文：Students work in groups of three.' },
+      { q: "What could the group's robot pick up?", options: ['Paper cups', 'Books', 'Bottles', 'Pencils'], answer: 0, explain: '原文：a robot that could pick up paper cups.' },
+      { q: 'What did the group win last year?', options: ['First prize', 'Second prize', 'Third prize', 'A gold medal'], answer: 1, explain: '原文：Our robot won second prize, and we received a blue ribbon.' }
+    ],
+    draw: {
+      prompt: 'Draw a science fair in a school gym. Three students stand next to a small robot. The robot holds a paper cup, and there is a blue ribbon on a table.',
+      answer: 'A science fair in the school gym with three students, a robot holding a paper cup and a blue ribbon on a table.',
+      keywords: ['gym', 'students', 'robot', 'paper cup', 'ribbon', 'table'],
+      options: ['A science fair in a gym with a robot and a blue ribbon', 'A football match on a playground', 'A music concert in a hall', 'A cooking class in a kitchen'],
+      answerIndex: 0
+    }
+  },
+  {
+    id: 'm-zoo',
+    title: 'A Trip to the Zoo',
+    level: 'A1 · 入门',
+    text: "On Sunday, Tom and his sister go to the zoo by bus. First, they see the pandas. The pandas are eating bamboo under a big tree. Then they watch the monkeys jump from one rope to another. At noon, they eat sandwiches near the lake. Before going home, Tom buys a small toy elephant for his mother.",
+    questions: [
+      { q: 'How do Tom and his sister go to the zoo?', options: ['By bike', 'By bus', 'By car', 'On foot'], answer: 1, explain: '原文：Tom and his sister go to the zoo by bus.' },
+      { q: 'What are the pandas eating?', options: ['Bamboo', 'Apples', 'Fish', 'Grass'], answer: 0, explain: '原文：The pandas are eating bamboo under a big tree.' },
+      { q: 'Where do they eat sandwiches?', options: ['Under a big tree', 'Near the lake', 'At the gate', 'In the monkey house'], answer: 1, explain: '原文：At noon, they eat sandwiches near the lake.' },
+      { q: 'What does Tom buy for his mother?', options: ['A toy panda', 'A paper cup', 'A small toy elephant', 'A blue ribbon'], answer: 2, explain: '原文：Tom buys a small toy elephant for his mother.' }
+    ],
+    draw: {
+      prompt: 'Draw a zoo. Two pandas are eating bamboo under a big tree, three monkeys are jumping on a rope, and there is a lake with a small boat.',
+      answer: 'A zoo with two pandas eating bamboo, three monkeys jumping on a rope and a lake with a small boat.',
+      keywords: ['zoo', 'pandas', 'bamboo', 'tree', 'monkeys', 'rope', 'lake'],
+      options: ['A zoo with pandas eating bamboo and monkeys on a rope', 'A farm with cows and sheep', 'A park with children playing football', 'A beach with boats and seagulls'],
+      answerIndex: 0
+    }
+  }
+];
+
+/* ================= 存储 ================= */
+const STORE_KEY = 'soundspace_materials_v1';
+const LEGACY_STORE_KEY = 'listenquest_materials_v1';
+const App = { materials: [], pracSel: null, pkSel: null, drawSel: null, editingId: null };
+
+function loadMaterials() {
+  try {
+    let raw = localStorage.getItem(STORE_KEY);
+    if (!raw) {
+      const old = localStorage.getItem(LEGACY_STORE_KEY);
+      if (old) { raw = old; localStorage.setItem(STORE_KEY, old); localStorage.removeItem(LEGACY_STORE_KEY); }
+    }
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (Array.isArray(data) && data.length) return data.map(normalizeMaterial);
+    }
+  } catch (e) { /* 忽略，使用默认 */ }
+  return JSON.parse(JSON.stringify(DEFAULT_MATERIALS));
+}
+function saveMaterials() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(App.materials)); }
+  catch (e) { toast('浏览器存储不可用，本次修改仅在当前页面生效', 'warn'); }
+}
+const getMat = id => App.materials.find(m => m.id === id) || null;
+
+/* 猜画选项干扰场景池：完全不同的主题，确保不会和正确选项混淆 */
+const DISTRACTOR_POOL = [
+  'A farm with cows and sheep eating grass',
+  'A beach with waves and seagulls',
+  'A busy street with cars and buses',
+  'A classroom with desks and a blackboard',
+  'A music concert stage with lights',
+  'A kitchen with a table and cooking pots',
+  'A bedroom with a bed and a lamp',
+  'A library with bookshelves and a reading corner',
+  'A hospital room with beds and a nurse',
+  'A mountain landscape with snow and pine trees',
+  'A coffee shop with tables and a barista',
+  'A skate park with ramps and teenagers',
+  'A train station with passengers and luggage',
+  'A supermarket with shelves and shopping carts',
+  'A birthday party with balloons and a cake'
+];
+
+/* 自动生成 draw.options（1 正确 + 3 干扰） */
+function genDrawOptions(text, prompt, keywords, answer) {
+  // 正确选项：优先用 answer，否则从 prompt 里提取
+  let correct = String(answer || '').trim();
+  if (!correct) {
+    const src = (prompt || text || '').trim();
+    // 取前半句，去掉 "Draw " 开头
+    const firstHalf = src.split(/[.!?;]/)[0].replace(/^draw\s*/i, '').trim();
+    if (firstHalf.length > 5) {
+      correct = 'A scene with ' + firstHalf.slice(0, 90);
+    } else {
+      // 实在不行，把 keywords 拼起来
+      const kw = (keywords || []).filter(Boolean).slice(0, 4);
+      correct = kw.length ? 'A scene showing ' + kw.join(', ') : 'A scene from the listening text';
+    }
+  }
+  // 干扰项：从池里挑 3 个和本文主题不沾边的
+  const corpus = (text + ' ' + prompt + ' ' + correct).toLowerCase();
+  const kwSet = new Set((keywords || []).map(k => k.toLowerCase()));
+  const candidates = DISTRACTOR_POOL.filter(d => {
+    const nouns = (d.toLowerCase().match(/[a-z]+/g) || []).filter(n => n.length > 3);
+    // 干扰项的核心名词（长度>3）不在本文 corpus 里，且不在 keywords 里
+    return !nouns.some(n => corpus.includes(n) && !kwSet.has(n));
+  });
+  const pick = (candidates.length >= 3 ? candidates : DISTRACTOR_POOL).slice(0, 3);
+  return [correct, ...pick];
+}
+
+function normalizeMaterial(m) {
+  const questions = (Array.isArray(m.questions) ? m.questions : []).map(q => {
+    const opts = (Array.isArray(q.options) ? q.options : []).map(o => String(o)).filter(o => o.trim());
+    return {
+      q: String(q.q || ''),
+      options: opts,
+      answer: clamp(Number(q.answer) || 0, 0, Math.max(0, opts.length - 1)),
+      explain: String(q.explain || '')
+    };
+  }).filter(q => q.q && q.options.length >= 2);
+  const d = m.draw || {};
+  const dOpts = (Array.isArray(d.options) ? d.options : []).map(o => String(o)).filter(o => o.trim());
+  const text = String(m.text || '');
+  const prompt = String(d.prompt || text || '');
+  const keywords = (Array.isArray(d.keywords) ? d.keywords : []).map(k => String(k)).filter(Boolean);
+  // draw.options 为空时自动生成（任何素材都能用于听画猜猜看的选项模式）
+  const drawOpts = dOpts.length >= 2 ? dOpts : genDrawOptions(text, prompt, keywords, String(d.answer || ''));
+  return {
+    id: m.id || uid(),
+    title: String(m.title || '未命名素材'),
+    level: String(m.level || '未分级'),
+    text,
+    questions,
+    draw: {
+      prompt,
+      answer: String(d.answer || ''),
+      keywords,
+      options: drawOpts,
+      answerIndex: clamp(Number(d.answerIndex) || 0, 0, Math.max(0, drawOpts.length - 1))
+    }
+  };
+}
+
+/* ================= 提示 ================= */
+let toastTimer = null;
+function toast(msg, type = '') {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast ' + type; }, 2300);
+}
+
+/* ================= 背景音乐（Web Audio 合成，无需外部音频文件） ================= */
+const Music = {
+  ctx: null,
+  master: null,
+  filter: null,
+  timer: null,
+  playing: false,
+  on: true,
+  step: 0,
+  NOTES: [523.25, 659.25, 783.99, 587.33, 880.00, 783.99, 659.25, 523.25],
+  PAD: [261.63, 329.63, 392.00],
+  ensure() {
+    if (this.ctx) return this.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.0001;
+    this.filter = this.ctx.createBiquadFilter();
+    this.filter.type = 'lowpass';
+    this.filter.frequency.value = 2200;
+    this.master.connect(this.filter);
+    this.filter.connect(this.ctx.destination);
+    return this.ctx;
+  },
+  start() {
+    if (!this.on || this.playing) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    this.playing = true;
+    const go = () => {
+      if (!this.playing) return;
+      const t = ctx.currentTime;
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setTargetAtTime(0.055, t, 0.8);
+      this.loop();
+    };
+    if (ctx.state === 'running') { go(); return; }
+    ctx.resume().then(go).catch(() => { this.playing = false; });
+  },
+  loop() {
+    if (!this.playing) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime + 0.08;
+    const shift = this.step % 2;
+    this.NOTES.forEach((f, i) => {
+      const freq = this.NOTES[(i + shift) % this.NOTES.length];
+      this.pluck(freq, t0 + i * 0.7, 0.16);
+    });
+    this.PAD.forEach(f => this.pad(f, t0, 5.6, 0.075));
+    this.step++;
+    this.timer = setTimeout(() => this.loop(), 5600);
+  },
+  pluck(freq, at, vol) {
+    const ctx = this.ctx;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 1.9);
+    o.connect(g); g.connect(this.master);
+    o.start(at); o.stop(at + 2);
+  },
+  pad(freq, at, dur, vol) {
+    const ctx = this.ctx;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vol, at + 1.3);
+    g.gain.linearRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(at); o.stop(at + dur + 0.1);
+  },
+  stop() {
+    this.playing = false;
+    clearTimeout(this.timer);
+    this.timer = null;
+    if (this.ctx && this.master) {
+      const t = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setTargetAtTime(0.0001, t, 0.2);
+    }
+  },
+  toggle() {
+    this.on = !this.on;
+    if (this.on) this.start(); else this.stop();
+    this.syncBtn();
+    toast(this.on ? '背景音乐已开启' : '背景音乐已关闭', this.on ? 'ok' : '');
+  },
+  syncBtn() {
+    const b = $('#bgmToggle');
+    if (!b) return;
+    b.textContent = this.on ? '背景音乐 开' : '背景音乐 关';
+  },
+  bind() {
+    this.syncBtn();
+    const b = $('#bgmToggle');
+    if (b) b.addEventListener('click', e => { e.stopPropagation(); this.toggle(); });
+    document.addEventListener('pointerdown', () => {
+      const ctx = this.ctx;
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      syncBgm();
+    }, { passive: true });
+  }
+};
+
+/* 只有在“不需要听力音频”的页面才播放背景音乐 */
+function bgmAllowed() {
+  if (document.body.classList.contains('is-speaking')) return false;
+  const act = $('.screen.active');
+  if (!act) return true;
+  const id = act.id.replace('screen-', '');
+  if (id === 'home' || id === 'teacher') return true;
+  const views = $$('.view', act);
+  const view = views.find(v => v.classList.contains('active'));
+  return view ? /Setup$/.test(view.id) : true;
+}
+function syncBgm() {
+  if (Music.on && bgmAllowed()) Music.start(); else Music.stop();
+}
+
+/* ================= 班级网络（带账号持久化） ================= */
+const Net = {
+  ws: null, token: localStorage.getItem('ss_token') || '',
+  user: (() => { try { return JSON.parse(localStorage.getItem('ss_user') || 'null') || null; } catch { return null; } })(),
+  code: null, joined: false, members: [], teacherName: null,
+  pendingInvite: null, reconnectTimer: null, outQueue: [],
+  _autoCode: null, // 登录后从后端查到的班级码，WS 连上后自动重入
+  role() { return this.user ? this.user.role : null; },
+
+  apiBase() {
+    if (IS_STANDALONE) return CLOUD_HTTP;
+    if (!location.host) return 'http://localhost:8792';
+    return `${location.protocol}//${location.host}`;
+  },
+  async api(path, opts = {}) {
+    // 如果是 file:// 打开，通过 WS 走 API（绕过浏览器 fetch 限制）
+    if (IS_STANDALONE) {
+      // 如果 WS 还没连上，先等它 open
+      if (!this.ws || this.ws.readyState !== 1) {
+        await new Promise((resolve) => {
+          if (!this.ws) this.connect();
+          const check = () => { if (this.ws && this.ws.readyState === 1) resolve(); else setTimeout(check, 100); };
+          setTimeout(check, 100);
+          // 15 秒兜底
+          setTimeout(resolve, 15000);
+        });
+      }
+      // 如果连不上就报错，不要 fallback 到 fetch（file:// 下 fetch 也会被拦）
+      if (!this.ws || this.ws.readyState !== 1) {
+        throw new Error('无法连接到服务器，请检查网络');
+      }
+      return new Promise((resolve, reject) => {
+        const reqId = 'api_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const handler = (data) => {
+          if (data.type === 'api_response' && data.reqId === reqId) {
+            Net._onMsg = Net._onMsg.filter(f => f !== handler);
+            if (data.data && data.data.ok === false && data.data.msg) reject(new Error(data.data.msg));
+            else resolve(data.data || {});
+          }
+        };
+        Net._onMsg = Net._onMsg || [];
+        Net._onMsg.push(handler);
+        this.ws.send(JSON.stringify({
+          type: 'api_request',
+          reqId,
+          method: (opts.method || 'GET'),
+          path,
+          body: opts.body ? JSON.parse(opts.body) : null,
+          auth: this.token || undefined
+        }));
+        // 10 秒超时
+        setTimeout(() => {
+          Net._onMsg = (Net._onMsg || []).filter(f => f !== handler);
+          reject(new Error('请求超时，请检查网络'));
+        }, 10000);
+      });
+    }
+    // 正常 fetch（开发模式 / HTTP 部署）
+    const h = { 'Content-Type': 'application/json' };
+    if (this.token) h['Authorization'] = 'Bearer ' + this.token;
+    const res = await fetch(this.apiBase() + path, { ...opts, headers: { ...h, ...(opts.headers || {}) } });
+    const data = await res.json().catch(() => ({}));
+    return data;
+  },
+  wsURL() {
+    if (IS_STANDALONE) return CLOUD_WS + (this.token ? '?token=' + encodeURIComponent(this.token) : '');
+    const base = (!location.host) ? 'ws://localhost:8792' :
+      (location.protocol === 'https:' ? 'wss://' + location.host : 'ws://' + location.host);
+    return `${base}/ws${this.token ? '?token=' + encodeURIComponent(this.token) : ''}`;
+  },
+
+  /* ---------- 登录 / 注册 / 登出 ---------- */
+  async register(phone, password, name, role) {
+    const r = await this.api('/api/register', { method: 'POST', body: JSON.stringify({ phone, password, name, role }) });
+    if (!r.ok) throw new Error(r.msg || '注册失败');
+    this.token = r.token; localStorage.setItem('ss_token', r.token);
+    this.user = r.user; localStorage.setItem('ss_user', JSON.stringify(r.user));
+    this.updateUserChip(); this.applyIdentity(); toast('注册并登录成功', 'ok');
+    return r.user;
+  },
+  async login(phone, password) {
+    const r = await this.api('/api/login', { method: 'POST', body: JSON.stringify({ phone, password }) });
+    if (!r.ok) throw new Error(r.msg || '登录失败');
+    this.token = r.token; localStorage.setItem('ss_token', r.token);
+    this.user = r.user; localStorage.setItem('ss_user', JSON.stringify(r.user));
+    this.updateUserChip(); this.applyIdentity(); toast('登录成功', 'ok');
+    return r.user;
+  },
+  async logout() {
+    try { await this.api('/api/logout', { method: 'POST' }); } catch {}
+    if (this.joined) this.leave();
+    this.token = ''; this.user = null; this._autoCode = null;
+    localStorage.removeItem('ss_token'); localStorage.removeItem('ss_user');
+    this.updateUserChip(); this.reconnect(); toast('已退出登录', 'ok');
+  },
+  async restoreLogin() {
+    if (!this.token) { this.updateUserChip(); this.connect(); return; }
+    const tok = this.token;
+    try {
+      const r = await this.api('/api/me');
+      if (this.token !== tok) return;
+      if (r.ok && r.user) {
+        this.user = r.user; localStorage.setItem('ss_user', JSON.stringify(r.user));
+        this.updateUserChip();
+        // 查后端持久化的班级列表，拿到班级码后等 WS 连上自动重入
+        this.fetchAutoJoinCode();
+        this.connect();
+      } else {
+        this.token = ''; this.user = null;
+        localStorage.removeItem('ss_token'); localStorage.removeItem('ss_user');
+        this.updateUserChip(); this.reconnect();
+      }
+    } catch { /* 后端还没起 */ this.connect(); }
+  },
+
+  /* 查后端当前用户所属班级，返回第一个班级码，WS open 后自动重入 */
+  async fetchAutoJoinCode() {
+    try {
+      const r = await this.api('/api/me/classes');
+      if (r.ok && r.classes && r.classes.length) {
+        const mine = r.classes.find(c => c.isTeacher) || r.classes[0];
+        if (mine) {
+          this._autoCode = mine.code;
+          // 如果 WS 已经连上了但当时没 code，现在补上 join
+          if (this.ws && this.ws.readyState === 1 && !this.joined && this.user && this.user.role !== 'teacher') {
+            this.send({ type: 'join', code: mine.code });
+          }
+        }
+      }
+    } catch {}
+  },
+
+  /* 身份变化后：用新的 token 重连，老师自动拿到班级码 */
+  applyIdentity() {
+    this.reconnect();
+    if (this.user && this.user.role === 'teacher') this._autoShowPanel = true;
+  },
+  reconnect() {
+    if (this.ws) { try { this.ws.close(); } catch {} this.ws = null; }
+    this.connect();
+  },
+  requireLogin(action = '进行这个操作') {
+    if (this.user) return true;
+    toast(`请先登录再${action}`, 'warn');
+    this.openAuth();
+    return false;
+  },
+
+  /* ---------- UI：登录弹窗 & 顶栏 ---------- */
+  openAuth(mode) {
+    if (mode) this._authMode = mode;
+    const isReg = this._authMode === 'register';
+    $('#authTag').textContent = isReg ? '注册' : '登录';
+    $('#authTitle').textContent = isReg ? '注册 SoundSpace 账号' : '登录 SoundSpace';
+    $('#authHint').textContent = isReg ? '首次使用请先注册，班级成员和消息会持久保存' : '用手机号 + 密码登录后恢复你的账号';
+    $('#authSubmit').textContent = isReg ? '注册并登录' : '登录';
+    $('#authSwitch').textContent = isReg ? '已有账号，去登录' : '还没账号，去注册';
+    $('#authNameField').classList.toggle('hidden', !isReg);
+    $$('#authRoleSwitch button').forEach(b => b.classList.toggle('active', b.dataset.role === (this.user ? this.user.role : 'teacher')));
+    $('#authOverlay').classList.remove('hidden');
+  },
+  updateUserChip() {
+    const chip = $('#userChip'), btn = $('#loginBtn');
+    if (!chip || !btn) return;
+    if (this.user) {
+      chip.classList.remove('hidden'); btn.classList.add('hidden');
+      $('#userChipAvatar').textContent = this.user.avatar || '🙂';
+      $('#userChipName').textContent = this.user.name;
+      const rp = $('#userChipRole');
+      rp.textContent = this.user.role === 'teacher' ? '老师' : '学生';
+      rp.className = 'role-pill' + (this.user.role === 'student' ? ' student' : '');
+    } else {
+      chip.classList.add('hidden'); btn.classList.remove('hidden');
+    }
+    if (typeof refreshHwEntry === 'function') refreshHwEntry();
+  },
+
+  /* ---------- 设置：头像 / 昵称 / 密码 / 作业 ---------- */
+  async openSettings() {
+    if (!this.user) return this.openAuth('login');
+    $('#setPhone').textContent = this.user.phone;
+    $('#setRole').textContent = this.user.role === 'teacher' ? '老师' : '学生';
+    $('#setClass').textContent = this.joined ? this.code : (this.user.role === 'teacher' ? '未连接' : '未加入班级');
+    $('#setNick').value = this.user.name;
+    $('#avatarCurrent').textContent = this.user.avatar || '🙂';
+    const AVATARS = ['🙂', '🐱', '🐶', '🐰', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯', '🐷', '🐸', '🐵', '🦉', '🐧', '🐢', '🌸', '⭐'];
+    const cur = this.user.avatar || '🙂';
+    const grid = $('#avatarGrid');
+    grid.innerHTML = AVATARS.map(a => `<span class="avatar-opt${a === cur ? ' active' : ''}" data-av="${a}">${a}</span>`).join('');
+    grid.onclick = async (e) => {
+      const b = e.target.closest('[data-av]'); if (!b) return;
+      const okSaved = await this.saveProfile({ avatar: b.dataset.av });
+      if (!okSaved) return;
+      $('#avatarCurrent').textContent = b.dataset.av;
+      $$('#avatarGrid .avatar-opt').forEach(x => x.classList.toggle('active', x === b));
+      toast('头像已更新', 'ok');
+    };
+    $('#pwdOld').value = ''; $('#pwdNew').value = ''; $('#pwdNew2').value = '';
+    $('#settingsOverlay').classList.remove('hidden');
+  },
+  async saveProfile(patch) {
+    const r = await this.api('/api/profile', { method: 'POST', body: JSON.stringify(patch) });
+    if (!r.ok) { toast(r.msg || '保存失败', 'err'); return false; }
+    this.user = r.user; localStorage.setItem('ss_user', JSON.stringify(r.user));
+    this.updateUserChip();
+    return true;
+  },
+
+  /* ---------- WebSocket ---------- */
+  connect() {
+    if (this.ws && (this.ws.readyState === 1 || this.ws.readyState === 0)) return;
+    this.setNetTag('connecting');
+    let ws;
+    try { ws = new WebSocket(this.wsURL()); }
+    catch { this.setNetTag('bad', '未连接'); this.scheduleReconnect(); return; }
+    this.ws = ws;
+    ws.addEventListener('open', () => {
+      this.setNetTag('ok', '已连接');
+      if (this.user) {
+        if (this.user.role === 'teacher') {
+          this.send({ type: 'teacher_attach' });
+        } else if (this._autoCode) {
+          // 学生：后端已记录过班级码，自动重新加入
+          this.send({ type: 'join', code: this._autoCode });
+        }
+      }
+      while (this.outQueue.length && ws.readyState === 1) { try { ws.send(JSON.stringify(this.outQueue.shift())); } catch { } }
+    });
+    ws.addEventListener('close', () => {
+      this.setNetTag('bad', '已断开');
+      if (this.joined) { this.joined = false; this.code = null; this.members = []; this.teacherName = null; this.renderPanel(); }
+      this.scheduleReconnect();
+    });
+    ws.addEventListener('error', () => { this.setNetTag('bad', '连接失败'); });
+    ws.addEventListener('message', (ev) => { let m; try { m = JSON.parse(ev.data); } catch { return; } this.onMsg(m); });
+  },
+  scheduleReconnect() {
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = setTimeout(() => this.connect(), 2500);
+  },
+  setNetTag(state, text) {
+    const el = $('#netTag'); if (!el) return;
+    el.className = 'net-tag' + (state === 'ok' ? ' ok' : state === 'bad' ? ' bad' : '');
+    const icon = state === 'ok' ? '🟢' : state === 'bad' ? '🔴' : '🟡';
+    el.textContent = `${icon} ${text || (state === 'ok' ? '已连接' : state === 'bad' ? '未连接' : '连接中…')}`;
+  },
+  send(obj) {
+    this.connect();
+    if (this.ws && this.ws.readyState === 1) { try { this.ws.send(JSON.stringify(obj)); } catch { } }
+    else { this.outQueue.push(obj); }
+  },
+
+  create() {
+    if (!this.requireLogin('创建班级')) return;
+    if (this.user.role !== 'teacher') return toast('只有老师能创建班级', 'warn');
+    this.send({ type: 'create' });
+  },
+  join(code) {
+    if (!this.requireLogin('加入班级')) return;
+    if (!/^\d{4}$/.test(code)) return toast('请输入 4 位邀请码', 'warn');
+    this.send({ type: 'join', code });
+  },
+  leave() {
+    this.send({ type: 'leave' });
+    this.joined = false; this.code = null; this.members = []; this.pendingInvite = null; this.renderPanel();
+  },
+  inviteDraw(materialId, materialTitle, targetIds) {
+    if (!this.requireLogin('邀请大家')) return;
+    if (!this.joined) return toast('请先加入或创建班级', 'warn');
+    this.send({ type: 'invite_draw', materialId, materialTitle, targetIds: targetIds || [] });
+    toast('已发出听画邀请，等待对方接受', 'ok');
+  },
+  invitePk(targetIds, material) {
+    if (!this.requireLogin('邀请 PK')) return;
+    if (!this.joined) return toast('请先加入或创建班级', 'warn');
+    this.send({ type: 'invite_pk', targetIds, material });
+    toast('PK 邀请已发出，等待对方接受', 'ok');
+  },
+  acceptDraw() {
+    if (!this.pendingInvite) return;
+    const inv = this.pendingInvite;
+    this.send({ type: inv.kind === 'pk' ? 'accept_pk' : 'accept_draw', gameId: inv.gameId });
+    this.pendingInvite = null;
+    $('#classInviteOverlay').classList.add('hidden');
+    toast(inv.kind === 'pk' ? '已接受 PK，等待发起者开始' : '已接受邀请，等待发起者开始', 'ok');
+  },
+  declineDraw() {
+    if (!this.pendingInvite) return;
+    const inv = this.pendingInvite;
+    this.send({ type: inv.kind === 'pk' ? 'decline_pk' : 'decline_draw', gameId: inv.gameId });
+    this.pendingInvite = null; $('#classInviteOverlay').classList.add('hidden');
+  },
+
+  /* ---------- WS 消息处理 ---------- */
+  onMsg(msg) {
+    // 底层 WS API 代理响应：分发给 pending handlers
+    if (msg.type === 'api_response') {
+      (this._onMsg || []).forEach(f => { try { f(msg); } catch {} });
+      return;
+    }
+    switch (msg.type) {
+      case 'created':
+        this.code = msg.code; this.joined = true; this.members = [];
+        this.teacherName = (this.user && this.user.name) || msg.teacherName;
+        this._autoShowPanel = false;
+        toast(`班级已创建，邀请码 ${msg.code}`, 'ok'); this.renderPanel(); break;
+      case 'teacher_attached':
+        this.code = msg.code; this.joined = true; this.teacherName = (this.user && this.user.name) || msg.teacherName;
+        this.teacherId = msg.teacherId || (msg.teacher && msg.teacher.id) || this.teacherId;
+        this._autoCode = msg.code; // 记住班级码，下次刷新自动重入
+        this.members = (msg.members || []).map(m => ({ id: m.id, name: m.name, role: m.role || 'student' }));
+        this.renderPanel();
+        if (msg.autoCreated) {
+          toast(`班级已就绪，邀请码 ${msg.code}`, 'ok');
+          this.openPanel();
+        } else if (this._autoShowPanel) {
+          this.openPanel();
+        }
+        this._autoShowPanel = false;
+        if (msg.drawInvite) this.showInvite({ ...msg.drawInvite, fromTeacher: this.teacherName });
+        break;
+      case 'joined':
+        this.code = msg.code; this.joined = true; this.teacherName = msg.teacherName;
+        this.teacherId = msg.teacherId || (msg.teacher && msg.teacher.id) || this.teacherId;
+        this._autoCode = msg.code; // 记住班级码，下次刷新自动重入
+        this.members = (msg.members || []).map(m => ({ id: m.id, name: m.name, role: m.role || 'student' }));
+        this.renderPanel(); toast(`已加入班级 ${msg.code}`, 'ok');
+        if (msg.drawInvite) this.showInvite({ ...msg.drawInvite, fromTeacher: this.teacherName });
+        break;
+      case 'member_list':
+        if (msg.teacher) { this.teacherName = msg.teacher.name; this.teacherId = msg.teacher.id; }
+        this.members = (msg.members || []).map(m => ({ id: m.id, name: m.name, role: m.role || 'student' }));
+        this.renderPanel(); break;
+      case 'member_joined': toast(`${msg.member?.name || '新成员'} 加入了班级`, ''); break;
+      case 'member_left': toast('有成员离开了班级', ''); break;
+      case 'invited_draw': this.showInvite(msg); break;
+      case 'invited_pk': this.showInvitePk(msg); break;
+      case 'pk_invite_sent': {
+        const names = msg.players || [];
+        toast(`PK 邀请已发出：${names.join(' vs ')}`, 'ok');
+        Lobby.kind = 'pk'; Lobby.gameId = msg.gameId;
+        $('#lobbyTitle').textContent = `联机 PK：${names.join(' vs ')}`;
+        $('#lobbyPlayers').innerHTML = `<span class="hint">等待对方接受邀请…</span>`;
+        $('#lobbyCount').textContent = msg.hostPlays ? '1' : '0';
+        $('#classDrawLobby').classList.remove('hidden');
+        break;
+      }
+      case 'pk_participants': {
+        if (Lobby.kind !== 'pk' || Lobby.gameId !== msg.gameId) break;
+        $('#lobbyPlayers').innerHTML = (msg.accepted || []).map(p => `<span class="lobby-chip">${esc(p.name)}</span>`).join('') || '<span class="hint">还没有人接受</span>';
+        $('#lobbyCount').textContent = (msg.accepted || []).length;
+        break;
+      }
+      case 'pk_declined':
+        toast(`${msg.name} 拒绝了 PK 邀请`, 'warn');
+        if (Lobby.gameId === msg.gameId) $('#classDrawLobby').classList.add('hidden');
+        Lobby.kind = null;
+        break;
+      case 'pk_begin': this.startPkNet(msg); break;
+      case 'pk_begin_ok':
+        $('#classDrawLobby').classList.add('hidden');
+        toast('PK 已开始，你以裁判身份旁观', 'ok');
+        break;
+      case 'pk_question': PkNet.question(msg); break;
+      case 'pk_wrong':
+        PkNet.onWrong(msg);
+        break;
+      case 'pk_result': PkNet.result(msg); break;
+      case 'pk_end': PkNet.end(msg); break;
+      case 'pk_aborted':
+        toast(msg.reason || 'PK 已结束', 'info');
+        PkNet.reset(); Lobby.kind = null;
+        $('#classDrawLobby').classList.add('hidden');
+        setView('screen-pk', 'pkSetup');
+        break;
+      case 'draw_invite_sent':
+        toast(`已发出邀请（${msg.inviteeCount} 人）`, 'ok');
+        this.showHostLobby(msg.gameId, msg.materialTitle);
+        break;
+      case 'draw_participants':
+        Draw.classPlayers = (msg.accepted || []).map(p => p.name);
+        if (Draw.classRole === 'drawer' && Draw.gameId === msg.gameId) this.renderHostLobby();
+        break;
+      case 'draw_begin':
+        this.pendingInvite = null; $('#classInviteOverlay').classList.add('hidden');
+        $('#classDrawLobby').classList.add('hidden');
+        toast('听画猜猜看开始！', 'ok'); this.startClassDraw(msg); break;
+      case 'draw_guess_sent': toast('答案已提交，等待发起者判定', ''); break;
+      case 'draw_guess': this.onGuessReceived(msg); break;
+      case 'draw_stroke':
+        if (Draw.isClassMode && msg.stroke) { Draw.strokes.push(msg.stroke); redrawBoard(); }
+        break;
+      case 'draw_sync':
+        if (Draw.isClassMode) { Draw.strokes = msg.strokes || []; redrawBoard(); }
+        break;
+      case 'draw_result':
+        drawShowClassResult(msg, Draw.classRole === 'drawer');
+        break;
+      case 'draw_end':
+        $('#classDrawLobby').classList.add('hidden');
+        if (Draw.isClassMode) {
+          toast(msg.reason || '本局结束', 'info');
+          $('#drawOverlay').classList.add('hidden');
+          exitClassDraw();
+          setView('screen-draw', 'drawSetup');
+        }
+        break;
+      case 'class_dismissed':
+        this.joined = false; this.code = null; this.members = [];
+        toast(msg.msg || '班级已解散', 'warn'); this.renderPanel(); break;
+      case 'error': toast(msg.msg || '操作失败', 'err'); break;
+    }
+  },
+
+  showInvitePk(inv) {
+    inv.kind = 'pk';
+    this.pendingInvite = inv;
+    const who = inv.fromName || '同学';
+    const roleText = inv.fromRole === 'teacher' ? '老师' : '同学';
+    $('#inviteTitle').textContent = `${who}（${roleText}）邀请你参加听力 PK`;
+    $('#inviteBody').textContent = `素材：${inv.materialTitle || 'PK 素材'}（${inv.questionCount || 0} 题）。${inv.hostPlays ? '对方会和你一起抢答，先答对者得分。' : '老师指定你与另一位同学对战，双方各自在自己的设备上抢答。'}`;
+    $('#inviteMeta').textContent = `对战双方：${(inv.players || []).join(' vs ')}`;
+    $('#classInviteOverlay').classList.remove('hidden');
+  },
+
+  showInvite(inv) {
+    inv.kind = 'draw';
+    this.pendingInvite = inv;
+    const who = inv.fromName || inv.fromTeacher || '同学';
+    const roleText = inv.fromRole === 'teacher' ? '老师' : '同学';
+    $('#inviteTitle').textContent = `${who}（${roleText}）邀请你玩听画猜猜看`;
+    $('#inviteBody').textContent = `素材：${inv.materialTitle || '听画素材'}。接受后你将成为猜者：只能看到画作和题目，听不到音频。`;
+    $('#inviteMeta').textContent = `班级 ${this.code} · 已有 ${this.members.length + (this.teacherName ? 1 : 0)} 人在线`;
+    $('#classInviteOverlay').classList.remove('hidden');
+  },
+
+  /* 发起者大厅：显示谁接受了、开始按钮 */
+  showHostLobby(gameId, materialTitle) {
+    Draw.gameId = gameId; Draw.classRole = 'drawer';
+    const box = $('#classDrawLobby');
+    $('#lobbyTitle').textContent = `听画邀请：${materialTitle || '听画素材'}`;
+    $('#lobbyPlayers').innerHTML = '<span class="hint">等待同学接受邀请…</span>';
+    box.classList.remove('hidden');
+  },
+  renderHostLobby() {
+    const names = Draw.classPlayers || [];
+    $('#lobbyPlayers').innerHTML = names.length
+      ? names.map(n => `<span class="lobby-chip">${esc(n)}</span>`).join('')
+      : '<span class="hint">还没有人接受，可以先自己开始</span>';
+    $('#lobbyCount').textContent = names.length;
+  },
+
+  /* 画手（发起者）收到猜者答案 → 判定后广播 */
+  onDrawResultForHost(msg) { /* 判定由 Draw 模块发起，这里只处理结果展示 */ },
+  startPkNet(msg) {
+    $('#classDrawLobby').classList.add('hidden');
+    this.pendingInvite = null;
+    $('#classInviteOverlay').classList.add('hidden');
+    Lobby.kind = null;
+    toast('PK 开始！先答对者得分', 'ok');
+    PkNet.start(msg);
+  },
+  startClassDraw(msg) {
+    const myId = this.user && this.user.id;
+    const isDrawer = msg.drawerId === myId;
+    Draw.isClassMode = true;
+    Draw.classGameId = msg.gameId;
+    Draw.gameId = msg.gameId;
+    Draw.classRole = isDrawer ? 'drawer' : 'guesser';
+    Draw.classDrawerName = msg.drawerName || '';
+    Draw.classPlayers = msg.players || [];
+    if (isDrawer) {
+      const materialId = msg.materialId || App.drawSel;
+      let m = getMat(materialId);
+      if (!m || !(m.draw && m.draw.prompt)) m = App.materials.find(x => x.draw && x.draw.prompt);
+      if (m) { App.drawSel = m.id; Draw.mat = m; }
+    }
+    show('draw');
+    setView('screen-draw', 'drawGame');
+    setTimeout(() => startClassDrawRound(msg, isDrawer), 80);
+  },
+
+  /* 画手收到猜者的答案 → 本地判定并广播结果 */
+  onGuessReceived(msg) {
+    if (!Draw.isClassMode || Draw.classRole !== 'drawer') return;
+    const j = judgeGuess(msg.text);
+    const d = (Draw.mat && Draw.mat.draw) || {};
+    const answer = d.answer || ((d.keywords || []).join(', ')) || d.prompt || (Draw.mat && Draw.mat.text) || '';
+    const feedback = j.pass
+      ? `命中 ${j.matched.length} 个关键信息`
+      : `命中 ${j.matched.length}/${j.matched.length + j.missing.length}，还缺 ${j.missing.slice(0, 3).join(' / ')}`;
+    this.send({
+      type: 'draw_judge', gameId: Draw.gameId, ok: j.pass,
+      guesserName: msg.fromName, answer, feedback, guess: msg.text
+    });
+    drawShowClassResult({ ok: j.pass, guesserName: msg.fromName, answer, guess: msg.text }, true);
+  },
+
+  openPanel() {
+    const p = $('#classPanel');
+    if (!p) return;
+    p.classList.remove('hidden');
+    this.renderPanel();
+  },
+
+  renderPanel() {
+    const empty = $('#classPanelEmpty'), joined = $('#classPanelJoined'), badge = $('#classRoleBadge'),
+          codeText = $('#classCodeText'), memberList = $('#memberList');
+    if (!this.joined) {
+      empty.classList.remove('hidden'); joined.classList.add('hidden');
+      if (!this.user) {
+        $('#classCreateRow').classList.add('hidden'); $('#classJoinRow').classList.add('hidden');
+        $('#classEmptyHint').innerHTML = '先登录一个账号（老师 / 学生），再创建或加入班级';
+        return;
+      }
+      badge.textContent = this.user.role === 'teacher' ? '教师端' : '学生端';
+      badge.className = 'role-badge' + (this.user.role === 'student' ? ' student' : '');
+      $('#classCreateRow').classList.toggle('hidden', this.user.role !== 'teacher');
+      $('#classJoinRow').classList.toggle('hidden', this.user.role !== 'student');
+      if (this.user.role === 'teacher') {
+        $('#classCreate').textContent = '创建班级';
+        $('#classEmptyHint').innerHTML = `欢迎回来 <b>${esc(this.user.name)}</b>（老师），点击下方创建班级，会自动生成 4 位邀请码`;
+      } else {
+        $('#classEmptyHint').innerHTML = `欢迎 <b>${esc(this.user.name)}</b>（学生），输入老师给你的 4 位邀请码加入班级`;
+      }
+      return;
+    }
+    empty.classList.add('hidden'); joined.classList.remove('hidden');
+    badge.textContent = this.user && this.user.role === 'teacher' ? '教师端' : '学生端';
+    badge.className = 'role-badge' + (this.user && this.user.role === 'student' ? ' student' : '');
+    codeText.textContent = this.code || '----';
+    $('#classInviteBtnRow').classList.remove('hidden');
+    $('#classLeaveBtnRow').classList.toggle('hidden', this.user && this.user.role === 'teacher');
+    const items = [];
+    if (this.teacherName) items.push(`<li class="teacher"><span class="m-dot"></span><b>${esc(this.teacherName)}</b> <small>老师${this.user && this.user.role === 'teacher' ? '（你）' : ''}</small></li>`);
+    for (const m of this.members) items.push(`<li><span class="m-dot"></span><b>${esc(m.name)}</b> <small>学生${this.user && m.id === this.user.id ? '（你）' : ''}</small></li>`);
+    memberList.innerHTML = items.length ? items.join('') : '<li class="class-empty">暂无成员</li>';
+    $('#memberCount').textContent = items.length;
+  },
+
+  bind() {
+    const self = this;
+
+    $('#classOpen').addEventListener('click', () => {
+      $('#classPanel').classList.toggle('hidden');
+      if (!$('#classPanel').classList.contains('hidden')) this.renderPanel();
+    });
+
+    // === 登录弹窗 ===
+    $('#loginBtn').addEventListener('click', () => this.openAuth('login'));
+    $('#logoutBtn').addEventListener('click', () => { if (window.confirm('确定退出登录？')) this.logout(); });
+    $('#authSwitch').addEventListener('click', () => this.openAuth(this._authMode === 'register' ? 'login' : 'register'));
+    $('#authOverlay').addEventListener('click', (e) => { if (e.target.id === 'authOverlay') $('#authOverlay').classList.add('hidden'); });
+    $('#authSubmit').addEventListener('click', async () => {
+      const phone = ($('#authPhone').value || '').trim();
+      const password = ($('#authPwd').value || '').trim();
+      const name = ($('#authName').value || '').trim();
+      const role = $('#authRoleSwitch button.active')?.dataset.role || 'student';
+      if (!/^\d{11}$/.test(phone)) return toast('请输入 11 位手机号', 'warn');
+      if (password.length < 4) return toast('密码至少 4 位', 'warn');
+      try {
+        if (this._authMode === 'register') await this.register(phone, password, name || ('用户' + phone.slice(-4)), role);
+        else await this.login(phone, password);
+        $('#authOverlay').classList.add('hidden');
+      } catch (e) { toast(e.message || '操作失败', 'err'); }
+    });
+    $$('#authRoleSwitch button').forEach(b => b.addEventListener('click', () => {
+      $$('#authRoleSwitch button').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    $('#authPhone').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#authSubmit').click(); });
+    $('#authPwd').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#authSubmit').click(); });
+    $('#authName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#authSubmit').click(); });
+
+    // === 班级面板 ===
+    $('#classCreate').addEventListener('click', () => this.create());
+    $('#classJoin').addEventListener('click', () => {
+      const code = ($('#classCodeInput').value || '').trim();
+      this.join(code);
+    });
+    $('#classLeave').addEventListener('click', () => { if (window.confirm('确定退出班级？')) this.leave(); });
+    $('#classLeave2').addEventListener('click', () => { if (window.confirm('确定退出班级？')) this.leave(); });
+    $('#classInviteDraw').addEventListener('click', () => Invite.open('draw'));
+
+    $('#inviteAccept').addEventListener('click', () => this.acceptDraw());
+    $('#inviteDecline').addEventListener('click', () => this.declineDraw());
+
+    // === 邀请大厅（听画 / 联机 PK 共用） ===
+    $('#lobbyStart').addEventListener('click', () => {
+      if (Lobby.kind === 'pk') {
+        this.send({ type: 'start_pk', gameId: Lobby.gameId });
+        $('#classDrawLobby').classList.add('hidden');
+        return;
+      }
+      const m = getMat(Draw.pickMaterialId) || App.materials.find(x => x.draw && x.draw.prompt);
+      const d = (m && m.draw) || {};
+      this.send({
+        type: 'start_draw', gameId: Draw.gameId,
+        options: (d.options || []).filter(Boolean), answerIndex: d.answerIndex || 0
+      });
+      $('#classDrawLobby').classList.add('hidden');
+    });
+    $('#lobbyCancel').addEventListener('click', () => {
+      if (Lobby.kind === 'pk') {
+        if (Lobby.gameId) this.send({ type: 'pk_quit', gameId: Lobby.gameId });
+        Lobby.kind = null;
+      } else if (Draw.gameId) {
+        this.send({ type: 'draw_end', gameId: Draw.gameId, reason: '发起者取消了本局' });
+      }
+      $('#classDrawLobby').classList.add('hidden');
+    });
+
+    // === 邀请对象选择（PK / 听画） ===
+    $('#pickSend').addEventListener('click', () => Invite.send());
+    $('#pickCancel').addEventListener('click', () => $('#pickOverlay').classList.add('hidden'));
+    $('#pkNetQuit').addEventListener('click', () => {
+      const st = PkNet.state;
+      if (st) this.send({ type: 'pk_quit', gameId: st.gameId });
+      PkNet.reset();
+      setView('screen-pk', 'pkSetup');
+    });
+
+    // === 设置 / 头像 / 昵称 / 密码 / 作业 / 注销 ===
+    $('#settingsBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.openSettings();
+    });
+    $('#settingsClose').addEventListener('click', () => $('#settingsOverlay').classList.add('hidden'));
+    $('#settingsOverlay').addEventListener('click', (e) => { if (e.target.id === 'settingsOverlay') $('#settingsOverlay').classList.add('hidden'); });
+
+    $('#saveNick').addEventListener('click', async () => {
+      const name = ($('#setNick').value || '').trim();
+      if (!name) return toast('昵称不能为空', 'warn');
+      if (name.length > 12) return toast('昵称最多 12 个字符', 'warn');
+      if (await this.saveProfile({ name })) toast('昵称已更新', 'ok');
+    });
+
+    $('#savePwd').addEventListener('click', async () => {
+      const oldP = ($('#pwdOld').value || '').trim();
+      const newP = ($('#pwdNew').value || '').trim();
+      const newP2 = ($('#pwdNew2').value || '').trim();
+      if (!oldP) return toast('请输入当前密码', 'warn');
+      if (newP.length < 4) return toast('新密码至少 4 位', 'warn');
+      if (newP !== newP2) return toast('两次输入的新密码不一致', 'warn');
+      try {
+        const r = await this.api('/api/password', { method: 'POST', body: JSON.stringify({ oldPassword: oldP, newPassword: newP }) });
+        if (!r.ok) return toast(r.msg || '修改失败', 'err');
+        $('#pwdOld').value = ''; $('#pwdNew').value = ''; $('#pwdNew2').value = '';
+        toast('密码已修改', 'ok');
+      } catch { toast('网络异常，修改失败', 'err'); }
+    });
+
+    $('#hwEntryBtn').addEventListener('click', () => openHw());
+
+    $('#settingsLogout').addEventListener('click', () => {
+      if (!window.confirm('确定退出登录？')) return;
+      $('#settingsOverlay').classList.add('hidden');
+      this.logout();
+    });
+
+    $('#accountDelete').addEventListener('click', async () => {
+      if (!this.user) return;
+      const pwd = ($('#setPwd').value || '').trim();
+      if (!pwd) return toast('请输入密码确认注销', 'warn');
+      if (!window.confirm(`注销账号「${this.user.name}」后不可恢复，手机号可重新注册。确定吗？`)) return;
+      try {
+        const r = await this.api('/api/account/delete', { method: 'POST', body: JSON.stringify({ password: pwd }) });
+        if (!r.ok) return toast(r.msg || '注销失败', 'err');
+        $('#settingsOverlay').classList.add('hidden');
+        this.token = ''; this.user = null;
+        localStorage.removeItem('ss_token'); localStorage.removeItem('ss_user');
+        this.joined = false; this.code = null; this.members = [];
+        this.updateUserChip(); this.renderPanel(); this.reconnect();
+        toast('账号已注销，可用该手机号重新注册', 'ok');
+      } catch { toast('网络异常，注销失败', 'err'); }
+    });
+
+    document.addEventListener('click', (e) => {
+      const panel = $('#classPanel');
+      if (!panel || panel.classList.contains('hidden')) return;
+      if (!panel.contains(e.target) && !$('#classOpen').contains(e.target)) panel.classList.add('hidden');
+    });
+
+    this.updateUserChip();
+    this.renderPanel();
+    this.restoreLogin();
+  },
+
+  showMaterialPicker() {
+    if (!this.requireLogin('邀请同学')) return;
+    const list = App.materials.filter(m => m.draw && m.draw.prompt);
+    if (!list.length) return toast('先到教师素材库给某套素材添加「听画猜猜看」描述语段', 'warn');
+    const body = $('#modalBody');
+    if (!this._modalOrigHTML) this._modalOrigHTML = body.innerHTML;
+    $('#modalTitle').textContent = '选择素材邀请全班玩听画猜猜看';
+    body.innerHTML = `<div class="material-list" style="margin:12px 0">${list.map(m => `
+      <div class="mat-row card" style="cursor:pointer"><div class="mr-main">
+        <h4>${esc(m.title)}</h4><p>${esc((m.draw && m.draw.prompt) || '').slice(0, 80)}</p>
+        <div class="mr-meta"><span>含听画素材</span></div></div>
+        <div class="mr-actions"><button class="btn primary sm" data-pick="${m.id}">邀请全班玩</button></div>
+      </div>`).join('')}</div>`;
+    const restore = () => { body.innerHTML = this._modalOrigHTML; $('#modalTitle').textContent = '编辑素材'; };
+    $('#modal').classList.remove('hidden');
+    $('#modalClose').onclick = () => { $('#modal').classList.add('hidden'); restore(); $('#modalClose').onclick = null; };
+    body.onclick = (e) => {
+      const b = e.target.closest('[data-pick]'); if (!b) return;
+      const m = getMat(b.dataset.pick); if (!m) return;
+      $('#modal').classList.add('hidden'); restore();
+      body.onclick = null; $('#modalClose').onclick = null;
+      Draw.pickMaterialId = m.id;
+      this.inviteDraw(m.id, m.title);
+    };
+  }
+};
+
+/* ================= 语音合成（兼容 iOS Safari / Android Chrome） ================= */
+const Speech = {
+  supported: 'speechSynthesis' in window,
+  voice: null,
+  _unlocked: false,
+  _isIOS: /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), // iPad
+  _isAndroid: /Android/i.test(navigator.userAgent),
+  init() {
+    const tag = $('#voiceTag');
+    if (!this.supported) { if (tag) tag.textContent = '语音：当前浏览器不支持'; return; }
+    const pick = () => {
+      const vs = window.speechSynthesis.getVoices() || [];
+      const en = vs.filter(v => /^en([-_]|$)/i.test(v.lang));
+      this.voice = en.find(v => /Natural|Google|Aria|Jenny|Guy|Zira|Samantha/i.test(v.name)) || en[0] || null;
+      if (tag) tag.textContent = this.voice ? '语音：' + this.voice.name : '语音：系统默认';
+    };
+    pick();
+    try { window.speechSynthesis.onvoiceschanged = pick; } catch (e) {}
+    setTimeout(pick, 400);
+    // 首次触摸/点击解锁移动端 TTS（iOS Safari 强制要求用户交互后才能 speak）
+    const unlock = () => {
+      if (this._unlocked) return;
+      this._unlocked = true;
+      // 极短的预热 utterance，触发 TTS 引擎初始化
+      try {
+        const warm = new SpeechSynthesisUtterance('.');
+        warm.rate = 2; warm.volume = 0.01;
+        window.speechSynthesis.speak(warm);
+        // 立刻取消，避免真念出来
+        setTimeout(() => { try { window.speechSynthesis.cancel(); } catch (e) {} }, 10);
+      } catch (e) {}
+      // 同时解锁 AudioContext（背景音乐）
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          const dummy = new AC();
+          dummy.resume().then(() => dummy.close()).catch(() => {});
+        }
+      } catch (e) {}
+    };
+    const evts = ['pointerdown', 'touchstart', 'click', 'keydown'];
+    evts.forEach(ev => document.addEventListener(ev, unlock, { once: true, passive: true }));
+  },
+  _buildUtterance(text, rate = 1) {
+    const u = new SpeechSynthesisUtterance(text);
+    if (this.voice) u.voice = this.voice;
+    u.lang = (this.voice && this.voice.lang) || 'en-US';
+    u.rate = rate;
+    u.pitch = 1.02;
+    u.volume = 1;
+    return u;
+  },
+  speak(text, rate = 1, onend) {
+    if (!this.supported) { toast('当前浏览器不支持语音合成，请使用 Chrome / Edge', 'err'); if (onend) onend(); return; }
+    Music.stop();
+    const ss = window.speechSynthesis;
+    try { ss.cancel(); } catch (e) {}
+    // 估算播放时长：英文约 15 字母/秒（正常语速），rate 加速则缩短
+    const estSec = Math.max(2, Math.ceil((text.length / (15 * rate)) * 1.6)); // +60% 缓冲
+    let settled = false;
+    let safetyTimer = null;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      document.body.classList.remove('is-speaking');
+      if (onend) onend();
+      syncBgm();
+    };
+    const u = this._buildUtterance(text, rate);
+    u.onend = done;
+    u.onerror = done;
+    u.onstart = () => document.body.classList.add('is-speaking');
+    ss.speak(u);
+    document.body.classList.add('is-speaking');
+    // 全局超时兜底：无论 speak 是否正常，超过估算时间 + 安全余量就强制 done
+    // 防止某些国产安卓 ROM / 极端 iOS 下 speak 被静默吞掉（既不触发 onend 也不触发 onerror）
+    safetyTimer = setTimeout(() => {
+      if (!settled) {
+        try { ss.cancel(); } catch (e) {}
+        done();
+      }
+    }, (estSec + 2) * 1000);
+
+    // iOS / Android：如果 speak 被静默吞掉（speaking 状态没起来），短延迟后 retry 一次
+    if (this._isIOS || this._isAndroid) {
+      setTimeout(() => {
+        if (!settled && !ss.speaking && !ss.pending) {
+          try {
+            ss.cancel();
+            const u2 = this._buildUtterance(text, rate);
+            u2.onend = done; u2.onerror = done;
+            ss.speak(u2);
+            document.body.classList.add('is-speaking');
+          } catch (e) { done(); }
+        }
+      }, 250);
+    }
+  },
+  stop(sync = true) {
+    if (!this.supported) return;
+    try { window.speechSynthesis.cancel(); } catch (e) { }
+    document.body.classList.remove('is-speaking');
+    if (sync) syncBgm();
+  }
+};
+
+/* 轻提示音 */
+function beep(freq = 660, dur = 0.12, type = 'sine') {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = new AC();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.14, ac.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + dur + 0.02);
+    setTimeout(() => ac.close(), (dur + 0.15) * 1000);
+  } catch (e) { }
+}
+
+/* ================= 路由 ================= */
+function setView(screenId, viewId) {
+  const scr = document.getElementById(screenId);
+  if (!scr) return;
+  $$('.view', scr).forEach(v => v.classList.toggle('active', v.id === viewId));
+  syncBgm();
+}
+function show(id) {
+  Speech.stop(false);
+  clearInterval(PK.timer); clearInterval(Draw.timer);
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + id));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'home') renderHome();
+  if (id === 'teacher') renderTeacherList();
+  if (id === 'practice') { setView('screen-practice', 'pracSetup'); renderPracticeSetup(); }
+  if (id === 'pk') { setView('screen-pk', 'pkSetup'); renderPKSetup(); }
+  if (id === 'draw') { setView('screen-draw', 'drawSetup'); renderDrawSetup(); }
+  syncBgm();
+}
+
+/* ================= 首页 ================= */
+function renderHome() {
+  const chips = $('#homeChips');
+  if (!App.materials.length) {
+    chips.innerHTML = '<span class="chip empty">暂无素材，请到教师素材库上传</span>';
+    return;
+  }
+  chips.innerHTML = App.materials.map(m => `
+    <span class="chip"><span class="dot"></span><b>${esc(m.title)}</b> · ${esc(m.level || '未分级')} · ${m.questions ? m.questions.length : 0} 题</span>
+  `).join('');
+}
+/* ================= 教师素材库 ================= */
+function renderTeacherList() {
+  const box = $('#teacherList');
+  if (!App.materials.length) {
+    box.innerHTML = '<div class="empty-box">还没有素材，点击右上角「新建素材」开始录入</div>';
+    return;
+  }
+  box.innerHTML = App.materials.map(m => `
+    <div class="mat-row card">
+      <div class="mr-main">
+        <h4>${esc(m.title)}</h4>
+        <p>${esc(m.text || '')}</p>
+        <div class="mr-meta">
+          <span>${esc(m.level || '未分级')}</span>
+          <span>${m.questions ? m.questions.length : 0} 道题</span>
+          <span>${m.draw && m.draw.prompt ? '含听画素材' : '无听画素材'}</span>
+          <span>${String(m.text || '').trim().split(/\s+/).filter(Boolean).length} 词</span>
+        </div>
+      </div>
+      <div class="mr-actions">
+        <button class="btn ghost sm" data-test="${m.id}">试听</button>
+        <button class="btn ghost sm" data-edit="${m.id}">编辑</button>
+        <button class="btn ghost sm" data-dup="${m.id}">复制</button>
+        <button class="btn ghost sm" data-del="${m.id}">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function blankMaterial() {
+  return {
+    id: uid(), title: '', level: 'A2 · 初级', text: '',
+    questions: [{ q: '', options: ['', '', '', ''], answer: 0, explain: '' }],
+    draw: { prompt: '', keywords: [], options: ['', '', '', ''], answerIndex: 0 }
+  };
+}
+
+function qEditRow(q, i) {
+  const opts = q.options && q.options.length ? q.options : ['', '', '', ''];
+  const rname = 'qa-' + uid();
+  const optsHtml = opts.map((o, k) => `<div class="qe-opt-row">
+        <input type="radio" class="qe-ans" name="${rname}" value="${k}" ${k === (q.answer || 0) ? 'checked' : ''}>
+        <input type="text" class="qe-opt" placeholder="选项 ${'ABCD'[k]}" value="${esc(o || '')}">
+      </div>`).join('');
+  return `<div class="q-edit" data-i="${i}">
+    <div class="qe-head">
+      <span>题目 ${i + 1}</span>
+      <button class="q-del" data-qdel="${i}">删除</button>
+    </div>
+    <input type="text" class="qe-q" placeholder="题干，例如：Where does Lily go on Saturday morning?" value="${esc(q.q || '')}">
+    <div class="qe-opts">${optsHtml}</div>
+    <textarea class="qe-exp" rows="2" placeholder="AI 解析（可选）：原文中的关键句">${esc(q.explain || '')}</textarea>
+  </div>`;
+}
+
+function fillOptionsEditor(draw) {
+  const opts = draw && draw.options && draw.options.length ? draw.options : ['', '', '', ''];
+  const ans = (draw && draw.answerIndex) || 0;
+  $('#eOptGrid').innerHTML = opts.map((o, i) => `
+    <div class="opt-row">
+      <input type="radio" name="eAns" value="${i}" ${i === ans ? 'checked' : ''}>
+      <span class="opt-tag">${'ABCD'[i]}</span>
+      <input type="text" id="eOpt${i}" placeholder="选项 ${'ABCD'[i]}" value="${esc(o || '')}">
+    </div>
+  `).join('');
+}
+
+function openEditor(id) {
+  const m = id ? getMat(id) : blankMaterial();
+  if (!m) return;
+  App.editingId = id || null;
+  $('#modalTitle').textContent = id ? '编辑素材' : '新建素材';
+  $('#eTitle').value = m.title || '';
+  $('#eLevel').value = m.level || '';
+  $('#eText').value = m.text || '';
+  $('#ePrompt').value = (m.draw && m.draw.prompt) || '';
+  $('#eKeywords').value = (m.draw && m.draw.keywords) ? m.draw.keywords.join(', ') : '';
+  $('#eQList').innerHTML = (m.questions && m.questions.length ? m.questions : [{}]).map(qEditRow).join('');
+  fillOptionsEditor(m.draw);
+  $('#modal').classList.remove('hidden');
+}
+
+function collectMaterial() {
+  const title = $('#eTitle').value.trim();
+  const text = $('#eText').value.trim();
+  if (!title) { toast('请填写素材标题', 'warn'); return null; }
+  if (!text) { toast('请填写听力文本', 'warn'); return null; }
+
+  const questions = $$('#eQList .q-edit').map(row => {
+    const q = $('.qe-q', row).value.trim();
+    const checked = $('.qe-ans:checked', row);
+    const checkedIdx = checked ? Number(checked.value) : 0;
+    const explain = $('.qe-exp', row).value.trim();
+    const rows = $$('.qe-opt', row).map((el, k) => ({ t: el.value.trim(), ok: k === checkedIdx }));
+    const kept = rows.filter(o => o.t);
+    if (!q || kept.length < 2) return null;
+    let answer = kept.findIndex(o => o.ok);
+    if (answer < 0) answer = 0;
+    return { q, options: kept.map(o => o.t), answer, explain };
+  }).filter(Boolean);
+
+  if (!questions.length) { toast('请至少完整填写 1 道题目（题干 + 2 个以上选项）', 'warn'); return null; }
+
+  const keywords = $('#eKeywords').value.split(/[,，、;；]/).map(s => s.trim()).filter(Boolean);
+  const optRows = $$('#eOptGrid .opt-row').map(row => ({
+    t: $('input[type=text]', row).value.trim(),
+    ok: $('input[type=radio]', row).checked
+  }));
+  const keptOpts = optRows.filter(o => o.t);
+  let answerIndex = keptOpts.findIndex(o => o.ok);
+  if (answerIndex < 0) answerIndex = 0;
+
+  return {
+    id: App.editingId || uid(),
+    title, level: $('#eLevel').value.trim() || '未分级', text, questions,
+    draw: {
+      prompt: $('#ePrompt').value.trim() || text,
+      answer: keywords.join(', '),
+      keywords,
+      options: keptOpts.map(o => o.t),
+      answerIndex: clamp(answerIndex, 0, Math.max(0, keptOpts.length - 1))
+    }
+  };
+}
+
+function saveEditor() {
+  const m = collectMaterial();
+  if (!m) return;
+  const idx = App.materials.findIndex(x => x.id === m.id);
+  if (idx >= 0) App.materials[idx] = m; else App.materials.unshift(m);
+  saveMaterials();
+  closeModal();
+  renderTeacherList();
+  renderHome();
+  toast('素材已保存', 'ok');
+}
+
+function closeModal() {
+  $('#modal').classList.add('hidden');
+  App.editingId = null;
+  Speech.stop();
+}
+
+function exportAll() {
+  if (!App.materials.length) { toast('暂无可导出的素材', 'warn'); return; }
+  const blob = new Blob([JSON.stringify(App.materials, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'soundspace-materials.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast('已导出全部素材', 'ok');
+}
+
+function importFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const content = String(reader.result || '');
+    if (/\.json$/i.test(file.name)) {
+      try {
+        const data = JSON.parse(content);
+        const list = Array.isArray(data) ? data : [data];
+        let added = 0;
+        list.forEach(item => {
+          if (!item || !item.text) return;
+          App.materials.unshift(normalizeMaterial({ ...item, id: uid(), title: item.title || '导入素材' }));
+          added++;
+        });
+        if (!added) { toast('JSON 中没有可用的听力文本（需包含 text 字段）', 'err'); return; }
+        saveMaterials(); renderTeacherList(); renderHome();
+        toast(`成功导入 ${added} 套素材`, 'ok');
+      } catch (e) {
+        toast('JSON 解析失败，请检查文件格式', 'err');
+      }
+    } else {
+      const m = blankMaterial();
+      m.title = file.name.replace(/\.[^.]+$/, '') || '导入文本';
+      m.text = content.trim();
+      App.materials.unshift(m);
+      saveMaterials(); renderTeacherList(); renderHome();
+      openEditor(m.id);
+      toast('已导入文本，请补充题目与答案', 'ok');
+    }
+  };
+  reader.readAsText(file);
+}
+/* ================= 通用：选项打乱 ================= */
+function presentQuestion(q) {
+  const idx = q.options.map((_, i) => i);
+  shuffle(idx);
+  return {
+    q: q.q,
+    options: idx.map(i => q.options[i]),
+    answer: idx.indexOf(q.answer || 0),
+    explain: q.explain || ''
+  };
+}
+
+/* ================= 单人练习 ================= */
+const Practice = { mat: null, i: 0, answers: [], shown: [], rate: 1 };
+
+function matCardHTML(m, sel) {
+  return `<button class="mat-card ${sel === m.id ? 'sel' : ''}" data-mat="${m.id}">
+    <span class="tick">✓</span>
+    <span class="level-pill">${esc(m.level || '未分级')}</span>
+    <h4>${esc(m.title)}</h4>
+    <div class="mat-meta"><span>${m.questions ? m.questions.length : 0} 道听力题</span><span>${m.draw && m.draw.prompt ? '含听画素材' : '仅听力练习'}</span></div>
+  </button>`;
+}
+
+function renderPracticeSetup() {
+  if (!App.materials.length) {
+    $('#pracSetup').innerHTML = `<div class="page-head"><div><button class="btn ghost sm" data-go="home">← 返回首页</button><h2>单人练习</h2><p>还没有素材，请先到教师素材库录入</p></div></div>
+      <div class="empty-box">素材库为空 · <a href="javascript:void(0)" data-go="teacher" style="color:#1d8b78">前往教师素材库</a></div>`;
+    return;
+  }
+  if (!getMat(App.pracSel)) App.pracSel = App.materials[0].id;
+  const m = getMat(App.pracSel);
+  $('#pracSetup').innerHTML = `
+    <div class="page-head">
+      <div>
+        <button class="btn ghost sm" data-go="home">← 返回首页</button>
+        <h2>单人练习</h2>
+        <p>选择一套素材，收听 AI 生成的听力音频，完成选择题后由 AI 判分并讲解</p>
+      </div>
+    </div>
+    <div class="mat-grid">${App.materials.map(x => matCardHTML(x, App.pracSel)).join('')}</div>
+    <div class="setup-bar card">
+      <div class="setup-info"><b>${esc(m.title)}</b><span>${m.questions.length} 道题 · ${esc(m.level || '未分级')}</span></div>
+      <button class="btn primary" id="pracStart">开始练习</button>
+    </div>
+    <div class="tips card">操作说明：先点击「播放」完整听 1–2 遍音频，再作答。答题后 AI 会核对答案并给出原文解析，全部完成后可查看报告与原文。</div>
+  `;
+  $$('#pracSetup .mat-card').forEach(card => {
+    card.onclick = () => {
+      App.pracSel = card.dataset.mat;
+      $$('#pracSetup .mat-card').forEach(c => c.classList.toggle('sel', c === card));
+      const mm = getMat(App.pracSel);
+      $('.setup-info b').textContent = mm.title;
+      $('.setup-info span').textContent = `${mm.questions.length} 道题 · ${mm.level || '未分级'}`;
+    };
+  });
+  $('#pracStart').onclick = () => startPractice(App.pracSel);
+}
+
+function startPractice(id) {
+  const m = getMat(id);
+  if (!m || !m.questions.length) { toast('该素材暂无题目，请先在教师素材库补充', 'warn'); return; }
+  Practice.mat = m;
+  Practice.i = 0;
+  Practice.answers = [];
+  Practice.shown = m.questions.map(presentQuestion);
+  Practice.rate = 1;
+  Practice.times = 1;
+  Practice.hw = null;
+  $$('#pTimes .rate-chip').forEach(c => c.classList.toggle('active', c.dataset.times === '1'));
+  $('#pracTitle').textContent = m.title;
+  $$('#pRates .rate-chip').forEach(c => c.classList.toggle('active', c.dataset.rate === '1'));
+  setView('screen-practice', 'pracSession');
+  renderPracticeQuestion();
+}
+
+function renderPracticeQuestion() {
+  const m = Practice.mat;
+  const shown = Practice.shown[Practice.i];
+  $('#pDots').innerHTML = m.questions.map((_, i) =>
+    `<span class="dot ${i < Practice.i ? 'done' : ''} ${i === Practice.i ? 'now' : ''}"></span>`).join('');
+  $('#pScore').textContent = Practice.answers.filter(a => a && a.correct).length;
+
+  $('#pQCard').innerHTML = `
+    <div class="q-card card">
+      <div class="q-meta">Question ${Practice.i + 1} / ${m.questions.length} · AI 判分</div>
+      <h2 class="q-title">${esc(shown.q)}</h2>
+      <div class="options" id="pOptions">
+        ${shown.options.map((o, i) => `<button class="option" data-i="${i}">
+          <span class="opt-key">${'ABCD'[i]}</span><span>${esc(o)}</span>
+        </button>`).join('')}
+      </div>
+      <div id="pFeedback"></div>
+    </div>`;
+}
+
+function answerPractice(pick, btn) {
+  const box = $('#pOptions');
+  box.dataset.done = '1';
+  const shown = Practice.shown[Practice.i];
+  const correct = pick === shown.answer;
+
+  $$('.option', box).forEach((el, i) => {
+    el.disabled = true;
+    el.classList.add('locked');
+    if (i === shown.answer) el.classList.add('correct');
+    if (i === pick && !correct) el.classList.add('wrong');
+  });
+
+  Practice.answers[Practice.i] = { pick, correct };
+  $('#pScore').textContent = Practice.answers.filter(a => a && a.correct).length;
+
+  const fb = $('#pFeedback');
+  fb.innerHTML = `<div class="ai-loading"><i></i> AI 正在核对答案…</div>`;
+
+  setTimeout(() => {
+    if (correct) beep(880, 0.1);
+    else beep(220, 0.16, 'triangle');
+    const exp = shown.explain
+      ? esc(shown.explain)
+      : 'AI 建议：回到音频中定位与题干相关的关键词（人物、地点、数字、时间），再确认一次。';
+    fb.innerHTML = `<div class="feedback ${correct ? 'ok' : 'no'}">
+      <div class="fb-head"><span class="fb-badge">${correct ? 'AI 判定：回答正确 +1' : 'AI 判定：这次没答对'}</span></div>
+      <p class="fb-answer">正确答案：${'ABCD'[shown.answer]}. ${esc(shown.options[shown.answer])}</p>
+      <p class="fb-exp"><b>AI 解析：</b>${exp}</p>
+      <button class="btn primary" id="pNext">${Practice.i + 1 >= Practice.mat.questions.length ? '立即查看练习报告' : '跳过等待 →'}</button>
+      <p class="auto-next-hint">已自动进入下一题，无需手动点击</p>
+    </div>`;
+    $('#pNext').onclick = nextPractice;
+    // 自动进入下一题（无需手动点击）
+    clearTimeout(Practice.autoTimer);
+    Practice.autoTimer = setTimeout(() => nextPractice(), 1800);
+  }, 480);
+}
+
+function nextPractice() {
+  clearTimeout(Practice.autoTimer);
+  Practice.i++;
+  if (Practice.i >= Practice.mat.questions.length) {
+    renderPracticeResult();
+  } else {
+    renderPracticeQuestion();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPracticeResult() {
+  const m = Practice.mat;
+  const total = m.questions.length;
+  const right = Practice.answers.filter(a => a && a.correct).length;
+  const pct = Math.round(right / total * 100);
+  const comment = pct >= 90 ? '听力状态极佳，细节捕捉非常稳！'
+    : pct >= 70 ? '表现不错，个别细节再听一遍会更稳。'
+      : pct >= 40 ? '基础在线，建议放慢语速再精听一遍。'
+        : '别着急，先看原文标出关键词，再听第二遍。';
+
+  const review = Practice.shown.map((s, i) => {
+    const a = Practice.answers[i];
+    return `<div class="review-item">
+      <div class="ri-head">
+        <span class="ri-mark ${a && a.correct ? 'ok' : 'no'}">${a && a.correct ? '✓' : '×'}</span>
+        <span>${i + 1}. ${esc(s.q)}</span>
+      </div>
+      <p class="ri-ans">你的选择：${a ? ('ABCD'[a.pick] + '. ' + esc(s.options[a.pick])) : '未作答'}<br>
+      正确答案：${'ABCD'[s.answer]}. ${esc(s.options[s.answer])}
+      ${s.explain ? '<br>解析：' + esc(s.explain) : ''}</p>
+    </div>`;
+  }).join('');
+
+  $('#pQCard').innerHTML = `<div class="result-wrap">
+    <div class="result-card card">
+      <div class="ring" style="--pct:${pct}"><b>${right}<small> / ${total}</small></b></div>
+      <h2>${pct >= 70 ? '练习完成，表现不错！' : '练习完成，继续加油！'}</h2>
+      <p>${comment}</p>
+      ${Practice.hw ? `<div class="hw-submit-bar" id="hwSubmitBar">正在提交作业…</div>` : ''}
+      <div class="overlay-actions">
+        <button class="btn primary" id="pAgain">再练一次</button>
+        <button class="btn ghost" id="pBack">换一套素材</button>
+        <button class="btn ghost" id="pTranscript">查看听力原文</button>
+      </div>
+      <div class="review">${review}</div>
+      <div class="transcript" id="pTranscriptBox"><b>LISTENING TRANSCRIPT</b><p>${esc(m.text)}</p></div>
+    </div>
+  </div>`;
+
+  if (Practice.hw) submitHomeworkResult(Practice.hw, right, total);
+
+  $('#pTranscriptBox').style.display = 'none';
+  const hwKeep = Practice.hw;
+  $('#pAgain').onclick = () => {
+    startPractice(m.id);
+    if (hwKeep) { Practice.hw = hwKeep; $('#pracTitle').textContent = hwKeep.title + '（作业）'; }
+  };
+  $('#pBack').onclick = () => {
+    setView('screen-practice', 'pracSetup');
+    renderPracticeSetup();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  $('#pTranscript').onclick = () => {
+    const box = $('#pTranscriptBox');
+    const isOpen = box.style.display === 'block';
+    box.style.display = isOpen ? 'none' : 'block';
+    $('#pTranscript').textContent = isOpen ? '查看听力原文' : '收起听力原文';
+    if (!isOpen) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+}
+
+/* ================= 作业（首页入口） ================= */
+const HW = { list: [], sel: null };
+
+function hwSeenKey() { return 'ss_hw_seen_' + (Net.user ? Net.user.id : 'guest'); }
+function hwSeenIds() {
+  try { return JSON.parse(localStorage.getItem(hwSeenKey()) || '[]'); } catch { return []; }
+}
+
+async function refreshHwEntry() {
+  const entry = $('#hwEntry');
+  if (!entry) return;
+  if (!Net.user) { entry.classList.add('hidden'); return; }
+  const isT = Net.user.role === 'teacher';
+  entry.classList.remove('hidden');
+  $('#hwEntryTitle').textContent = isT ? '布置作业' : '作业消息';
+  $('#hwEntryDesc').textContent = isT
+    ? '从素材库选一套素材布置给班级，学生完成后会自动提交'
+    : '老师布置的作业都在这里，点开完成即可提交';
+  try {
+    const r = await Net.api('/api/homework');
+    const list = (r && r.ok && r.homework) ? r.homework : [];
+    HW.list = list;
+    let unread = 0;
+    if (!isT) {
+      const seen = hwSeenIds();
+      unread = list.filter(h => !seen.includes(h.id)).length;
+    }
+    $('#hwEntryBtn').innerHTML = (isT ? '去布置' : '查看作业') +
+      (unread ? `<span class="dot-badge" id="hwDot">${unread}</span>` : '');
+  } catch {
+    $('#hwEntryBtn').textContent = isT ? '去布置' : '查看作业';
+  }
+}
+
+function openHw() {
+  if (!Net.user) { Net.openAuth('login'); return; }
+  show('hw');
+  if (Net.user.role === 'teacher') renderTeacherHw();
+  else renderStudentHw();
+}
+
+async function renderStudentHw() {
+  const box = $('#hwView');
+  box.innerHTML = '<div class="empty-box">正在加载作业…</div>';
+  const r = await Net.api('/api/homework');
+  if (!r.ok) { box.innerHTML = `<div class="empty-box">${esc(r.msg || '加载失败')}</div>`; return; }
+  const list = r.homework || [];
+  HW.list = list;
+  const seen = new Set(hwSeenIds());
+  list.forEach(h => seen.add(h.id));
+  localStorage.setItem(hwSeenKey(), JSON.stringify([...seen]));
+  refreshHwEntry();
+
+  box.innerHTML = `
+    <div class="page-head">
+      <div>
+        <button class="btn ghost sm" data-go="home">← 返回首页</button>
+        <h2>作业消息</h2>
+        <p>老师布置的作业都在这里，做完题目后会自动提交给老师</p>
+      </div>
+    </div>
+    ${list.length ? list.map(h => {
+      const sub = (h.submissions || []).find(s => s.studentId === Net.user.id);
+      const qn = h.material && h.material.questions ? h.material.questions.length : 0;
+      return `<div class="hw-card">
+        <div>
+          <h4>${esc(h.title)}</h4>
+          ${h.content ? `<p>${esc(h.content)}</p>` : ''}
+          <div class="hw-meta">
+            <span>${esc(h.teacherName)}</span>
+            <span>${new Date(h.createdAt).toLocaleString('zh-CN')}</span>
+            ${qn ? `<span>${qn} 道题</span>` : ''}
+            ${h.due ? `<span>截止 ${esc(h.due)}</span>` : ''}
+          </div>
+        </div>
+        <div class="hw-right">
+          <span class="hw-state ${sub ? 'done' : ''}">${sub ? `已提交 ${sub.score}/${sub.total}` : '未提交'}</span>
+          <button class="btn primary sm" data-hw="${h.id}">${sub ? '再做一次' : '开始作业'}</button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty-box">老师还没有布置作业</div>'}`;
+
+  $$('#hwView [data-hw]').forEach(b => b.onclick = () => startHomework(b.dataset.hw));
+}
+
+async function renderTeacherHw() {
+  const box = $('#hwView');
+  const mats = App.materials.filter(m => m.questions && m.questions.length);
+  box.innerHTML = `
+    <div class="page-head">
+      <div>
+        <button class="btn ghost sm" data-go="home">← 返回首页</button>
+        <h2>布置作业</h2>
+        <p>选择素材库中的一套素材，布置后本班学生会在「作业消息」里看到并自动提交</p>
+      </div>
+    </div>
+    <div class="card" style="padding:16px;margin-bottom:16px">
+      <div class="set-sec-title">① 选择素材</div>
+      <div class="hw-pick" id="hwPick">
+        ${mats.length ? mats.map(m => `<div class="hw-card${HW.sel === m.id ? ' sel' : ''}" data-pick="${m.id}">
+          <div><h4>${esc(m.title)}</h4><div class="hw-meta"><span>${m.questions.length} 道题</span><span>${esc(m.level || '未分级')}</span></div></div>
+        </div>`).join('') : '<div class="empty-box">素材库为空，请先到教师素材库录入素材</div>'}
+      </div>
+      <div class="field" style="margin-top:14px"><span>作业标题</span><input id="hwTitleInput" placeholder="不填则使用素材标题"></div>
+      <div class="field"><span>作业说明（可选）</span><textarea id="hwContent" rows="2" placeholder="例如：完成全部题目，可以先听两遍"></textarea></div>
+      <div class="field"><span>截止日期（可选）</span><input id="hwDue" type="date"></div>
+      <button class="btn primary" id="hwAssign">布置作业</button>
+    </div>
+    <div class="set-sec-title">② 已布置作业</div>
+    <div id="hwAssigned">加载中…</div>`;
+
+  $$('#hwPick .hw-card').forEach(c => c.onclick = () => {
+    HW.sel = c.dataset.pick;
+    $$('#hwPick .hw-card').forEach(x => x.classList.toggle('sel', x === c));
+  });
+
+  $('#hwAssign').onclick = async () => {
+    const m = getMat(HW.sel);
+    if (!m) return toast('请先选择一套素材', 'warn');
+    const title = ($('#hwTitleInput').value || '').trim() || m.title;
+    const content = ($('#hwContent').value || '').trim();
+    const due = ($('#hwDue').value || '').trim();
+    try {
+      const r = await Net.api('/api/homework', {
+        method: 'POST',
+        body: JSON.stringify({ title, content, due, material: m })
+      });
+      if (!r.ok) return toast(r.msg || '布置失败', 'err');
+      $('#hwTitleInput').value = ''; $('#hwContent').value = ''; $('#hwDue').value = '';
+      toast('作业已布置，学生作业消息里会出现红点', 'ok');
+      renderTeacherHw();
+    } catch { toast('网络异常，布置失败', 'err'); }
+  };
+
+  const r = await Net.api('/api/homework');
+  const list = (r.ok && r.homework) || [];
+  const el = $('#hwAssigned');
+  if (!el) return;
+  if (!list.length) { el.innerHTML = '<div class="empty-box">还没有布置作业</div>'; return; }
+  const totalStudents = Math.max(0, (Net.members || []).length);
+  el.innerHTML = list.map(h => {
+    const subs = h.submissions || [];
+    return `<div class="hw-card">
+      <div>
+        <h4>${esc(h.title)}</h4>
+        ${h.content ? `<p>${esc(h.content)}</p>` : ''}
+        <div class="hw-meta">
+          <span>${new Date(h.createdAt).toLocaleString('zh-CN')}</span>
+          ${h.due ? `<span>截止 ${esc(h.due)}</span>` : ''}
+          <span>已提交 ${subs.length}${totalStudents ? '/' + totalStudents : ''} 人</span>
+        </div>
+        ${subs.length ? `<div class="hw-meta" style="margin-top:4px">${subs.map(s => `<span>${esc(s.studentName)} ${s.score}/${s.total}</span>`).join('')}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function importHwMaterial(mat) {
+  if (!mat || !mat.id) return null;
+  let m = getMat(mat.id);
+  if (!m) {
+    m = Object.assign({}, mat, { source: 'homework', level: mat.level || '作业' });
+    App.materials.push(m);
+    saveMaterials();
+  }
+  return m;
+}
+
+function startHomework(id) {
+  const hw = HW.list.find(h => h.id === id);
+  if (!hw) return;
+  if (!hw.material || !(hw.material.questions || []).length) { toast('这份作业没有题目，请联系老师', 'err'); return; }
+  importHwMaterial(hw.material);
+  show('practice');
+  startPractice(hw.material.id);
+  Practice.hw = hw;
+  $('#pracTitle').textContent = hw.title + '（作业）';
+}
+
+async function submitHomeworkResult(hw, score, total) {
+  const bar = $('#hwSubmitBar');
+  if (bar) { bar.className = 'hw-submit-bar pending'; bar.textContent = '正在提交作业…'; }
+  try {
+    const r = await Net.api('/api/homework/submit', {
+      method: 'POST',
+      body: JSON.stringify({ homeworkId: hw.id, score, total })
+    });
+    if (bar) {
+      if (r.ok) { bar.className = 'hw-submit-bar'; bar.textContent = `✅ 作业已提交：${score}/${total}，已同步给老师`; }
+      else { bar.className = 'hw-submit-bar pending'; bar.textContent = `提交失败：${r.msg || '请稍后重试'}`; }
+    }
+  } catch {
+    if (bar) { bar.className = 'hw-submit-bar pending'; bar.textContent = '网络异常，提交失败'; }
+  }
+}
+
+/* 练习音频控制 */
+function playPracticeAudio() {
+  if (!Practice.mat) return;
+  Speech.stop();
+  const text = Practice.mat.text;
+  let left = Practice.times || 1;
+  const once = () => {
+    Speech.speak(text, Practice.rate, () => {
+      left--;
+      if (left > 0) setTimeout(once, 400);
+    });
+  };
+  once();
+}
+function initPracticeAudio() {
+  $('#pPlay').onclick = () => {
+    if (!Practice.mat) return;
+    beep(520, 0.06, 'sine');
+    playPracticeAudio();
+  };
+  $('#pStop').onclick = () => Speech.stop();
+  $$('#pTimes .rate-chip').forEach(chip => {
+    chip.onclick = () => {
+      Practice.times = Number(chip.dataset.times) || 1;
+      $$('#pTimes .rate-chip').forEach(c => c.classList.toggle('active', c === chip));
+    };
+  });
+  $$('#pRates .rate-chip').forEach(chip => {
+    chip.onclick = () => {
+      Practice.rate = Number(chip.dataset.rate) || 1;
+      $$('#pRates .rate-chip').forEach(c => c.classList.toggle('active', c === chip));
+      if (Practice.mat) playPracticeAudio();
+    };
+  });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('#pOptions .option');
+    if (!btn) return;
+    const box = $('#pOptions');
+    if (!box || box.dataset.done) return;
+    answerPractice(Number(btn.dataset.i), btn);
+  });
+}
+/* ================= 联机 PK / 定向邀请 ================= */
+const Lobby = { kind: null, gameId: null };
+
+const Invite = {
+  mode: null,
+  open(mode) {
+    if (!Net.requireLogin('邀请')) return;
+    if (!Net.joined) return toast('请先加入或创建班级', 'warn');
+    const me = Net.user;
+    const people = [];
+    if (me.role !== 'teacher' && Net.teacherName) people.push({ id: Net.teacherId, name: Net.teacherName, role: 'teacher' });
+    (Net.members || []).filter(m => m.id !== me.id).forEach(m => people.push({ id: m.id, name: m.name, role: 'student' }));
+    if (!people.length) return toast('班级里还没有其他成员', 'warn');
+    this.mode = mode;
+    $('#pickTitle').textContent = mode === 'pk' ? '邀请一起 PK' : '邀请一起听画';
+    $('#pickSub').textContent = mode === 'pk'
+      ? '自己参与请勾选 1 位对手；老师也可以勾选 2 位学生互相对战'
+      : '不勾选表示邀请全班；勾选后只邀请选中的人';
+    $('#pickPeople').innerHTML = people.map(p =>
+      `<label class="pick-check"><input type="checkbox" value="${esc(p.id)}"> <b>${esc(p.name)}</b> <small>${p.role === 'teacher' ? '老师' : '学生'}</small></label>`).join('');
+    $('#pickDesignate').classList.toggle('hidden', !(mode === 'pk' && me.role === 'teacher'));
+    $('#pickRefOnly').checked = false;
+    const mats = App.materials.filter(x => x.questions && x.questions.length && (mode !== 'draw' || (x.draw && x.draw.prompt)));
+    $('#pickMats').innerHTML = mats.length
+      ? mats.map(m => `<label class="pick-check"><input type="radio" name="pickMat" value="${esc(m.id)}"> <b>${esc(m.title)}</b> <small>${m.questions.length} 题</small></label>`).join('')
+      : '<div class="hint">素材库里还没有可用素材</div>';
+    $('#pickOverlay').classList.remove('hidden');
+  },
+  send() {
+    const targets = [...$('#pickPeople').querySelectorAll('input[type=checkbox]:checked')].map(i => i.value);
+    const matEl = $('#pickMats').querySelector('input[name=pickMat]:checked');
+    if (!matEl) return toast('请选择一套素材', 'warn');
+    const m = getMat(matEl.value);
+    if (!m) return toast('素材已不存在', 'err');
+    if (this.mode === 'pk') {
+      const refOnly = $('#pickRefOnly').checked;
+      if (refOnly) {
+        if (targets.length !== 2) return toast('指定两名学生对战：请勾选 2 位同学', 'warn');
+      } else if (targets.length !== 1) {
+        return toast('自己参与时请勾选 1 位对手', 'warn');
+      }
+      Net.invitePk(targets, { id: m.id, title: m.title, text: m.text, questions: m.questions, draw: m.draw });
+    } else {
+      Net.inviteDraw(m.id, m.title, targets);
+    }
+    $('#pickOverlay').classList.add('hidden');
+  }
+};
+
+const PkNet = {
+  state: null,
+  reset() { this.state = null; Speech.stop(); },
+  start(msg) {
+    const myId = Net.user && Net.user.id;
+    const pl = msg.players || [];
+    this.state = {
+      gameId: msg.gameId, players: pl, mat: msg.material,
+      scores: Object.assign({}, msg.scores || {}),
+      i: 0, total: msg.total || (msg.material && msg.material.questions.length) || 0,
+      meId: myId, opp: pl.find(p => p.id !== myId) || null, answered: false
+    };
+    pl.forEach(p => { if (this.state.scores[p.id] === undefined) this.state.scores[p.id] = 0; });
+    show('pk'); setView('screen-pk', 'pkNet');
+    $('#pkNetTotal').textContent = this.state.total;
+    $('#pkNetMeName').textContent = (Net.user && Net.user.name) || '我';
+    $('#pkNetOppName').textContent = this.state.opp ? this.state.opp.name : '对手';
+    $('#pkNetIdx').textContent = 1;
+    $('#pkNetStatus').textContent = '即将开始…';
+    $('#pkNetQ').textContent = '准备抢答';
+    $('#pkNetOptions').innerHTML = '';
+    $('#pkNetFeedback').innerHTML = '';
+    this.renderScores();
+  },
+  renderScores() {
+    const st = this.state; if (!st) return;
+    $('#pkNetMeScore').textContent = st.scores[st.meId] || 0;
+    $('#pkNetOppScore').textContent = st.opp ? (st.scores[st.opp.id] || 0) : 0;
+  },
+  question(msg) {
+    const st = this.state;
+    if (!st || st.gameId !== msg.gameId) return;
+    st.answered = false; st.i = msg.index;
+    if (msg.scores) st.scores = msg.scores;
+    this.renderScores();
+    $('#pkNetIdx').textContent = msg.index + 1;
+    $('#pkNetStatus').textContent = msg.index === 0 ? '🔊 正在播放听力，请认真听，播完后开启抢答…（全文只读一遍）' : '🔊 正在播放听力，请认真听…';
+    $('#pkNetQ').textContent = msg.q;
+    $('#pkNetFeedback').innerHTML = '';
+    // 先 disabled，等音频播完才启用
+    $('#pkNetOptions').innerHTML = (msg.options || []).map((o, i) =>
+      `<button class="option" data-i="${i}" disabled><span class="opt-key">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
+    // 全文只读一遍：仅第一题开始时播放素材音频
+    if (msg.index === 0) {
+      const text = (st.mat && st.mat.text) || '';
+      if (text) Speech.speak(text, 1, () => this._enableNetOptions());
+    } else {
+      // 后续题如果还需要音频（短提示），或直接启用
+      setTimeout(() => this._enableNetOptions(), 800);
+    }
+  },
+  _enableNetOptions() {
+    $('#pkNetStatus').textContent = '🚨 音频已播完！选择正确答案，抢答得分！';
+    $$('#pkNetOptions .option').forEach(b => {
+      b.disabled = false;
+      b.onclick = () => this.answer(Number(b.dataset.i));
+    });
+  },
+  answer(pick) {
+    const st = this.state;
+    if (!st || st.answered) return;
+    st.answered = true;
+    $$('#pkNetOptions .option').forEach(b => b.classList.add('locked'));
+    Net.send({ type: 'pk_answer', gameId: st.gameId, index: st.i, pick });
+    $('#pkNetStatus').textContent = '已作答，等待结果…';
+  },
+  onWrong() {
+    const st = this.state; if (!st) return;
+    $('#pkNetStatus').textContent = '答错了，等待对手…';
+  },
+  result(msg) {
+    const st = this.state;
+    if (!st || st.gameId !== msg.gameId) return;
+    if (msg.scores) st.scores = msg.scores;
+    this.renderScores();
+    $$('#pkNetOptions .option').forEach((b, i) => {
+      b.classList.add('locked');
+      if (i === msg.correctIndex) b.classList.add('correct');
+    });
+    const iWin = msg.winnerId && msg.winnerId === st.meId;
+    $('#pkNetStatus').textContent = msg.winnerId ? `${msg.winnerName} 答对 +1` : '本题无人答对';
+    $('#pkNetFeedback').innerHTML = `<div class="fb ${iWin ? 'ok' : 'bad'}">正确答案：${esc(msg.correctText || '')}${msg.explain ? ` · ${esc(msg.explain)}` : ''}</div>`;
+  },
+  end(msg) {
+    const st = this.state; if (!st) return;
+    const scores = msg.scores || {};
+    const mine = scores[st.meId] || 0;
+    const opp = st.opp ? (scores[st.opp.id] || 0) : 0;
+    $('#pkNetStatus').textContent = '比赛结束';
+    $('#pkNetQ').textContent = mine > opp ? '🎉 你赢了！' : mine === opp ? '平局！' : '惜败，再来一局？';
+    $('#pkNetOptions').innerHTML = '';
+    $('#pkNetFeedback').innerHTML = `<div class="fb ok">最终比分：你 ${mine} : ${opp} ${esc(st.opp ? st.opp.name : '对手')}</div>`;
+    this.renderScores();
+  }
+};
+
+/* ================= 双人 PK ================= */
+const PK = {
+  mat: null, names: ['玩家 1', '玩家 2'], qIndex: 0, scores: [0, 0],
+  locked: [false, false], phase: 'idle', shown: null,
+  timeLeft: 20, timer: null, replayLeft: 1, P1KEYS: ['a', 's', 'd', 'f'], P2KEYS: ['arrowleft', 'arrowup', 'arrowright', 'arrowdown']
+};
+const PK_LIMIT = 20;
+
+function renderPKSetup() {
+  if (!App.materials.length) {
+    $('#pkSetup').innerHTML = `<div class="page-head"><div><button class="btn ghost sm" data-go="home">← 返回首页</button><h2>双人 PK 赛</h2><p>还没有素材，请先到教师素材库录入</p></div></div><div class="empty-box">素材库为空</div>`;
+    return;
+  }
+  $('#pkSetup').innerHTML = `
+    <div class="page-head">
+      <div>
+        <button class="btn ghost sm" data-go="home">← 返回首页</button>
+        <h2>双人 PK 赛</h2>
+        <p>邀请班级里的同学或老师一起 PK（不同设备联机）；老师也可以指定两名学生互相对战</p>
+      </div>
+    </div>
+    <div class="card pk-net-entry" style="flex-direction:column;align-items:stretch;gap:14px">
+      <div>
+        <h4>🎯 开始联机 PK</h4>
+        <p>选择素材 → 邀请一名对手 → 两人同时答题，先答对者得分</p>
+      </div>
+      <button class="btn primary" id="pkInviteBtn" style="width:100%;padding:16px;font-size:16px">👉 邀请同学一起 PK</button>
+    </div>
+  `;
+  $('#pkInviteBtn').onclick = () => Invite.open('pk');
+}
+
+function startPK(id, names) {
+  const m = getMat(id);
+  if (!m || !m.questions.length) { toast('该素材暂无题目', 'warn'); return; }
+  PK.mat = m; PK.names = names; PK.qIndex = 0; PK.scores = [0, 0];
+  $('#pkQTotal').textContent = m.questions.length;
+  setView('screen-pk', 'pkGame');
+  pkSyncBoard();
+  pkStartQuestion();
+}
+
+function pkSyncBoard() {
+  $('#pkName0').textContent = PK.names[0];
+  $('#pkName1').textContent = PK.names[1];
+  $('#pkScore0').textContent = PK.scores[0];
+  $('#pkScore1').textContent = PK.scores[1];
+  $('#pkCard0').classList.toggle('locked', PK.locked[0]);
+  $('#pkCard1').classList.toggle('locked', PK.locked[1]);
+  $('#pkCard0').classList.toggle('active', PK.phase === 'answer' && !PK.locked[0]);
+  $('#pkCard1').classList.toggle('active', PK.phase === 'answer' && !PK.locked[1]);
+  $('#pkState0').textContent = PK.locked[0] ? '本题已锁定' : (PK.phase === 'answer' ? '抢答中…' : '待抢答');
+  $('#pkState1').textContent = PK.locked[1] ? '本题已锁定' : (PK.phase === 'answer' ? '抢答中…' : '待抢答');
+  $('#pkQNum').textContent = PK.qIndex + 1;
+  $('#pkProgress').innerHTML = PK.mat.questions.map((_, i) =>
+    `<span class="dot ${i < PK.qIndex ? 'done' : ''} ${i === PK.qIndex ? 'now' : ''}"></span>`).join('');
+}
+
+function pkStartQuestion() {
+  clearInterval(PK.timer);
+  PK.shown = presentQuestion(PK.mat.questions[PK.qIndex]);
+  PK.locked = [false, false];
+  PK.phase = 'listen';   // 先听
+  PK.replayLeft = 0;     // 只读一遍，不允许重听
+  pkSyncBoard();
+  $('#pkTimer').textContent = PK_LIMIT;
+  $('#pkTimerBar').style.width = '100%';
+  $('#pkStatus').textContent = '🔊 正在播放听力，请认真听，播完后开启抢答…';
+  $('#pkSkip').classList.add('hidden');
+  $('#pkReplay').classList.add('hidden');
+
+  $('#pkQCard').innerHTML = `
+    <div class="q-card card pk-question">
+      <div class="q-meta">Listen & Buzz · 听力抢答</div>
+      <h2 class="q-title">${esc(PK.shown.q)}</h2>
+      <div class="options" id="pkOptions">
+        ${PK.shown.options.map((o, i) => `<button class="option" data-i="${i}" disabled>
+          <span class="opt-key">${'ABCD'[i]}</span>
+          <span>${esc(o)}</span>
+          <span class="opt-keys"><b class="k1">${'ASDF'[i]}</b><b class="k2">${['←', '↑', '→', '↓'][i]}</b></span>
+        </button>`).join('')}
+      </div>
+      <div id="pkFeedback"></div>
+    </div>`;
+
+  pkSyncBoard();
+  Speech.speak(PK.mat.text, 0.95, () => { if (PK.phase === 'listen') pkBeginBuzz(); });
+  if (!Speech.supported) setTimeout(() => { if (PK.phase === 'listen') pkBeginBuzz(); }, 900);
+}
+
+function pkBeginBuzz() {
+  if (PK.phase !== 'listen') return;
+  PK.phase = 'answer';
+  PK.timeLeft = PK_LIMIT;
+  beep(720, 0.1);
+  setTimeout(() => beep(980, 0.1), 120);
+  $$('#pkOptions .option').forEach(el => { el.disabled = false; });
+  $('#pkStatus').textContent = '🚨 音频已播完！20 秒抢答开始，先答对者得分！';
+  pkSyncBoard();
+  clearInterval(PK.timer);
+  PK.timer = setInterval(() => {
+    PK.timeLeft = Math.max(0, PK.timeLeft - 0.1);
+    $('#pkTimer').textContent = Math.ceil(PK.timeLeft);
+    $('#pkTimerBar').style.width = (PK.timeLeft / PK_LIMIT * 100) + '%';
+    if (PK.timeLeft <= 0) pkReveal(null);
+  }, 100);
+}
+
+function pkAnswer(player, opt) {
+  if (PK.phase !== 'answer' || PK.locked[player]) return;
+  const correct = opt === PK.shown.answer;
+  PK.locked[player] = true;
+  const btn = $$('#pkOptions .option')[opt];
+  if (correct) {
+    PK.scores[player]++;
+    pkReveal(player);
+  } else {
+    if (btn) {
+      const dot = document.createElement('i');
+      dot.className = 'miss-dot ' + (player === 1 ? 'p2' : '');
+      btn.appendChild(dot);
+      btn.classList.add('wrong');
+    }
+    beep(180, 0.18, 'sawtooth');
+    toast(`${PK.names[player]} 抢答错误 ${'ABCD'[opt]}，对手继续！`, 'err');
+    pkSyncBoard();
+    if (PK.locked[0] && PK.locked[1]) {
+      pkReveal(null);
+    }
+  }
+}
+
+function pkReveal(winner) {
+  if (PK.phase === 'reveal') return;
+  PK.phase = 'reveal';
+  clearInterval(PK.timer);
+  Speech.stop();
+  $('#pkTimerBar').style.width = '0%';
+  $('#pkTimer').textContent = '0';
+  if (winner !== null) {
+    beep(880, 0.1); setTimeout(() => beep(1170, 0.12), 110);
+    $('#pkStatus').textContent = `${PK.names[winner]} 抢答正确 +1 分，自动进入下一题…`;
+  } else {
+    $('#pkStatus').textContent = '本题没有得分，正确答案已公布';
+  }
+  $('#pkSkip').classList.add('hidden');
+  $('#pkReplay').classList.add('hidden');
+  $$('#pkOptions .option').forEach((el, i) => {
+    el.disabled = true;
+    if (i === PK.shown.answer) el.classList.add('correct');
+    else el.classList.add('locked');
+  });
+  pkSyncBoard();
+  const last = PK.qIndex + 1 >= PK.mat.questions.length;
+  $('#pkFeedback').innerHTML = `<div class="feedback ${winner !== null ? 'ok' : 'no'}">
+    <div class="fb-head"><span class="fb-badge">正确答案：${'ABCD'[PK.shown.answer]}</span></div>
+    <p class="fb-answer">${esc(PK.shown.options[PK.shown.answer])}</p>
+    <p class="fb-exp"><b>AI 解析：</b>${esc(PK.shown.explain || '在音频中定位与题干相关的关键词，再判断选项。')}</p>
+    <div class="fb-auto">${last ? '准备出最终比分…' : '1.2 秒后自动进入下一题 →'}</div>
+  </div>`;
+  // 自动跳下一题，无需手动点击（答得越快跳得越快！）
+  const delay = last ? 1800 : 1200;
+  setTimeout(() => {
+    if (PK.qIndex + 1 >= PK.mat.questions.length) pkFinish();
+    else { PK.qIndex++; pkStartQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  }, delay);
+}
+
+function pkFinish() {
+  clearInterval(PK.timer);
+  const [a, b] = PK.scores;
+  const win = a === b ? -1 : (a > b ? 0 : 1);
+  const title = win === -1 ? '平局！势均力敌' : `${PK.names[win]} 获胜！`;
+  $('#pkQCard').innerHTML = `<div class="result-card card">
+    <div class="overlay-card" style="background:none;border:0;box-shadow:none;padding:0">
+      <span class="ov-tag win">MATCH RESULT</span>
+      <h2>${esc(title)}</h2>
+      <p>${PK.names[0]} <b style="color:#c2477c;font-size:20px">${a}</b> : <b style="color:#b47514;font-size:20px">${b}</b> ${PK.names[1]}</p>
+      <div class="overlay-actions" style="margin-top:22px">
+        <button class="btn primary" id="pkAgain">再战一局</button>
+        <button class="btn ghost" id="pkHome">返回首页</button>
+      </div>
+    </div>
+  </div>`;
+  if (win !== -1) { confetti(); }
+  $('#pkAgain').onclick = () => startPK(PK.mat.id, PK.names);
+  $('#pkHome').onclick = () => show('home');
+}
+
+/* 键盘抢答 */
+function initPKKeys() {
+  document.addEventListener('keydown', e => {
+    if (!$('#screen-pk').classList.contains('active')) return;
+    if (!$('#pkGame').classList.contains('active')) return;
+    if (PK.phase !== 'answer') return;
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+    let player = -1, opt = -1;
+    const i1 = PK.P1KEYS.indexOf(k);
+    const i2 = PK.P2KEYS.indexOf(k);
+    if (i1 >= 0) { player = 0; opt = i1; }
+    else if (i2 >= 0) { player = 1; opt = i2; }
+    if (player < 0) return;
+    e.preventDefault();
+    pkAnswer(player, opt);
+  });
+
+  $('#pkSkip').onclick = () => {
+    if (PK.phase !== 'listen') return;
+    Speech.stop();
+    pkBeginBuzz();
+  };
+  $('#pkReplay').onclick = () => {
+    if (PK.phase !== 'answer' || PK.replayLeft <= 0) return;
+    PK.replayLeft--;
+    $('#pkReplay').textContent = `重听 ${PK.replayLeft}/1`;
+    if (PK.replayLeft <= 0) $('#pkReplay').classList.add('hidden');
+    Speech.speak(PK.mat.text, 0.95);
+  };
+
+  $('#pkQCard').addEventListener('click', e => {
+    const btn = e.target.closest('.option');
+    if (!btn || PK.phase !== 'answer') return;
+    pkAnswer(0, Number(btn.dataset.i));
+  });
+}
+
+function confetti() {
+  const box = $('#confetti');
+  const colors = ['#7c5cff', '#4be0c3', '#ffd166', '#ff5d7a', '#5b8cff'];
+  for (let i = 0; i < 46; i++) {
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.background = colors[i % colors.length];
+    s.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+    s.style.animationDelay = (Math.random() * 0.5) + 's';
+    s.style.opacity = 0.8;
+    box.appendChild(s);
+    setTimeout(() => s.remove(), 3600);
+  }
+}
+/* ================= 听画猜猜看 ================= */
+const Draw = {
+  mat: null, names: ['玩家 1', '玩家 2'], rounds: 2, round: 0, scores: [0, 0],
+  phase: 'idle', timer: null, timeLeft: 75, limit: 75,
+  strokes: [], color: '#1b2040', size: 6, erasing: false, activeStroke: null,
+  canvas: null, ctx: null, choice: [], guessMode: 'text',
+  isClassMode: false, classGameId: null, classRole: null, classDrawerName: '',
+  classPlayers: [], gameId: null, pickMaterialId: null
+};
+const COLORS = ['#1b2040', '#7c5cff', '#12a58c', '#e0a800', '#e0456a', '#2f6fed'];
+
+function renderDrawSetup() {
+  if (!App.materials.length) {
+    $('#drawSetup').innerHTML = `<div class="page-head"><div><button class="btn ghost sm" data-go="home">← 返回首页</button><h2>听画猜猜看</h2><p>还没有素材，请先到教师素材库录入</p></div></div><div class="empty-box">素材库为空</div>`;
+    return;
+  }
+  if (!getMat(App.drawSel)) App.drawSel = App.materials[0].id;
+  const m = getMat(App.drawSel);
+  $('#drawSetup').innerHTML = `
+    <div class="page-head">
+      <div>
+        <button class="btn ghost sm" data-go="home">← 返回首页</button>
+        <h2>听画猜猜看</h2>
+        <p>一人听描述作画，另一人根据画作猜答案：支持文字输入与选项选择</p>
+      </div>
+    </div>
+    <div class="mat-grid">${App.materials.map(x => matCardHTML(x, App.drawSel)).join('')}</div>
+    <div class="card pk-net-entry">
+      <div>
+        <h4>邀请一起玩（不同设备）</h4>
+        <p>邀请班级里的同学或老师：你负责听音作画，对方只能看到画作和题目来猜</p>
+      </div>
+      <button class="btn primary" id="drawInviteBtn">邀请同学一起听画</button>
+    </div>
+    <div class="setup-bar card">
+      <div class="setup-fields">
+        <label class="field inline"><span>回合数</span>
+          <select id="drawRounds"><option value="2">2 回合（各画一次）</option><option value="4">4 回合</option></select>
+        </label>
+      </div>
+      <button class="btn primary" id="drawStart">进入画室</button>
+    </div>
+    <div class="tips card">玩法：每回合一名玩家当「画手」，点击播放听力后按听到的内容作画；另一名玩家当「猜者」，观察画作后用英文输入描述，或直接选择正确选项。答对得 1 分，回合计时 75 秒，每回合结束自动交换角色。建议使用耳机。</div>
+  `;
+  $$('#drawSetup .mat-card').forEach(card => {
+    card.onclick = () => {
+      App.drawSel = card.dataset.mat;
+      $$('#drawSetup .mat-card').forEach(c => c.classList.toggle('sel', c === card));
+    };
+  });
+  $('#drawStart').onclick = () => {
+    startDraw(App.drawSel, ['玩家 1', '玩家 2'], Number($('#drawRounds').value) || 2);
+  };
+  $('#drawInviteBtn').onclick = () => Invite.open('draw');
+}
+
+function startDraw(id, names, rounds) {
+  const m = getMat(id);
+  if (!m) return;
+  Draw.mat = m; Draw.names = names; Draw.rounds = rounds;
+  Draw.round = 0; Draw.scores = [0, 0];
+  if (Draw.isClassMode) exitClassDraw();
+  setView('screen-draw', 'drawGame');
+  $('#drawOverlay').classList.add('hidden');
+  setTimeout(() => { setupCanvas(); drawStartRound(); }, 60);
+}
+
+function drawStartRound() {
+  const m = Draw.mat;
+  const drawerIdx = Draw.round % 2, guesserIdx = 1 - drawerIdx;
+  Draw.phase = 'drawing';
+  Draw.timeLeft = Draw.limit;
+  Draw.strokes = [];
+  Draw.activeStroke = null;
+  Draw.erasing = false;
+  Draw.guessMode = 'text';
+  $('#toolEraser').classList.remove('primary');
+  redrawBoard();
+
+  Draw.drawer = drawerIdx;
+  Draw.guesser = guesserIdx;
+
+  $('#drawScore').textContent = `${Draw.scores[0]} : ${Draw.scores[1]}`;
+  $('#drawTimer').textContent = Draw.limit;
+  $('#guesserName').textContent = Draw.names[guesserIdx];
+  $('#boardHint').textContent = `画手：${Draw.names[drawerIdx]} · 根据听到的内容作画，猜者不要偷看提示`;
+  $('#secretText').textContent = m.draw && m.draw.prompt ? m.draw.prompt : m.text;
+  $('#secretText').classList.remove('reveal');
+  $('#secretPlay').textContent = '播放听力';
+  $('#guessFeedback').innerHTML = '';
+  $('#guessInput').value = '';
+  $('#guessInput').disabled = false;
+  $('#guessSubmit').disabled = false;
+  $('#guessSubmit').textContent = '提交答案';
+  setGuessMode('text');
+  buildChoices();
+  clearInterval(Draw.timer);
+  Draw.timer = setInterval(() => {
+    Draw.timeLeft--;
+    $('#drawTimer').textContent = Math.max(0, Draw.timeLeft);
+    if (Draw.timeLeft <= 0) drawRoundEnd(false);
+  }, 1000);
+  beep(640, 0.08);
+}
+
+function buildChoices() {
+  const d = Draw.mat.draw || {};
+  const opts = (d.options || []).filter(Boolean);
+  const box = $('#guessChoice');
+  if (opts.length < 2) {
+    Draw.choice = [];
+    box.innerHTML = '<p class="hint" style="margin:0">本素材未配置选项，请使用文字输入</p>';
+    return;
+  }
+  const list = opts.map((t, i) => ({ t, ok: i === (d.answerIndex || 0) }));
+  shuffle(list);
+  Draw.choice = list;
+  box.innerHTML = `<div class="choice-list">${list.map((c, i) =>
+    `<button class="choice-btn" data-ci="${i}">${'ABCD'[i]}. ${esc(c.t)}</button>`).join('')}</div>`;
+}
+
+function setGuessMode(mode) {
+  Draw.guessMode = mode;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.guessmode === mode));
+  $('#guessText').classList.toggle('hidden', mode !== 'text');
+  $('#guessChoice').classList.toggle('hidden', mode !== 'choice');
+}
+
+function judgeGuess(input) {
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const stops = new Set(['a', 'an', 'the', 'of', 'and', 'with', 'in', 'on', 'under', 'near', 'at', 'to', 'for', 'is', 'are', 'there', 'some', 'two', 'three', 'one', 'four', 'five', 'small', 'big']);
+  const raw = (Draw.mat.draw && Draw.mat.draw.keywords && Draw.mat.draw.keywords.length)
+    ? Draw.mat.draw.keywords
+    : String((Draw.mat.draw && Draw.mat.draw.answer) || '').split(/[,，]/);
+  const keys = Array.from(new Set(raw.map(norm).filter(Boolean)));
+  const pool = keys.filter(k => !stops.has(k));
+  const use = pool.length ? pool : keys;
+  const inp = norm(input);
+  const hit = k => inp.includes(k) || (k.endsWith('s') ? inp.includes(k.slice(0, -1)) : inp.includes(k + 's'));
+  const matched = use.filter(hit);
+  const score = use.length ? matched.length / use.length : 0;
+  return { score, matched, missing: use.filter(k => !matched.includes(k)), pass: score >= 0.6 };
+}
+
+function submitGuess() {
+  if (Draw.phase !== 'drawing') return;
+  const val = $('#guessInput').value.trim();
+  if (!val) { toast('请先输入你的答案', 'warn'); return; }
+  if (Draw.isClassMode) {
+    if (Draw.classRole !== 'guesser') return;
+    Net.send({ type: 'draw_guess', gameId: Draw.gameId, text: val });
+    $('#guessInput').value = '';
+    $('#guessFeedback').innerHTML = '<span style="color:#8d7f9e">已提交，等待画手判定…</span>';
+    return;
+  }
+  const j = judgeGuess(val);
+  if (j.pass) {
+    $('#guessFeedback').innerHTML = `<span style="color:#1d8b78">AI 判定：命中 ${j.matched.length} 个关键信息，回答正确！</span>`;
+    drawRoundEnd(true);
+  } else {
+    const total = j.matched.length + j.missing.length;
+    $('#guessFeedback').innerHTML = `AI 判定：命中 <b>${j.matched.length}/${total}</b> 个关键信息点${j.missing.length ? `，还缺少 <b>${j.missing.slice(0, 3).map(esc).join(' / ')}</b>` : ''}。再看看画作细节吧。`;
+    beep(240, 0.12, 'triangle');
+  }
+}
+
+function drawRoundEnd(success) {
+  if (Draw.phase !== 'drawing') return;
+  clearInterval(Draw.timer);
+  Draw.phase = 'result';
+  Speech.stop();
+  $('#guessInput').disabled = true;
+  $('#guessSubmit').disabled = true;
+  $$('.choice-btn').forEach(b => { b.disabled = true; });
+
+  const d = Draw.mat.draw || {};
+  const answerText = d.answer || (d.keywords && d.keywords.length ? d.keywords.join(', ') : '') || d.prompt || Draw.mat.text;
+  const guesser = Draw.names[Draw.guesser];
+  const used = Draw.limit - Math.max(0, Draw.timeLeft);
+  if (success) { Draw.scores[Draw.guesser]++; beep(900, 0.1); }
+  else beep(200, 0.18, 'sawtooth');
+  $('#drawScore').textContent = `${Draw.scores[0]} : ${Draw.scores[1]}`;
+
+  const last = Draw.round + 1 >= Draw.rounds;
+  const title = success ? '猜对了！' : '时间到，本轮未猜对';
+  const sub = success
+    ? `${esc(guesser)} 用 ${used} 秒读懂了画作`
+    : `${esc(guesser)} 本轮没有猜中，交换角色再试试`;
+
+  $('#drawOverlayCard').innerHTML = `
+    <span class="ov-tag ${success ? 'win' : 'lose'}">ROUND ${Draw.round + 1} / ${Draw.rounds}</span>
+    <h2>${title}</h2>
+    <p>${sub}</p>
+    <div class="ov-answer"><b>标准答案</b><br>${esc(answerText)}</div>
+    <div class="overlay-actions">
+      <button class="btn primary" id="ovNext">${last ? '查看总成绩' : '下一回合（交换角色）→'}</button>
+    </div>`;
+  $('#drawOverlay').classList.remove('hidden');
+
+  $('#ovNext').onclick = () => {
+    $('#drawOverlay').classList.add('hidden');
+    if (last) drawFinish();
+    else {
+      Draw.round++;
+      $('#drawOverlay').classList.add('hidden');
+      drawStartRound();
+    }
+  };
+}
+
+function drawFinish() {
+  const [a, b] = Draw.scores;
+  const win = a === b ? -1 : (a > b ? 0 : 1);
+  const title = win === -1 ? '平局！两人默契度满分' : `${Draw.names[win]} 获胜！`;
+  $('#drawOverlayCard').innerHTML = `
+    <span class="ov-tag win">GAME OVER</span>
+    <h2>${esc(title)}</h2>
+    <p>${esc(Draw.names[0])} <b style="color:#c2477c;font-size:20px">${a}</b> : <b style="color:#b47514;font-size:20px">${b}</b> ${esc(Draw.names[1])}</p>
+    <p style="margin-top:10px">每人各当过画手与猜者，答对一回合得 1 分。</p>
+    <div class="overlay-actions" style="margin-top:20px">
+      <button class="btn primary" id="ovAgain">再来一局</button>
+      <button class="btn ghost" id="ovHome">返回首页</button>
+    </div>`;
+  $('#drawOverlay').classList.remove('hidden');
+  if (win !== -1) confetti();
+  $('#ovAgain').onclick = () => {
+    $('#drawOverlay').classList.add('hidden');
+    Draw.round = 0; Draw.scores = [0, 0];
+    drawStartRound();
+  };
+  $('#ovHome').onclick = () => { $('#drawOverlay').classList.add('hidden'); show('home'); };
+}
+
+/* ---- 联机听画（班级内发起） ---- */
+function startClassDrawRound(msg, isDrawer) {
+  const game = $('#drawGame');
+  game.classList.toggle('guesser-mode', !isDrawer);
+  game.classList.toggle('drawer-mode', isDrawer);
+  if (!Draw.mat) {
+    Draw.mat = {
+      id: msg.materialId || '', title: msg.materialTitle || '听画素材', text: '',
+      draw: { prompt: '', options: msg.options || [], answerIndex: msg.answerIndex || 0, keywords: [], answer: '' }
+    };
+  }
+  const names = (Draw.classPlayers || []).slice();
+  $('#drawClassBar').classList.remove('hidden');
+  $('#drawClassBar').innerHTML = isDrawer
+    ? `<b>你是画手</b> · 可以播放听力并用画笔作画 · 猜者 ${names.length} 人${names.length ? '：' + names.map(esc).join('、') : ''}`
+    : `<b>你是猜者</b> · 只能看到画和题目（听不到音频） · 画手：${esc(Draw.classDrawerName || '同学')}`;
+
+  Draw.phase = 'drawing';
+  Draw.strokes = []; Draw.activeStroke = null; Draw.erasing = false;
+  Draw.round = 0; Draw.rounds = 1; Draw.scores = [0, 0];
+  Draw.limit = 120; Draw.timeLeft = Draw.limit;
+  // 联机模式：强制只保留「选择答案」模式，去掉文字输入
+  Draw.guessMode = 'choice';
+  // 如果 draw.options 还是空的（导入素材没生成），现场补生成
+  const dmat = Draw.mat.draw || (Draw.mat.draw = {});
+  if (!Array.isArray(dmat.options) || dmat.options.length < 2) {
+    const gen = genDrawOptions(Draw.mat.text || '', dmat.prompt || Draw.mat.text || '', dmat.keywords || [], dmat.answer || '');
+    dmat.options = gen;
+    dmat.answerIndex = 0;
+  }
+  // 隐藏 tab 切换和文字输入区：联机只保留选项
+  $$('.guess .tabs').forEach(t => t.classList.add('hidden'));
+  $('#guessText').classList.add('hidden');
+  $('#toolEraser').classList.remove('primary');
+  $('#drawScore').textContent = isDrawer ? '画手' : '猜者';
+  $('#drawTimer').textContent = isDrawer ? Draw.limit : '—';
+  $('#guesserName').textContent = isDrawer ? (names.join('、') || '等待同学') : '你';
+  $('#boardHint').textContent = isDrawer
+    ? '你是画手：点「播放听力」后，按听到的内容作画'
+    : '你是猜者：观察画作并选择正确答案（本轮无音频）';
+  $('#guessFeedback').innerHTML = '';
+  $('#guessInput').value = '';
+  $('#guessInput').disabled = isDrawer;
+  $('#guessSubmit').disabled = isDrawer;
+  $('#guessSubmit').textContent = isDrawer ? '（画手无需作答）' : '提交答案';
+  buildChoices();
+  setGuessMode('choice');
+  // 画手端：禁用选项按钮（画手不猜）
+  if (isDrawer) $('#guessChoice').classList.add('hidden');
+
+  if (isDrawer) {
+    $('#secretText').textContent = (Draw.mat.draw && Draw.mat.draw.prompt) || Draw.mat.text || '';
+    $('#secretText').classList.remove('reveal');
+    $('#secretPlay').textContent = '播放听力';
+  }
+  Draw.canvas = null; Draw.ctx = null;
+  setTimeout(() => { setupCanvas(); redrawBoard(); }, 40);
+
+  clearInterval(Draw.timer);
+  if (isDrawer) {
+    Draw.timer = setInterval(() => {
+      Draw.timeLeft--;
+      $('#drawTimer').textContent = Math.max(0, Draw.timeLeft);
+      if (Draw.timeLeft <= 0) {
+        clearInterval(Draw.timer);
+        const d = Draw.mat.draw || {};
+        const answer = d.answer || ((d.keywords || []).join(', ')) || d.prompt || '';
+        Net.send({ type: 'draw_judge', gameId: Draw.gameId, ok: false, guesserName: '', answer, feedback: '时间到' });
+        drawShowClassResult({ ok: false, guesserName: '', answer, guess: '' }, true);
+      }
+    }, 1000);
+  }
+  beep(640, 0.08);
+}
+
+function drawShowClassResult(msg, isHost) {
+  clearInterval(Draw.timer);
+  Draw.phase = 'result';
+  Speech.stop();
+  const title = msg.ok ? `${msg.guesserName || '同学'} 猜对了！` : '本轮没有猜对';
+  const sub = msg.ok
+    ? `命中关键信息：${esc(msg.feedback || '—')}`
+    : `${esc(msg.guesserName || '猜者')} 的答案：${esc(msg.guess || '（未作答）')}`;
+  $('#drawOverlayCard').innerHTML = `
+    <span class="ov-tag ${msg.ok ? 'win' : 'lose'}">听画猜猜看</span>
+    <h2>${esc(title)}</h2>
+    <p>${sub}</p>
+    <div class="ov-answer"><b>标准答案</b><br>${esc(msg.answer || '—')}</div>
+    <div class="overlay-actions">
+      <button class="btn ${isHost ? 'primary' : 'ghost'}" id="ovDrawClose">${isHost ? '结束本局' : '返回首页'}</button>
+    </div>`;
+  $('#drawOverlay').classList.remove('hidden');
+  $('#ovDrawClose').onclick = () => {
+    $('#drawOverlay').classList.add('hidden');
+    if (isHost) {
+      Net.send({ type: 'draw_end', gameId: Draw.gameId, reason: '本局结束' });
+      exitClassDraw();
+      setView('screen-draw', 'drawSetup');
+    } else {
+      exitClassDraw();
+      show('home');
+    }
+  };
+}
+
+function exitClassDraw() {
+  Draw.isClassMode = false;
+  Draw.classRole = null;
+  Draw.classPlayers = [];
+  $('#drawClassBar').classList.add('hidden');
+  $('#drawGame').classList.remove('guesser-mode', 'drawer-mode');
+  // 恢复同屏模式的 tab 切换和文字输入（联机模式隐藏了）
+  $$('.guess .tabs').forEach(t => t.classList.remove('hidden'));
+  $('#guessText').classList.remove('hidden');
+  $('#guessChoice').classList.remove('hidden');
+  clearInterval(Draw.timer);
+}
+
+function syncClassStrokes() {
+  if (!Draw.isClassMode || Draw.classRole !== 'drawer') return;
+  Net.send({ type: 'draw_sync', gameId: Draw.gameId, strokes: Draw.strokes });
+}
+
+/* ---- 画布 ---- */
+function setupCanvas() {
+  const cv = $('#board'), wrap = $('#boardWrap');
+  if (!cv || !wrap) return;
+  Draw.canvas = cv;
+  Draw.ctx = cv.getContext('2d');
+  const resize = () => {
+    const r = wrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    redrawBoard();
+  };
+  Draw.resize = resize;
+  if (!Draw.resizeBound) {
+    Draw.resizeBound = true;
+    window.addEventListener('resize', resize);
+  }
+  resize();
+}
+
+function redrawBoard() {
+  const cv = Draw.canvas, ctx = Draw.ctx;
+  if (!cv || !ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.width / dpr, h = cv.height / dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  Draw.strokes.forEach(s => paintStroke(s, w, h));
+}
+
+function paintStroke(s, w, h) {
+  const ctx = Draw.ctx;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = s.color;
+  ctx.fillStyle = s.color;
+  ctx.lineWidth = s.size;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (s.points.length === 1) {
+    const p = s.points[0];
+    ctx.beginPath();
+    ctx.arc(p.x * w, p.y * h, s.size / 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    s.points.forEach((p, i) => {
+      const x = p.x * w, y = p.y * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function initDrawTools() {
+  $('#swatches').innerHTML = COLORS.map((c, i) =>
+    `<button class="swatch ${i === 0 ? 'active' : ''}" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('');
+  $('#sizes').innerHTML = [3, 6, 12, 20].map((s, i) =>
+    `<button class="size-btn ${i === 1 ? 'active' : ''}" data-size="${s}"><i style="width:${Math.min(s, 14)}px;height:${Math.min(s, 14)}px"></i></button>`).join('');
+
+  $$('#swatches .swatch').forEach(sw => {
+    sw.onclick = () => {
+      Draw.color = sw.dataset.color;
+      Draw.erasing = false;
+      $('#toolEraser').classList.remove('primary');
+      $$('#swatches .swatch').forEach(x => x.classList.toggle('active', x === sw));
+    };
+  });
+  $$('#sizes .size-btn').forEach(sb => {
+    sb.onclick = () => {
+      Draw.size = Number(sb.dataset.size);
+      $$('#sizes .size-btn').forEach(x => x.classList.toggle('active', x === sb));
+    };
+  });
+  $('#toolEraser').onclick = () => {
+    Draw.erasing = !Draw.erasing;
+    $('#toolEraser').classList.toggle('primary', Draw.erasing);
+  };
+  const canDraw = () => !Draw.isClassMode || Draw.classRole === 'drawer';
+  $('#toolUndo').onclick = () => {
+    if (!canDraw()) return;
+    Draw.strokes.pop(); redrawBoard(); syncClassStrokes();
+  };
+  $('#toolClear').onclick = () => {
+    if (!canDraw()) return;
+    Draw.strokes = []; redrawBoard(); syncClassStrokes();
+  };
+
+  const cv = $('#board');
+  const pos = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  };
+  cv.addEventListener('pointerdown', e => {
+    if (Draw.phase !== 'drawing' || !canDraw()) return;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+    Draw.activeStroke = {
+      points: [pos(e)],
+      color: Draw.erasing ? '#000' : Draw.color,
+      size: Draw.erasing ? Draw.size * 3.5 : Draw.size,
+      erase: Draw.erasing
+    };
+    Draw.strokes.push(Draw.activeStroke);
+    redrawBoard();
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!Draw.activeStroke || Draw.phase !== 'drawing') return;
+    Draw.activeStroke.points.push(pos(e));
+    redrawBoard();
+    e.preventDefault();
+  });
+  const end = () => {
+    const s = Draw.activeStroke;
+    Draw.activeStroke = null;
+    if (s && Draw.isClassMode && Draw.classRole === 'drawer') {
+      Net.send({ type: 'draw_stroke', gameId: Draw.gameId, stroke: s });
+    }
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', end);
+
+  /* 私密提示按住查看 */
+  const secret = $('#secretText');
+  const hold = $('#secretHold');
+  const reveal = () => secret.classList.add('reveal');
+  const hide = () => secret.classList.remove('reveal');
+  hold.addEventListener('pointerdown', e => { reveal(); e.preventDefault(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hold.addEventListener(ev, hide));
+  $('#secretPlay').onclick = () => {
+    const text = (Draw.mat && Draw.mat.draw && Draw.mat.draw.prompt) || (Draw.mat && Draw.mat.text) || '';
+    if (!text) return;
+    if (Speech.speaking) { Speech.stop(); $('#secretPlay').textContent = '播放听力'; return; }
+    $('#secretPlay').textContent = '停止播放';
+    Speech.speak(text, 0.95, () => { $('#secretPlay').textContent = '播放听力'; });
+  };
+
+  $$('.tab').forEach(tab => {
+    tab.onclick = () => setGuessMode(tab.dataset.guessmode);
+  });
+  $('#guessSubmit').onclick = submitGuess;
+  $('#guessInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
+  $('#guessChoice').addEventListener('click', e => {
+    const btn = e.target.closest('.choice-btn');
+    if (!btn || Draw.phase !== 'drawing') return;
+    const c = Draw.choice[Number(btn.dataset.ci)];
+    if (!c) return;
+    if (Draw.isClassMode) {
+      if (Draw.classRole !== 'guesser') return;
+      Net.send({ type: 'draw_guess', gameId: Draw.gameId, text: c.t });
+      btn.classList.add('pending');
+      $('#guessFeedback').innerHTML = `<span style="color:#8d7f9e">已提交「${esc(c.t)}」，等待画手判定…</span>`;
+      return;
+    }
+    if (c.ok) {
+      btn.classList.add('correct');
+      $$('.choice-btn').forEach(b => b.disabled = true);
+      drawRoundEnd(true);
+    } else {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      beep(240, 0.12, 'triangle');
+      $('#guessFeedback').innerHTML = '这个选项和画面对不上，再观察一下细节。';
+    }
+  });
+}
+/* ================= 全局交互 ================= */
+function bindGlobal() {
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go) {
+      if (go.dataset.go === 'draw' && Draw.isClassMode) {
+        if (Draw.classRole === 'drawer') Net.send({ type: 'draw_end', gameId: Draw.gameId, reason: '发起者已离开，本局结束' });
+        exitClassDraw();
+        $('#drawOverlay').classList.add('hidden');
+      }
+      show(go.dataset.go);
+      return;
+    }
+
+    const edit = e.target.closest('[data-edit]');
+    if (edit) { openEditor(edit.dataset.edit); return; }
+
+    const test = e.target.closest('[data-test]');
+    if (test) {
+      const m = getMat(test.dataset.test);
+      if (m) {
+        if (Speech.speaking) { Speech.stop(); toast('已停止播放'); return; }
+        Speech.speak(m.text, 1);
+        toast('正在播放：' + m.title, 'ok');
+      }
+      return;
+    }
+
+    const dup = e.target.closest('[data-dup]');
+    if (dup) {
+      const m = getMat(dup.dataset.dup);
+      if (!m) return;
+      const copy = JSON.parse(JSON.stringify(m));
+      copy.id = uid();
+      copy.title = m.title + '（副本）';
+      App.materials.unshift(copy);
+      saveMaterials(); renderTeacherList(); renderHome();
+      toast('已复制素材', 'ok');
+      return;
+    }
+
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const m = getMat(del.dataset.del);
+      if (!m) return;
+      if (!window.confirm(`确认删除素材「${m.title}」？`)) return;
+      App.materials = App.materials.filter(x => x.id !== m.id);
+      if (App.pracSel === m.id) App.pracSel = null;
+      if (App.pkSel === m.id) App.pkSel = null;
+      if (App.drawSel === m.id) App.drawSel = null;
+      saveMaterials(); renderTeacherList(); renderHome();
+      toast('素材已删除', 'ok');
+    }
+  });
+
+  /* 编辑器 */
+  $('#newMaterial').onclick = () => openEditor(null);
+  $('#modalClose').onclick = closeModal;
+  $('#modalCancel').onclick = closeModal;
+  $('#eSave').onclick = saveEditor;
+  $('#addQ').onclick = () => {
+    const i = $$('#eQList .q-edit').length;
+    $('#eQList').insertAdjacentHTML('beforeend', qEditRow({ options: ['', '', '', ''], answer: 0 }, i));
+  };
+  $('#eQList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-qdel]');
+    if (!btn) return;
+    const row = btn.closest('.q-edit');
+    const total = $$('#eQList .q-edit').length;
+    if (total <= 1) { toast('至少保留 1 道题目，可清空内容后重填', 'warn'); return; }
+    row.remove();
+    $$('#eQList .q-edit').forEach((r, i) => { const s = $('.qe-head span', r); if (s) s.textContent = '题目 ' + (i + 1); });
+  });
+  $('#ePreview').onclick = () => {
+    const text = $('#eText').value.trim();
+    if (!text) { toast('请先填写听力文本', 'warn'); return; }
+    if (Speech.speaking) { Speech.stop(); toast('已停止播放'); return; }
+    Speech.speak(text, 0.95);
+    toast('正在试听文本…', 'ok');
+  };
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+  $('#exportAll').onclick = exportAll;
+  $('#importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importFile(f);
+    e.target.value = '';
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('#modal').classList.contains('hidden')) closeModal();
+      const ov = $('#drawOverlay');
+      if (ov && !ov.classList.contains('hidden') && Draw.phase === 'result') {
+        /* 保留结果弹窗，避免误触跳过 */
+      }
+    }
+  });
+}
+
+function boot() {
+  App.materials = loadMaterials();
+  Speech.init();
+  Music.bind();
+  Net.bind();
+  initPracticeAudio();
+  initPKKeys();
+  initDrawTools();
+  bindGlobal();
+  show('home');
+  detectLocalAccess();
+}
+
+/* 检测当前是否为本地/局域网访问，自动显示跨域联机提示 */
+function detectLocalAccess() {
+  const el = $('#cloudTip');
+  if (!el) return;
+  // 用户手动关闭过就不再弹（本次会话内）
+  if (sessionStorage.getItem('cloudTipClosed')) return;
+
+  const host = location.hostname || '';
+  const isLocal = !host || host === 'localhost' || host === '127.0.0.1' ||
+    /^10\./.test(host) || /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) || // 172.16-172.31
+    host === 'file';
+
+  if (isLocal) {
+    const base = location.protocol === 'file:' ? 'http://' + (host || '你的电脑IP') + ':8792' : location.origin;
+    const addr = base + '/soundspace.html';
+    $('#cloudLocalAddr').textContent = addr;
+    el.classList.remove('hidden');
+    $('#cloudCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(addr); toast('已复制：' + addr, 'ok'); }
+      catch { toast('浏览器不支持自动复制，请手动复制地址栏', 'warn'); }
+    };
+    $('#cloudClose').onclick = () => { el.classList.add('hidden'); sessionStorage.setItem('cloudTipClosed', '1'); };
+  }
+  // 如果是公网域名（ngrok / localtunnel 等）则不显示提示
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

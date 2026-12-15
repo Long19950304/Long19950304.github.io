@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d24">
+<title>🎄 圣诞英语魔法派对 · 五年级</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  :root{
+    --red:#b3121b;--red-d:#7d0c12;--red-l:#df3a33;
+    --pine:#08251a;--green:#0e3b2b;--green-l:#1f7a52;--green-d:#0a3d27;
+    --gold:#d9a629;--gold-l:#f6d373;--gold-d:#b8891a;
+    --cream:#fdf6e8;--cream-2:#efdfc4;--paper:#fffdf7;--card:#fffdf7;--line:#efe0c4;
+    --navy:#132a4a;--ink:#241a11;--muted:#7b6752;--ok:#1f7a4c;--bad:#b3121b;--blue:#2f6fa8;
+    --r:18px;--sh:0 12px 28px rgba(4,16,10,.3);--sh-s:0 5px 14px rgba(4,16,10,.2);
+    --font-ui:"Avenir Next","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    --font-disp:"Haettenschweiler","Arial Narrow","Impact","Oswald","PingFang SC",sans-serif;
+    --font-script:"Snell Roundhand","Brush Script MT","Savoye LET",cursive;
+    --top:58px;
+  }
+  html,body{height:100%;}
+  body{
+    font-family:var(--font-ui);color:var(--cream);background:var(--pine);
+    overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased;
+  }
+  #app{position:relative;width:100%;height:100dvh;min-height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+  /* ---------- 全局背景 ---------- */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(246,211,115,.22), transparent 60%),
+      radial-gradient(circle at 4% 16%, rgba(179,18,27,.42), transparent 46%),
+      radial-gradient(circle at 96% 12%, rgba(31,122,82,.45), transparent 46%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 2px, transparent 2px 28px),
+      linear-gradient(180deg,#0c3425 0%,#0a2a1d 48%,#061a12 100%);}
+  .flakes{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  .flake{position:absolute;top:-20px;color:#fff;opacity:.5;will-change:transform;animation:fall linear infinite;}
+  @keyframes fall{to{transform:translateY(112vh) rotate(320deg);}}
+
+  /* ---------- 页面 ---------- */
+  .page{position:relative;z-index:2;display:none;flex-direction:column;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+  .page.active{display:flex;animation:pageIn .28s ease both;}
+  @keyframes pageIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;background:linear-gradient(180deg,#fffdf7,#f7ecd8);
+    border-bottom:3px solid var(--red);box-shadow:0 6px 16px rgba(4,16,10,.28);}
+  .topbar:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:4px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 10px,transparent 10px 20px);opacity:.85;}
+  .topbar h2{flex:1;font-size:clamp(15px,2.4vw,19px);font-weight:900;color:#8b1119;letter-spacing:.4px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .icon-btn{width:38px;height:38px;flex:none;border-radius:11px;background:#fff;
+    border:2px solid #e4d3b4;color:#8b1119;font-size:17px;font-weight:900;cursor:pointer;
+    display:grid;place-items:center;transition:.15s;}
+  .icon-btn:hover{background:#fff3dd;border-color:var(--gold);}
+  .chip{flex:none;background:#fff;border:2px solid var(--gold);border-radius:9px;
+    padding:4px 10px;font-family:var(--font-disp);font-size:13px;letter-spacing:.8px;color:#8b1119;
+    white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(217,166,41,.22);}
+
+  /* ---------- 关卡条 ---------- */
+  .stagebar{position:relative;z-index:3;display:flex;align-items:center;gap:10px;
+    padding:8px 16px;background:rgba(6,26,18,.55);border-bottom:1px solid rgba(246,211,115,.18);}
+  .sb-no{flex:none;font-family:var(--font-disp);letter-spacing:1.6px;font-size:12.5px;color:var(--gold-l);
+    background:rgba(217,166,41,.14);border:1px solid rgba(217,166,41,.42);border-radius:6px;padding:3px 9px;}
+  .sb-title{flex:none;font-weight:900;font-size:13.5px;color:#ffe9b8;}
+  .sb-story{flex:1;min-width:0;font-size:12.5px;color:rgba(255,246,232,.7);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* ---------- 按钮 ---------- */
+  .btn{border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:16px;color:#fff;
+    padding:13px 26px;border-radius:999px;letter-spacing:.6px;transition:transform .12s,box-shadow .12s;
+    background:linear-gradient(180deg,var(--red-l),var(--red));box-shadow:0 5px 0 var(--red-d),0 10px 18px rgba(0,0,0,.24);}
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red-d);}
+  .btn.green{background:linear-gradient(180deg,#2b8a5c,#12623f);box-shadow:0 5px 0 var(--green-d),0 10px 18px rgba(0,0,0,.24);}
+  .btn.green:active{box-shadow:0 2px 0 var(--green-d);}
+  .btn.gold{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#5a3a00;box-shadow:0 5px 0 #a97b12,0 10px 18px rgba(0,0,0,.22);}
+  .btn.gold:active{box-shadow:0 2px 0 #a97b12;}
+  .btn.paper{background:var(--paper);color:#8b1119;box-shadow:0 5px 0 #ddc9a5,0 8px 14px rgba(0,0,0,.16);}
+  .btn.paper:active{box-shadow:0 2px 0 #ddc9a5;}
+  .btn.sm{padding:9px 18px;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.2);}
+  .btn:disabled{filter:grayscale(.65);opacity:.5;cursor:not-allowed;transform:none!important;}
+
+  /* ---------- 封面 ---------- */
+  #home{align-items:center;justify-content:center;text-align:center;padding:26px 18px 70px;}
+  .hero{max-width:760px;width:100%;}
+  .seal{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
+    font-size:44px;background:radial-gradient(circle at 34% 28%,#fff8e0,#e8c063 70%,#c89a2a);
+    box-shadow:0 0 0 5px rgba(253,246,232,.92),0 0 0 9px rgba(179,18,27,.55),0 14px 26px rgba(0,0,0,.35);
+    animation:float 3.6s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
+  .eyebrow{font-family:var(--font-disp);letter-spacing:4px;font-size:13px;color:var(--gold-l);}
+  .hero h1{font-size:clamp(30px,6.4vw,52px);color:#fff8e6;letter-spacing:2px;margin:8px 0 2px;font-weight:900;
+    text-shadow:0 3px 0 var(--red-d),0 8px 0 rgba(125,12,18,.5),0 18px 30px rgba(0,0,0,.45);}
+  .script{font-family:var(--font-script);font-size:clamp(20px,3.6vw,30px);color:var(--gold-l);
+    transform:rotate(-2deg);margin-bottom:16px;text-shadow:0 2px 6px rgba(0,0,0,.35);}
+  .home-card{position:relative;overflow:hidden;background:var(--paper);border:2px solid var(--cream-2);
+    border-radius:20px;box-shadow:var(--sh);padding:22px 22px 18px;text-align:left;margin-bottom:18px;color:var(--ink);}
+  .home-card:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 14px,#fffdf7 14px 28px);}
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px;}
+  .flow-step{background:#f9f0dd;border:1.5px solid #e8d6b6;border-radius:12px;padding:10px;
+    font-size:12.5px;font-weight:700;color:#5f4527;line-height:1.45;}
+  .flow-step b{display:block;font-family:var(--font-disp);letter-spacing:1.6px;font-size:11.5px;
+    color:var(--red);margin-bottom:3px;}
+  .pills{display:flex;flex-wrap:wrap;gap:7px;}
+  .pill{background:#f6ecd8;border:1.5px solid #e6d3ae;border-radius:999px;padding:4px 12px;
+    font-size:12.5px;font-weight:800;color:#7c5720;}
+  .pill.g{background:#e5f3ea;border-color:#bcdcc9;color:#1b6b45;}
+  .home-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .hint{color:rgba(255,246,232,.62);font-size:12px;margin-top:16px;line-height:1.7;}
+  .divider{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 0 12px;
+    color:#b8891a;font-family:var(--font-disp);letter-spacing:3px;font-size:11.5px;}
+  .divider:before,.divider:after{content:"";height:1px;flex:1;max-width:110px;
+    background:linear-gradient(90deg,transparent,rgba(184,137,26,.55),transparent);}
+
+  /* ---------- 词卡 ---------- */
+  .grid{display:grid;gap:14px;padding:16px;width:100%;max-width:1120px;margin:0 auto;}
+  .vocab-grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));}
+  .vcard{background:var(--paper);border:2px solid var(--cream-2);border-radius:16px;box-shadow:var(--sh-s);
+    padding:16px 14px;text-align:center;color:var(--ink);
+    cursor:pointer;transition:transform .16s,border-color .16s;}
+  .vcard:hover{transform:translateY(-5px);border-color:var(--gold);}
+  .vcard .v-e{font-size:38px;line-height:1;}
+  .vcard .v-w{display:block;font-family:var(--font-disp);font-size:23px;letter-spacing:1px;color:#8b1119;margin:7px 0 1px;}
+  .vcard .v-syl{display:inline-block;font-size:12px;font-weight:800;color:#8b1119;background:#fbe8e6;border-radius:6px;padding:1px 7px;}
+  .vcard .v-ph{font-size:12px;color:#9b8871;margin-left:4px;}
+  .vcard .v-cn{display:block;font-size:15px;font-weight:800;color:var(--green);margin-top:5px;}
+  .vcard .v-ex{display:block;font-size:12px;color:#9b8871;margin-top:7px;line-height:1.5;}
+  .vcard .v-audio{margin-top:9px;font-size:11.5px;font-weight:800;color:var(--blue);opacity:.85;}
+
+  /* ---------- 冒险地图（大厅） ---------- */
+  .quest{width:100%;max-width:760px;margin:14px auto 0;padding:0 16px;}
+  .quest-card{position:relative;overflow:hidden;background:var(--paper);border:2px solid var(--cream-2);
+    border-radius:16px;padding:18px 18px 15px;box-shadow:var(--sh);color:var(--ink);}
+  .quest-card:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 12px,#fffdf7 12px 24px);}
+  .q-eyebrow{font-family:var(--font-disp);letter-spacing:2.4px;font-size:12px;color:var(--red);}
+  .q-title{font-size:19px;font-weight:900;color:#33200d;margin:3px 0 5px;}
+  .q-story{font-size:13px;line-height:1.7;color:#6f5b45;}
+  .q-bar{margin-top:11px;height:9px;border-radius:99px;background:#eee0c7;border:1px solid #ddc9a4;overflow:hidden;}
+  .q-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green-l),var(--gold));transition:width .5s;}
+  .q-meta{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--font-disp);
+    letter-spacing:1.2px;font-size:11.5px;color:#97805f;}
+
+  #lobbyGrid{display:flex;flex-direction:column;gap:0;padding:8px 16px 4px;max-width:760px;}
+  .stop{position:relative;display:flex;gap:12px;padding:9px 0;}
+  .stop:not(:last-child):before{content:"";position:absolute;left:22px;top:52px;bottom:-4px;width:2px;
+    background:repeating-linear-gradient(180deg,rgba(246,211,115,.5) 0 6px,transparent 6px 13px);}
+  .dot{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;
+    font-family:var(--font-disp);font-size:17px;letter-spacing:.5px;color:#ffe9b8;
+    background:rgba(255,255,255,.14);border:2px solid rgba(246,211,115,.6);}
+  .stop.done .dot{background:linear-gradient(180deg,#2b8a5c,#12623f);border-color:var(--gold-l);color:#fff;}
+  .stop.now .dot{background:linear-gradient(180deg,var(--gold-l),var(--gold));border-color:#fff8e6;color:#5a3a00;
+    animation:pulse 2.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(246,211,115,.14);}50%{box-shadow:0 0 0 10px rgba(246,211,115,.04);}}
+  .stop-card{flex:1;min-width:0;background:var(--paper);border:2px solid var(--cream-2);border-radius:15px;
+    padding:12px 14px;cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s;text-align:left;}
+  .stop-card:hover{transform:translateX(3px);border-color:var(--gold);}
+  .stop.locked .stop-card{background:#efe5d3;border-style:dashed;border-color:#d9c9ab;cursor:not-allowed;}
+  .stop.locked .stop-card:hover{transform:none;border-color:#d9c9ab;}
+  .stop-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .stop-head h3{font-size:15.5px;font-weight:900;color:#7d1219;}
+  .stop.locked .stop-head h3{color:#a08d78;}
+  .stop-en{font-family:var(--font-disp);font-size:11.5px;letter-spacing:1.4px;color:#b08d4e;}
+  .stop-desc{font-size:12.5px;line-height:1.55;color:#7a6650;margin-top:3px;}
+  .stop.locked .stop-desc{color:#a08d78;}
+  .stop-tag{display:inline-block;margin-top:7px;font-size:11px;font-weight:800;color:#1b6b45;
+    background:#e5f3ea;border-radius:999px;padding:2px 9px;}
+  .stop.locked .stop-tag{background:#efe6d6;color:#9c8a75;}
+
+  /* ---------- 舞台 ---------- */
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:18px 14px 26px;width:100%;}
+  .prompt-card{position:relative;overflow:hidden;background:var(--paper);border:2px solid var(--cream-2);
+    border-radius:16px;box-shadow:var(--sh);padding:20px 22px 16px;text-align:center;max-width:640px;width:100%;color:var(--ink);}
+  .prompt-card:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 12px,#fffdf7 12px 24px);}
+  .pt-label{display:block;font-family:var(--font-disp);font-size:11.5px;letter-spacing:2.4px;
+    color:var(--red);text-transform:uppercase;margin-bottom:5px;}
+  .pt-word{font-size:clamp(20px,4vw,27px);font-weight:900;color:#33200d;line-height:1.4;}
+  .pt-word b{color:#8b1119;}
+  .pt-word i{display:block;font-style:normal;font-size:14px;color:var(--green);font-weight:800;margin-top:3px;}
+  .foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 14px 24px;}
+
+  /* ---------- 寻宝 ---------- */
+  .spy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;
+    background:var(--paper);border:2px solid var(--cream-2);border-radius:18px;padding:14px;
+    width:100%;max-width:600px;box-shadow:var(--sh);}
+  @media (min-width:900px){
+    .spy-grid{grid-template-columns:repeat(6,1fr);max-width:660px;gap:12px;padding:16px;}
+    .spy-item{font-size:38px;}
+  }
+  .spy-item{position:relative;aspect-ratio:1;border:1.5px solid #f0e2c8;border-radius:12px;background:#fbf3e4;cursor:pointer;
+    display:grid;place-items:center;font-size:clamp(26px,5vw,34px);transition:.14s;}
+  .spy-item:hover{background:#ffeec9;transform:translateY(-3px);}
+  .spy-item.found{background:#e6f5ec;box-shadow:inset 0 0 0 2.5px var(--ok);cursor:default;}
+  .spy-item.found:after{content:"✓";position:absolute;font-size:13px;color:#fff;background:var(--ok);
+    border-radius:50%;width:20px;height:20px;display:grid;place-items:center;transform:translate(22px,-22px);}
+
+  /* ---------- 转盘 ---------- */
+  .wheel-wrap{position:relative;width:var(--wsize);height:var(--wsize);--wsize:min(300px,68vw);flex:none;}
+  .wheel{width:100%;height:100%;border-radius:50%;position:relative;
+    border:7px solid var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 0 4px rgba(255,253,247,.55);
+    background:conic-gradient(
+      #b3121b 0deg 45deg,#0e3b2b 45deg 90deg,#b3121b 90deg 135deg,#0e3b2b 135deg 180deg,
+      #b3121b 180deg 225deg,#0e3b2b 225deg 270deg,#b3121b 270deg 315deg,#0e3b2b 315deg 360deg);
+    transition:transform 3.1s cubic-bezier(.17,.83,.22,1);}
+  .wheel:before{content:"";position:absolute;inset:6px;border-radius:50%;
+    border:1.5px dashed rgba(255,253,247,.35);}
+  .wheel-hub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff8e0,#e8c063);border:4px solid #fffdf7;z-index:3;
+    display:grid;place-items:center;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.25);}
+  .wheel-labels{position:absolute;inset:0;pointer-events:none;z-index:2;
+    transition:transform 3.1s cubic-bezier(.17,.83,.22,1);}
+  .wl{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;
+    background:#fffdf7;color:#8b1119;font-family:var(--font-disp);font-weight:900;font-size:15px;
+    display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22);}
+  .pointer{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:30px;z-index:5;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.3));}
+
+  /* ---------- 选项 ---------- */
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;
+    width:100%;max-width:600px;margin:0 auto;}
+  .opt{background:var(--paper);border:2px solid #e6d3ae;border-radius:14px;padding:16px 10px;
+    cursor:pointer;text-align:center;font-weight:900;font-size:17px;color:#8b1119;
+    box-shadow:0 4px 0 #e2d0ae;transition:.12s;font-family:inherit;}
+  .opt:hover:not(:disabled){transform:translateY(-3px);border-color:var(--gold);}
+  .opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #e2d0ae;}
+  .opt .o-emoji{display:block;font-size:28px;margin-bottom:3px;}
+  .opt.ok{border-color:var(--ok);background:#e9f6ee;box-shadow:0 4px 0 #b7e0c6;}
+  .opt.bad{border-color:#e8beb8;background:#fbeceb;color:#a9726c;text-decoration:line-through;box-shadow:0 4px 0 #ecd2ce;}
+  .opt:disabled{cursor:not-allowed;}
+
+  /* ---------- 雪球 ---------- */
+  .snow-field{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;max-width:520px;}
+  @media (min-width:820px){ .snow-field{grid-template-columns:repeat(4,1fr);max-width:780px;gap:16px;} }
+  .snowball{position:relative;border:2px solid #d9e8f2;cursor:pointer;border-radius:18px;padding:18px 8px 14px;
+    background:linear-gradient(180deg,#ffffff,#eaf4fb);box-shadow:0 8px 18px rgba(20,60,90,.16),inset 0 -4px 0 rgba(120,180,220,.22);
+    transition:.14s;font-family:inherit;}
+  .snowball:hover:not(:disabled){transform:translateY(-4px) scale(1.02);}
+  .snowball .sb-emoji{display:block;font-size:clamp(30px,6vw,38px);}
+  .snowball .sb-word{display:inline-block;margin-top:6px;font-size:14.5px;font-weight:900;color:#8b1119;
+    background:#fff;border-radius:8px;padding:2px 9px;box-shadow:0 2px 5px rgba(0,0,0,.08);}
+  .snowball.bomb{background:linear-gradient(180deg,#fff3f1,#ffe1dc);border-color:#f0c9c2;box-shadow:0 8px 18px rgba(160,50,40,.18);}
+  .snowball.ok{background:linear-gradient(180deg,#eafaf0,#d6f2e1);box-shadow:0 0 0 3px var(--ok),0 8px 18px rgba(30,120,70,.2);}
+  .snowball.bad{opacity:.45;filter:grayscale(.8);}
+  .snowball.boom{animation:boom .45s ease;}
+  @keyframes boom{0%{transform:scale(1);}40%{transform:scale(1.14) rotate(4deg);}70%{transform:scale(.94) rotate(-3deg);}100%{transform:scale(1);}}
+
+  /* ---------- 圣诞树 ---------- */
+  .tree-wrap{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;max-width:660px;}
+  .tree-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:6px 14px 12px;border-radius:22px;background:rgba(253,246,232,.07);
+    border:1px dashed rgba(246,211,115,.28);}
+  .tree-emoji{font-size:clamp(110px,20vw,190px);line-height:1;margin-bottom:-6px;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.3));}
+  .tree-slots{display:flex;gap:8px;}
+  .slot{width:40px;height:40px;border-radius:50%;border:2.5px dashed rgba(255,246,228,.8);
+    background:rgba(255,255,255,.12);
+    display:grid;place-items:center;font-size:21px;transition:.2s;}
+  .slot.filled{border:2.5px solid var(--gold-l);background:rgba(255,255,255,.2);animation:pop .3s ease;}
+  @keyframes pop{0%{transform:scale(.4);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+  .decors{display:grid;grid-template-columns:1fr 1fr;gap:9px;min-width:230px;}
+  @media (min-width:900px){
+    .tree-wrap{gap:34px;}
+    .decors{grid-template-columns:1fr;min-width:252px;}
+    .decor-btn{padding:11px 15px;}
+  }
+  .decor-btn{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid #e6d3ae;
+    border-radius:13px;padding:10px 13px;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;color:#8b1119;
+    box-shadow:0 4px 0 #e2d0ae;transition:.12s;}
+  .decor-btn span:first-child{font-size:22px;}
+  .decor-btn span:last-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;}
+  .decor-btn i{font-style:normal;font-size:11px;color:#9b8871;font-weight:700;margin-top:1px;}
+  .decor-btn:hover:not(.used){transform:translateY(-3px);}
+  .decor-btn.used{opacity:.4;filter:grayscale(.7);cursor:default;}
+
+  /* ---------- 歌谣 ---------- */
+  .lyrics{position:relative;overflow:hidden;background:var(--paper);border:2px solid var(--cream-2);
+    border-radius:16px;padding:22px 26px;max-width:560px;width:100%;
+    box-shadow:var(--sh);line-height:2.05;font-size:17px;font-weight:700;color:#33200d;text-align:center;}
+  .lyrics:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;
+    background:repeating-linear-gradient(90deg,var(--green) 0 12px,#fffdf7 12px 24px);}
+  .lyric-line{border-radius:8px;padding:1px 4px;cursor:pointer;transition:.12s;}
+  .lyric-line:hover{background:#fbf0d9;}
+  .blank{display:inline-block;min-width:88px;text-align:center;border-bottom:2.5px solid var(--gold);
+    color:#8b1119;font-weight:900;padding:0 6px;font-size:17px;}
+  .blank.filled{color:var(--ok);border-bottom-color:var(--ok);background:#eaf7ef;border-radius:5px;}
+  .anthem{font-size:12.5px;color:rgba(255,246,232,.85);text-align:center;
+    background:rgba(0,0,0,.28);border:1px solid rgba(246,211,115,.22);padding:5px 14px;border-radius:999px;}
+
+  /* ---------- 计分板 ---------- */
+  .board{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;width:100%;max-width:660px;}
+  .team{position:relative;overflow:hidden;background:var(--paper);border:2px solid var(--cream-2);
+    border-radius:18px;padding:20px 14px;text-align:center;box-shadow:var(--sh);transition:.2s;color:var(--ink);}
+  .team.deer{border-color:#e8c0ba;} .team.snow{border-color:#b8dcc6;}
+  .team.picked{transform:translateY(-4px);box-shadow:0 0 0 3px var(--gold),var(--sh);}
+  .team .t-e{font-size:42px;}
+  .team .t-n{font-size:14px;font-weight:800;color:#7d1219;margin:5px 0;}
+  .team .t-s{font-family:var(--font-disp);font-size:46px;letter-spacing:1px;color:var(--red);line-height:1.1;}
+  .team.snow .t-s{color:var(--green);}
+  .team-btns{display:flex;gap:7px;justify-content:center;margin-top:9px;}
+  .mini{border:none;border-radius:9px;padding:7px 12px;font-family:inherit;font-weight:900;font-size:14px;
+    cursor:pointer;background:#f2e7d3;color:#7c4a12;}
+  .mini.plus{background:#e2f3e8;color:#1b6b45;}
+  .vs{font-family:var(--font-disp);font-size:26px;letter-spacing:1px;color:var(--gold);
+    text-shadow:0 2px 0 rgba(0,0,0,.35);}
+
+  /* ---------- 弹窗 ---------- */
+  .overlay{position:fixed;inset:0;z-index:60;background:rgba(6,20,13,.66);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:18px;}
+  .overlay.show{display:flex;animation:fadeIn .2s ease;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal{position:relative;overflow:hidden;width:min(460px,94vw);background:var(--paper);
+    border:2px solid var(--cream-2);border-radius:20px;
+    padding:30px 24px 22px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.45);animation:popIn .28s cubic-bezier(.2,1.3,.5,1);}
+  .modal:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 14px,#fffdf7 14px 28px);}
+  @keyframes popIn{from{transform:scale(.82);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal .m-icon{font-size:48px;line-height:1;}
+  .modal h3{font-size:21px;color:#7d1219;margin:8px 0 10px;font-weight:900;}
+  .m-body{font-size:14.5px;color:#6b5540;line-height:1.7;font-weight:600;}
+  .m-body b{color:var(--red);}
+  .bridge{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f8efdc;
+    border:1.5px dashed var(--gold);font-size:13px;color:#6a4a1e;line-height:1.65;text-align:left;}
+  .bridge b{display:block;font-family:var(--font-disp);letter-spacing:1px;font-size:12.5px;
+    color:var(--red);margin-bottom:4px;}
+  .m-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+  .m-actions .btn{padding:11px 20px;font-size:14.5px;}
+
+  /* ---------- 提示条 ---------- */
+  .toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-14px);z-index:70;
+    background:var(--paper);border:2px solid var(--gold);border-radius:12px;padding:10px 20px;
+    font-weight:900;font-size:16px;color:#1b6b45;
+    box-shadow:0 10px 26px rgba(0,0,0,.28);pointer-events:none;opacity:0;transition:.22s;white-space:nowrap;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.warn{color:var(--red);border-color:#e8beb8;}
+
+  /* ---------- 浮动开关 ---------- */
+  .fabs{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;flex-direction:column;gap:8px;}
+  .fab{width:42px;height:42px;border-radius:50%;border:2px solid var(--cream-2);cursor:pointer;font-size:18px;
+    background:var(--paper);box-shadow:0 6px 16px rgba(0,0,0,.28);display:grid;place-items:center;transition:.15s;}
+  .fab:hover{transform:scale(1.06);border-color:var(--gold);}
+  .fab.off{opacity:.5;}
+
+  .shake{animation:shake .4s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(3px);}}
+
+  @media (max-width:640px){
+    .flow{grid-template-columns:1fr;}
+    .board{grid-template-columns:1fr;}
+    .vs{text-align:center;}
+    .decors{grid-template-columns:1fr;min-width:180px;}
+    .snow-field{grid-template-columns:repeat(2,1fr);gap:10px;}
+    .toast{font-size:14.5px;padding:9px 16px;top:12%;}
+    .fabs{bottom:10px;right:10px;}
+    .grid{padding:12px;gap:10px;}
+    .sb-story{display:none;}
+    .stop-card{padding:10px 12px;}
+    .stop-desc{font-size:12px;}
+    .stop-head h3{font-size:14.5px;}
+    .dot{width:40px;height:40px;font-size:15px;}
+    .stop:not(:last-child):before{left:20px;top:48px;}
+    .q-title{font-size:17px;}
+    .seal{width:82px;height:82px;font-size:38px;}
+    .vcard{padding:13px 10px;}
+    .vcard .v-e{font-size:32px;}
+  }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="flakes" id="flakes"></div>
+
+<div id="app">
+
+  <!-- ================= 封面 ================= -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <div class="seal">🎅</div>
+      <p class="eyebrow">MERRY CHRISTMAS</p>
+      <h1>圣诞英语魔法派对</h1>
+      <p class="script">A Christmas Word Adventure</p>
+
+      <div class="home-card">
+        <div class="divider">今晚的任务</div>
+        <div class="flow">
+          <div class="flow-step"><b>STEP 1</b>认识 12 个圣诞核心词</div>
+          <div class="flow-step"><b>STEP 2</b>沿着故事闯 6 道关</div>
+          <div class="flow-step"><b>STEP 3</b>两队一起点亮圣诞夜</div>
+        </div>
+        <div class="pills" id="homePills"></div>
+      </div>
+
+      <div class="home-btns">
+        <button class="btn paper" id="goVocab">📖 先学单词</button>
+        <button class="btn green" id="goLobby">🎯 开始冒险</button>
+      </div>
+      <p class="hint">一条故事线走到底：找到礼物 → 破解谜题 → 打退风雪 → 点亮圣诞树 → 唱响 Jingle Bells</p>
+    </div>
+  </section>
+
+  <!-- ================= 词卡 ================= -->
+  <section class="page" id="vocab">
+    <header class="topbar">
+      <button class="icon-btn" data-go="home">←</button>
+      <h2>📇 出发前 · 核心词卡</h2>
+      <span class="chip">点卡片发音</span>
+    </header>
+    <div class="grid vocab-grid" id="vocabGrid"></div>
+    <footer class="foot">
+      <button class="btn paper sm" data-go="home">🏠 返回封面</button>
+      <button class="btn green sm" id="vocabLobby">🗺 进入冒险地图</button>
+    </footer>
+  </section>
+
+  <!-- ================= 冒险地图 ================= -->
+  <section class="page" id="lobby">
+    <header class="topbar">
+      <button class="icon-btn" data-go="home">←</button>
+      <h2>🗺 圣诞夜冒险地图</h2>
+      <span class="chip scoreChip">🦌 0 : 0 ⛄</span>
+    </header>
+    <div class="quest">
+      <div class="quest-card">
+        <p class="q-eyebrow">TONIGHT'S MISSION</p>
+        <div class="q-title" id="qTitle"></div>
+        <div class="q-story" id="qStory"></div>
+        <div class="q-bar"><i id="qBar"></i></div>
+        <div class="q-meta"><span id="qCount">0 / 6</span><span>REINDEER vs SNOWMAN</span></div>
+      </div>
+    </div>
+    <div class="grid" id="lobbyGrid"></div>
+    <footer class="foot">
+      <button class="btn paper sm" id="lobbyBoard">🏆 看比分</button>
+      <button class="btn paper sm" id="journeyReset">♻️ 重新开始</button>
+    </footer>
+  </section>
+
+  <!-- ================= 寻宝 ================= -->
+  <section class="page" id="spy">
+    <header class="topbar">
+      <button class="icon-btn" data-go="lobby">←</button>
+      <h2>🔍 客厅大寻宝</h2>
+      <span class="chip scoreChip">🦌 0 : 0 ⛄</span>
+    </header>
+    <div class="stagebar"></div>
+    <div class="stage">
+      <div class="prompt-card">
+        <span class="pt-label">Find the item</span>
+        <div class="pt-word" id="spyPrompt"></div>
+      </div>
+      <div class="spy-grid" id="spyGrid"></div>
+      <span class="chip" id="spyProgress">1 / 5</span>
+    </div>
+  </section>
+
+  <!-- ================= 转盘 ================= -->
+  <section class="page" id="wheel">
+    <header class="topbar">
+      <button class="icon-btn" data-go="lobby">←</button>
+      <h2>🎡 壁炉大转盘</h2>
+      <span class="chip scoreChip">🦌 0 : 0 ⛄</span>
+    </header>
+    <div class="stagebar"></div>
+    <div class="stage">
+      <div class="wheel-wrap">
+        <div class="pointer">👇</div>
+        <div class="wheel" id="wheelDisc"></div>
+        <div class="wheel-labels" id="wheelLabels"></div>
+        <div class="wheel-hub">🎄</div>
+      </div>
+      <div class="prompt-card">
+        <span class="pt-label">Question <span id="wheelRound">0 / 8</span></span>
+        <div class="pt-word" id="wheelPrompt">点「转一转」，转到哪题答哪题</div>
+      </div>
+      <div class="opts" id="wheelOpts"></div>
+      <button class="btn gold" id="spinBtn">🎡 转一转</button>
+    </div>
+  </section>
+
+  <!-- ================= 雪球 ================= -->
+  <section class="page" id="snowball">
+    <header class="topbar">
+      <button class="icon-btn" data-go="lobby">←</button>
+      <h2>⛄ 雪球炸弹</h2>
+      <span class="chip scoreChip">🦌 0 : 0 ⛄</span>
+    </header>
+    <div class="stagebar"></div>
+    <div class="stage">
+      <div class="prompt-card">
+        <span class="pt-label">Hit the right snowball</span>
+        <div class="pt-word" id="sbPrompt"></div>
+      </div>
+      <div class="snow-field" id="snowField"></div>
+      <span class="chip" id="sbProgress">1 / 6</span>
+    </div>
+  </section>
+
+  <!-- ================= 圣诞树 ================= -->
+  <section class="page" id="tree">
+    <header class="topbar">
+      <button class="icon-btn" data-go="lobby">←</button>
+      <h2>🎄 装扮圣诞树</h2>
+      <span class="chip scoreChip">🦌 0 : 0 ⛄</span>
+    </header>
+    <div class="stagebar"></div>
+    <div class="stage">
+      <div class="prompt-card">
+        <span class="pt-label">Listen and follow</span>
+        <div class="pt-word" id="treePrompt"></div>
+      </div>
+      <div class="tree-wrap">
+        <div class="tree-box">
+          <div class="tree-emoji">🎄</div>
+          <div class="tree-slots" id="treeSlots"></div>
+        </div>
+        <div class="decors" id="treeDecors"></div>
+      </div>
+      <span class="chip" id="treeProgress">1 / 5</span>
+    </div>
+  </section>
+
+  <!-- ================= 歌谣 ================= -->
+  <section class="page" id="song">
+    <header class="topbar">
+      <button class="icon-btn" data-go="lobby">←</button>
+      <h2>🎵 唱响 Jingle Bells</h2>
+      <span class="chip" id="songProg">0 / 3</span>
+    </header>
+    <div class="stagebar"></div>
+    <div class="stage">
+      <div class="lyrics" id="lyrics"></div>
+      <p class="anthem">点任意一行可以听这一句 · 补全 3 个空格</p>
+      <div class="opts" id="songOpts"></div>
+      <button class="btn paper sm" id="singAll">🔊 朗读整首</button>
+    </div>
+  </section>
+
+  <!-- ================= 计分板 ================= -->
+  <section class="page" id="board">
+    <header class="topbar">
+      <button class="icon-btn" data-go="lobby">←</button>
+      <h2>🏆 星光结算</h2>
+      <span class="chip">REINDEER · SNOWMAN</span>
+    </header>
+    <div class="stagebar"></div>
+    <div class="stage">
+      <div class="board">
+        <div class="team deer" id="teamDeer">
+          <div class="t-e">🦌</div>
+          <div class="t-n">Reindeer 队</div>
+          <div class="t-s" id="scoreDeer">0</div>
+          <div class="team-btns">
+            <button class="mini plus" data-add="deer" data-delta="1">+1</button>
+            <button class="mini" data-add="deer" data-delta="-1">−1</button>
+          </div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="team snow" id="teamSnow">
+          <div class="t-e">⛄</div>
+          <div class="t-n">Snowman 队</div>
+          <div class="t-s" id="scoreSnow">0</div>
+          <div class="team-btns">
+            <button class="mini plus" data-add="snow" data-delta="1">+1</button>
+            <button class="mini" data-add="snow" data-delta="-1">−1</button>
+          </div>
+        </div>
+      </div>
+      <div class="prompt-card" style="max-width:520px">
+        <div class="pt-word" style="font-size:16px" id="boardTip">选一支队伍作为答题队，答对自动加分</div>
+        <div class="opts" style="margin-top:12px">
+          <button class="btn sm" id="pickDeer">🦌 我是 Reindeer</button>
+          <button class="btn green sm" id="pickSnow">⛄ 我是 Snowman</button>
+        </div>
+      </div>
+      <button class="btn gold" id="boardFinish">🎉 结束旅程 · 颁奖</button>
+      <button class="btn paper sm" id="boardReset">♻️ 比分清零</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="fabs">
+  <button class="fab" id="sfxBtn" title="音效">🔊</button>
+  <button class="fab" id="ttsBtn" title="发音">🗣️</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* =========================================================
+   0. 小工具
+   ========================================================= */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const shuffle = arr => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+/* =========================================================
+   1. 音效引擎（Web Audio 合成，替代刺耳的默认提示音）
+   ========================================================= */
+const SFX = (() => {
+  let ac = null, master = null;
+  let on = localStorage.getItem('xmas_sfx') !== '0';
+
+  function ctx() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      master = ac.createGain();
+      master.gain.value = 0.42;
+      master.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+
+  function tone({ freq = 440, dur = .2, type = 'sine', gain = .18, at = 0, slideTo = 0 }) {
+    const c = ctx();
+    if (!c || !on) return;
+    const t0 = c.currentTime + at;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + dur + 0.06);
+  }
+
+  return {
+    get muted() { return !on; },
+    toggle() {
+      on = !on;
+      localStorage.setItem('xmas_sfx', on ? '1' : '0');
+      if (on) tone({ freq: 880, dur: .12, type: 'triangle', gain: .12 });
+      return on;
+    },
+    unlock() { ctx(); },
+    tap() { tone({ freq: 640, dur: .09, type: 'triangle', gain: .1 }); },
+    page() {
+      tone({ freq: 520, dur: .1, type: 'sine', gain: .07 });
+      tone({ freq: 780, dur: .13, type: 'sine', gain: .055, at: .06 });
+    },
+    /* 温柔的钟琴三音 —— 上行，明亮但不刺耳 */
+    correct() {
+      [523.25, 659.25, 783.99].forEach((f, i) =>
+        tone({ freq: f, dur: .26, type: 'triangle', gain: .14, at: i * .075 }));
+      tone({ freq: 1567.98, dur: .38, type: 'sine', gain: .05, at: .22 });
+    },
+    /* 低沉柔和的下行两音 —— 提示而非惩罚 */
+    wrong() {
+      tone({ freq: 311.13, dur: .16, type: 'sine', gain: .11, slideTo: 233.08 });
+      tone({ freq: 233.08, dur: .22, type: 'sine', gain: .075, at: .13, slideTo: 174.61 });
+    },
+    bomb() {
+      tone({ freq: 140, dur: .28, type: 'sawtooth', gain: .1, slideTo: 62 });
+      tone({ freq: 90, dur: .3, type: 'sine', gain: .08, at: .04, slideTo: 50 });
+    },
+    tick(at = 0) { tone({ freq: 1500, dur: .035, type: 'square', gain: .035, at }); },
+    win() {
+      [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) =>
+        tone({ freq: f, dur: .3, type: 'triangle', gain: .13, at: i * .13 }));
+    }
+  };
+})();
+
+/* =========================================================
+   2. 语音：优先挑自然的英语音色
+   ========================================================= */
+const TTS = (() => {
+  let voices = [], token = 0;
+  let on = localStorage.getItem('xmas_tts') !== '0';
+  const PREF = /Samantha|Karen|Zira|Aria|Jenny|Serena|Moira|Daniel|Google US English|Google UK English/i;
+
+  function load() {
+    if (!('speechSynthesis' in window)) return;
+    const all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+    const score = v => (/^en[-_]US$/i.test(v.lang) ? 4 : /^en[-_]GB$/i.test(v.lang) ? 3 : 2)
+                      + (PREF.test(v.name) ? 3 : 0);
+    voices = all.sort((a, b) => score(b) - score(a));
+  }
+  load();
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = load;
+  setTimeout(load, 400);
+
+  function build(text, rate) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = rate;
+    u.pitch = 1.02;
+    u.volume = 1;
+    if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; }
+    return u;
+  }
+
+  return {
+    get muted() { return !on; },
+    toggle() {
+      on = !on;
+      localStorage.setItem('xmas_tts', on ? '1' : '0');
+      if (!on) speechSynthesis.cancel();
+      return on;
+    },
+    speak(text, rate = 0.92) {
+      if (!on || !('speechSynthesis' in window)) return;
+      token++;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(build(text, rate));
+    },
+    seq(list, gap = 360) {
+      if (!on || !('speechSynthesis' in window)) return;
+      const my = ++token;
+      speechSynthesis.cancel();
+      let i = 0;
+      const step = () => {
+        if (my !== token || i >= list.length) return;
+        const u = build(list[i++], 0.92);
+        u.onend = () => setTimeout(() => { if (my === token) step(); }, gap);
+        speechSynthesis.speak(u);
+      };
+      step();
+    },
+    stop() {
+      token++;
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+    }
+  };
+})();
+
+/* =========================================================
+   3. 数据
+   ========================================================= */
+const WORDS = [
+  { en:'Santa',       cn:'圣诞老人', emoji:'🎅', syl:'San-ta',        phon:'/ˈsæntə/',      ex:'Santa brings presents at Christmas.' },
+  { en:'snowman',     cn:'雪人',     emoji:'⛄', syl:'snow-man',      phon:'/ˈsnəʊmæn/',    ex:'We make a snowman in winter.' },
+  { en:'reindeer',    cn:'驯鹿',     emoji:'🦌', syl:'rein-deer',     phon:'/ˈreɪndɪə/',    ex:'Reindeer pull Santa\'s sleigh.' },
+  { en:'sleigh',      cn:'雪橇',     emoji:'🛷', syl:'sleigh',        phon:'/sleɪ/',        ex:'Santa travels in his sleigh.' },
+  { en:'elf',         cn:'小精灵',   emoji:'🧝', syl:'elf',           phon:'/elf/',         ex:'The elf makes toys for Santa.' },
+  { en:'stocking',    cn:'长筒袜',   emoji:'🧦', syl:'stock-ing',     phon:'/ˈstɒkɪŋ/',     ex:'We hang a stocking by the fire.' },
+  { en:'ornament',    cn:'树上挂饰', emoji:'🎁', syl:'or-na-ment',    phon:'/ˈɔːnəmənt/',   ex:'Ornaments decorate the tree.' },
+  { en:'wreath',      cn:'花环',     emoji:'🌿', syl:'wreath',        phon:'/riːθ/',        ex:'A wreath hangs on the front door.' },
+  { en:'fireplace',   cn:'壁炉',     emoji:'🔥', syl:'fire-place',    phon:'/ˈfaɪəpleɪs/',  ex:'The fire burns in the fireplace.' },
+  { en:'chimney',     cn:'烟囱',     emoji:'🧱', syl:'chim-ney',      phon:'/ˈtʃɪmni/',     ex:'Santa comes down the chimney.' },
+  { en:'snowflake',   cn:'雪花',     emoji:'❄️', syl:'snow-flake',    phon:'/ˈsnəʊfleɪk/',  ex:'Each snowflake looks different.' },
+  { en:'gingerbread', cn:'姜饼',     emoji:'🍪', syl:'gin-ger-bread', phon:'/ˈdʒɪndʒəbred/',ex:'We bake gingerbread at home.' }
+];
+const byEn = Object.fromEntries(WORDS.map(w => [w.en, w]));
+
+const WHEEL_Q = [
+  { q:'Which animal pulls Santa\'s sleigh?',            en:'reindeer',   opts:['reindeer','snowman','elf'] },
+  { q:'What do we hang on the front door?',             en:'wreath',     opts:['wreath','chimney','stocking'] },
+  { q:'Where does Santa come into the house?',          en:'chimney',    opts:['fireplace','chimney','wreath'] },
+  { q:'What cold crystal falls from the sky?',          en:'snowflake',  opts:['gingerbread','snowflake','ornament'] },
+  { q:'What sweet cookie do we bake at Christmas?',     en:'gingerbread',opts:['gingerbread','stocking','sleigh'] },
+  { q:'Where does the fire burn inside the house?',     en:'fireplace',  opts:['chimney','fireplace','wreath'] },
+  { q:'What warm sock do we hang by the fire?',         en:'stocking',   opts:['ornament','stocking','snowflake'] },
+  { q:'What small helper works for Santa?',             en:'elf',        opts:['elf','reindeer','snowman'] }
+];
+
+const TREE_DECOR = [
+  { en:'star',     cn:'星星',   emoji:'⭐', instruct:'Put the star on the top of the tree.' },
+  { en:'bell',     cn:'铃铛',   emoji:'🔔', instruct:'Hang a bell on the tree.' },
+  { en:'ornament', cn:'挂饰',   emoji:'🎁', instruct:'Put an ornament on the branch.' },
+  { en:'stocking', cn:'长筒袜', emoji:'🧦', instruct:'Hang the stocking by the tree.' },
+  { en:'ribbon',   cn:'丝带',   emoji:'🎀', instruct:'Tie a ribbon around the tree.' }
+];
+
+const SONG_LINES = [
+  { t:'Dashing through the snow' },
+  { t:'In a one-horse open ___', blank:true },
+  { t:'O\'er the fields we go' },
+  { t:'Laughing all the way' },
+  { t:'Bells on bobtail ___', blank:true },
+  { t:'Making spirits bright' },
+  { t:'What fun it is to ride and ___', blank:true },
+  { t:'A sleighing song tonight!' }
+];
+const SONG_ANSWERS = ['sleigh', 'ring', 'sing'];
+const SONG_OPTIONS = ['sleigh', 'ring', 'sing', 'bell'];
+
+/* =========================================================
+   3.5 剧情主线：6 个关卡串成一条圣诞夜故事
+   ========================================================= */
+const CAMPAIGN = [
+  { id:'spy', no:1, emoji:'🔍', title:'客厅大寻宝', en:'THE LIVING ROOM',
+    desc:'看英文名，在 12 个物品里点出正确的那一个。', tag:'词义 · 观察',
+    story:'圣诞老人从烟囱跳进客厅时摔了一跤，礼物撒了一地。先帮他找回 5 件物品，他才肯把今晚的任务卡交给你。',
+    hook:'物品收好了，壁炉上却多出一台会转的神秘转盘。' },
+  { id:'wheel', no:2, emoji:'🎡', title:'壁炉大转盘', en:'THE FIREPLACE',
+    desc:'转到第几题就答第几题，8 道谜题全部破解。', tag:'词汇 · 理解',
+    story:'转盘上每一格都是一道谜题，答对 8 题，圣诞老人才会把打开大门的小钥匙给你。',
+    hook:'门开了，门外却是被暴风雪埋住的院子。' },
+  { id:'snowball', no:3, emoji:'⛄', title:'雪球炸弹', en:'THE SNOWY YARD',
+    desc:'在四个雪球里点出正确的那一个，小心炸弹。', tag:'反应 · 词形',
+    story:'雪球一颗颗飞过来挡住去路，点错还会撞上炸弹。一口气清出 6 条通道，院子才通得了。',
+    hook:'雪堆散开，院子中央露出一棵光秃秃的圣诞树。' },
+  { id:'tree', no:4, emoji:'🎄', title:'装扮圣诞树', en:'THE CHRISTMAS TREE',
+    desc:'听英文指令，把 5 件装饰挂到树上。', tag:'指令理解',
+    story:'把刚找回来的装饰一件一件挂上去，圣诞树才会重新立起来。',
+    hook:'树装扮好了，可是整棵树还差一点光亮。' },
+  { id:'song', no:5, emoji:'🎵', title:'唱响 Jingle Bells', en:'THE SONG',
+    desc:'补全歌词里的 3 个关键词，全班一起唱。', tag:'歌谣 · 语感',
+    story:'补全歌词，带着全班唱一遍，圣诞树就会从树梢到树根整棵亮起来。',
+    hook:'灯全亮了，该清点今晚的星星分数了。' },
+  { id:'board', no:6, emoji:'🏆', title:'星光结算', en:'THE FINALE',
+    desc:'Reindeer 队 vs Snowman 队，清点星星，颁奖。', tag:'团队 · 结算',
+    story:'两队一起数星星，无论输赢都有一句 Merry Christmas。',
+    hook:'' }
+];
+const stageIndex = id => CAMPAIGN.findIndex(c => c.id === id);
+
+/* =========================================================
+   4. 状态与通用 UI
+   ========================================================= */
+const savedStage = parseInt(localStorage.getItem('xmas_journey') || '0', 10);
+const state = { score: { deer: 0, snow: 0 }, team: 'deer',
+  stage: isNaN(savedStage) ? 0 : Math.max(0, Math.min(savedStage, CAMPAIGN.length)) };
+let currentPage = 'home';
+
+function saveJourney() {
+  try { localStorage.setItem('xmas_journey', String(state.stage)); } catch (e) {}
+}
+function completeStage(id) {
+  const i = stageIndex(id);
+  if (i === state.stage) { state.stage = i + 1; saveJourney(); }
+}
+
+function syncScore() {
+  const txt = `🦌 ${state.score.deer} : ${state.score.snow} ⛄`;
+  $$('.scoreChip').forEach(el => el.textContent = txt);
+  const d = $('#scoreDeer'), s = $('#scoreSnow');
+  if (d) d.textContent = state.score.deer;
+  if (s) s.textContent = state.score.snow;
+  $$('.team').forEach(el => el.classList.toggle('picked', el.id === (state.team === 'deer' ? 'teamDeer' : 'teamSnow')));
+  const tip = $('#boardTip');
+  if (tip) tip.textContent = state.team === 'deer'
+    ? '当前答题队：🦌 Reindeer，答对自动 +1'
+    : '当前答题队：⛄ Snowman，答对自动 +1';
+}
+function addScore(n = 1) {
+  state.score[state.team] = Math.max(0, state.score[state.team] + n);
+  syncScore();
+}
+
+let toastTimer = null;
+function toast(msg, kind = 'ok') {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.toggle('warn', kind === 'warn');
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1300);
+}
+
+function openModal({ icon = '🎉', title = '', body = '', actions = [] }) {
+  const m = $('#modal');
+  m.innerHTML = `
+    <div class="m-icon">${icon}</div>
+    <h3>${title}</h3>
+    <div class="m-body">${body}</div>
+    <div class="m-actions"></div>`;
+  const box = m.querySelector('.m-actions');
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || 'paper');
+    b.textContent = a.label;
+    b.onclick = () => { closeModal(); a.onClick && a.onClick(); };
+    box.appendChild(b);
+  });
+  $('#overlay').classList.add('show');
+}
+function closeModal() { $('#overlay').classList.remove('show'); }
+$('#overlay').onclick = e => { if (e.target.id === 'overlay') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function finishGame({ icon, title, body, again, stage }) {
+  const idx = stage ? stageIndex(stage) : -1;
+  if (idx >= 0) completeStage(stage);
+  const next = idx >= 0 ? CAMPAIGN[idx + 1] : null;
+
+  const actions = [];
+  if (next) {
+    actions.push({ label: `▶ 第 ${next.no} 关 · ${next.title}`, cls: 'green', onClick: () => enterStage(next.id) });
+  } else {
+    actions.push({ label: '🏆 看看今晚的成绩', cls: 'green', onClick: () => { paintStageBar('board'); showPage('board'); } });
+  }
+  if (again) actions.push({ label: '🔁 重玩本关', cls: 'paper', onClick: again });
+  actions.push({ label: '🗺 回到地图', cls: 'paper', onClick: () => { renderLobby(); showPage('lobby'); } });
+
+  SFX.win();
+  const bridge = next
+    ? `<div class="bridge"><b>下一关 · ${next.emoji} ${next.title}</b>${CAMPAIGN[idx].hook}</div>`
+    : `<div class="bridge"><b>任务完成</b>Merry Christmas! 今晚的单词你都用上了。</div>`;
+  openModal({ icon, title, body: body + bridge, actions });
+}
+
+/* =========================================================
+   4.5 关卡推进
+   ========================================================= */
+function paintStageBar(id) {
+  const i = stageIndex(id);
+  const page = document.getElementById(id);
+  if (i < 0 || !page) return;
+  const bar = page.querySelector('.stagebar');
+  if (!bar) return;
+  const c = CAMPAIGN[i];
+  bar.innerHTML = `<span class="sb-no">STEP ${c.no} / ${CAMPAIGN.length}</span>
+    <span class="sb-title">${c.emoji} ${c.title}</span>
+    <span class="sb-story">${c.story}</span>`;
+}
+function enterStage(id) {
+  const i = stageIndex(id);
+  if (i < 0) return;
+  if (i > state.stage) {
+    SFX.wrong();
+    toast(`先完成第 ${i} 关，才能来这里`, 'warn');
+    return;
+  }
+  closeModal();
+  GAME_INIT[id]();
+}
+
+/* =========================================================
+   5. 路由
+   ========================================================= */
+const PAGES = ['home', 'vocab', 'lobby', 'spy', 'wheel', 'snowball', 'tree', 'song', 'board'];
+function showPage(name) {
+  currentPage = name;
+  PAGES.forEach(p => {
+    const el = document.getElementById(p);
+    if (el) el.classList.toggle('active', p === name);
+  });
+  const page = document.getElementById(name);
+  if (page) page.scrollTop = 0;
+  TTS.stop();
+  SFX.page();
+  syncScore();
+}
+$$('[data-go]').forEach(b => b.onclick = () => {
+  const target = b.dataset.go;
+  if (target === 'lobby') renderLobby();
+  showPage(target);
+});
+
+/* =========================================================
+   6. 词卡
+   ========================================================= */
+function renderVocab() {
+  const g = $('#vocabGrid');
+  g.innerHTML = '';
+  WORDS.forEach(w => {
+    const c = document.createElement('div');
+    c.className = 'vcard';
+    c.innerHTML = `
+      <div class="v-e">${w.emoji}</div>
+      <span class="v-w">${w.en}</span>
+      <div><span class="v-syl">${w.syl}</span><span class="v-ph">${w.phon}</span></div>
+      <span class="v-cn">${w.cn}</span>
+      <span class="v-ex">${w.ex}</span>
+      <div class="v-audio">🔊 点我发音</div>`;
+    c.onclick = () => { SFX.tap(); TTS.speak(w.en); };
+    g.appendChild(c);
+  });
+}
+
+/* =========================================================
+   7. 冒险地图
+   ========================================================= */
+function renderLobby() {
+  paintQuest();
+  const g = $('#lobbyGrid');
+  g.innerHTML = '';
+  CAMPAIGN.forEach((c, i) => {
+    const done = i < state.stage;
+    const now = i === state.stage;
+    const locked = i > state.stage;
+
+    const stop = document.createElement('div');
+    stop.className = 'stop' + (done ? ' done' : '') + (now ? ' now' : '') + (locked ? ' locked' : '');
+    stop.innerHTML = `
+      <div class="dot">${done ? '✓' : c.no}</div>
+      <div class="stop-card">
+        <div class="stop-head"><h3>${c.emoji} ${c.title}</h3><span class="stop-en">${c.en}</span></div>
+        <div class="stop-desc">${locked ? '完成上一关后自动解锁' : c.desc}</div>
+        <span class="stop-tag">${locked ? '🔒 待解锁' : (done ? '✓ 已完成 · 可再玩' : '▶ 现在就去')}</span>
+      </div>`;
+    stop.querySelector('.stop-card').onclick = () => {
+      if (locked) {
+        SFX.wrong();
+        toast(`先完成第 ${i} 关，才能来这里`, 'warn');
+        return;
+      }
+      SFX.tap();
+      enterStage(c.id);
+    };
+    g.appendChild(stop);
+  });
+}
+
+function paintQuest() {
+  const doneAll = state.stage >= CAMPAIGN.length;
+  const c = CAMPAIGN[Math.min(state.stage, CAMPAIGN.length - 1)];
+  $('#qTitle').textContent = doneAll
+    ? '🎉 今晚的任务全部完成！'
+    : `${c.emoji} 第 ${c.no} 关 · ${c.title}`;
+  $('#qStory').textContent = doneAll
+    ? '圣诞树已经亮到街角，两队一起数星星，互相说一句 Merry Christmas。'
+    : c.story;
+  $('#qBar').style.width = (state.stage / CAMPAIGN.length * 100) + '%';
+  $('#qCount').textContent = `${state.stage} / ${CAMPAIGN.length}`;
+}
+
+function paintHome() {
+  const box = $('#homePills');
+  if (box) {
+    box.innerHTML = '';
+    CAMPAIGN.forEach(c => {
+      const s = document.createElement('span');
+      s.className = 'pill' + (c.no % 2 ? ' g' : '');
+      s.textContent = `${c.no}. ${c.title}`;
+      box.appendChild(s);
+    });
+  }
+  const b = $('#goLobby');
+  if (b) {
+    b.textContent = state.stage === 0 ? '🎯 开始冒险'
+      : state.stage >= CAMPAIGN.length ? '🏆 看看今晚的成绩'
+      : `🎯 继续第 ${state.stage + 1} 关`;
+  }
+}
+
+function finishJourney() {
+  const { deer, snow } = state.score;
+  if (state.stage < CAMPAIGN.length) { state.stage = CAMPAIGN.length; saveJourney(); }
+  const win = deer === snow ? '两队平手，星星一人一半！'
+    : deer > snow ? '🦌 Reindeer 队今晚更亮！' : '⛄ Snowman 队今晚更亮！';
+  SFX.win();
+  openModal({
+    icon: '🏆', title: '圣诞夜 · 星光结算',
+    body: `🦌 <b>${deer}</b> : <b>${snow}</b> ⛄
+      <div class="bridge"><b>${win}</b>Merry Christmas! 今晚的 12 个单词你都用上了，节日快乐。</div>`,
+    actions: [
+      { label: '🔁 再来一轮', cls: 'green', onClick: () => {
+          state.score = { deer: 0, snow: 0 }; state.stage = 0; saveJourney();
+          syncScore(); renderLobby(); paintHome(); showPage('lobby');
+        } },
+      { label: '🗺 回到地图', cls: 'paper', onClick: () => { renderLobby(); showPage('lobby'); } }
+    ]
+  });
+}
+
+/* =========================================================
+   8. 游戏一：客厅大寻宝
+   ========================================================= */
+const spy = { targets: [], idx: 0, found: new Set(), lock: false };
+
+function initSpy() {
+  spy.targets = shuffle(WORDS).slice(0, 5);
+  spy.idx = 0;
+  spy.found = new Set();
+  spy.lock = false;
+
+  const grid = $('#spyGrid');
+  grid.innerHTML = '';
+  shuffle(WORDS).forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'spy-item';
+    b.dataset.en = w.en;
+    b.textContent = w.emoji;
+    b.onclick = () => pickSpy(w, b);
+    grid.appendChild(b);
+  });
+
+  showPage('spy');
+  paintStageBar('spy');
+  nextSpy();
+}
+function nextSpy() {
+  if (spy.idx >= spy.targets.length) {
+    finishGame({
+      icon: '🔍',
+      title: '客厅收拾干净了！',
+      body: `找到全部 <b>${spy.targets.length}</b> 件圣诞物品，积分 +${spy.targets.length}。`,
+      again: initSpy,
+      stage: 'spy'
+    });
+    return;
+  }
+  const w = spy.targets[spy.idx];
+  $('#spyProgress').textContent = `${spy.idx + 1} / ${spy.targets.length}`;
+  $('#spyPrompt').innerHTML = `<b>${w.en}</b><i>${w.cn}</i>`;
+  TTS.speak(w.en);
+}
+function pickSpy(w, btn) {
+  if (spy.lock || spy.found.has(w.en)) return;
+  const target = spy.targets[spy.idx];
+
+  if (w.en === target.en) {
+    spy.lock = true;
+    spy.found.add(w.en);
+    btn.classList.add('found');
+    SFX.correct();
+    addScore(1);
+    toast('+1 ⭐ 找到了！');
+    spy.idx++;
+    setTimeout(() => { spy.lock = false; nextSpy(); }, 700);
+  } else {
+    SFX.wrong();
+    btn.classList.add('shake');
+    setTimeout(() => btn.classList.remove('shake'), 430);
+    toast('再找找看 👀', 'warn');
+  }
+}
+
+/* =========================================================
+   9. 游戏二：大转盘
+   ========================================================= */
+const wheel = { rot: 0, round: 0, busy: false, order: [] };
+const SEG = 45;
+
+function initWheel() {
+  wheel.round = 0;
+  wheel.rot = 0;
+  wheel.busy = false;
+  wheel.order = shuffle(WHEEL_Q);
+
+  const el = $('#wheelDisc');
+  el.style.transition = 'none';
+  el.style.transform = 'rotate(0deg)';
+  const lb = $('#wheelLabels');
+  lb.style.transition = 'none';
+  lb.style.transform = 'rotate(0deg)';
+  requestAnimationFrame(() => { el.style.transition = ''; lb.style.transition = ''; });
+
+  buildWheelLabels();
+  $('#wheelRound').textContent = '0 / 8';
+  $('#wheelPrompt').textContent = '点「转一转」，转到哪题答哪题';
+  $('#wheelOpts').innerHTML = '';
+  showPage('wheel');
+  paintStageBar('wheel');
+}
+function buildWheelLabels() {
+  const wrap = $('#wheelLabels');
+  wrap.innerHTML = '';
+  wheel.order.forEach((_, i) => {
+    const s = document.createElement('span');
+    s.className = 'wl';
+    s.textContent = String(i + 1);
+    wrap.appendChild(s);
+  });
+  requestAnimationFrame(layoutWheelLabels);
+}
+function layoutWheelLabels() {
+  const el = $('#wheelDisc');
+  if (!el || !el.clientWidth) return;
+  const r = el.clientWidth / 2 - 38;
+  $$('#wheelLabels .wl').forEach((s, i) => {
+    const a = i * SEG + SEG / 2;
+    s.style.transform = `rotate(${a}deg) translateY(-${r}px) rotate(${-a}deg)`;
+  });
+}
+window.addEventListener('resize', () => { if (currentPage === 'wheel') layoutWheelLabels(); });
+
+function spinWheel() {
+  if (wheel.busy || wheel.round >= wheel.order.length) return;
+  wheel.busy = true;
+  SFX.tap();
+
+  const idx = wheel.round;
+  const cur = ((wheel.rot % 360) + 360) % 360;
+  const center = idx * SEG + SEG / 2;
+  const delta = (360 - ((cur + center) % 360)) % 360;
+  wheel.rot += 360 * 3 + delta;
+
+  $('#wheelDisc').style.transform = `rotate(${wheel.rot}deg)`;
+  $('#wheelLabels').style.transform = `rotate(${wheel.rot}deg)`;
+  $('#wheelPrompt').textContent = '转动中…';
+  $('#wheelOpts').innerHTML = '';
+
+  for (let i = 0; i < 18; i++) setTimeout(() => SFX.tick(), 130 + i * i * 8);
+  setTimeout(() => { wheel.busy = false; askWheel(idx); }, 3200);
+}
+
+function askWheel(idx) {
+  const q = wheel.order[idx];
+  $('#wheelRound').textContent = `${idx + 1} / 8`;
+  $('#wheelPrompt').innerHTML = q.q;
+  TTS.speak(q.q);
+
+  const box = $('#wheelOpts');
+  box.innerHTML = '';
+  shuffle(q.opts).forEach(en => {
+    const w = byEn[en];
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="o-emoji">${w.emoji}</span><span class="o-text">${en}</span>`;
+    b.onclick = () => pickWheel(q, en, b, box);
+    box.appendChild(b);
+  });
+}
+
+function pickWheel(q, en, btn, box) {
+  if (btn.disabled) return;
+
+  if (en === q.en) {
+    Array.from(box.children).forEach(c => c.disabled = true);
+    btn.classList.add('ok');
+    SFX.correct();
+    addScore(1);
+    toast('+1 ⭐ 答对了！');
+    TTS.speak(q.en);
+    wheel.round++;
+    setTimeout(() => {
+      if (wheel.round >= wheel.order.length) {
+        finishGame({
+          icon: '🎡', title: '8 道谜题全部破解！',
+          body: '转盘停了，大门钥匙也到手了 🔑',
+          again: initWheel,
+          stage: 'wheel'
+        });
+      } else {
+        $('#wheelPrompt').textContent = '再转一次，挑战下一题';
+        $('#wheelOpts').innerHTML = '';
+      }
+    }, 850);
+  } else {
+    btn.disabled = true;
+    btn.classList.add('bad');
+    SFX.wrong();
+    toast('不是这个，再想想', 'warn');
+  }
+}
+$('#spinBtn').onclick = spinWheel;
+
+/* =========================================================
+   10. 游戏三：雪球炸弹
+   ========================================================= */
+const sb = { rounds: [], idx: 0, lock: false };
+
+function initSnowball() {
+  sb.rounds = shuffle(WORDS).slice(0, 6);
+  sb.idx = 0;
+  sb.lock = false;
+  showPage('snowball');
+  paintStageBar('snowball');
+  nextSnowball();
+}
+
+function nextSnowball() {
+  if (sb.idx >= sb.rounds.length) {
+    finishGame({
+      icon: '⛄', title: '通道清出来了！',
+      body: `躲过炸弹，命中 <b>${sb.rounds.length}</b> 个正确雪球。`,
+      again: initSnowball,
+      stage: 'snowball'
+    });
+    return;
+  }
+  const target = sb.rounds[sb.idx];
+  $('#sbProgress').textContent = `${sb.idx + 1} / ${sb.rounds.length}`;
+  $('#sbPrompt').innerHTML = `点击表示 <b>${target.cn}</b> 的雪球`;
+  TTS.speak(target.en);
+
+  const others = shuffle(WORDS.filter(w => w.en !== target.en)).slice(0, 2);
+  const items = shuffle([
+    { ...target, kind: 'ok' },
+    ...others.map(w => ({ ...w, kind: 'x' })),
+    { en: '💣', cn: '炸弹', emoji: '💣', kind: 'bomb' }
+  ]);
+
+  const field = $('#snowField');
+  field.innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'snowball' + (it.kind === 'bomb' ? ' bomb' : '');
+    b.innerHTML = `<span class="sb-emoji">${it.emoji}</span><span class="sb-word">${it.kind === 'bomb' ? '???' : it.en}</span>`;
+    b.onclick = () => pickSnow(it, b, field);
+    field.appendChild(b);
+  });
+}
+
+function pickSnow(it, btn, field) {
+  if (sb.lock || btn.disabled) return;
+
+  if (it.kind === 'bomb') {
+    btn.disabled = true;
+    btn.classList.add('boom');
+    SFX.bomb();
+    toast('💥 是炸弹！换个雪球', 'warn');
+    return;
+  }
+
+  const target = sb.rounds[sb.idx];
+  if (it.en === target.en) {
+    sb.lock = true;
+    Array.from(field.children).forEach(c => c.disabled = true);
+    btn.classList.add('ok');
+    SFX.correct();
+    addScore(1);
+    toast('+1 ⭐ 正中目标！');
+    TTS.speak(target.en);
+    sb.idx++;
+    setTimeout(() => { sb.lock = false; nextSnowball(); }, 780);
+  } else {
+    btn.disabled = true;
+    btn.classList.add('bad');
+    SFX.wrong();
+    toast('不是这个雪球', 'warn');
+  }
+}
+
+/* =========================================================
+   11. 游戏四：装扮圣诞树
+   ========================================================= */
+const tree = { idx: 0, hung: [], lock: false };
+
+function initTree() {
+  tree.idx = 0;
+  tree.hung = [];
+  tree.lock = false;
+
+  const slots = $('#treeSlots');
+  slots.innerHTML = TREE_DECOR.map(() => '<span class="slot"></span>').join('');
+
+  showPage('tree');
+  paintStageBar('tree');
+  nextTree();
+}
+
+function nextTree() {
+  if (tree.idx >= TREE_DECOR.length) {
+    finishGame({
+      icon: '🎄', title: '圣诞树立起来了！',
+      body: '5 个英文指令全部听懂，树上挂满了装饰 ✨',
+      again: initTree,
+      stage: 'tree'
+    });
+    return;
+  }
+  const d = TREE_DECOR[tree.idx];
+  $('#treeProgress').textContent = `${tree.idx + 1} / ${TREE_DECOR.length}`;
+  $('#treePrompt').innerHTML = `<b>${d.instruct}</b><i>${d.cn}</i>`;
+  TTS.speak(d.instruct);
+
+  const box = $('#treeDecors');
+  box.innerHTML = '';
+  shuffle(TREE_DECOR).forEach(dec => {
+    const b = document.createElement('button');
+    b.className = 'decor-btn' + (tree.hung.includes(dec.en) ? ' used' : '');
+    b.innerHTML = `<span>${dec.emoji}</span><span>${dec.en}<i>${dec.cn}</i></span>`;
+    b.onclick = () => pickTree(d, dec, b);
+    box.appendChild(b);
+  });
+}
+
+function pickTree(d, dec, btn) {
+  if (tree.lock || btn.classList.contains('used')) return;
+
+  if (dec.en === d.en) {
+    tree.lock = true;
+    tree.hung.push(dec.en);
+    btn.classList.add('used');
+
+    const slots = $$('#treeSlots .slot');
+    if (slots[tree.idx]) {
+      slots[tree.idx].textContent = dec.emoji;
+      slots[tree.idx].classList.add('filled');
+    }
+
+    SFX.correct();
+    addScore(1);
+    toast('+1 ⭐ 挂上去了！');
+    TTS.speak(dec.en);
+    tree.idx++;
+    setTimeout(() => { tree.lock = false; nextTree(); }, 720);
+  } else {
+    SFX.wrong();
+    btn.classList.add('shake');
+    setTimeout(() => btn.classList.remove('shake'), 430);
+    toast('再听一遍指令', 'warn');
+  }
+}
+
+/* =========================================================
+   12. 游戏五：Jingle Bells
+   ========================================================= */
+const song = { filled: [null, null, null] };
+
+function initSong() {
+  song.filled = [null, null, null];
+  renderSong();
+  showPage('song');
+  paintStageBar('song');
+}
+
+function renderSong() {
+  const box = $('#lyrics');
+  box.innerHTML = '';
+  let bi = 0;
+
+  SONG_LINES.forEach((line, li) => {
+    const row = document.createElement('div');
+    row.className = 'lyric-line';
+    let html = line.t.replace(/___/g, () => {
+      const i = bi++;
+      const v = song.filled[i];
+      return `<span class="blank ${v ? 'filled' : ''}">${v || '?'}</span>`;
+    });
+    row.innerHTML = html;
+    row.onclick = () => { TTS.speak(line.t.replace(/___/g, '')); SFX.tap(); };
+    box.appendChild(row);
+  });
+
+  const filledCount = song.filled.filter(Boolean).length;
+  $('#songProg').textContent = `${filledCount} / 3`;
+
+  const box2 = $('#songOpts');
+  box2.innerHTML = '';
+
+  const next = song.filled.findIndex(v => !v);
+  if (next === -1) return;
+
+  const ans = SONG_ANSWERS[next];
+  shuffle(SONG_OPTIONS).forEach(en => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="o-text">${en}</span>`;
+    b.onclick = () => {
+      if (en === ans) {
+        song.filled[next] = en;
+        SFX.correct();
+        addScore(1);
+        toast('+1 ⭐ 对了！');
+        TTS.speak(en);
+        renderSong();
+        if (song.filled.every(Boolean)) {
+          setTimeout(() => finishGame({
+            icon: '🎵', title: '整棵树都亮了！',
+            body: '歌词补全，全班一起把 Jingle Bells 唱一遍吧 🎶',
+            again: initSong,
+            stage: 'song'
+          }), 650);
+        }
+      } else {
+        b.disabled = true;
+        b.classList.add('bad');
+        SFX.wrong();
+        toast('再听听这一句', 'warn');
+      }
+    };
+    box2.appendChild(b);
+  });
+}
+
+$('#singAll').onclick = () => {
+  TTS.seq(SONG_LINES.map(l => l.t.replace(/___/g, song.filled[SONG_LINES.filter(x => x.blank).indexOf(l)] || '')));
+  toast('正在朗读整首歌谣');
+};
+
+/* =========================================================
+   13. 计分板
+   ========================================================= */
+$('#pickDeer').onclick = () => { state.team = 'deer'; syncScore(); SFX.tap(); toast('🦌 Reindeer 队准备开始'); };
+$('#pickSnow').onclick = () => { state.team = 'snow'; syncScore(); SFX.tap(); toast('⛄ Snowman 队准备开始'); };
+$('#boardReset').onclick = () => {
+  state.score = { deer: 0, snow: 0 };
+  syncScore();
+  SFX.tap();
+  toast('比分已清零');
+};
+$$('[data-add]').forEach(b => b.onclick = () => {
+  addScore(parseInt(b.dataset.delta, 10));
+  SFX.tap();
+});
+
+/* =========================================================
+   14. 导航入口
+   ========================================================= */
+const GAME_INIT = {
+  spy: initSpy,
+  wheel: initWheel,
+  snowball: initSnowball,
+  tree: initTree,
+  song: initSong,
+  board: () => { paintStageBar('board'); showPage('board'); }
+};
+
+$('#goVocab').onclick = () => { renderVocab(); showPage('vocab'); };
+$('#goLobby').onclick = () => {
+  if (state.stage >= CAMPAIGN.length) { paintStageBar('board'); showPage('board'); return; }
+  renderLobby(); showPage('lobby');
+};
+$('#vocabLobby').onclick = () => { renderLobby(); showPage('lobby'); };
+$('#lobbyBoard').onclick = () => { paintStageBar('board'); showPage('board'); };
+$('#boardFinish').onclick = finishJourney;
+$('#journeyReset').onclick = () => {
+  state.stage = 0;
+  state.score = { deer: 0, snow: 0 };
+  saveJourney();
+  syncScore();
+  renderLobby();
+  paintHome();
+  SFX.tap();
+  toast('已从第 1 关重新出发');
+};
+
+/* =========================================================
+   15. 音效 / 发音开关
+   ========================================================= */
+function paintFabs() {
+  const s = $('#sfxBtn'), t = $('#ttsBtn');
+  s.textContent = SFX.muted ? '🔇' : '🔊';
+  s.classList.toggle('off', SFX.muted);
+  t.textContent = TTS.muted ? '🚫' : '🗣️';
+  t.classList.toggle('off', TTS.muted);
+}
+$('#sfxBtn').onclick = () => { SFX.toggle(); paintFabs(); };
+$('#ttsBtn').onclick = () => { TTS.toggle(); paintFabs(); toast(TTS.muted ? '发音已关闭' : '发音已开启'); };
+document.addEventListener('pointerdown', () => SFX.unlock(), { once: true });
+
+/* =========================================================
+   16. 雪花背景
+   ========================================================= */
+(function snow() {
+  const box = $('#flakes');
+  const n = window.innerWidth < 640 ? 12 : 20;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = Math.random() > .5 ? '❄' : '•';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.fontSize = (8 + Math.random() * 14) + 'px';
+    f.style.animationDuration = (9 + Math.random() * 10) + 's';
+    f.style.animationDelay = (-Math.random() * 12) + 's';
+    box.appendChild(f);
+  }
+})();
+
+/* =========================================================
+   17. 启动
+   ========================================================= */
+renderVocab();
+renderLobby();
+paintHome();
+syncScore();
+paintFabs();
+</script>
+</body>
+</html>

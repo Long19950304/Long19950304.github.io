@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EchoIELTS · 雅思听力练习</title>
+<style>
+:root{
+  --ink:#16241f; --ink-2:#2c3b34; --muted:#6d7b74;
+  --paper:#f3efe6; --card:#fffdf8; --card-2:#faf6ec;
+  --line:#ddd6c7; --line-2:#ece6d9;
+  --green:#1f5f4b; --green-2:#2a7a60; --green-soft:#e2efe8;
+  --red:#b3392f; --red-soft:#f7e6e3; --gold:#c99a3f; --gold-soft:#f7eed7;
+  --shadow:0 10px 30px rgba(22,36,31,.07);
+  --radius:16px;
+  --sidebar:236px;
+}
+html[data-theme="dark"]{
+  --ink:#e9e5d9; --ink-2:#cfd8d2; --muted:#93a29a;
+  --paper:#101815; --card:#182420; --card-2:#14201c;
+  --line:#2a3a33; --line-2:#21302a;
+  --green:#4fa585; --green-2:#63b996; --green-soft:#1c332b;
+  --red:#d07267; --red-soft:#33201d; --gold:#d8ad5c; --gold-soft:#2f2818;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;cursor:pointer}
+
+/* ---------- shell ---------- */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar);z-index:20;
+  background:var(--card);border-right:1.5px solid var(--line);
+  padding:22px 16px 18px;display:flex;flex-direction:column;gap:22px;
+}
+.brand{display:flex;gap:11px;align-items:center;padding:0 6px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:22px;font-weight:700}
+.brand-name{font-family:Georgia,"Songti SC",serif;font-weight:700;font-size:17px;letter-spacing:.3px}
+.brand-sub{font-size:11px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:var(--ink-2);font-size:14.5px;font-weight:600;transition:.15s}
+.nav a svg{width:19px;height:19px;opacity:.8}
+.nav a:hover{background:var(--card-2)}
+.nav a.active{background:var(--green-soft);color:var(--green)}
+.nav a.active svg{opacity:1}
+.side-foot{margin-top:auto;padding:14px 12px;border:1px dashed var(--line);border-radius:12px}
+.tip-mini{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.mini-bar{height:6px;border-radius:4px;background:var(--line-2);overflow:hidden}
+.mini-bar i{display:block;height:100%;width:0;background:var(--green);border-radius:4px;transition:.4s}
+
+.view{margin-left:var(--sidebar);padding:34px 40px 70px;max-width:1180px}
+@media(max-width:900px){
+  .sidebar{inset:auto 0 0 0;width:100%;height:66px;flex-direction:row;align-items:center;justify-content:space-around;
+    padding:6px 8px;border-right:none;border-top:1.5px solid var(--line)}
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:row;width:100%;justify-content:space-around;gap:0}
+  .nav a{flex-direction:column;gap:3px;font-size:10.5px;padding:6px 8px;border-radius:9px}
+  .nav a svg{width:20px;height:20px}
+  .view{margin-left:0;padding:22px 16px 100px}
+}
+
+/* ---------- generic ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.page-head h1{font-family:Georgia,"Songti SC",serif;font-size:30px;margin:0;letter-spacing:.3px}
+.page-head p{margin:5px 0 0;color:var(--muted);font-size:13.5px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;
+  padding:4px 11px;font-size:11.5px;font-weight:700;letter-spacing:.6px;color:var(--muted);background:var(--card)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid var(--ink);
+  background:transparent;color:var(--ink);border-radius:11px;padding:9px 15px;font-size:13.5px;font-weight:700;transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.soft{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.divider{height:1.5px;background:var(--line-2);margin:20px 0;border-radius:2px}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.35fr .9fr;gap:18px;margin-bottom:18px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.hero-main{padding:26px;position:relative;overflow:hidden}
+.hero-main:after{content:"";position:absolute;right:-60px;bottom:-70px;width:220px;height:220px;border-radius:50%;
+  background:var(--green-soft)}
+.hero-main h2{font-family:Georgia,"Songti SC",serif;font-size:26px;margin:8px 0 6px;position:relative}
+.hero-main p{margin:0 0 18px;color:var(--muted);font-size:13.8px;max-width:46ch;position:relative}
+.hero-main .row{position:relative}
+.ring{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.ring-in{width:106px;height:106px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-size:26px;font-weight:800;line-height:1}
+.ring-cap{font-size:11px;color:var(--muted);margin-top:3px}
+.hero-side{padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stats-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+@media(max-width:900px){.stats-4{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:16px 17px}
+.stat .n{font-size:26px;font-weight:800;line-height:1.1}
+.stat .l{font-size:12px;color:var(--muted);margin-top:3px}
+.list-card{padding:6px 20px}
+.list-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line-2)}
+.list-row:last-child{border-bottom:none}
+.list-row .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.list-row .grow{flex:1;min-width:0}
+.list-row .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-row .s{font-size:12px;color:var(--muted)}
+.pill{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--red-soft);color:var(--red)}
+
+/* ---------- tests ---------- */
+.test-card{padding:22px;margin-bottom:16px}
+.test-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.test-title{font-family:Georgia,"Songti SC",serif;font-size:21px;margin:0 0 3px}
+.test-desc{font-size:13px;color:var(--muted);margin:0}
+.sec-row{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px solid var(--line-2);border-radius:12px;margin-bottom:10px;background:var(--card-2)}
+.sec-row .kind{width:38px;height:38px;border-radius:10px;background:var(--green-soft);color:var(--green);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.sec-row .grow{flex:1;min-width:0}
+.sec-row .t{font-size:14px;font-weight:700}
+.sec-row .s{font-size:12px;color:var(--muted);margin-top:2px}
+.score-chip{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.score-chip.bad{background:var(--red-soft);color:var(--red)}
+
+/* ---------- practice ---------- */
+.practice{display:grid;grid-template-columns:322px 1fr;gap:20px;align-items:start}
+@media(max-width:980px){.practice{grid-template-columns:1fr}}
+.player{padding:18px;position:sticky;top:24px}
+@media(max-width:980px){.player{position:static}}
+.p-label{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.prog-text{font-size:12.5px;color:var(--muted);margin:10px 0 2px}
+.subtitle{min-height:64px;background:var(--green-soft);border-left:4px solid var(--green);border-radius:9px;
+  padding:10px 12px;font-size:13.5px;color:var(--ink-2);margin:10px 0 2px}
+.subtitle.hide{display:none}
+.field{margin-top:13px}
+.field label{display:block;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
+select,input[type=text]{font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--ink);width:100%}
+select:focus,input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.switch{display:flex;align-items:center;gap:10px;margin-top:15px;font-size:13px;color:var(--ink-2)}
+.switch input{appearance:none;width:42px;height:24px;border-radius:20px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
+.switch input:checked{background:var(--green)}
+.switch input:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked:after{left:21px}
+
+.paper{padding:24px 26px 26px}
+.paper h2{font-family:Georgia,"Songti SC",serif;font-size:21px;margin:0 0 3px}
+.paper .sub{color:var(--muted);font-size:13px;margin:0}
+.instruction{font-size:13px;background:var(--gold-soft);border:1px dashed var(--gold);border-radius:10px;
+  padding:10px 12px;margin:16px 0 6px;color:var(--ink-2)}
+.instruction b{color:var(--ink)}
+.qlist{margin-top:6px}
+.q{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line-2)}
+.q:last-child{border-bottom:none}
+.qn{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:800;margin-top:2px}
+.qbody{flex:1;min-width:0}
+.qtext{font-size:14.5px}
+.q input[type=text]{margin-top:7px;max-width:320px;border:none;border-bottom:2px solid var(--line);border-radius:0;
+  padding:4px 2px;background:transparent;font-size:15px}
+.q input[type=text]:focus{outline:none;border-bottom-color:var(--green)}
+.opts{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;border:1.5px solid var(--line-2);border-radius:9px;
+  font-size:13.8px;cursor:pointer;transition:.12s;background:var(--card)}
+.opt:hover{border-color:var(--green)}
+.opt input{appearance:none;width:16px;height:16px;border:1.6px solid var(--muted);border-radius:50%;margin-top:3px;flex:none;position:relative;cursor:pointer}
+.opt input:checked{border-color:var(--green);background:var(--green)}
+.opt input:checked:after{content:"";position:absolute;inset:3px;background:#fff;border-radius:50%}
+.opt.sel{border-color:var(--green);background:var(--green-soft)}
+.ansline{margin-top:6px;font-size:12.5px;color:var(--green);font-weight:700;display:none}
+.q.correct .qn{border-color:var(--green);background:var(--green);color:#fff}
+.q.correct input[type=text]{border-bottom-color:var(--green);color:var(--green);font-weight:700}
+.q.wrong .qn{border-color:var(--red);background:var(--red);color:#fff}
+.q.wrong input[type=text]{border-bottom-color:var(--red);color:var(--red)}
+.q.wrong .ansline{display:block;color:var(--red)}
+.q.reveal .ansline{display:block}
+.q.correct .ansline{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.score{margin-left:auto;font-weight:800;font-size:15px;color:var(--green)}
+.score.bad{color:var(--red)}
+.transcript{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:14px;display:none}
+.transcript.show{display:block}
+.tline{display:flex;gap:10px;padding:6px 8px;border-radius:8px;font-size:13.6px;color:var(--ink-2)}
+.tline:hover{background:var(--card-2)}
+.tline .sp{flex:none;width:46px;font-weight:800;font-size:10.5px;letter-spacing:.7px;color:var(--muted);padding-top:3px}
+.tline b{background:var(--gold-soft);color:var(--ink);padding:0 2px;border-radius:3px}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+
+/* ---------- exam ---------- */
+.exam-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;margin-bottom:16px}
+.timer{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:1px}
+.timer.warn{color:var(--red)}
+.exam-body{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+@media(max-width:980px){.exam-body{grid-template-columns:1fr}}
+.result{padding:34px;text-align:center}
+.result .big{font-family:Georgia,serif;font-size:56px;line-height:1;margin:8px 0 4px}
+.result .big small{font-size:20px;color:var(--muted);font-family:inherit}
+.result .cap{color:var(--muted);font-size:13.5px}
+.breakdown{max-width:520px;margin:22px auto 0;text-align:left}
+.bd-row{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line-2);font-size:13.8px}
+.bd-row b{font-weight:800}
+
+/* ---------- stats ---------- */
+.chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding:8px 4px 0}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.bar i{width:100%;max-width:44px;border-radius:7px 7px 3px 3px;background:var(--green-soft);position:relative;min-height:4px}
+.bar i.fill{background:var(--green)}
+.bar span{font-size:10.5px;color:var(--muted)}
+.bar b{font-size:11px;font-weight:800}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tbl th,table.tbl td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line-2)}
+table.tbl th{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+table.tbl td.num,table.tbl th.num{text-align:right}
+
+/* ---------- mistakes ---------- */
+.mk{padding:18px 20px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start}
+.mk .body{flex:1;min-width:0}
+.mk .qtext{font-size:14px}
+.mk .line{font-size:12.5px;color:var(--muted);margin-top:6px}
+.mk .cmp{display:flex;gap:18px;margin-top:8px;font-size:13px;flex-wrap:wrap}
+.mk .cmp .yours{color:var(--red);font-weight:700}
+.mk .cmp .right{color:var(--green);font-weight:700}
+.mk.done{opacity:.55}
+
+/* ---------- settings ---------- */
+.set-block{padding:22px;margin-bottom:16px}
+.set-block h3{margin:0 0 4px;font-size:16px}
+.set-block p{margin:0 0 16px;color:var(--muted);font-size:13px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.set-row:last-child{border-bottom:none}
+.set-row .lab{font-size:14px;font-weight:600}
+
+/* ---------- toast / misc ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);
+  padding:11px 18px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:86vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.toast{bottom:84px}}
+.empty{padding:46px 20px;text-align:center;color:var(--muted);font-size:13.5px}
+.empty .big{font-size:34px;margin-bottom:8px;font-family:Georgia,serif;color:var(--line)}
+.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div>
+        <div class="brand-name">EchoIELTS</div>
+        <div class="brand-sub">Listening Lab</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a href="#/home" data-nav="home">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg><span>首页</span>
+      </a>
+      <a href="#/tests" data-nav="tests">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>题库</span>
+      </a>
+      <a href="#/mistakes" data-nav="mistakes">
+        <svg viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 9v5"/><circle cx="12" cy="17.5" r=".8"/></svg><span>错题本</span>
+      </a>
+      <a href="#/stats" data-nav="stats">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>统计</span>
+      </a>
+      <a href="#/settings" data-nav="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span>设置</span>
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="tip-mini">今天也听 10 分钟</div>
+      <div class="mini-bar"><i id="sideProgress"></i></div>
+    </div>
+  </aside>
+
+  <main id="view" class="view"></main>
+  <div id="toast" class="toast"></div>
+
+<script>
+/* 题库数据：4 个 Section，40 题。语音由浏览器 TTS 朗读，文本即听力原文。 */
+const TESTS = [
+  {
+    id: "t1",
+    title: "Test 1 · Everyday Life",
+    desc: "运动中心入会咨询 + 城市共享单车电台节目",
+    sections: [
+      {
+        id: "t1s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "Riverside Sports Centre",
+        subtitle: "A conversation between a man and a receptionist at a sports centre.",
+        instruction: 'Complete the form below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Membership type: ______", ph: "e.g. student", answers: ["family"], ans: "family" },
+          { n: 2, text: "Address: 24 ______ Road", ph: "road name", answers: ["mill"], ans: "Mill" },
+          { n: 3, text: "Monthly fee: £ ______", ph: "number", answers: ["32", "32.00"], ans: "32" },
+          { n: 4, text: "Opens at 6.30 am on ______", ph: "", answers: ["weekdays", "week days"], ans: "weekdays" },
+          { n: 5, text: "The pool is closed on ______", ph: "day", answers: ["monday"], ans: "Monday" },
+          { n: 6, text: "Book tennis courts with the ______", ph: "", answers: ["app", "the app", "mobile app"], ans: "app" },
+          { n: 7, text: "Free class on Thursday evening: ______", ph: "", answers: ["yoga"], ans: "yoga" },
+          { n: 8, text: "Childcare available from 9 am to ______", ph: "time", answers: ["12.30", "12:30", "half past twelve", "12.30 pm", "12:30 pm"], ans: "12.30" },
+          { n: 9, text: "Student discount: ______ %", ph: "number", answers: ["15", "15%"], ans: "15" },
+          { n: 10, text: "Bring a ______ when you join", ph: "", answers: ["photo", "photograph", "passport photo"], ans: "photo" }
+        ],
+        lines: [
+          { sp: "REC", text: "Good morning, Riverside Sports Centre. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like to ask about membership, please. I'm thinking of joining with my wife and two children." },
+          { sp: "REC", text: "Certainly. Our family membership covers two adults and up to three children." },
+          { sp: "MAN", text: "Great. And how much is that?" },
+          { sp: "REC", text: "It's thirty-two pounds a month, and there's no joining fee at the moment." },
+          { sp: "MAN", text: "That's reasonable. Where exactly are you?" },
+          { sp: "REC", text: "We're at twenty-four Mill Road, just behind the library." },
+          { sp: "MAN", text: "Mill Road — is that M-I-L-L?" },
+          { sp: "REC", text: "That's right." },
+          { sp: "MAN", text: "What time do you open?" },
+          { sp: "REC", text: "On weekdays we open at half past six in the morning, and at eight at weekends." },
+          { sp: "MAN", text: "OK. And is the pool open every day?" },
+          { sp: "REC", text: "The pool is open every day except Monday, when we clean it." },
+          { sp: "MAN", text: "I see. Do I need to book the tennis courts?" },
+          { sp: "REC", text: "Yes — you can book by phone, but most people use our app. It's much quicker." },
+          { sp: "MAN", text: "Fine. Are there any classes included?" },
+          { sp: "REC", text: "Yes, there's a free yoga class every Thursday evening at seven." },
+          { sp: "MAN", text: "Yoga — that's good for my back. What about childcare?" },
+          { sp: "REC", text: "We have a crèche in the mornings, from nine until half past twelve." },
+          { sp: "MAN", text: "And is there a discount for students? My daughter's at university." },
+          { sp: "REC", text: "Yes, students get fifteen per cent off." },
+          { sp: "MAN", text: "One last thing — what do I need to bring when I join?" },
+          { sp: "REC", text: "Just a photo for your membership card, and something with your address on it." },
+          { sp: "MAN", text: "Perfect. Thank you very much." }
+        ],
+        html: [
+          { sp: "REC", text: "Good morning, Riverside Sports Centre. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like to ask about membership, please. I'm thinking of joining with my wife and two children." },
+          { sp: "REC", text: "Certainly. Our <b>family</b> membership covers two adults and up to three children." },
+          { sp: "MAN", text: "Great. And how much is that?" },
+          { sp: "REC", text: "It's <b>thirty-two</b> pounds a month, and there's no joining fee at the moment." },
+          { sp: "MAN", text: "That's reasonable. Where exactly are you?" },
+          { sp: "REC", text: "We're at twenty-four <b>Mill</b> Road, just behind the library." },
+          { sp: "MAN", text: "Mill Road — is that M-I-L-L?" },
+          { sp: "REC", text: "That's right." },
+          { sp: "MAN", text: "What time do you open?" },
+          { sp: "REC", text: "On <b>weekdays</b> we open at half past six in the morning, and at eight at weekends." },
+          { sp: "MAN", text: "OK. And is the pool open every day?" },
+          { sp: "REC", text: "The pool is open every day except <b>Monday</b>, when we clean it." },
+          { sp: "MAN", text: "I see. Do I need to book the tennis courts?" },
+          { sp: "REC", text: "Yes — you can book by phone, but most people use our <b>app</b>. It's much quicker." },
+          { sp: "MAN", text: "Fine. Are there any classes included?" },
+          { sp: "REC", text: "Yes, there's a free <b>yoga</b> class every Thursday evening at seven." },
+          { sp: "MAN", text: "Yoga — that's good for my back. What about childcare?" },
+          { sp: "REC", text: "We have a crèche in the mornings, from nine until <b>half past twelve</b>." },
+          { sp: "MAN", text: "And is there a discount for students? My daughter's at university." },
+          { sp: "REC", text: "Yes, students get <b>fifteen</b> per cent off." },
+          { sp: "MAN", text: "One last thing — what do I need to bring when I join?" },
+          { sp: "REC", text: "Just a <b>photo</b> for your membership card, and something with your address on it." },
+          { sp: "MAN", text: "Perfect. Thank you very much." }
+        ]
+      },
+      {
+        id: "t1s2", no: "Section 2", kind: "Monologue", qt: "completion",
+        title: "The City Bike-sharing Scheme",
+        subtitle: "A talk about a bike-sharing scheme on a local radio programme.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 11, text: "The first bike-sharing scheme began in ______ in 1965", ph: "city", answers: ["amsterdam"], ans: "Amsterdam" },
+          { n: 12, text: "Each bike has a ______ so the company can find it", ph: "", answers: ["gps tracker", "gps", "tracker"], ans: "GPS tracker" },
+          { n: 13, text: "To borrow a bike you need a ______", ph: "", answers: ["credit card"], ans: "credit card" },
+          { n: 14, text: "The first ______ of each journey are free", ph: "time", answers: ["thirty minutes", "30 minutes", "30 mins", "thirty mins"], ans: "thirty minutes" },
+          { n: 15, text: "There are ______ stations across the city", ph: "number", answers: ["120", "a hundred and twenty", "one hundred and twenty"], ans: "120" },
+          { n: 16, text: "Helmets are not compulsory, but strongly ______", ph: "", answers: ["recommended", "recommend"], ans: "recommended" },
+          { n: 17, text: "The main benefit is less ______ in the city centre", ph: "", answers: ["traffic"], ans: "traffic" },
+          { n: 18, text: "Next year the city plans to add ______ bikes", ph: "", answers: ["electric", "electric bikes"], ans: "electric" },
+          { n: 19, text: "Volunteers are needed to help with simple ______", ph: "", answers: ["repairs", "repair"], ans: "repairs" },
+          { n: 20, text: "You can download the ______ to find a bike", ph: "", answers: ["app", "mobile app", "the app"], ans: "app" }
+        ],
+        lines: [
+          { sp: "HOST", text: "Good evening, and welcome to City Life. Tonight I want to talk about our bike-sharing scheme, which started two years ago." },
+          { sp: "HOST", text: "Bike sharing is not new. The first scheme began in Amsterdam in nineteen sixty-five, with ordinary bicycles painted white and left for anyone to use." },
+          { sp: "HOST", text: "Of course, many of them disappeared within weeks." },
+          { sp: "HOST", text: "Modern schemes have learned from those mistakes. In our city, every bike carries a GPS tracker, so the company always knows where it is." },
+          { sp: "HOST", text: "To borrow a bike, you need a credit card. You simply swipe it at the stand and the bike unlocks." },
+          { sp: "HOST", text: "The first thirty minutes are free. After that, you pay one pound for each extra hour." },
+          { sp: "HOST", text: "We now have a hundred and twenty stations across the city, which means there is usually one within a five-minute walk." },
+          { sp: "HOST", text: "Safety is important. Helmets are not compulsory, but we strongly recommend them, especially for children." },
+          { sp: "HOST", text: "All bikes are checked every month." },
+          { sp: "HOST", text: "So what are the benefits? The main one is less traffic in the city centre." },
+          { sp: "HOST", text: "Since the scheme began, the number of cars entering the centre has fallen by about nine per cent." },
+          { sp: "HOST", text: "It's also cheaper than the bus for short journeys." },
+          { sp: "HOST", text: "What next? Next year we plan to add electric bikes, which will help people who live on the hills around the city." },
+          { sp: "HOST", text: "And we are looking for volunteers to help with simple repairs. If you can change a tyre, we'd love to hear from you." },
+          { sp: "HOST", text: "If you'd like to try a bike, just download the app and find the nearest station. Thank you for listening." }
+        ],
+        html: [
+          { sp: "HOST", text: "Good evening, and welcome to City Life. Tonight I want to talk about our bike-sharing scheme, which started two years ago." },
+          { sp: "HOST", text: "Bike sharing is not new. The first scheme began in <b>Amsterdam</b> in nineteen sixty-five, with ordinary bicycles painted white and left for anyone to use." },
+          { sp: "HOST", text: "Of course, many of them disappeared within weeks." },
+          { sp: "HOST", text: "Modern schemes have learned from those mistakes. In our city, every bike carries a <b>GPS tracker</b>, so the company always knows where it is." },
+          { sp: "HOST", text: "To borrow a bike, you need a <b>credit card</b>. You simply swipe it at the stand and the bike unlocks." },
+          { sp: "HOST", text: "The first <b>thirty minutes</b> are free. After that, you pay one pound for each extra hour." },
+          { sp: "HOST", text: "We now have <b>a hundred and twenty</b> stations across the city, which means there is usually one within a five-minute walk." },
+          { sp: "HOST", text: "Safety is important. Helmets are not compulsory, but we strongly <b>recommend</b> them, especially for children." },
+          { sp: "HOST", text: "All bikes are checked every month." },
+          { sp: "HOST", text: "So what are the benefits? The main one is less <b>traffic</b> in the city centre." },
+          { sp: "HOST", text: "Since the scheme began, the number of cars entering the centre has fallen by about nine per cent." },
+          { sp: "HOST", text: "It's also cheaper than the bus for short journeys." },
+          { sp: "HOST", text: "What next? Next year we plan to add <b>electric</b> bikes, which will help people who live on the hills around the city." },
+          { sp: "HOST", text: "And we are looking for volunteers to help with simple <b>repairs</b>. If you can change a tyre, we'd love to hear from you." },
+          { sp: "HOST", text: "If you'd like to try a bike, just download the <b>app</b> and find the nearest station. Thank you for listening." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "t2",
+    title: "Test 2 · Study & Science",
+    desc: "社区学院夜间课程咨询 + 关于睡眠的科普讲座（选择题）",
+    sections: [
+      {
+        id: "t2s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "Greenfield Community College",
+        subtitle: "A conversation about an evening course in digital photography.",
+        instruction: 'Complete the table below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Course: ______", ph: "subject", answers: ["digital photography", "photography"], ans: "digital photography" },
+          { n: 2, text: "Starts on: ______", ph: "date", answers: ["14 september", "september 14", "14th september"], ans: "14 September" },
+          { n: 3, text: "Class evening: ______", ph: "day", answers: ["wednesday"], ans: "Wednesday" },
+          { n: 4, text: "Course fee: £ ______", ph: "number", answers: ["180", "180.00"], ans: "180" },
+          { n: 5, text: "Discount for people over 65: ______ %", ph: "number", answers: ["20", "20%"], ans: "20" },
+          { n: 6, text: "Students should bring their own ______", ph: "", answers: ["camera"], ans: "camera" },
+          { n: 7, text: "Maximum class size: ______", ph: "number", answers: ["12", "twelve"], ans: "12" },
+          { n: 8, text: "Room: ______", ph: "", answers: ["b14", "b 14", "room b14", "b-14"], ans: "B14" },
+          { n: 9, text: "Tutor's surname: ______", ph: "", answers: ["lopez"], ans: "Lopez" },
+          { n: 10, text: "Included in the fee: a free ______", ph: "", answers: ["exhibition", "exhibition visit"], ans: "exhibition" }
+        ],
+        lines: [
+          { sp: "WOMAN", text: "Good evening, Greenfield Community College. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like some information about your evening courses, please." },
+          { sp: "WOMAN", text: "Of course. Which subject are you interested in?" },
+          { sp: "MAN", text: "Digital photography." },
+          { sp: "WOMAN", text: "Ah, that's one of our most popular courses. It starts on the fourteenth of September." },
+          { sp: "MAN", text: "The fourteenth of September. And which evening is the class?" },
+          { sp: "WOMAN", text: "It's on Wednesday evenings, from seven until nine." },
+          { sp: "MAN", text: "How much does it cost?" },
+          { sp: "WOMAN", text: "The fee is one hundred and eighty pounds for the whole term." },
+          { sp: "MAN", text: "Is there any discount? My father might join too — he's sixty-eight." },
+          { sp: "WOMAN", text: "Yes, people over sixty-five get twenty per cent off." },
+          { sp: "MAN", text: "Good to know. Do I need to bring anything?" },
+          { sp: "WOMAN", text: "You'll need your own camera. A phone camera is fine for the first few weeks." },
+          { sp: "MAN", text: "And how many people are in a class?" },
+          { sp: "WOMAN", text: "We keep classes small — a maximum of twelve." },
+          { sp: "MAN", text: "Which room is it in?" },
+          { sp: "WOMAN", text: "Room B fourteen. That's on the ground floor." },
+          { sp: "MAN", text: "And who teaches it?" },
+          { sp: "WOMAN", text: "The tutor is Maria Lopez. She's a professional photographer." },
+          { sp: "MAN", text: "Is anything else included in the fee?" },
+          { sp: "WOMAN", text: "Yes — a free exhibition visit at the end of the term." },
+          { sp: "MAN", text: "That sounds great. Thank you very much." }
+        ],
+        html: [
+          { sp: "WOMAN", text: "Good evening, Greenfield Community College. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like some information about your evening courses, please." },
+          { sp: "WOMAN", text: "Of course. Which subject are you interested in?" },
+          { sp: "MAN", text: "<b>Digital photography</b>." },
+          { sp: "WOMAN", text: "Ah, that's one of our most popular courses. It starts on the <b>fourteenth of September</b>." },
+          { sp: "MAN", text: "The fourteenth of September. And which evening is the class?" },
+          { sp: "WOMAN", text: "It's on <b>Wednesday</b> evenings, from seven until nine." },
+          { sp: "MAN", text: "How much does it cost?" },
+          { sp: "WOMAN", text: "The fee is <b>one hundred and eighty</b> pounds for the whole term." },
+          { sp: "MAN", text: "Is there any discount? My father might join too — he's sixty-eight." },
+          { sp: "WOMAN", text: "Yes, people over sixty-five get <b>twenty</b> per cent off." },
+          { sp: "MAN", text: "Good to know. Do I need to bring anything?" },
+          { sp: "WOMAN", text: "You'll need your own <b>camera</b>. A phone camera is fine for the first few weeks." },
+          { sp: "MAN", text: "And how many people are in a class?" },
+          { sp: "WOMAN", text: "We keep classes small — a maximum of <b>twelve</b>." },
+          { sp: "MAN", text: "Which room is it in?" },
+          { sp: "WOMAN", text: "Room <b>B fourteen</b>. That's on the ground floor." },
+          { sp: "MAN", text: "And who teaches it?" },
+          { sp: "WOMAN", text: "The tutor is Maria <b>Lopez</b>. She's a professional photographer." },
+          { sp: "MAN", text: "Is anything else included in the fee?" },
+          { sp: "WOMAN", text: "Yes — a free <b>exhibition</b> visit at the end of the term." },
+          { sp: "MAN", text: "That sounds great. Thank you very much." }
+        ]
+      },
+      {
+        id: "t2s2", no: "Section 2", kind: "Monologue", qt: "mcq",
+        title: "The Science of Sleep",
+        subtitle: "A talk for students at a college health week.",
+        instruction: 'Choose the correct letter, <b>A</b>, <b>B</b> or <b>C</b>.',
+        questions: [
+          { n: 11, type: "mcq", text: "What does the speaker say about how much sleep people need?",
+            options: ["It is the same for everyone.", "It varies from person to person.", "It has fallen in recent years."], answer: 1, ans: "B" },
+          { n: 12, type: "mcq", text: "According to the speaker, teenagers tend to",
+            options: ["go to bed earlier than children.", "need less sleep than adults.", "wake later in the morning."], answer: 2, ans: "C" },
+          { n: 13, type: "mcq", text: "The main effect of blue light in the evening is that it",
+            options: ["makes people feel hungry.", "delays the release of melatonin.", "raises the body temperature."], answer: 1, ans: "B" },
+          { n: 14, type: "mcq", text: "The speaker's first piece of advice for students is to",
+            options: ["study in bed.", "take long naps in the afternoon.", "keep a regular routine."], answer: 2, ans: "C" },
+          { n: 15, type: "mcq", text: "What happens during deep sleep?",
+            options: ["The body repairs itself.", "The brain stores new information.", "Dreams become more vivid."], answer: 0, ans: "A" },
+          { n: 16, type: "mcq", text: "What does the speaker say about caffeine?",
+            options: ["It stays in the body for several hours.", "It improves the quality of sleep.", "It is harmless in the evening."], answer: 0, ans: "A" },
+          { n: 17, type: "mcq", text: "Which room condition helps people sleep?",
+            options: ["A warm room.", "Complete silence.", "A cool temperature."], answer: 2, ans: "C" },
+          { n: 18, type: "mcq", text: "What is the speaker's attitude to sleeping pills?",
+            options: ["They are the best long-term solution.", "They should be used with caution.", "They are completely harmless."], answer: 1, ans: "B" },
+          { n: 19, type: "mcq", text: "The speaker suggests keeping a sleep diary in order to",
+            options: ["record dreams in detail.", "identify patterns in your sleep.", "impress your doctor."], answer: 1, ans: "B" },
+          { n: 20, type: "mcq", text: "Next week's talk will be about the link between sleep and",
+            options: ["diet.", "exercise.", "stress."], answer: 1, ans: "B" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good evening everyone, and thank you for coming. Tonight's talk is about sleep — something we all need, but few of us get enough of." },
+          { sp: "SPEAKER", text: "People often ask how many hours of sleep we need. The honest answer is that it varies from person to person. Some manage on six hours; others need nine." },
+          { sp: "SPEAKER", text: "Teenagers are a special case. Their body clocks shift, so they naturally fall asleep later, and wake later in the morning." },
+          { sp: "SPEAKER", text: "That is why a nine o'clock class can be so hard for a fifteen-year-old." },
+          { sp: "SPEAKER", text: "One thing that affects sleep is light — especially the blue light from phones and laptops. In the evening, it delays the release of melatonin, the hormone that helps us fall asleep." },
+          { sp: "SPEAKER", text: "So my first piece of advice for students is simple: keep a regular routine, and try to go to bed at the same time every night." },
+          { sp: "SPEAKER", text: "What happens while we sleep? Deep sleep is when the body repairs itself — muscles, tissues, the immune system. Dreaming happens in a different stage." },
+          { sp: "SPEAKER", text: "Caffeine is another problem. A cup of coffee in the afternoon can still be in your body at midnight." },
+          { sp: "SPEAKER", text: "It stays in the system for several hours, so avoid it after lunch if you can." },
+          { sp: "SPEAKER", text: "The bedroom itself matters too. A cool room, around eighteen degrees, helps. A warm room keeps you awake." },
+          { sp: "SPEAKER", text: "Complete silence is not necessary — many people sleep better with a little background noise." },
+          { sp: "SPEAKER", text: "What about sleeping pills? They can help for a short time, but they should be used with caution. They are not a long-term solution." },
+          { sp: "SPEAKER", text: "If you have trouble sleeping, keep a sleep diary for two weeks. It helps you identify patterns — what you ate, when you exercised, how you felt." },
+          { sp: "SPEAKER", text: "Next week, we'll look at the relationship between exercise and sleep. Thank you for listening." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good evening everyone, and thank you for coming. Tonight's talk is about sleep — something we all need, but few of us get enough of." },
+          { sp: "SPEAKER", text: "People often ask how many hours of sleep we need. The honest answer is that it <b>varies from person to person</b>. Some manage on six hours; others need nine." },
+          { sp: "SPEAKER", text: "Teenagers are a special case. Their body clocks shift, so they naturally fall asleep later, and <b>wake later in the morning</b>." },
+          { sp: "SPEAKER", text: "That is why a nine o'clock class can be so hard for a fifteen-year-old." },
+          { sp: "SPEAKER", text: "One thing that affects sleep is light — especially the blue light from phones and laptops. In the evening, it <b>delays the release of melatonin</b>, the hormone that helps us fall asleep." },
+          { sp: "SPEAKER", text: "So my first piece of advice for students is simple: <b>keep a regular routine</b>, and try to go to bed at the same time every night." },
+          { sp: "SPEAKER", text: "What happens while we sleep? Deep sleep is when the <b>body repairs itself</b> — muscles, tissues, the immune system. Dreaming happens in a different stage." },
+          { sp: "SPEAKER", text: "Caffeine is another problem. A cup of coffee in the afternoon can still be in your body at midnight." },
+          { sp: "SPEAKER", text: "It <b>stays in the system for several hours</b>, so avoid it after lunch if you can." },
+          { sp: "SPEAKER", text: "The bedroom itself matters too. <b>A cool room</b>, around eighteen degrees, helps. A warm room keeps you awake." },
+          { sp: "SPEAKER", text: "Complete silence is not necessary — many people sleep better with a little background noise." },
+          { sp: "SPEAKER", text: "What about sleeping pills? They can help for a short time, but they <b>should be used with caution</b>. They are not a long-term solution." },
+          { sp: "SPEAKER", text: "If you have trouble sleeping, keep a sleep diary for two weeks. It helps you <b>identify patterns</b> — what you ate, when you exercised, how you felt." },
+          { sp: "SPEAKER", text: "Next week, we'll look at the relationship between <b>exercise and sleep</b>. Thank you for listening." }
+        ]
+      }
+    ]
+  }
+];
+
+</script>
+<script>
+/* Tests 3–6 */
+TESTS.push(
+  {
+    id: "t3",
+    title: "Test 3 · Home & City",
+    desc: "租房电话咨询 + 城市博物馆导览",
+    sections: [
+      {
+        id: "t3s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "A Flat on Cranley Road",
+        subtitle: "A telephone enquiry about renting a flat in the north of the city.",
+        instruction: 'Complete the form below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Address: 8 ______ Road", ph: "street name", answers: ["cranley"], ans: "Cranley" },
+          { n: 2, text: "Monthly rent: £ ______", ph: "number", answers: ["760", "760.00", "seven hundred and sixty"], ans: "760" },
+          { n: 3, text: "Deposit: £ ______", ph: "number", answers: ["600", "600.00", "six hundred"], ans: "600" },
+          { n: 4, text: "Number of bedrooms: ______", ph: "number", answers: ["2", "two"], ans: "two" },
+          { n: 5, text: "The flat is offered ______", ph: "", answers: ["unfurnished"], ans: "unfurnished" },
+          { n: 6, text: "Heating: ______ central heating", ph: "", answers: ["gas"], ans: "Gas" },
+          { n: 7, text: "Nearest station: ______", ph: "name", answers: ["kingsway"], ans: "Kingsway" },
+          { n: 8, text: "Available from: ______", ph: "date", answers: ["3 october", "3rd october", "october 3", "october 3rd", "the third of october"], ans: "3 October" },
+          { n: 9, text: "Landlord: Mr ______", ph: "surname", answers: ["baxter"], ans: "Baxter" },
+          { n: 10, text: "Viewing time: ______ on Saturday", ph: "time", answers: ["10.30", "10:30", "half past ten", "10.30 am", "10:30 am"], ans: "10.30" }
+        ],
+        lines: [
+          { sp: "AGENT", text: "Good morning, Northfield Lettings. How can I help?" },
+          { sp: "MAN", text: "Hello. I'm calling about the two-bedroom flat on Cranley Road — the one in your window." },
+          { sp: "AGENT", text: "Ah yes, that one is still available. It's at number eight Cranley Road, just off the main road." },
+          { sp: "MAN", text: "And what's the rent?" },
+          { sp: "AGENT", text: "Seven hundred and sixty pounds a month. There's another flat nearby at seven hundred and eighty, but it has no garden." },
+          { sp: "MAN", text: "Seven sixty is fine. How much is the deposit?" },
+          { sp: "AGENT", text: "Six hundred pounds — less than a month's rent, which is unusual for us." },
+          { sp: "MAN", text: "Good. How many bedrooms are there?" },
+          { sp: "AGENT", text: "Two — a large double and a single. It would suit a couple." },
+          { sp: "MAN", text: "Is it furnished?" },
+          { sp: "AGENT", text: "It's unfurnished, I'm afraid. There's a cooker and a fridge, but nothing else." },
+          { sp: "MAN", text: "That's fine, we have our own furniture. What about heating?" },
+          { sp: "AGENT", text: "Gas central heating, and the boiler was replaced last year." },
+          { sp: "MAN", text: "Is there a station nearby?" },
+          { sp: "AGENT", text: "Kingsway station is a five-minute walk away. Harlow station is nearer the other flat, but it's twenty minutes from here." },
+          { sp: "MAN", text: "Good. When could we move in?" },
+          { sp: "AGENT", text: "The current tenant leaves at the end of September, so you could move in on the third of October." },
+          { sp: "MAN", text: "That suits us. And who's the landlord?" },
+          { sp: "AGENT", text: "His name is Mr Baxter — he owns several flats on that road." },
+          { sp: "MAN", text: "Could we see the flat this week?" },
+          { sp: "AGENT", text: "Of course. I have a viewing on Thursday evening at six, or Saturday morning at half past ten." },
+          { sp: "MAN", text: "Saturday at half past ten would suit us better. I'll meet you outside number eight." }
+        ],
+        html: [
+          { sp: "AGENT", text: "Good morning, Northfield Lettings. How can I help?" },
+          { sp: "MAN", text: "Hello. I'm calling about the two-bedroom flat on Cranley Road — the one in your window." },
+          { sp: "AGENT", text: "Ah yes, that one is still available. It's at number eight <b>Cranley</b> Road, just off the main road." },
+          { sp: "MAN", text: "And what's the rent?" },
+          { sp: "AGENT", text: "<b>Seven hundred and sixty</b> pounds a month. There's another flat nearby at seven hundred and eighty, but it has no garden." },
+          { sp: "MAN", text: "Seven sixty is fine. How much is the deposit?" },
+          { sp: "AGENT", text: "<b>Six hundred</b> pounds — less than a month's rent, which is unusual for us." },
+          { sp: "MAN", text: "Good. How many bedrooms are there?" },
+          { sp: "AGENT", text: "<b>Two</b> — a large double and a single. It would suit a couple." },
+          { sp: "MAN", text: "Is it furnished?" },
+          { sp: "AGENT", text: "It's <b>unfurnished</b>, I'm afraid. There's a cooker and a fridge, but nothing else." },
+          { sp: "MAN", text: "That's fine, we have our own furniture. What about heating?" },
+          { sp: "AGENT", text: "<b>Gas</b> central heating, and the boiler was replaced last year." },
+          { sp: "MAN", text: "Is there a station nearby?" },
+          { sp: "AGENT", text: "<b>Kingsway</b> station is a five-minute walk away. Harlow station is nearer the other flat, but it's twenty minutes from here." },
+          { sp: "MAN", text: "Good. When could we move in?" },
+          { sp: "AGENT", text: "The current tenant leaves at the end of September, so you could move in on the <b>third of October</b>." },
+          { sp: "MAN", text: "That suits us. And who's the landlord?" },
+          { sp: "AGENT", text: "His name is Mr <b>Baxter</b> — he owns several flats on that road." },
+          { sp: "MAN", text: "Could we see the flat this week?" },
+          { sp: "AGENT", text: "Of course. I have a viewing on Thursday evening at six, or Saturday morning at <b>half past ten</b>." },
+          { sp: "MAN", text: "Saturday at half past ten would suit us better. I'll meet you outside number eight." }
+        ]
+      },
+      {
+        id: "t3s2", no: "Section 2", kind: "Monologue", qt: "completion",
+        title: "The City Museum",
+        subtitle: "A guide welcomes a group of visitors to a city museum.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 11, text: "The museum opened in ______", ph: "year", answers: ["1892", "eighteen ninety-two", "eighteen ninety two"], ans: "1892" },
+          { n: 12, text: "The building was originally a ______", ph: "", answers: ["hospital"], ans: "hospital" },
+          { n: 13, text: "The collection contains over ______ objects", ph: "number", answers: ["40000", "40,000", "forty thousand"], ans: "40,000" },
+          { n: 14, text: "The most popular gallery is the ______ gallery", ph: "", answers: ["egyptian"], ans: "Egyptian" },
+          { n: 15, text: "On Sundays the museum closes at ______", ph: "time", answers: ["5.30", "5:30", "half past five", "5.30 pm", "5:30 pm"], ans: "5.30" },
+          { n: 16, text: "Free guided tours leave at ______ every morning", ph: "time", answers: ["11", "11 am", "11am", "eleven", "eleven am"], ans: "11" },
+          { n: 17, text: "The shop is on the ______ floor", ph: "", answers: ["ground", "ground floor"], ans: "ground" },
+          { n: 18, text: "Café discount: 10% off if you show your ______", ph: "", answers: ["ticket", "museum ticket"], ans: "ticket" },
+          { n: 19, text: "Children can borrow a free ______ from the desk", ph: "", answers: ["backpack", "activity backpack"], ans: "backpack" },
+          { n: 20, text: "Next exhibition: the city's ______", ph: "", answers: ["rivers", "river"], ans: "rivers" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good afternoon, everyone, and welcome to the City Museum. My name is Helen, and I'll be looking after your group today." },
+          { sp: "SPEAKER", text: "The museum opened in eighteen ninety-two, although the building itself is much older than that." },
+          { sp: "SPEAKER", text: "Before we took it over, it was a hospital. You can still see the original wards on the top floor." },
+          { sp: "SPEAKER", text: "Today the collection holds more than forty thousand objects, from Roman coins to Victorian toys." },
+          { sp: "SPEAKER", text: "If you only have an hour, I'd start with the Egyptian gallery. It's our most popular gallery, especially with families." },
+          { sp: "SPEAKER", text: "A word about times. We close at six o'clock from Monday to Saturday, but on Sundays we close at half past five." },
+          { sp: "SPEAKER", text: "The guided tours are free and they leave at eleven every morning. The two o'clock tour is a private one, so there's a charge for that." },
+          { sp: "SPEAKER", text: "The shop is on the ground floor, just inside the main entrance." },
+          { sp: "SPEAKER", text: "The café is on the first floor. If you show your ticket, you get ten per cent off anything you order." },
+          { sp: "SPEAKER", text: "Families with young children can borrow a free backpack from the desk. It contains a map, a magnifying glass and some puzzles." },
+          { sp: "SPEAKER", text: "The building was designed by a local architect in eighteen seventy-four, and the stone came from a quarry just outside the city." },
+          { sp: "SPEAKER", text: "One more thing: from the first of March, our next exhibition looks at the city's rivers, and how they shaped the streets and the trade." },
+          { sp: "SPEAKER", text: "Tickets for that go on sale next week, and members can book a few days early." },
+          { sp: "SPEAKER", text: "Right — shall we begin with the Roman coins? Please follow me." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good afternoon, everyone, and welcome to the City Museum. My name is Helen, and I'll be looking after your group today." },
+          { sp: "SPEAKER", text: "The museum opened in <b>eighteen ninety-two</b>, although the building itself is much older than that." },
+          { sp: "SPEAKER", text: "Before we took it over, it was a <b>hospital</b>. You can still see the original wards on the top floor." },
+          { sp: "SPEAKER", text: "Today the collection holds more than <b>forty thousand</b> objects, from Roman coins to Victorian toys." },
+          { sp: "SPEAKER", text: "If you only have an hour, I'd start with the <b>Egyptian</b> gallery. It's our most popular gallery, especially with families." },
+          { sp: "SPEAKER", text: "A word about times. We close at six o'clock from Monday to Saturday, but on Sundays we close at <b>half past five</b>." },
+          { sp: "SPEAKER", text: "The guided tours are free and they leave at <b>eleven</b> every morning. The two o'clock tour is a private one, so there's a charge for that." },
+          { sp: "SPEAKER", text: "The shop is on the <b>ground</b> floor, just inside the main entrance." },
+          { sp: "SPEAKER", text: "The café is on the first floor. If you show your <b>ticket</b>, you get ten per cent off anything you order." },
+          { sp: "SPEAKER", text: "Families with young children can borrow a free <b>backpack</b> from the desk. It contains a map, a magnifying glass and some puzzles." },
+          { sp: "SPEAKER", text: "The building was designed by a local architect in eighteen seventy-four, and the stone came from a quarry just outside the city." },
+          { sp: "SPEAKER", text: "One more thing: from the first of March, our next exhibition looks at the city's <b>rivers</b>, and how they shaped the streets and the trade." },
+          { sp: "SPEAKER", text: "Tickets for that go on sale next week, and members can book a few days early." },
+          { sp: "SPEAKER", text: "Right — shall we begin with the Roman coins? Please follow me." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "t4",
+    title: "Test 4 · Work & Health",
+    desc: "电影院兼职应聘 + 健身房入会说明",
+    sections: [
+      {
+        id: "t4s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "A Job at the Rex Cinema",
+        subtitle: "A student telephones a cinema about a part-time job.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Position: ______", ph: "job title", answers: ["usher"], ans: "usher" },
+          { n: 2, text: "Hours per week: ______", ph: "number", answers: ["16", "sixteen"], ans: "16" },
+          { n: 3, text: "Pay: £ ______ per hour", ph: "number", answers: ["9.50", "9.5", "nine pounds fifty", "nine fifty"], ans: "9.50" },
+          { n: 4, text: "Training: ______", ph: "", answers: ["two days", "2 days"], ans: "two days" },
+          { n: 5, text: "Uniform: black trousers and a ______ (provided)", ph: "", answers: ["shirt"], ans: "shirt" },
+          { n: 6, text: "Start date: ______", ph: "date", answers: ["5 june", "5th june", "june 5", "june 5th", "the fifth of june"], ans: "5 June" },
+          { n: 7, text: "Interview on ______", ph: "day", answers: ["tuesday"], ans: "Tuesday" },
+          { n: 8, text: "Bring your ______ to the interview", ph: "", answers: ["passport"], ans: "passport" },
+          { n: 9, text: "Ask for Ms ______", ph: "surname", answers: ["dawson"], ans: "Dawson" },
+          { n: 10, text: "Staff benefit: free ______ on days off", ph: "", answers: ["tickets", "cinema tickets", "free tickets"], ans: "tickets" }
+        ],
+        lines: [
+          { sp: "MAN", text: "Good morning, the Rex Cinema. Daniel speaking." },
+          { sp: "WOMAN", text: "Hello. I'm calling about the part-time job you advertised — the usher position." },
+          { sp: "MAN", text: "Ah yes, there's one place left. Are you a student?" },
+          { sp: "WOMAN", text: "Yes, I'm in my second year at the college." },
+          { sp: "MAN", text: "That's ideal, because nearly all the work is evenings and weekends." },
+          { sp: "WOMAN", text: "How many hours would it be each week?" },
+          { sp: "MAN", text: "Sixteen hours a week in term time. In the summer we can offer twenty, if you want more." },
+          { sp: "WOMAN", text: "Sixteen suits me. And what's the pay?" },
+          { sp: "MAN", text: "Nine pounds fifty an hour. It isn't the highest in town — the cinema on the high street pays eight fifty — but we're a friendly team." },
+          { sp: "WOMAN", text: "That's fine. Is there any training?" },
+          { sp: "MAN", text: "Yes, two days of training, and you're paid for both. You'll need black trousers and a shirt; the shirt is provided, and your shoes must be black too." },
+          { sp: "WOMAN", text: "Good to know. When would the job start?" },
+          { sp: "MAN", text: "The fifth of June. We're very busy that month because of the summer films." },
+          { sp: "WOMAN", text: "And when would the interview be?" },
+          { sp: "MAN", text: "Could you come in on Tuesday? Any time after two." },
+          { sp: "WOMAN", text: "Tuesday is fine. Should I bring my CV?" },
+          { sp: "MAN", text: "No need — but you must bring your passport, so we can check that you're allowed to work here." },
+          { sp: "WOMAN", text: "Of course. Who should I ask for?" },
+          { sp: "MAN", text: "Ask for Ms Dawson; she manages the front of house. And staff get free tickets for themselves and a friend on their days off." },
+          { sp: "WOMAN", text: "That's a good reason to join. See you on Tuesday." }
+        ],
+        html: [
+          { sp: "MAN", text: "Good morning, the Rex Cinema. Daniel speaking." },
+          { sp: "WOMAN", text: "Hello. I'm calling about the part-time job you advertised — the <b>usher</b> position." },
+          { sp: "MAN", text: "Ah yes, there's one place left. Are you a student?" },
+          { sp: "WOMAN", text: "Yes, I'm in my second year at the college." },
+          { sp: "MAN", text: "That's ideal, because nearly all the work is evenings and weekends." },
+          { sp: "WOMAN", text: "How many hours would it be each week?" },
+          { sp: "MAN", text: "<b>Sixteen</b> hours a week in term time. In the summer we can offer twenty, if you want more." },
+          { sp: "WOMAN", text: "Sixteen suits me. And what's the pay?" },
+          { sp: "MAN", text: "<b>Nine pounds fifty</b> an hour. It isn't the highest in town — the cinema on the high street pays eight fifty — but we're a friendly team." },
+          { sp: "WOMAN", text: "That's fine. Is there any training?" },
+          { sp: "MAN", text: "Yes, <b>two days</b> of training, and you're paid for both. You'll need black trousers and a <b>shirt</b>; the shirt is provided, and your shoes must be black too." },
+          { sp: "WOMAN", text: "Good to know. When would the job start?" },
+          { sp: "MAN", text: "The <b>fifth of June</b>. We're very busy that month because of the summer films." },
+          { sp: "WOMAN", text: "And when would the interview be?" },
+          { sp: "MAN", text: "Could you come in on <b>Tuesday</b>? Any time after two." },
+          { sp: "WOMAN", text: "Tuesday is fine. Should I bring my CV?" },
+          { sp: "MAN", text: "No need — but you must bring your <b>passport</b>, so we can check that you're allowed to work here." },
+          { sp: "WOMAN", text: "Of course. Who should I ask for?" },
+          { sp: "MAN", text: "Ask for Ms <b>Dawson</b>; she manages the front of house. And staff get free <b>tickets</b> for themselves and a friend on their days off." },
+          { sp: "WOMAN", text: "That's a good reason to join. See you on Tuesday." }
+        ]
+      },
+      {
+        id: "t4s2", no: "Section 2", kind: "Monologue", qt: "completion",
+        title: "The Bridge Health Club",
+        subtitle: "A talk to new members at a health club.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 11, text: "Weekday opening time: ______", ph: "time", answers: ["6 am", "6am", "six", "six am", "6.00 am"], ans: "6 am" },
+          { n: 12, text: "Free induction session: ______ minutes", ph: "number", answers: ["45", "forty-five", "forty five"], ans: "45" },
+          { n: 13, text: "Membership includes the gym, the pool and the ______", ph: "", answers: ["dance studio", "studio"], ans: "dance studio" },
+          { n: 14, text: "Group classes: £ ______ each", ph: "number", answers: ["4", "four", "4.00"], ans: "4" },
+          { n: 15, text: "Personal training: £ ______ per hour", ph: "number", answers: ["35", "thirty-five", "thirty five", "35.00"], ans: "35" },
+          { n: 16, text: "You must bring your own ______ for the locker", ph: "", answers: ["padlock", "lock"], ans: "padlock" },
+          { n: 17, text: "The sauna is closed on ______", ph: "day", answers: ["friday", "fridays"], ans: "Friday" },
+          { n: 18, text: "The app shows how ______ the gym is", ph: "", answers: ["busy", "crowded"], ans: "busy" },
+          { n: 19, text: "Bring your own ______ to classes", ph: "", answers: ["mat", "yoga mat"], ans: "mat" },
+          { n: 20, text: "Join before 30 April and pay no ______", ph: "", answers: ["joining fee", "join fee", "joining"], ans: "joining fee" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good evening, and thank you for coming to the Bridge Health Club's new members' evening. My name is Alex, and I look after membership here." },
+          { sp: "SPEAKER", text: "Let me start with opening times. On weekdays we open at six in the morning and we don't close until eleven at night." },
+          { sp: "SPEAKER", text: "At weekends we open later — nine on Saturday, ten on Sunday — and we close at eight." },
+          { sp: "SPEAKER", text: "Every new member gets a free induction. It lasts forty-five minutes, and one of our instructors will show you how to use the machines safely." },
+          { sp: "SPEAKER", text: "Your membership covers the gym, the swimming pool and the dance studio." },
+          { sp: "SPEAKER", text: "The studio is where most of our group classes take place — Pilates, spinning, boxercise and so on." },
+          { sp: "SPEAKER", text: "Group classes cost four pounds each, though your very first one is free." },
+          { sp: "SPEAKER", text: "If you'd prefer one-to-one help, personal training is thirty-five pounds an hour." },
+          { sp: "SPEAKER", text: "That's cheaper than most clubs in the city, where you'd pay around fifty." },
+          { sp: "SPEAKER", text: "A word about lockers: you'll need to bring your own padlock. We do sell them at reception for three pounds, but they're not very strong." },
+          { sp: "SPEAKER", text: "One change you should know about — the sauna is closed on Fridays for cleaning. On every other day it opens at seven." },
+          { sp: "SPEAKER", text: "We also have an app. It lets you book classes, and it shows you how busy the gym is at any moment, so you can avoid the rush." },
+          { sp: "SPEAKER", text: "If you're coming to a class, please bring your own mat — we only keep a few at the studio, and they go quickly." },
+          { sp: "SPEAKER", text: "Finally, if you join before the end of April, we'll waive the joining fee, which is usually fifty pounds. Are there any questions?" }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good evening, and thank you for coming to the Bridge Health Club's new members' evening. My name is Alex, and I look after membership here." },
+          { sp: "SPEAKER", text: "Let me start with opening times. On weekdays we open at <b>six</b> in the morning and we don't close until eleven at night." },
+          { sp: "SPEAKER", text: "At weekends we open later — nine on Saturday, ten on Sunday — and we close at eight." },
+          { sp: "SPEAKER", text: "Every new member gets a free induction. It lasts <b>forty-five minutes</b>, and one of our instructors will show you how to use the machines safely." },
+          { sp: "SPEAKER", text: "Your membership covers the gym, the swimming pool and the <b>dance studio</b>." },
+          { sp: "SPEAKER", text: "The studio is where most of our group classes take place — Pilates, spinning, boxercise and so on." },
+          { sp: "SPEAKER", text: "Group classes cost <b>four pounds</b> each, though your very first one is free." },
+          { sp: "SPEAKER", text: "If you'd prefer one-to-one help, personal training is <b>thirty-five pounds</b> an hour." },
+          { sp: "SPEAKER", text: "That's cheaper than most clubs in the city, where you'd pay around fifty." },
+          { sp: "SPEAKER", text: "A word about lockers: you'll need to bring your own <b>padlock</b>. We do sell them at reception for three pounds, but they're not very strong." },
+          { sp: "SPEAKER", text: "One change you should know about — the sauna is closed on <b>Fridays</b> for cleaning. On every other day it opens at seven." },
+          { sp: "SPEAKER", text: "We also have an app. It lets you book classes, and it shows you how <b>busy</b> the gym is at any moment, so you can avoid the rush." },
+          { sp: "SPEAKER", text: "If you're coming to a class, please bring your own <b>mat</b> — we only keep a few at the studio, and they go quickly." },
+          { sp: "SPEAKER", text: "Finally, if you join before the end of April, we'll waive the <b>joining fee</b>, which is usually fifty pounds. Are there any questions?" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "t5",
+    title: "Test 5 · Travel",
+    desc: "长途大巴一日游预订 + 海滨徒步路线",
+    sections: [
+      {
+        id: "t5s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "A Coach Day Trip",
+        subtitle: "A woman books four seats on a coach trip to Chester.",
+        instruction: 'Complete the notes below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Destination: ______", ph: "city", answers: ["chester"], ans: "Chester" },
+          { n: 2, text: "Date of departure: ______", ph: "date", answers: ["12 july", "12th july", "july 12", "july 12th", "the twelfth of july"], ans: "12 July" },
+          { n: 3, text: "Number of passengers: ______", ph: "number", answers: ["4", "four"], ans: "4" },
+          { n: 4, text: "Adult ticket: £ ______", ph: "number", answers: ["26", "twenty-six", "twenty six", "26.00"], ans: "26" },
+          { n: 5, text: "Child ticket: £ ______", ph: "number", answers: ["14", "fourteen", "14.00"], ans: "14" },
+          { n: 6, text: "Coach leaves at ______", ph: "time", answers: ["7.45", "7:45", "quarter to eight", "7.45 am", "7:45 am"], ans: "7.45" },
+          { n: 7, text: "Pick-up point: outside the ______", ph: "", answers: ["library", "the library"], ans: "library" },
+          { n: 8, text: "Included in the price: a ______ of the city", ph: "", answers: ["map", "city map", "guide map"], ans: "map" },
+          { n: 9, text: "Online booking discount: ______ %", ph: "number", answers: ["5", "5%", "five"], ans: "5" },
+          { n: 10, text: "Booking reference: ______", ph: "letters and numbers", answers: ["bc461", "bc 461", "bc-461", "bc four six one"], ans: "BC461" }
+        ],
+        lines: [
+          { sp: "REC", text: "Good morning, Hadleigh Coaches. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I'd like to book seats on the Chester day trip, please." },
+          { sp: "REC", text: "Certainly. We have two departures — the fifth of July, which is now full, and the twelfth of July." },
+          { sp: "WOMAN", text: "The twelfth, please. There are four of us — two adults and two children." },
+          { sp: "REC", text: "Two adults and two children. Let me check... yes, I still have four seats on that coach." },
+          { sp: "WOMAN", text: "How much will that be?" },
+          { sp: "REC", text: "Adult tickets are twenty-six pounds, and children are fourteen." },
+          { sp: "WOMAN", text: "So that's two at twenty-six and two at fourteen." },
+          { sp: "REC", text: "That's right. Shall I put those aside for you?" },
+          { sp: "WOMAN", text: "Yes, please. And what time does the coach leave?" },
+          { sp: "REC", text: "It leaves at a quarter to eight, but please be at the pick-up point by half past seven, because we load the luggage first." },
+          { sp: "WOMAN", text: "Where exactly is the pick-up point?" },
+          { sp: "REC", text: "Outside the library on Market Street. The old bus station is closed for building work, so we can't use that any more." },
+          { sp: "WOMAN", text: "Fine. Is lunch included?" },
+          { sp: "REC", text: "No, lunch isn't included, but we stop at a market where there's plenty of choice. The price does include a map of the city and a short guided walk." },
+          { sp: "WOMAN", text: "That sounds good. Is there a discount for booking online?" },
+          { sp: "REC", text: "Yes — five per cent off if you book through our website rather than by phone." },
+          { sp: "WOMAN", text: "I'll do that, then. Do I get a booking reference?" },
+          { sp: "REC", text: "You will. Yours is BC four six one. You'll need it if you want to change the date." },
+          { sp: "WOMAN", text: "BC four six one. Thank you very much." },
+          { sp: "REC", text: "You're welcome. Enjoy your day in Chester." }
+        ],
+        html: [
+          { sp: "REC", text: "Good morning, Hadleigh Coaches. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I'd like to book seats on the <b>Chester</b> day trip, please." },
+          { sp: "REC", text: "Certainly. We have two departures — the fifth of July, which is now full, and the <b>twelfth of July</b>." },
+          { sp: "WOMAN", text: "The twelfth, please. There are <b>four</b> of us — two adults and two children." },
+          { sp: "REC", text: "Two adults and two children. Let me check... yes, I still have four seats on that coach." },
+          { sp: "WOMAN", text: "How much will that be?" },
+          { sp: "REC", text: "Adult tickets are <b>twenty-six</b> pounds, and children are <b>fourteen</b>." },
+          { sp: "WOMAN", text: "So that's two at twenty-six and two at fourteen." },
+          { sp: "REC", text: "That's right. Shall I put those aside for you?" },
+          { sp: "WOMAN", text: "Yes, please. And what time does the coach leave?" },
+          { sp: "REC", text: "It leaves at <b>a quarter to eight</b>, but please be at the pick-up point by half past seven, because we load the luggage first." },
+          { sp: "WOMAN", text: "Where exactly is the pick-up point?" },
+          { sp: "REC", text: "Outside the <b>library</b> on Market Street. The old bus station is closed for building work, so we can't use that any more." },
+          { sp: "WOMAN", text: "Fine. Is lunch included?" },
+          { sp: "REC", text: "No, lunch isn't included, but we stop at a market where there's plenty of choice. The price does include a <b>map</b> of the city and a short guided walk." },
+          { sp: "WOMAN", text: "That sounds good. Is there a discount for booking online?" },
+          { sp: "REC", text: "Yes — <b>five</b> per cent off if you book through our website rather than by phone." },
+          { sp: "WOMAN", text: "I'll do that, then. Do I get a booking reference?" },
+          { sp: "REC", text: "You will. Yours is <b>BC four six one</b>. You'll need it if you want to change the date." },
+          { sp: "WOMAN", text: "BC four six one. Thank you very much." },
+          { sp: "REC", text: "You're welcome. Enjoy your day in Chester." }
+        ]
+      },
+      {
+        id: "t5s2", no: "Section 2", kind: "Monologue", qt: "completion",
+        title: "The Cliff Path Walk",
+        subtitle: "A guide gives instructions before a coastal walk.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 11, text: "Length of the route: ______ km", ph: "number", answers: ["9", "nine"], ans: "9" },
+          { n: 12, text: "Starting point: the ______ car park", ph: "", answers: ["harbour"], ans: "Harbour" },
+          { n: 13, text: "Some sections of the path are ______", ph: "", answers: ["steep"], ans: "steep" },
+          { n: 14, text: "Between April and July you can see ______ on the cliffs", ph: "", answers: ["puffins"], ans: "puffins" },
+          { n: 15, text: "You should wear walking ______", ph: "", answers: ["boots"], ans: "boots" },
+          { n: 16, text: "Bring a waterproof ______", ph: "", answers: ["jacket", "coat"], ans: "jacket" },
+          { n: 17, text: "The café is next to the ______", ph: "", answers: ["lighthouse"], ans: "lighthouse" },
+          { n: 18, text: "Single boat ticket from Craven: £ ______", ph: "number", answers: ["8", "eight", "8.00"], ans: "8" },
+          { n: 19, text: "Check the ______ before you set off", ph: "", answers: ["tide", "tide table", "tides"], ans: "tide" },
+          { n: 20, text: "Free paper maps are available from the ______", ph: "", answers: ["visitor centre", "visitors centre", "visitor center"], ans: "visitor centre" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good morning, everyone. Before we set off, a few practical points about today's coastal walk." },
+          { sp: "SPEAKER", text: "The route is nine kilometres, and it takes most people about four hours, including stops." },
+          { sp: "SPEAKER", text: "We start here at the Harbour car park and finish at the village of Craven." },
+          { sp: "SPEAKER", text: "The first two kilometres are easy, but after that there are some steep sections, so take your time." },
+          { sp: "SPEAKER", text: "If you look to your left in about an hour, you'll see the cliffs where the puffins nest between April and July. They're the reason many people come." },
+          { sp: "SPEAKER", text: "The weather changes very quickly here, so please wear proper walking boots — trainers aren't enough on the wet stones." },
+          { sp: "SPEAKER", text: "And bring a waterproof jacket, even if the sky is blue at the moment." },
+          { sp: "SPEAKER", text: "Halfway round, at the lighthouse, there's a small café. It sells soup and sandwiches, and it has the best view on the coast." },
+          { sp: "SPEAKER", text: "If you don't want to walk back, there's a boat from Craven. It costs eight pounds for a single ticket, or fourteen for a return." },
+          { sp: "SPEAKER", text: "Please check the tide before you set off. Part of the path near Craven is under water at high tide." },
+          { sp: "SPEAKER", text: "There's also a shower forecast for this afternoon, so keep an eye on the sky." },
+          { sp: "SPEAKER", text: "The path is well marked, but if you'd like a paper map, you can get one free from the visitor centre by the harbour." },
+          { sp: "SPEAKER", text: "There are maps in the little box at the start too, but they usually run out by nine o'clock." },
+          { sp: "SPEAKER", text: "Right — we'll meet back at the café at four. Enjoy the walk." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good morning, everyone. Before we set off, a few practical points about today's coastal walk." },
+          { sp: "SPEAKER", text: "The route is <b>nine</b> kilometres, and it takes most people about four hours, including stops." },
+          { sp: "SPEAKER", text: "We start here at the <b>Harbour</b> car park and finish at the village of Craven." },
+          { sp: "SPEAKER", text: "The first two kilometres are easy, but after that there are some <b>steep</b> sections, so take your time." },
+          { sp: "SPEAKER", text: "If you look to your left in about an hour, you'll see the cliffs where the <b>puffins</b> nest between April and July. They're the reason many people come." },
+          { sp: "SPEAKER", text: "The weather changes very quickly here, so please wear proper walking <b>boots</b> — trainers aren't enough on the wet stones." },
+          { sp: "SPEAKER", text: "And bring a waterproof <b>jacket</b>, even if the sky is blue at the moment." },
+          { sp: "SPEAKER", text: "Halfway round, at the <b>lighthouse</b>, there's a small café. It sells soup and sandwiches, and it has the best view on the coast." },
+          { sp: "SPEAKER", text: "If you don't want to walk back, there's a boat from Craven. It costs <b>eight</b> pounds for a single ticket, or fourteen for a return." },
+          { sp: "SPEAKER", text: "Please check the <b>tide</b> before you set off. Part of the path near Craven is under water at high tide." },
+          { sp: "SPEAKER", text: "There's also a shower forecast for this afternoon, so keep an eye on the sky." },
+          { sp: "SPEAKER", text: "The path is well marked, but if you'd like a paper map, you can get one free from the <b>visitor centre</b> by the harbour." },
+          { sp: "SPEAKER", text: "There are maps in the little box at the start too, but they usually run out by nine o'clock." },
+          { sp: "SPEAKER", text: "Right — we'll meet back at the café at four. Enjoy the walk." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "t6",
+    title: "Test 6 · Study",
+    desc: "意大利语夜间课程报名 + 学习方法讲座",
+    sections: [
+      {
+        id: "t6s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "Evening Italian Course",
+        subtitle: "A woman enrols on an evening language course.",
+        instruction: 'Complete the notes below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Course: ______ Italian", ph: "type of course", answers: ["holiday"], ans: "Holiday" },
+          { n: 2, text: "Level: ______", ph: "", answers: ["elementary"], ans: "elementary" },
+          { n: 3, text: "Class day: ______", ph: "day", answers: ["thursday"], ans: "Thursday" },
+          { n: 4, text: "Class time: ______ to 8.45 pm", ph: "time", answers: ["6.15", "6:15", "quarter past six", "6.15 pm", "6:15 pm"], ans: "6.15" },
+          { n: 5, text: "Course fee: £ ______", ph: "number", answers: ["240", "two hundred and forty", "240.00"], ans: "240" },
+          { n: 6, text: "Textbook: £ ______", ph: "number", answers: ["22", "twenty-two", "twenty two", "22.00"], ans: "22" },
+          { n: 7, text: "Teacher: Ms ______", ph: "surname", answers: ["ricci"], ans: "Ricci" },
+          { n: 8, text: "Maximum class size: ______", ph: "number", answers: ["14", "fourteen"], ans: "14" },
+          { n: 9, text: "Course starts: ______", ph: "date", answers: ["21 september", "21st september", "september 21", "september 21st", "the twenty-first of september"], ans: "21 September" },
+          { n: 10, text: "Early payment discount: ______ %", ph: "number", answers: ["10", "10%", "ten"], ans: "10" }
+        ],
+        lines: [
+          { sp: "REC", text: "Good afternoon, Westbury Language Centre. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I'd like to enrol on one of your evening Italian courses." },
+          { sp: "REC", text: "Of course. We're running two this term — Holiday Italian and Business Italian. Which one interests you?" },
+          { sp: "WOMAN", text: "Holiday Italian, I think. I'm going to Rome in the spring." },
+          { sp: "REC", text: "Good choice. That one is for beginners, though. Have you studied Italian before?" },
+          { sp: "WOMAN", text: "A little, years ago. Is there something between beginner and intermediate?" },
+          { sp: "REC", text: "There's an elementary group, but the intermediate class is already full." },
+          { sp: "WOMAN", text: "Elementary would be perfect." },
+          { sp: "REC", text: "Right. The elementary class is on Thursday evenings, from a quarter past six until a quarter to nine." },
+          { sp: "WOMAN", text: "Just once a week?" },
+          { sp: "REC", text: "Once a week, yes. Ten weeks in total." },
+          { sp: "WOMAN", text: "And how much does it cost?" },
+          { sp: "REC", text: "The course fee is two hundred and forty pounds. The textbook is extra — it's twenty-two pounds, and you can buy it here." },
+          { sp: "WOMAN", text: "That's fine. Who teaches it?" },
+          { sp: "REC", text: "Ms Ricci. She's from Naples, and she's taught here for six years." },
+          { sp: "WOMAN", text: "How big is the class?" },
+          { sp: "REC", text: "We cap it at fourteen, so everybody gets plenty of speaking practice." },
+          { sp: "WOMAN", text: "Good. When does it start?" },
+          { sp: "REC", text: "The twenty-first of September. The term runs until the twelfth of December." },
+          { sp: "WOMAN", text: "Is there a discount if I pay early?" },
+          { sp: "REC", text: "Yes — ten per cent off if you pay before the end of August." },
+          { sp: "WOMAN", text: "Then I'll pay today. Thank you very much." }
+        ],
+        html: [
+          { sp: "REC", text: "Good afternoon, Westbury Language Centre. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I'd like to enrol on one of your evening Italian courses." },
+          { sp: "REC", text: "Of course. We're running two this term — <b>Holiday</b> Italian and Business Italian. Which one interests you?" },
+          { sp: "WOMAN", text: "Holiday Italian, I think. I'm going to Rome in the spring." },
+          { sp: "REC", text: "Good choice. That one is for beginners, though. Have you studied Italian before?" },
+          { sp: "WOMAN", text: "A little, years ago. Is there something between beginner and intermediate?" },
+          { sp: "REC", text: "There's an <b>elementary</b> group, but the intermediate class is already full." },
+          { sp: "WOMAN", text: "Elementary would be perfect." },
+          { sp: "REC", text: "Right. The elementary class is on <b>Thursday</b> evenings, from <b>a quarter past six</b> until a quarter to nine." },
+          { sp: "WOMAN", text: "Just once a week?" },
+          { sp: "REC", text: "Once a week, yes. Ten weeks in total." },
+          { sp: "WOMAN", text: "And how much does it cost?" },
+          { sp: "REC", text: "The course fee is <b>two hundred and forty</b> pounds. The textbook is extra — it's <b>twenty-two</b> pounds, and you can buy it here." },
+          { sp: "WOMAN", text: "That's fine. Who teaches it?" },
+          { sp: "REC", text: "Ms <b>Ricci</b>. She's from Naples, and she's taught here for six years." },
+          { sp: "WOMAN", text: "How big is the class?" },
+          { sp: "REC", text: "We cap it at <b>fourteen</b>, so everybody gets plenty of speaking practice." },
+          { sp: "WOMAN", text: "Good. When does it start?" },
+          { sp: "REC", text: "The <b>twenty-first of September</b>. The term runs until the twelfth of December." },
+          { sp: "WOMAN", text: "Is there a discount if I pay early?" },
+          { sp: "REC", text: "Yes — <b>ten</b> per cent off if you pay before the end of August." },
+          { sp: "WOMAN", text: "Then I'll pay today. Thank you very much." }
+        ]
+      },
+      {
+        id: "t6s2", no: "Section 2", kind: "Monologue", qt: "mcq",
+        title: "How to Study Effectively",
+        subtitle: "A lecture on study skills for first-year students.",
+        instruction: 'Choose the correct letter, <b>A</b>, <b>B</b> or <b>C</b>.',
+        questions: [
+          { n: 11, type: "mcq", text: "What does the speaker say about the best time of day to study?",
+            options: ["It is the same for almost everyone.", "It depends on when you feel most alert.", "It is always late in the evening."], answer: 1, ans: "B" },
+          { n: 12, type: "mcq", text: "When taking notes, students should",
+            options: ["copy the textbook word for word.", "write the ideas in their own words.", "record the lecture and take no notes."], answer: 1, ans: "B" },
+          { n: 13, type: "mcq", text: "The speaker recommends reviewing new material",
+            options: ["once, the night before the exam.", "after one day and again after a week.", "only when the teacher asks."], answer: 1, ans: "B" },
+          { n: 14, type: "mcq", text: "What is the most effective way to reduce distraction?",
+            options: ["Put your phone in another room.", "Keep your phone face down on the desk.", "Study in a café with music."], answer: 0, ans: "A" },
+          { n: 15, type: "mcq", text: "What does the speaker say about group study?",
+            options: ["It is always less effective than studying alone.", "It works best with a clear task and a time limit.", "It should replace individual study."], answer: 1, ans: "B" },
+          { n: 16, type: "mcq", text: "The night before an exam, students should",
+            options: ["stay up late revising.", "get a normal night's sleep.", "drink coffee to stay awake."], answer: 1, ans: "B" },
+          { n: 17, type: "mcq", text: "In the exam, the speaker advises students to",
+            options: ["answer the hardest question first.", "spend equal time on every question.", "read the whole paper before starting."], answer: 2, ans: "C" },
+          { n: 18, type: "mcq", text: "Before writing an essay, students should",
+            options: ["write the introduction in full.", "make a short plan of the main points.", "collect every possible source."], answer: 1, ans: "B" },
+          { n: 19, type: "mcq", text: "What does the speaker suggest for students who feel nervous?",
+            options: ["Breathe slowly for a few minutes.", "Arrive at the last minute.", "Avoid practice tests."], answer: 0, ans: "A" },
+          { n: 20, type: "mcq", text: "Next week's lecture will be about",
+            options: ["preparing oral presentations.", "revising for exams.", "writing references."], answer: 0, ans: "A" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good morning. Today's lecture is about how to study more effectively — not harder, just better." },
+          { sp: "SPEAKER", text: "First, when should you study? Some books claim the morning is best for everyone, but that simply isn't true. What matters is when you feel most alert. If you're a night person, study at night." },
+          { sp: "SPEAKER", text: "Second, note-taking. Please don't copy the textbook word for word. Write the ideas in your own words, in short phrases; that forces your brain to process them." },
+          { sp: "SPEAKER", text: "Third, review. Reading something once is not enough. The most efficient pattern is to review new material after one day, and then again after a week." },
+          { sp: "SPEAKER", text: "Fourth, distraction. The single biggest improvement most students can make is to turn the phone off and put it in another room — not just face down on the desk." },
+          { sp: "SPEAKER", text: "Fifth, group study. Groups can be very useful, but only if there's a clear task and a time limit. Otherwise they turn into a social event." },
+          { sp: "SPEAKER", text: "Before an exam, the temptation is to stay up late. Don't. A normal night's sleep will do more for your marks than two extra hours of revision." },
+          { sp: "SPEAKER", text: "In the exam itself, read the whole paper before you start. It takes two minutes, and it stops you from writing far too much on question one." },
+          { sp: "SPEAKER", text: "When you write an essay, don't begin with the introduction. Make a short plan of the main points first; the introduction is much easier once you know where you're going." },
+          { sp: "SPEAKER", text: "Finally, nerves. If your hands shake before an exam, sit down and breathe slowly for a few minutes. It sounds simple, and it works." },
+          { sp: "SPEAKER", text: "And don't arrive at the last minute — give yourself time to settle." },
+          { sp: "SPEAKER", text: "Next week we'll look at oral presentations, which many of you will have to give next term." },
+          { sp: "SPEAKER", text: "There's a handout at the front of the room. Thank you." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good morning. Today's lecture is about how to study more effectively — not harder, just better." },
+          { sp: "SPEAKER", text: "First, when should you study? Some books claim the morning is best for everyone, but that simply isn't true. What matters is <b>when you feel most alert</b>. If you're a night person, study at night." },
+          { sp: "SPEAKER", text: "Second, note-taking. Please don't copy the textbook word for word. <b>Write the ideas in your own words, in short phrases</b>; that forces your brain to process them." },
+          { sp: "SPEAKER", text: "Third, review. Reading something once is not enough. The most efficient pattern is to review new material <b>after one day, and then again after a week</b>." },
+          { sp: "SPEAKER", text: "Fourth, distraction. The single biggest improvement most students can make is to turn the phone off and <b>put it in another room</b> — not just face down on the desk." },
+          { sp: "SPEAKER", text: "Fifth, group study. Groups can be very useful, but only if there's a <b>clear task and a time limit</b>. Otherwise they turn into a social event." },
+          { sp: "SPEAKER", text: "Before an exam, the temptation is to stay up late. Don't. <b>A normal night's sleep</b> will do more for your marks than two extra hours of revision." },
+          { sp: "SPEAKER", text: "In the exam itself, <b>read the whole paper</b> before you start. It takes two minutes, and it stops you from writing far too much on question one." },
+          { sp: "SPEAKER", text: "When you write an essay, don't begin with the introduction. <b>Make a short plan of the main points</b> first; the introduction is much easier once you know where you're going." },
+          { sp: "SPEAKER", text: "Finally, nerves. If your hands shake before an exam, sit down and <b>breathe slowly</b> for a few minutes. It sounds simple, and it works." },
+          { sp: "SPEAKER", text: "And don't arrive at the last minute — give yourself time to settle." },
+          { sp: "SPEAKER", text: "Next week we'll look at <b>oral presentations</b>, which many of you will have to give next term." },
+          { sp: "SPEAKER", text: "There's a handout at the front of the room. Thank you." }
+        ]
+      }
+    ]
+  }
+);
+
+</script>
+<script>
+/* Tests 7–10 */
+TESTS.push(
+  {
+    id: "t7",
+    title: "Test 7 · Hotel & Festival",
+    desc: "电话预订酒店 + 城市艺术节安排",
+    sections: [
+      {
+        id: "t7s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "Booking the Clarence Hotel",
+        subtitle: "A telephone conversation between a man and a hotel receptionist.",
+        instruction: 'Complete the booking form below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Hotel: the ______ Hotel", ph: "name", answers: ["clarence"], ans: "Clarence" },
+          { n: 2, text: "Room with a view of the ______", ph: "", answers: ["harbour", "harbor"], ans: "harbour" },
+          { n: 3, text: "Length of stay: ______ nights", ph: "number", answers: ["3", "three"], ans: "3" },
+          { n: 4, text: "Price per night: £ ______", ph: "number", answers: ["95", "95.00", "ninety-five"], ans: "95" },
+          { n: 5, text: "Included in the price: ______", ph: "", answers: ["breakfast"], ans: "breakfast" },
+          { n: 6, text: "Parking: £ ______ per day", ph: "number", answers: ["6", "six", "6.00"], ans: "6" },
+          { n: 7, text: "Check-in from: ______", ph: "time", answers: ["2 pm", "2pm", "two pm", "2 o'clock", "two o'clock"], ans: "2 pm" },
+          { n: 8, text: "Spa appointment: ______ on Saturday", ph: "time", answers: ["11.30", "11:30", "eleven thirty", "half past eleven"], ans: "11.30" },
+          { n: 9, text: "Restaurant serves mainly ______", ph: "", answers: ["seafood"], ans: "seafood" },
+          { n: 10, text: "Free cancellation up to ______ days before arrival", ph: "number", answers: ["7", "seven"], ans: "7" }
+        ],
+        lines: [
+          { sp: "REC", text: "Good afternoon, the Clarence Hotel. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like to book a room for my wife and me, please." },
+          { sp: "REC", text: "Certainly, sir. For which dates?" },
+          { sp: "MAN", text: "The weekend of the twelfth of June — Friday to Monday." },
+          { sp: "REC", text: "So that's three nights." },
+          { sp: "MAN", text: "Yes, three nights. We thought about two, but we'd like to stay for the Sunday concert." },
+          { sp: "REC", text: "Very good. Would you like a standard room or one of our larger rooms?" },
+          { sp: "MAN", text: "We'd like a room with a view of the harbour, if possible." },
+          { sp: "REC", text: "We have one harbour room left. It's ninety-five pounds a night." },
+          { sp: "MAN", text: "And the standard room is...?" },
+          { sp: "REC", text: "Eighty-five, but that looks onto the car park." },
+          { sp: "MAN", text: "We'll take the harbour room. Does the price include breakfast?" },
+          { sp: "REC", text: "Yes, breakfast is included. Dinner is extra — twenty-eight pounds each." },
+          { sp: "MAN", text: "Good. Is there parking at the hotel?" },
+          { sp: "REC", text: "There is, and it's six pounds a day for guests. Visitors who aren't staying pay nine." },
+          { sp: "MAN", text: "Fine. What time can we check in?" },
+          { sp: "REC", text: "Check-in is from two o'clock. If you arrive earlier, we can look after your bags." },
+          { sp: "MAN", text: "We should be there about four. And can we use the spa?" },
+          { sp: "REC", text: "Of course. Ten thirty on Saturday is fully booked, I'm afraid, but I can put you down for eleven thirty." },
+          { sp: "MAN", text: "Eleven thirty is fine. One more thing — what kind of restaurant do you have?" },
+          { sp: "REC", text: "Our restaurant is seafood. There's an Italian place just across the road if you'd prefer." },
+          { sp: "MAN", text: "Seafood sounds good. And what if we need to cancel?" },
+          { sp: "REC", text: "Cancellation is free up to seven days before you arrive. After that we charge for the first night." },
+          { sp: "MAN", text: "That's clear. Thank you very much." }
+        ],
+        html: [
+          { sp: "REC", text: "Good afternoon, the <b>Clarence</b> Hotel. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like to book a room for my wife and me, please." },
+          { sp: "REC", text: "Certainly, sir. For which dates?" },
+          { sp: "MAN", text: "The weekend of the twelfth of June — Friday to Monday." },
+          { sp: "REC", text: "So that's <b>three</b> nights." },
+          { sp: "MAN", text: "Yes, three nights. We thought about two, but we'd like to stay for the Sunday concert." },
+          { sp: "REC", text: "Very good. Would you like a standard room or one of our larger rooms?" },
+          { sp: "MAN", text: "We'd like a room with a view of the <b>harbour</b>, if possible." },
+          { sp: "REC", text: "We have one harbour room left. It's <b>ninety-five</b> pounds a night." },
+          { sp: "MAN", text: "And the standard room is...?" },
+          { sp: "REC", text: "Eighty-five, but that looks onto the car park." },
+          { sp: "MAN", text: "We'll take the harbour room. Does the price include <b>breakfast</b>?" },
+          { sp: "REC", text: "Yes, breakfast is included. Dinner is extra — twenty-eight pounds each." },
+          { sp: "MAN", text: "Good. Is there parking at the hotel?" },
+          { sp: "REC", text: "There is, and it's <b>six</b> pounds a day for guests. Visitors who aren't staying pay nine." },
+          { sp: "MAN", text: "Fine. What time can we check in?" },
+          { sp: "REC", text: "Check-in is from <b>two o'clock</b>. If you arrive earlier, we can look after your bags." },
+          { sp: "MAN", text: "We should be there about four. And can we use the spa?" },
+          { sp: "REC", text: "Of course. Ten thirty on Saturday is fully booked, I'm afraid, but I can put you down for <b>eleven thirty</b>." },
+          { sp: "MAN", text: "Eleven thirty is fine. One more thing — what kind of restaurant do you have?" },
+          { sp: "REC", text: "Our restaurant is <b>seafood</b>. There's an Italian place just across the road if you'd prefer." },
+          { sp: "MAN", text: "Seafood sounds good. And what if we need to cancel?" },
+          { sp: "REC", text: "Cancellation is free up to <b>seven</b> days before you arrive. After that we charge for the first night." },
+          { sp: "MAN", text: "That's clear. Thank you very much." }
+        ]
+      },
+      {
+        id: "t7s2", no: "Section 2", kind: "Monologue", qt: "completion",
+        title: "The City Arts Festival",
+        subtitle: "A guide to this year's arts festival on a local radio programme.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 11, text: "The festival takes place in ______ this year", ph: "month", answers: ["october"], ans: "October" },
+          { n: 12, text: "Main venue: the old ______ by the river", ph: "", answers: ["brewery"], ans: "brewery" },
+          { n: 13, text: "Opening event: a ______ through the market square", ph: "", answers: ["lantern parade"], ans: "lantern parade" },
+          { n: 14, text: "Weekend ticket: £ ______", ph: "number", answers: ["14", "fourteen", "14.00"], ans: "14" },
+          { n: 15, text: "Children under ______ enter free", ph: "number", answers: ["12", "twelve"], ans: "12" },
+          { n: 16, text: "Food from the coast: ______", ph: "", answers: ["oysters"], ans: "oysters" },
+          { n: 17, text: "Music this year is mostly ______", ph: "", answers: ["jazz"], ans: "jazz" },
+          { n: 18, text: "Saturday workshop: ______", ph: "", answers: ["screen printing", "screen-printing", "screenprinting"], ans: "screen printing" },
+          { n: 19, text: "Free shuttle bus every ______ minutes", ph: "number", answers: ["20", "twenty"], ans: "20" },
+          { n: 20, text: "Information desk: in the ______", ph: "", answers: ["library"], ans: "library" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Hello, and welcome to this week's What's On. I'm going to tell you about this year's city arts festival." },
+          { sp: "SPEAKER", text: "The festival usually runs in August, but this year, because of building work at the usual site, it moves to October." },
+          { sp: "SPEAKER", text: "The main venue is the old brewery by the river — the big brick building you can see from the bridge." },
+          { sp: "SPEAKER", text: "We start on the Friday evening with a lantern parade through the market square. Everyone is welcome to join in." },
+          { sp: "SPEAKER", text: "Tickets for the whole weekend are fourteen pounds. Last year they were fifteen, so we've kept the price down." },
+          { sp: "SPEAKER", text: "Children under twelve come in free, and that includes the workshops. We changed the age from five because so many families asked." },
+          { sp: "SPEAKER", text: "There's plenty to eat. The food stalls will be serving oysters from the coast, as well as the usual burgers and chips." },
+          { sp: "SPEAKER", text: "Music this year is mostly jazz. We had folk last year, but the committee wanted a change." },
+          { sp: "SPEAKER", text: "On Saturday afternoon there's a screen printing workshop in the brewery. The pottery class was fully booked within a day, so book early for this one." },
+          { sp: "SPEAKER", text: "A free shuttle bus runs between the station and the brewery every twenty minutes. It's much easier than walking." },
+          { sp: "SPEAKER", text: "If you get lost or need anything, come to the information desk. We've moved it from the town hall this year — you'll find it in the library." },
+          { sp: "SPEAKER", text: "The festival ends on the Sunday night with a firework display over the river." },
+          { sp: "SPEAKER", text: "Programmes cost two pounds and include a map of all the venues." },
+          { sp: "SPEAKER", text: "Do come along — it's the best weekend of the year. Thank you." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Hello, and welcome to this week's What's On. I'm going to tell you about this year's city arts festival." },
+          { sp: "SPEAKER", text: "The festival usually runs in August, but this year, because of building work at the usual site, it moves to <b>October</b>." },
+          { sp: "SPEAKER", text: "The main venue is the old <b>brewery</b> by the river — the big brick building you can see from the bridge." },
+          { sp: "SPEAKER", text: "We start on the Friday evening with a <b>lantern parade</b> through the market square. Everyone is welcome to join in." },
+          { sp: "SPEAKER", text: "Tickets for the whole weekend are <b>fourteen</b> pounds. Last year they were fifteen, so we've kept the price down." },
+          { sp: "SPEAKER", text: "Children under <b>twelve</b> come in free, and that includes the workshops. We changed the age from five because so many families asked." },
+          { sp: "SPEAKER", text: "There's plenty to eat. The food stalls will be serving <b>oysters</b> from the coast, as well as the usual burgers and chips." },
+          { sp: "SPEAKER", text: "Music this year is mostly <b>jazz</b>. We had folk last year, but the committee wanted a change." },
+          { sp: "SPEAKER", text: "On Saturday afternoon there's a <b>screen printing</b> workshop in the brewery. The pottery class was fully booked within a day, so book early for this one." },
+          { sp: "SPEAKER", text: "A free shuttle bus runs between the station and the brewery every <b>twenty</b> minutes. It's much easier than walking." },
+          { sp: "SPEAKER", text: "If you get lost or need anything, come to the information desk. We've moved it from the town hall this year — you'll find it in the <b>library</b>." },
+          { sp: "SPEAKER", text: "The festival ends on the Sunday night with a firework display over the river." },
+          { sp: "SPEAKER", text: "Programmes cost two pounds and include a map of all the venues." },
+          { sp: "SPEAKER", text: "Do come along — it's the best weekend of the year. Thank you." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "t8",
+    title: "Test 8 · Health & Environment",
+    desc: "社区诊所注册 + 城市垃圾分类回收",
+    sections: [
+      {
+        id: "t8s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "Registering at Bridgewater Surgery",
+        subtitle: "A conversation between a new resident and a clinic receptionist.",
+        instruction: 'Complete the notes below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Clinic: ______ Surgery", ph: "name", answers: ["bridgewater"], ans: "Bridgewater" },
+          { n: 2, text: "Named doctor: Dr ______", ph: "surname", answers: ["whitfield"], ans: "Whitfield" },
+          { n: 3, text: "Weekday closing time: ______", ph: "time", answers: ["6.30", "6:30", "half past six", "6.30 pm"], ans: "6.30" },
+          { n: 4, text: "Routine appointments are booked ______", ph: "", answers: ["online"], ans: "online" },
+          { n: 5, text: "Number for urgent advice: ______", ph: "number", answers: ["111", "one one one"], ans: "111" },
+          { n: 6, text: "Pharmacy: on ______ Street", ph: "street name", answers: ["market"], ans: "Market" },
+          { n: 7, text: "Health check includes a ______ test", ph: "", answers: ["blood"], ans: "blood" },
+          { n: 8, text: "Practice nurse is available on ______", ph: "day", answers: ["thursday"], ans: "Thursday" },
+          { n: 9, text: "Bring your ______ and a bill", ph: "", answers: ["passport"], ans: "passport" },
+          { n: 10, text: "Parking is free for ______ minutes", ph: "number", answers: ["30", "thirty"], ans: "30" }
+        ],
+        lines: [
+          { sp: "REC", text: "Good morning, Bridgewater Surgery. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I've just moved into the area and I'd like to register with the practice." },
+          { sp: "REC", text: "Of course. Can I take your name and address?" },
+          { sp: "WOMAN", text: "It's Sarah Nunn, fourteen Chapel Lane." },
+          { sp: "REC", text: "Thank you. We'll assign you a doctor. Dr Whitfield is taking new patients at the moment." },
+          { sp: "WOMAN", text: "That's fine. What are the opening hours?" },
+          { sp: "REC", text: "We're open from eight in the morning. On weekdays we close at half past six, though the phones switch to the answer service at five thirty." },
+          { sp: "WOMAN", text: "And how do I make an appointment?" },
+          { sp: "REC", text: "Most people book online now. You can also ring us, but the online system is quicker." },
+          { sp: "WOMAN", text: "What if I need help when you're closed?" },
+          { sp: "REC", text: "For urgent advice, ring one one one. Nine nine nine is only for emergencies — an ambulance, that sort of thing." },
+          { sp: "WOMAN", text: "Good to know. Is there a pharmacy nearby?" },
+          { sp: "REC", text: "Yes, there's one on Market Street, about two minutes' walk." },
+          { sp: "WOMAN", text: "I'm also due a health check. What does that involve?" },
+          { sp: "REC", text: "It includes a blood test and a blood pressure check. We don't do hearing tests here — those are at the hospital." },
+          { sp: "WOMAN", text: "And is there a nurse?" },
+          { sp: "REC", text: "Yes, the practice nurse is here on Thursdays. She's at our other branch on Tuesdays." },
+          { sp: "WOMAN", text: "What should I bring with me?" },
+          { sp: "REC", text: "Your passport, and something that shows your address — a bill will do." },
+          { sp: "WOMAN", text: "Is there parking?" },
+          { sp: "REC", text: "There's a small car park at the back. It's free for thirty minutes, then it's one pound an hour." },
+          { sp: "WOMAN", text: "Lovely. I'll come in tomorrow." },
+          { sp: "REC", text: "See you then." }
+        ],
+        html: [
+          { sp: "REC", text: "Good morning, <b>Bridgewater</b> Surgery. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I've just moved into the area and I'd like to register with the practice." },
+          { sp: "REC", text: "Of course. Can I take your name and address?" },
+          { sp: "WOMAN", text: "It's Sarah Nunn, fourteen Chapel Lane." },
+          { sp: "REC", text: "Thank you. We'll assign you a doctor. Dr <b>Whitfield</b> is taking new patients at the moment." },
+          { sp: "WOMAN", text: "That's fine. What are the opening hours?" },
+          { sp: "REC", text: "We're open from eight in the morning. On weekdays we close at <b>half past six</b>, though the phones switch to the answer service at five thirty." },
+          { sp: "WOMAN", text: "And how do I make an appointment?" },
+          { sp: "REC", text: "Most people book <b>online</b> now. You can also ring us, but the online system is quicker." },
+          { sp: "WOMAN", text: "What if I need help when you're closed?" },
+          { sp: "REC", text: "For urgent advice, ring <b>one one one</b>. Nine nine nine is only for emergencies — an ambulance, that sort of thing." },
+          { sp: "WOMAN", text: "Good to know. Is there a pharmacy nearby?" },
+          { sp: "REC", text: "Yes, there's one on <b>Market</b> Street, about two minutes' walk." },
+          { sp: "WOMAN", text: "I'm also due a health check. What does that involve?" },
+          { sp: "REC", text: "It includes a <b>blood</b> test and a blood pressure check. We don't do hearing tests here — those are at the hospital." },
+          { sp: "WOMAN", text: "And is there a nurse?" },
+          { sp: "REC", text: "Yes, the practice nurse is here on <b>Thursdays</b>. She's at our other branch on Tuesdays." },
+          { sp: "WOMAN", text: "What should I bring with me?" },
+          { sp: "REC", text: "Your <b>passport</b>, and something that shows your address — a bill will do." },
+          { sp: "WOMAN", text: "Is there parking?" },
+          { sp: "REC", text: "There's a small car park at the back. It's free for <b>thirty</b> minutes, then it's one pound an hour." },
+          { sp: "WOMAN", text: "Lovely. I'll come in tomorrow." },
+          { sp: "REC", text: "See you then." }
+        ]
+      },
+      {
+        id: "t8s2", no: "Section 2", kind: "Monologue", qt: "completion",
+        title: "Waste and Recycling in the City",
+        subtitle: "A talk explaining the city's new waste collection service.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 11, text: "Main collection day in most streets: ______", ph: "day", answers: ["tuesday"], ans: "Tuesday" },
+          { n: 12, text: "Blue bin: paper and ______", ph: "", answers: ["cardboard"], ans: "cardboard" },
+          { n: 13, text: "Glass: bottle banks at the ______", ph: "", answers: ["supermarket"], ans: "supermarket" },
+          { n: 14, text: "Garden waste: £ ______ per year", ph: "number", answers: ["45", "forty-five", "45.00"], ans: "45" },
+          { n: 15, text: "Food waste is collected every ______", ph: "", answers: ["week"], ans: "week" },
+          { n: 16, text: "Batteries: collection box at the ______", ph: "", answers: ["town hall", "townhall"], ans: "town hall" },
+          { n: 17, text: "Bulky waste must be booked ______ hours in advance", ph: "number", answers: ["48", "forty-eight"], ans: "48" },
+          { n: 18, text: "Free compost is available in ______", ph: "month", answers: ["may"], ans: "May" },
+          { n: 19, text: "Recycling centre closes at ______ on Sundays", ph: "time", answers: ["4 pm", "4pm", "four pm", "four o'clock", "four"], ans: "4 pm" },
+          { n: 20, text: "Christmas trees are collected in ______", ph: "month", answers: ["january"], ans: "January" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good evening. Tonight I'm going to explain how the new waste and recycling service works in this city." },
+          { sp: "SPEAKER", text: "Every household now has three bins, and the main collection day in most streets is Tuesday. A few roads on the hill are done on Thursday, but you'll have had a letter about that." },
+          { sp: "SPEAKER", text: "The blue bin is for paper and cardboard. Please flatten boxes, and don't put glass in it — that's the most common mistake." },
+          { sp: "SPEAKER", text: "Glass goes to the bottle banks, and you'll find them in the supermarket car park, next to the trolleys." },
+          { sp: "SPEAKER", text: "Garden waste is a subscription service. It costs forty-five pounds a year, and you can pay monthly if you prefer." },
+          { sp: "SPEAKER", text: "Food waste is collected every week, in the small brown bin. That's the one collection that never changes." },
+          { sp: "SPEAKER", text: "Batteries should not go in any of the bins. There's a collection box at the town hall, just inside the main door." },
+          { sp: "SPEAKER", text: "If you have something big to get rid of — a sofa, a fridge — you need to book a bulky waste collection. You can only do that by phone, forty-eight hours in advance." },
+          { sp: "SPEAKER", text: "Compost made from garden waste is free. It's available in May, and you can take away three bags per household." },
+          { sp: "SPEAKER", text: "The recycling centre on the ring road is open from eight until six during the week. On Sundays it closes at four." },
+          { sp: "SPEAKER", text: "Please don't leave bags outside the gates — the site is monitored." },
+          { sp: "SPEAKER", text: "Finally, Christmas trees. We collect them in January, on the same day as your normal rubbish." },
+          { sp: "SPEAKER", text: "Last year we composted over nine hundred trees, which was a record for the city." },
+          { sp: "SPEAKER", text: "Full details are on the council website. Thank you for listening." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good evening. Tonight I'm going to explain how the new waste and recycling service works in this city." },
+          { sp: "SPEAKER", text: "Every household now has three bins, and the main collection day in most streets is <b>Tuesday</b>. A few roads on the hill are done on Thursday, but you'll have had a letter about that." },
+          { sp: "SPEAKER", text: "The blue bin is for paper and <b>cardboard</b>. Please flatten boxes, and don't put glass in it — that's the most common mistake." },
+          { sp: "SPEAKER", text: "Glass goes to the bottle banks, and you'll find them in the <b>supermarket</b> car park, next to the trolleys." },
+          { sp: "SPEAKER", text: "Garden waste is a subscription service. It costs <b>forty-five</b> pounds a year, and you can pay monthly if you prefer." },
+          { sp: "SPEAKER", text: "Food waste is collected every <b>week</b>, in the small brown bin. That's the one collection that never changes." },
+          { sp: "SPEAKER", text: "Batteries should not go in any of the bins. There's a collection box at the <b>town hall</b>, just inside the main door." },
+          { sp: "SPEAKER", text: "If you have something big to get rid of — a sofa, a fridge — you need to book a bulky waste collection. You can only do that by phone, <b>forty-eight</b> hours in advance." },
+          { sp: "SPEAKER", text: "Compost made from garden waste is free. It's available in <b>May</b>, and you can take away three bags per household." },
+          { sp: "SPEAKER", text: "The recycling centre on the ring road is open from eight until six during the week. On Sundays it closes at <b>four</b>." },
+          { sp: "SPEAKER", text: "Please don't leave bags outside the gates — the site is monitored." },
+          { sp: "SPEAKER", text: "Finally, Christmas trees. We collect them in <b>January</b>, on the same day as your normal rubbish." },
+          { sp: "SPEAKER", text: "Last year we composted over nine hundred trees, which was a record for the city." },
+          { sp: "SPEAKER", text: "Full details are on the council website. Thank you for listening." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "t9",
+    title: "Test 9 · Community",
+    desc: "图书馆办借书证 + 志愿服务项目介绍",
+    sections: [
+      {
+        id: "t9s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "Joining Westgate Library",
+        subtitle: "A conversation between a man and a librarian.",
+        instruction: 'Complete the notes below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Free membership for people who live or ______ in the city", ph: "", answers: ["work"], ans: "work" },
+          { n: 2, text: "Maximum number of items: ______", ph: "number", answers: ["12", "twelve"], ans: "12" },
+          { n: 3, text: "Books can be kept for ______ weeks", ph: "number", answers: ["3", "three"], ans: "3" },
+          { n: 4, text: "Renew items by ______", ph: "", answers: ["phone", "telephone"], ans: "phone" },
+          { n: 5, text: "Late fee: ______ pence per day", ph: "number", answers: ["20", "twenty"], ans: "20" },
+          { n: 6, text: "Study room: up to ______ hours a day", ph: "number", answers: ["2", "two"], ans: "2" },
+          { n: 7, text: "Printing: ______ pence per page", ph: "number", answers: ["15", "fifteen"], ans: "15" },
+          { n: 8, text: "Children's story time: ______ mornings", ph: "day", answers: ["saturday"], ans: "Saturday" },
+          { n: 9, text: "The library is closed on ______", ph: "day", answers: ["sunday"], ans: "Sunday" },
+          { n: 10, text: "Bring proof of ______", ph: "", answers: ["address"], ans: "address" }
+        ],
+        lines: [
+          { sp: "LIB", text: "Good morning, Westgate Library. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like to join the library and get a card, please." },
+          { sp: "LIB", text: "Certainly. Membership is free if you live or work in the city. Visitors can join, but they pay a small fee." },
+          { sp: "MAN", text: "I work at the hospital, so that's fine." },
+          { sp: "MAN", text: "How many items can I borrow at once?" },
+          { sp: "LIB", text: "Adults can take out twelve items. Visitors are limited to eight." },
+          { sp: "MAN", text: "And how long can I keep them?" },
+          { sp: "LIB", text: "Three weeks for books. DVDs are one week only." },
+          { sp: "MAN", text: "What if I need longer?" },
+          { sp: "LIB", text: "You can renew by phone or online. Most people ring us, to be honest." },
+          { sp: "MAN", text: "Is there a charge if I'm late?" },
+          { sp: "LIB", text: "It's twenty pence a day per item. It used to be ten, but we had to put it up." },
+          { sp: "MAN", text: "I see. Can I use the study rooms?" },
+          { sp: "LIB", text: "Yes — you can book one for up to two hours a day. Students often ask for three, but the limit is two." },
+          { sp: "MAN", text: "And printing?" },
+          { sp: "LIB", text: "Fifteen pence a page for black and white. Colour is fifty." },
+          { sp: "MAN", text: "Do you run anything for children? I've got a five-year-old." },
+          { sp: "LIB", text: "We have story time on Saturday mornings at ten. It's very popular." },
+          { sp: "MAN", text: "Great. Are you open every day?" },
+          { sp: "LIB", text: "Every day except Sunday. We used to close on Mondays too, but not any more." },
+          { sp: "MAN", text: "What do I need to bring today?" },
+          { sp: "LIB", text: "Something that proves your address — a bill or a bank statement." },
+          { sp: "MAN", text: "I'll bring one tomorrow." },
+          { sp: "LIB", text: "Perfect. See you then." }
+        ],
+        html: [
+          { sp: "LIB", text: "Good morning, Westgate Library. How can I help?" },
+          { sp: "MAN", text: "Hello. I'd like to join the library and get a card, please." },
+          { sp: "LIB", text: "Certainly. Membership is free if you live or <b>work</b> in the city. Visitors can join, but they pay a small fee." },
+          { sp: "MAN", text: "I work at the hospital, so that's fine." },
+          { sp: "MAN", text: "How many items can I borrow at once?" },
+          { sp: "LIB", text: "Adults can take out <b>twelve</b> items. Visitors are limited to eight." },
+          { sp: "MAN", text: "And how long can I keep them?" },
+          { sp: "LIB", text: "<b>Three</b> weeks for books. DVDs are one week only." },
+          { sp: "MAN", text: "What if I need longer?" },
+          { sp: "LIB", text: "You can renew by <b>phone</b> or online. Most people ring us, to be honest." },
+          { sp: "MAN", text: "Is there a charge if I'm late?" },
+          { sp: "LIB", text: "It's <b>twenty</b> pence a day per item. It used to be ten, but we had to put it up." },
+          { sp: "MAN", text: "I see. Can I use the study rooms?" },
+          { sp: "LIB", text: "Yes — you can book one for up to <b>two</b> hours a day. Students often ask for three, but the limit is two." },
+          { sp: "MAN", text: "And printing?" },
+          { sp: "LIB", text: "<b>Fifteen</b> pence a page for black and white. Colour is fifty." },
+          { sp: "MAN", text: "Do you run anything for children? I've got a five-year-old." },
+          { sp: "LIB", text: "We have story time on <b>Saturday</b> mornings at ten. It's very popular." },
+          { sp: "MAN", text: "Great. Are you open every day?" },
+          { sp: "LIB", text: "Every day except <b>Sunday</b>. We used to close on Mondays too, but not any more." },
+          { sp: "MAN", text: "What do I need to bring today?" },
+          { sp: "LIB", text: "Something that proves your <b>address</b> — a bill or a bank statement." },
+          { sp: "MAN", text: "I'll bring one tomorrow." },
+          { sp: "LIB", text: "Perfect. See you then." }
+        ]
+      },
+      {
+        id: "t9s2", no: "Section 2", kind: "Monologue", qt: "mcq",
+        title: "The Visiting Friends Programme",
+        subtitle: "A talk inviting people to join a local volunteering programme.",
+        instruction: 'Choose the correct letter, <b>A</b>, <b>B</b> or <b>C</b>.',
+        questions: [
+          { n: 11, type: "mcq", text: "Who does the programme mainly help?",
+            options: ["Children who need help with homework.", "Older people who live alone.", "Families with young children."], answer: 1, ans: "B" },
+          { n: 12, type: "mcq", text: "How long does the training take?",
+            options: ["One afternoon.", "Two days.", "A full week."], answer: 1, ans: "B" },
+          { n: 13, type: "mcq", text: "What is the minimum age for volunteers?",
+            options: ["Sixteen.", "Eighteen.", "Twenty-one."], answer: 0, ans: "A" },
+          { n: 14, type: "mcq", text: "What help is given with travel?",
+            options: ["Bus fares are paid.", "A bicycle is provided.", "Petrol costs are refunded."], answer: 0, ans: "A" },
+          { n: 15, type: "mcq", text: "Which volunteers are most needed at the moment?",
+            options: ["People who can cook.", "People who can drive.", "People who speak other languages."], answer: 1, ans: "B" },
+          { n: 16, type: "mcq", text: "How much time do volunteers give each week?",
+            options: ["About two hours.", "About five hours.", "About ten hours."], answer: 0, ans: "A" },
+          { n: 17, type: "mcq", text: "What do most volunteers say they gain?",
+            options: ["A recognised qualification.", "Confidence and new friends.", "Well-paid part-time work."], answer: 1, ans: "B" },
+          { n: 18, type: "mcq", text: "How should people apply?",
+            options: ["By visiting the office.", "Through the website.", "By telephoning the council."], answer: 1, ans: "B" },
+          { n: 19, type: "mcq", text: "Where are interviews held?",
+            options: ["At the community centre.", "At the town hall.", "At the volunteer's home."], answer: 0, ans: "A" },
+          { n: 20, type: "mcq", text: "When does the next training course start?",
+            options: ["On the fifth of March.", "On the twelfth of March.", "On the second of April."], answer: 0, ans: "A" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good evening. I'm here to tell you about Visiting Friends, a volunteering programme that has been running in this city for eleven years." },
+          { sp: "SPEAKER", text: "We match volunteers with older people who live alone. Many of them see nobody from one week to the next, and a short visit can make an enormous difference." },
+          { sp: "SPEAKER", text: "We do get asked about families with young children, but there are other charities for that, so we stay with what we do best." },
+          { sp: "SPEAKER", text: "Before you start, there's training. It isn't a full week, as some people expect — it's two days, usually a Friday and a Saturday." },
+          { sp: "SPEAKER", text: "You need to be sixteen to join us. You might have seen eighteen on some of our older leaflets; we lowered the age last year." },
+          { sp: "SPEAKER", text: "Your bus fares are paid, so travel costs nothing. We can't help with petrol, I'm afraid, as most of our visits are local." },
+          { sp: "SPEAKER", text: "What do we need most? At the moment, people who can drive. Quite a few of our members can't use public transport, and we simply don't have enough people with cars." },
+          { sp: "SPEAKER", text: "How much time does it take? About two hours a week, though some volunteers do more. We ask for a minimum of one visit a week." },
+          { sp: "SPEAKER", text: "Volunteers often tell us they get more out of it than the people they visit. They talk about confidence and new friends. It isn't a qualification, and it certainly isn't paid work." },
+          { sp: "SPEAKER", text: "If you'd like to join, the quickest way is through the website. You can ring the council, but they'll only pass your details on to us." },
+          { sp: "SPEAKER", text: "Interviews are held at the community centre on Bridge Street, not at the town hall — that's a common mistake." },
+          { sp: "SPEAKER", text: "The next training course starts on the fifth of March. After that we run one in April, on the twelfth, but March fills up quickly." },
+          { sp: "SPEAKER", text: "I hope some of you will come along. Thank you for your time." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good evening. I'm here to tell you about Visiting Friends, a volunteering programme that has been running in this city for eleven years." },
+          { sp: "SPEAKER", text: "We match volunteers with <b>older people who live alone</b>. Many of them see nobody from one week to the next, and a short visit can make an enormous difference." },
+          { sp: "SPEAKER", text: "We do get asked about families with young children, but there are other charities for that, so we stay with what we do best." },
+          { sp: "SPEAKER", text: "Before you start, there's training. It isn't a full week, as some people expect — it's <b>two days</b>, usually a Friday and a Saturday." },
+          { sp: "SPEAKER", text: "You need to be <b>sixteen</b> to join us. You might have seen eighteen on some of our older leaflets; we lowered the age last year." },
+          { sp: "SPEAKER", text: "Your <b>bus fares</b> are paid, so travel costs nothing. We can't help with petrol, I'm afraid, as most of our visits are local." },
+          { sp: "SPEAKER", text: "What do we need most? At the moment, <b>people who can drive</b>. Quite a few of our members can't use public transport, and we simply don't have enough people with cars." },
+          { sp: "SPEAKER", text: "How much time does it take? <b>About two hours</b> a week, though some volunteers do more. We ask for a minimum of one visit a week." },
+          { sp: "SPEAKER", text: "Volunteers often tell us they get more out of it than the people they visit. They talk about <b>confidence and new friends</b>. It isn't a qualification, and it certainly isn't paid work." },
+          { sp: "SPEAKER", text: "If you'd like to join, the quickest way is <b>through the website</b>. You can ring the council, but they'll only pass your details on to us." },
+          { sp: "SPEAKER", text: "Interviews are held at the <b>community centre</b> on Bridge Street, not at the town hall — that's a common mistake." },
+          { sp: "SPEAKER", text: "The next training course starts on <b>the fifth of March</b>. After that we run one in April, on the twelfth, but March fills up quickly." },
+          { sp: "SPEAKER", text: "I hope some of you will come along. Thank you for your time." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "t10",
+    title: "Test 10 · Culture & Garden",
+    desc: "音乐会订票 + 城市园艺课程",
+    sections: [
+      {
+        id: "t10s1", no: "Section 1", kind: "Conversation", qt: "completion",
+        title: "Tickets for the Hanover Orchestra",
+        subtitle: "A telephone conversation with a concert box office.",
+        instruction: 'Complete the booking form below. Write <b>ONE WORD AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 1, text: "Orchestra: the ______ Orchestra", ph: "name", answers: ["hanover"], ans: "Hanover" },
+          { n: 2, text: "Concert date: ______ November", ph: "number", answers: ["18", "eighteenth", "18th"], ans: "18" },
+          { n: 3, text: "Start time: ______", ph: "time", answers: ["7.30", "7:30", "half past seven", "7.30 pm"], ans: "7.30" },
+          { n: 4, text: "Seats: in the ______", ph: "", answers: ["circle"], ans: "circle" },
+          { n: 5, text: "Price per ticket: £ ______", ph: "number", answers: ["28", "twenty-eight", "28.00"], ans: "28" },
+          { n: 6, text: "Under-18 ticket: £ ______", ph: "number", answers: ["19", "nineteen", "19.00"], ans: "19" },
+          { n: 7, text: "Online booking closes on ______", ph: "day", answers: ["friday"], ans: "Friday" },
+          { n: 8, text: "Collect tickets from the ______", ph: "", answers: ["box office", "boxoffice"], ans: "box office" },
+          { n: 9, text: "Soloist plays the ______", ph: "", answers: ["violin"], ans: "violin" },
+          { n: 10, text: "Parking: use the ______ car park", ph: "", answers: ["station"], ans: "station" }
+        ],
+        lines: [
+          { sp: "BOX", text: "Good evening, the Corn Exchange box office. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I'd like two tickets for the Hanover Orchestra, please." },
+          { sp: "BOX", text: "Certainly. They're playing on the eighteenth of November." },
+          { sp: "WOMAN", text: "The eighteenth — not the nineteenth? I thought it was the nineteenth." },
+          { sp: "BOX", text: "The nineteenth is the chamber group. The full orchestra is on the eighteenth." },
+          { sp: "WOMAN", text: "Right. What time does it start?" },
+          { sp: "BOX", text: "Half past seven. The programme says eight, but the hall has changed the time." },
+          { sp: "WOMAN", text: "Where are the seats?" },
+          { sp: "BOX", text: "I have two in the circle at twenty-eight pounds each, or two in the stalls at thirty-four." },
+          { sp: "WOMAN", text: "The circle is fine. Is there a concession? My daughter's seventeen." },
+          { sp: "BOX", text: "Under-eighteens are nineteen pounds. Students at the university pay twenty-two, but she'd need a student card." },
+          { sp: "WOMAN", text: "She's at school, so nineteen. When do I have to book by?" },
+          { sp: "BOX", text: "Online booking closes on Friday at noon. After that you'd have to come to the box office in person." },
+          { sp: "WOMAN", text: "I'll book now. Where do I collect the tickets?" },
+          { sp: "BOX", text: "From the box office on the night — it opens an hour before the concert." },
+          { sp: "WOMAN", text: "Who's the soloist?" },
+          { sp: "BOX", text: "A young violinist from Leeds. It was going to be a pianist, but she had to cancel." },
+          { sp: "WOMAN", text: "And what about parking?" },
+          { sp: "BOX", text: "Use the station car park. The one behind the market gets very full on concert nights." },
+          { sp: "WOMAN", text: "Thank you. Two in the circle, then." }
+        ],
+        html: [
+          { sp: "BOX", text: "Good evening, the Corn Exchange box office. How can I help?" },
+          { sp: "WOMAN", text: "Hello. I'd like two tickets for the <b>Hanover</b> Orchestra, please." },
+          { sp: "BOX", text: "Certainly. They're playing on the <b>eighteenth</b> of November." },
+          { sp: "WOMAN", text: "The eighteenth — not the nineteenth? I thought it was the nineteenth." },
+          { sp: "BOX", text: "The nineteenth is the chamber group. The full orchestra is on the eighteenth." },
+          { sp: "WOMAN", text: "Right. What time does it start?" },
+          { sp: "BOX", text: "<b>Half past seven</b>. The programme says eight, but the hall has changed the time." },
+          { sp: "WOMAN", text: "Where are the seats?" },
+          { sp: "BOX", text: "I have two in the <b>circle</b> at <b>twenty-eight</b> pounds each, or two in the stalls at thirty-four." },
+          { sp: "WOMAN", text: "The circle is fine. Is there a concession? My daughter's seventeen." },
+          { sp: "BOX", text: "Under-eighteens are <b>nineteen</b> pounds. Students at the university pay twenty-two, but she'd need a student card." },
+          { sp: "WOMAN", text: "She's at school, so nineteen. When do I have to book by?" },
+          { sp: "BOX", text: "Online booking closes on <b>Friday</b> at noon. After that you'd have to come to the box office in person." },
+          { sp: "WOMAN", text: "I'll book now. Where do I collect the tickets?" },
+          { sp: "BOX", text: "From the <b>box office</b> on the night — it opens an hour before the concert." },
+          { sp: "WOMAN", text: "Who's the soloist?" },
+          { sp: "BOX", text: "A young <b>violinist</b> from Leeds. It was going to be a pianist, but she had to cancel." },
+          { sp: "WOMAN", text: "And what about parking?" },
+          { sp: "BOX", text: "Use the <b>station</b> car park. The one behind the market gets very full on concert nights." },
+          { sp: "WOMAN", text: "Thank you. Two in the circle, then." }
+        ]
+      },
+      {
+        id: "t10s2", no: "Section 2", kind: "Monologue", qt: "completion",
+        title: "Grow Your Own: The First Session",
+        subtitle: "The opening talk of a city gardening course.",
+        instruction: 'Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.',
+        questions: [
+          { n: 11, text: "First step: test the ______", ph: "", answers: ["soil"], ans: "soil" },
+          { n: 12, text: "Best month for planting: ______", ph: "month", answers: ["april"], ans: "April" },
+          { n: 13, text: "Spacing between plants: ______ centimetres", ph: "number", answers: ["30", "thirty"], ans: "30" },
+          { n: 14, text: "Watering: ______ times a week", ph: "number", answers: ["2", "two", "twice"], ans: "2" },
+          { n: 15, text: "Best water to use: ______", ph: "", answers: ["rainwater", "rain water"], ans: "rainwater" },
+          { n: 16, text: "To keep insects away, plant ______", ph: "", answers: ["marigolds", "marigold"], ans: "marigolds" },
+          { n: 17, text: "Recommended fertiliser: ______", ph: "", answers: ["organic"], ans: "organic" },
+          { n: 18, text: "Main harvest month: ______", ph: "month", answers: ["august"], ans: "August" },
+          { n: 19, text: "Essential tool: a ______", ph: "", answers: ["trowel"], ans: "trowel" },
+          { n: 20, text: "Saturday classes begin at ______", ph: "time", answers: ["9.30", "9:30", "half past nine", "9.30 am"], ans: "9.30" }
+        ],
+        lines: [
+          { sp: "SPEAKER", text: "Good morning, and welcome to the first session of our grow-your-own course." },
+          { sp: "SPEAKER", text: "Before you plant anything, test the soil. A simple kit from a garden centre will tell you whether it's acid or alkaline, and that decides what will grow." },
+          { sp: "SPEAKER", text: "We start planting in April. You can sow earlier under cover, but April is the month that suits most vegetables here." },
+          { sp: "SPEAKER", text: "Spacing matters more than people think. Leave thirty centimetres between plants — twenty is too close, and they'll compete for light." },
+          { sp: "SPEAKER", text: "Watering is the next thing. Twice a week is enough, but water deeply rather than a little every day." },
+          { sp: "SPEAKER", text: "Use rainwater from a butt if you can. Tap water is fine, but it's better for the plants — and for your bill — to collect what falls on the roof." },
+          { sp: "SPEAKER", text: "Pests are a problem for everyone. Rather than spraying, plant marigolds between your rows; they keep a lot of insects away." },
+          { sp: "SPEAKER", text: "If you do feed your plants, choose an organic fertiliser. The chemical ones work faster but they damage the soil over time." },
+          { sp: "SPEAKER", text: "Most of what we grow here is ready in August. The tomatoes may go on into September, but the main harvest is August." },
+          { sp: "SPEAKER", text: "One tool you must have is a trowel. A fork is useful, and a spade for the heavy work, but you'll use a trowel every single day." },
+          { sp: "SPEAKER", text: "The course runs on Saturdays and begins at half past nine. Please arrive ten minutes early for the first week." },
+          { sp: "SPEAKER", text: "Bring gloves and a waterproof jacket — we work outside whatever the weather." },
+          { sp: "SPEAKER", text: "There's a raised bed for each of you, and tools are kept in the shed by the gate." },
+          { sp: "SPEAKER", text: "Any questions, come and find me. Otherwise, let's go outside." }
+        ],
+        html: [
+          { sp: "SPEAKER", text: "Good morning, and welcome to the first session of our grow-your-own course." },
+          { sp: "SPEAKER", text: "Before you plant anything, test the <b>soil</b>. A simple kit from a garden centre will tell you whether it's acid or alkaline, and that decides what will grow." },
+          { sp: "SPEAKER", text: "We start planting in <b>April</b>. You can sow earlier under cover, but April is the month that suits most vegetables here." },
+          { sp: "SPEAKER", text: "Spacing matters more than people think. Leave <b>thirty</b> centimetres between plants — twenty is too close, and they'll compete for light." },
+          { sp: "SPEAKER", text: "Watering is the next thing. <b>Twice</b> a week is enough, but water deeply rather than a little every day." },
+          { sp: "SPEAKER", text: "Use <b>rainwater</b> from a butt if you can. Tap water is fine, but it's better for the plants — and for your bill — to collect what falls on the roof." },
+          { sp: "SPEAKER", text: "Pests are a problem for everyone. Rather than spraying, plant <b>marigolds</b> between your rows; they keep a lot of insects away." },
+          { sp: "SPEAKER", text: "If you do feed your plants, choose an <b>organic</b> fertiliser. The chemical ones work faster but they damage the soil over time." },
+          { sp: "SPEAKER", text: "Most of what we grow here is ready in <b>August</b>. The tomatoes may go on into September, but the main harvest is August." },
+          { sp: "SPEAKER", text: "One tool you must have is a <b>trowel</b>. A fork is useful, and a spade for the heavy work, but you'll use a trowel every single day." },
+          { sp: "SPEAKER", text: "The course runs on Saturdays and begins at <b>half past nine</b>. Please arrive ten minutes early for the first week." },
+          { sp: "SPEAKER", text: "Bring gloves and a waterproof jacket — we work outside whatever the weather." },
+          { sp: "SPEAKER", text: "There's a raised bed for each of you, and tools are kept in the shed by the gate." },
+          { sp: "SPEAKER", text: "Any questions, come and find me. Otherwise, let's go outside." }
+        ]
+      }
+    ]
+  }
+);
+
+</script>
+<script>
+/* EchoIELTS · 逻辑层 */
+(() => {
+  "use strict";
+
+  /* ---------------- store ---------------- */
+  const KEY = "echoielts_v1";
+  const ALL_SECTIONS = TESTS.flatMap(t => t.sections.map(s => ({ ...s, testId: t.id, testTitle: t.title })));
+  const getSection = id => ALL_SECTIONS.find(s => s.id === id);
+  const TOTAL_Q = ALL_SECTIONS.reduce((n, s) => n + s.questions.length, 0);
+  const DEFAULT_STATE = {
+    attempts: [],
+    mistakes: [],
+    settings: { rate: 1, voiceName: "", dark: false, intensive: false },
+    last: null
+  };
+  let state = load();
+
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      return { ...structuredClone(DEFAULT_STATE), ...raw, settings: { ...DEFAULT_STATE.settings, ...(raw.settings || {}) } };
+    } catch { return structuredClone(DEFAULT_STATE); }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  /* ---------------- helpers ---------------- */
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = s => String(s).toLowerCase().replace(/[.,!?;:'"()£$]/g, " ").replace(/\s+/g, " ").trim();
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const fmtMin = s => s >= 60 ? `${Math.round(s / 60)} 分钟` : `${Math.round(s)} 秒`;
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 1900);
+  }
+
+  /* ---------------- voices ---------------- */
+  const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Wobble|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Sandy|Flo|Eddy|Reed)$/i;
+  let voiceList = [];
+  function loadVoices() {
+    voiceList = speechSynthesis.getVoices()
+      .filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name.split(" (")[0]))
+      .sort((a, b) => {
+        const w = v => /en-GB/i.test(v.lang) ? 0 : (/en-US/i.test(v.lang) ? 1 : 2);
+        return w(a) - w(b) || a.name.localeCompare(b.name);
+      });
+  }
+  loadVoices();
+  speechSynthesis.onvoiceschanged = () => { loadVoices(); fillVoiceSelects(); };
+  setTimeout(() => { loadVoices(); fillVoiceSelects(); }, 500);
+
+  function pickVoice() {
+    if (!voiceList.length) return null;
+    return voiceList.find(v => v.name === state.settings.voiceName) || voiceList[0];
+  }
+
+  /* ---------------- audio ---------------- */
+  const audio = { sec: null, i: -1, playing: false, paused: false, token: 0 };
+
+  function stopAudio() {
+    audio.token++;
+    speechSynthesis.cancel();
+    audio.playing = false; audio.paused = false; audio.i = -1;
+  }
+
+  function speakLine(sec, i) {
+    if (i >= sec.lines.length) { audio.playing = false; audio.i = -1; if ($("#aProg")) $("#aProg").textContent = "播放完毕"; return; }
+    audio.i = i; audio.playing = true; audio.paused = false;
+    const line = sec.lines[i];
+    const my = ++audio.token;
+    if ($("#aProg")) $("#aProg").textContent = `第 ${i + 1} / ${sec.lines.length} 句`;
+    const sub = $("#aSub");
+    if (sub && state.settings.intensive) { sub.classList.remove("hide"); sub.textContent = `${line.sp}：…`; }
+
+    const u = new SpeechSynthesisUtterance(line.text);
+    const v = pickVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = state.settings.rate; u.pitch = 1;
+    u.onend = () => {
+      if (my !== audio.token) return;
+      if (state.settings.intensive) {
+        if (sub) sub.textContent = `${line.sp}: ${line.text}`;
+        setTimeout(() => { if (my === audio.token) speakLine(sec, i + 1); }, 550);
+      } else speakLine(sec, i + 1);
+    };
+    u.onerror = () => { if (my === audio.token) { audio.playing = false; } };
+    speechSynthesis.speak(u);
+  }
+
+  function play(sec, from = 0) {
+    speechSynthesis.cancel();
+    audio.sec = sec;
+    speakLine(sec, from);
+  }
+
+  function bindPlayer(sec) {
+    const playBtn = $("#aPlay"), pauseBtn = $("#aPause"), stopBtn = $("#aStop"), repBtn = $("#aReplay");
+    if (!playBtn) return;
+    playBtn.onclick = () => {
+      if (audio.paused && speechSynthesis.paused) {
+        speechSynthesis.resume(); audio.paused = false;
+        if ($("#aProg")) $("#aProg").textContent = `第 ${audio.i + 1} / ${sec.lines.length} 句`;
+        return;
+      }
+      if (audio.playing) return;
+      play(sec, audio.i >= 0 ? audio.i : 0);
+    };
+    pauseBtn.onclick = () => {
+      if (speechSynthesis.speaking && !speechSynthesis.paused) {
+        speechSynthesis.pause(); audio.paused = true;
+        if ($("#aProg")) $("#aProg").textContent = "已暂停";
+      }
+    };
+    stopBtn.onclick = () => { stopAudio(); if ($("#aProg")) $("#aProg").textContent = "已停止"; };
+    repBtn.onclick = () => { if (audio.i >= 0) { const i = audio.i; audio.token++; speechSynthesis.cancel(); speakLine(sec, i); } else play(sec, 0); };
+  }
+
+  function fillVoiceSelects() {
+    document.querySelectorAll("select[data-voice]").forEach(sel => {
+      const cur = state.settings.voiceName;
+      sel.innerHTML = voiceList.map(v => `<option value="${esc(v.name)}"${v.name === cur ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+      if (!cur && voiceList[0]) sel.value = voiceList[0].name;
+    });
+  }
+
+  /* ---------------- grading ---------------- */
+  function grade(section, answerOf) {
+    let correct = 0;
+    const marks = {};
+    section.questions.forEach(q => {
+      const raw = answerOf(q);
+      let ok = false;
+      if (q.type === "mcq") ok = String(raw) === String(q.answer);
+      else { const v = norm(raw || ""); ok = v !== "" && q.answers.some(a => norm(a) === v); }
+      marks[q.n] = ok;
+      if (ok) correct++;
+    });
+    return { correct, total: section.questions.length, marks };
+  }
+
+  function recordAttempt(section, correct, total, mode, seconds) {
+    state.attempts.push({ ts: Date.now(), testId: section.testId, sectionId: section.id, correct, total, mode, seconds: Math.max(1, Math.round(seconds)) });
+    state.last = { sectionId: section.id, ts: Date.now() };
+    save();
+  }
+
+  function recordMistakes(section, marks, answerOf) {
+    section.questions.forEach(q => {
+      const key = `${section.id}:${q.n}`;
+      const idx = state.mistakes.findIndex(m => m.key === key);
+      if (!marks[q.n]) {
+        const yours = q.type === "mcq" ? (answerOf(q) === undefined || answerOf(q) === null ? "未作答" : String.fromCharCode(65 + +answerOf(q))) : (answerOf(q) || "未作答");
+        const item = { key, sectionId: section.id, n: q.n, q: q.text, yours, correct: q.ans, ts: Date.now(), mastered: false };
+        if (idx >= 0) state.mistakes[idx] = { ...state.mistakes[idx], ...item };
+        else state.mistakes.push(item);
+      } else if (idx >= 0) state.mistakes[idx].mastered = true;
+    });
+    save();
+  }
+
+  /* ---------------- stats ---------------- */
+  function stats() {
+    const a = state.attempts;
+    const totalQ = a.reduce((s, x) => s + x.total, 0);
+    const totalC = a.reduce((s, x) => s + x.correct, 0);
+    const seconds = a.reduce((s, x) => s + (x.seconds || 0), 0);
+    const days = [...new Set(a.map(x => new Date(x.ts).toDateString()))];
+    let streak = 0;
+    const d = new Date();
+    for (;;) {
+      if (days.includes(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); } else break;
+    }
+    return {
+      attempts: a.length, totalQ, totalC, seconds, streak,
+      accuracy: pct(totalC, totalQ),
+      openMistakes: state.mistakes.filter(m => !m.mastered).length
+    };
+  }
+
+  function bestOf(sectionId) {
+    const list = state.attempts.filter(a => a.sectionId === sectionId);
+    if (!list.length) return null;
+    return list.reduce((b, x) => (x.correct / x.total > b.correct / b.total ? x : b));
+  }
+
+  /* ---------------- shell ---------------- */
+  function setNav(route) {
+    const map = { practice: "tests", exam: "tests", result: "tests" };
+    const active = map[route] || route;
+    document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === active));
+    const s = stats();
+    const p = Math.min(100, Math.round(s.totalQ / TOTAL_Q * 100));
+    const bar = $("#sideProgress");
+    if (bar) bar.style.width = p + "%";
+  }
+
+  /* ---------------- home ---------------- */
+  function renderHome() {
+    const s = stats();
+    const lastSec = state.last ? getSection(state.last.sectionId) : null;
+    const recent = [...state.attempts].slice(-4).reverse();
+
+    $("#view").innerHTML = `
+    <div class="page-head">
+      <div><h1>今天听一点</h1><p>系统练习、精听复盘、错题追踪，都在这一个页面里。</p></div>
+      <span class="badge">${ALL_SECTIONS.length} SECTIONS · ${TOTAL_Q} QUESTIONS</span>
+    </div>
+
+    <div class="hero">
+      <div class="card hero-main fade">
+        <span class="badge">${lastSec ? "继续上次" : "从这里开始"}</span>
+        <h2>${lastSec ? esc(lastSec.title) : "Test 1 · Everyday Life"}</h2>
+        <p>${lastSec ? `${esc(lastSec.no)} · ${esc(lastSec.kind)} · 共 ${lastSec.questions.length} 题` : "先做一套完整的 Section，再回来看统计和错题。"}</p>
+        <div class="row">
+          <a class="btn primary" href="#/practice/${lastSec ? lastSec.id : "t1s1"}">继续练习</a>
+          <a class="btn ghost" href="#/tests">浏览题库</a>
+        </div>
+      </div>
+      <div class="card hero-side fade">
+        <div class="ring" style="background:conic-gradient(var(--green) ${s.accuracy}%, var(--line-2) 0)">
+          <div class="ring-in"><div class="ring-num">${s.accuracy}%</div><div class="ring-cap">平均正确率</div></div>
+        </div>
+        <div class="muted" style="font-size:12.5px">已完成 ${s.attempts} 次练习</div>
+      </div>
+    </div>
+
+    <div class="stats-4">
+      <div class="card stat"><div class="n">${s.totalQ}</div><div class="l">累计答题</div></div>
+      <div class="card stat"><div class="n">${s.openMistakes}</div><div class="l">待攻克错题</div></div>
+      <div class="card stat"><div class="n">${s.streak}</div><div class="l">连续练习天数</div></div>
+      <div class="card stat"><div class="n">${Math.round(s.seconds / 60)}</div><div class="l">累计听力分钟</div></div>
+    </div>
+
+    <div class="card list-card fade">
+      <div class="row" style="justify-content:space-between;padding:14px 0 6px">
+        <b style="font-size:14px">最近练习</b><a class="btn sm ghost" href="#/stats">查看统计</a>
+      </div>
+      ${recent.length ? recent.map(a => {
+        const sec = getSection(a.sectionId);
+        const ok = a.correct / a.total >= .6;
+        return `<div class="list-row">
+          <span class="dot"></span>
+          <div class="grow"><div class="t">${esc(sec ? sec.title : a.sectionId)}</div>
+          <div class="s">${new Date(a.ts).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} · ${a.mode === "exam" ? "模考" : "练习"}</div></div>
+          <span class="score-chip ${ok ? "" : "bad"}">${a.correct}/${a.total}</span>
+        </div>`;
+      }).join("") : `<div class="empty">还没有练习记录，先去做一个 Section 吧。</div>`}
+    </div>`;
+  }
+
+  /* ---------------- tests ---------------- */
+  function renderTests() {
+    $("#view").innerHTML = `
+    <div class="page-head">
+      <div><h1>题库</h1><p>${TESTS.length} 套题，每套两个 Section，可单节练习或整套模考。</p></div>
+      <span class="badge">${TOTAL_Q} QUESTIONS</span>
+    </div>
+    <div class="field" style="max-width:380px;margin:-6px 0 18px">
+      <input type="text" id="testSearch" placeholder="搜索 Test 或 Section，例如 museum、rent">
+    </div>
+    ${TESTS.map(t => {
+      const search = [t.title, t.desc, ...t.sections.map(s => s.title + " " + s.kind)].join(" ").toLowerCase();
+      return `<div class="card test-card fade" data-search="${esc(search)}">
+        <div class="test-top">
+          <div>
+            <h2 class="test-title">${esc(t.title)}</h2>
+            <p class="test-desc">${esc(t.desc)}</p>
+          </div>
+          <a class="btn soft sm" href="#/exam/${t.id}">整套模考</a>
+        </div>
+        ${t.sections.map(sec => {
+          const b = bestOf(sec.id);
+          return `<div class="sec-row">
+            <div class="kind">${sec.no.replace("Section ", "S")}</div>
+            <div class="grow">
+              <div class="t">${esc(sec.title)}</div>
+              <div class="s">${esc(sec.kind)} · ${sec.qt === "mcq" ? "选择题" : "填空"} · ${sec.questions.length} 题</div>
+            </div>
+            ${b ? `<span class="score-chip ${b.correct / b.total >= .6 ? "" : "bad"}">最好 ${b.correct}/${b.total}</span>` : ""}
+            <a class="btn sm primary" href="#/practice/${sec.id}">练习</a>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }).join("")}`;
+
+    const inp = $("#testSearch");
+    if (inp) inp.oninput = () => {
+      const q = inp.value.trim().toLowerCase();
+      document.querySelectorAll(".test-card").forEach(card => {
+        card.style.display = card.dataset.search.includes(q) ? "" : "none";
+      });
+    };
+  }
+
+  /* ---------------- practice ---------------- */
+  let practiceCtx = { sec: null, start: 0 };
+
+  function renderPractice(id) {
+    const sec = getSection(id);
+    if (!sec) { location.hash = "#/tests"; return; }
+    stopAudio();
+    practiceCtx = { sec, start: Date.now() };
+
+    $("#view").innerHTML = `
+    <div class="page-head">
+      <div><h1>${esc(sec.title)}</h1><p>${esc(sec.kind)} · ${sec.questions.length} 题 · ${sec.qt === "mcq" ? "选择题" : "填空"}</p></div>
+      <a class="btn ghost sm" href="#/tests">返回题库</a>
+    </div>
+
+    <div class="practice">
+      <aside class="card player">
+        <div class="p-label">Audio Player</div>
+        <div class="row" style="margin-top:0">
+          <button id="aPlay" class="btn primary sm">▶ 播放</button>
+          <button id="aPause" class="btn sm">⏸ 暂停</button>
+          <button id="aStop" class="btn sm">⏹ 停止</button>
+          <button id="aReplay" class="btn sm ghost">↻ 本句</button>
+        </div>
+        <div class="prog-text" id="aProg">未开始</div>
+        <div class="subtitle hide" id="aSub"></div>
+        <div class="field">
+          <label for="rateSel">语速</label>
+          <select id="rateSel">
+            ${[0.7, 0.85, 1, 1.15].map(r => `<option value="${r}"${Number(state.settings.rate) === r ? " selected" : ""}>${r}×${r === 1 ? "（考试语速）" : r < 1 ? "（精听）" : "（挑战）"}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="voiceSel">语音</label>
+          <select id="voiceSel" data-voice></select>
+        </div>
+        <div class="switch">
+          <input type="checkbox" id="intensive" ${state.settings.intensive ? "checked" : ""}>
+          <label for="intensive">逐句精听（显示当前句）</label>
+        </div>
+      </aside>
+
+      <section class="card paper">
+        <h2>${esc(sec.no)} · ${esc(sec.title)}</h2>
+        <p class="sub">${esc(sec.subtitle)}</p>
+        <div class="instruction">${sec.instruction}</div>
+        <div class="qlist">${sec.questions.map(q => q.type === "mcq" ? `
+          <div class="q" data-n="${q.n}">
+            <div class="qn">${q.n}</div>
+            <div class="qbody">
+              <div class="qtext">${esc(q.text)}</div>
+              <div class="opts">${q.options.map((o, i) => `
+                <label class="opt"><input type="radio" name="q${q.n}" value="${i}"><span>${"ABC"[i]}. ${esc(o)}</span></label>`).join("")}
+              </div>
+              <div class="ansline">正确答案：${q.ans}</div>
+            </div>
+          </div>` : `
+          <div class="q" data-n="${q.n}">
+            <div class="qn">${q.n}</div>
+            <div class="qbody">
+              <div class="qtext">${esc(q.text)}</div>
+              <input type="text" autocomplete="off" spellcheck="false" placeholder="${esc(q.ph || "你的答案")}">
+              <div class="ansline">正确答案：${esc(q.ans)}</div>
+            </div>
+          </div>`).join("")}
+        </div>
+        <div class="actions">
+          <button id="checkBtn" class="btn primary">核对答案</button>
+          <button id="transBtn" class="btn">查看原文</button>
+          <button id="resetBtn" class="btn ghost">重做</button>
+          <div class="score" id="scoreBox"></div>
+        </div>
+        <div class="transcript" id="transBox"></div>
+        <div class="hint">建议先整段听完再核对；精听时点原文任意一句可回放。</div>
+      </section>
+    </div>`;
+
+    fillVoiceSelects();
+    bindPlayer(sec);
+
+    $("#rateSel").onchange = e => { state.settings.rate = +e.target.value; save(); };
+    $("#voiceSel").onchange = e => { state.settings.voiceName = e.target.value; save(); };
+    $("#intensive").onchange = e => {
+      state.settings.intensive = e.target.checked; save();
+      const sub = $("#aSub");
+      if (!e.target.checked) sub.classList.add("hide");
+      else if (audio.i >= 0) sub.classList.remove("hide");
+    };
+
+    $("#checkBtn").onclick = () => {
+      const answerOf = q => {
+        const row = document.querySelector(`.q[data-n="${q.n}"]`);
+        if (q.type === "mcq") {
+          const r = row.querySelector("input[type=radio]:checked");
+          return r ? r.value : null;
+        }
+        return row.querySelector("input[type=text]").value;
+      };
+      const g = grade(sec, answerOf);
+      sec.questions.forEach(q => {
+        const row = document.querySelector(`.q[data-n="${q.n}"]`);
+        row.classList.remove("correct", "wrong");
+        row.classList.add(g.marks[q.n] ? "correct" : "wrong");
+        if (q.type === "mcq") {
+          row.querySelectorAll(".opt").forEach((o, i) => o.classList.toggle("sel", i === q.answer));
+        }
+      });
+      const box = $("#scoreBox");
+      box.textContent = `答对 ${g.correct} / ${g.total}`;
+      box.className = "score" + (g.correct / g.total < .6 ? " bad" : "");
+      recordAttempt(sec, g.correct, g.total, "practice", (Date.now() - practiceCtx.start) / 1000);
+      recordMistakes(sec, g.marks, answerOf);
+      showTranscript(sec);
+      toast(g.correct === g.total ? "全对，可以挑战模考了" : "已记入错题本");
+    };
+
+    $("#transBtn").onclick = () => showTranscript(sec);
+    $("#resetBtn").onclick = () => renderPractice(sec.id);
+  }
+
+  function showTranscript(sec) {
+    const box = $("#transBox");
+    if (!box || box.classList.contains("show")) return;
+    box.innerHTML = sec.html.map((l, i) =>
+      `<div class="tline" data-i="${i}"><div class="sp">${esc(l.sp)}</div><div>${l.text}</div></div>`).join("");
+    box.classList.add("show");
+    box.querySelectorAll(".tline").forEach(el => {
+      el.style.cursor = "pointer";
+      el.onclick = () => { stopAudio(); speakLine(sec, +el.dataset.i); audio.sec = sec; };
+    });
+  }
+
+  /* ---------------- exam ---------------- */
+  let exam = null, examTimer = null;
+
+  function renderExam(testId) {
+    const test = TESTS.find(t => t.id === testId);
+    if (!test) { location.hash = "#/tests"; return; }
+    clearInterval(examTimer);
+    exam = { test, idx: 0, answers: {}, left: 6 * 60, startedAt: Date.now() };
+    examBody(test);
+    location.hash = "#/exam/" + test.id;
+  }
+
+  function examBody(test) {
+    const sec = test.sections[exam.idx];
+    exam.left = 6 * 60;
+    stopAudio();
+
+    $("#view").innerHTML = `
+    <div class="card exam-head">
+      <div>
+        <div style="font-size:12px;color:var(--muted);letter-spacing:1px">${esc(test.title)} · 模考</div>
+        <b style="font-size:16px">Section ${exam.idx + 1} / ${test.sections.length} · ${esc(sec.title)}</b>
+      </div>
+      <div class="row">
+        <span class="timer" id="timer">06:00</span>
+        <button class="btn primary sm" id="submitSec">提交本节</button>
+      </div>
+    </div>
+
+    <div class="exam-body">
+      <aside class="card player">
+        <div class="p-label">Audio</div>
+        <div class="row" style="margin-top:0">
+          <button id="aPlay" class="btn primary sm">▶ 播放</button>
+          <button id="aPause" class="btn sm">⏸ 暂停</button>
+          <button id="aStop" class="btn sm">⏹ 停止</button>
+          <button id="aReplay" class="btn sm ghost">↻ 本句</button>
+        </div>
+        <div class="prog-text" id="aProg">未开始</div>
+        <div class="subtitle hide" id="aSub"></div>
+        <div class="field">
+          <label for="rateSel">语速</label>
+          <select id="rateSel">
+            ${[0.85, 1, 1.15].map(r => `<option value="${r}"${Number(state.settings.rate) === r ? " selected" : ""}>${r}×</option>`).join("")}
+          </select>
+        </div>
+        <div class="hint">模考中不显示原文；音频与计时同时开始。</div>
+      </aside>
+
+      <section class="card paper">
+        <h2>${esc(sec.no)} · ${esc(sec.title)}</h2>
+        <p class="sub">${esc(sec.subtitle)}</p>
+        <div class="instruction">${sec.instruction}</div>
+        <div class="qlist">${sec.questions.map(q => q.type === "mcq" ? `
+          <div class="q" data-n="${q.n}">
+            <div class="qn">${q.n}</div>
+            <div class="qbody">
+              <div class="qtext">${esc(q.text)}</div>
+              <div class="opts">${q.options.map((o, i) => `
+                <label class="opt"><input type="radio" name="q${q.n}" value="${i}"><span>${"ABC"[i]}. ${esc(o)}</span></label>`).join("")}
+              </div>
+            </div>
+          </div>` : `
+          <div class="q" data-n="${q.n}">
+            <div class="qn">${q.n}</div>
+            <div class="qbody">
+              <div class="qtext">${esc(q.text)}</div>
+              <input type="text" autocomplete="off" spellcheck="false" placeholder="${esc(q.ph || "你的答案")}">
+            </div>
+          </div>`).join("")}
+        </div>
+      </section>
+    </div>`;
+
+    bindPlayer(sec);
+    $("#rateSel").onchange = e => { state.settings.rate = +e.target.value; save(); };
+    $("#submitSec").onclick = () => submitSection();
+
+    exam.startedAt = Date.now();
+    examTimer = setInterval(() => {
+      exam.left--;
+      const el = $("#timer");
+      if (el) {
+        el.textContent = `${String(Math.floor(exam.left / 60)).padStart(2, "0")}:${String(exam.left % 60).padStart(2, "0")}`;
+        el.classList.toggle("warn", exam.left <= 60);
+      }
+      if (exam.left <= 0) submitSection();
+    }, 1000);
+
+    // 用户点击进入模考的动作本身可作为播放手势
+    setTimeout(() => { if (!audio.playing) play(sec, 0); }, 120);
+  }
+
+  function readAnswers(sec) {
+    const out = {};
+    sec.questions.forEach(q => {
+      const row = document.querySelector(`.q[data-n="${q.n}"]`);
+      if (!row) return;
+      if (q.type === "mcq") {
+        const r = row.querySelector("input[type=radio]:checked");
+        out[q.n] = r ? +r.value : null;
+      } else out[q.n] = row.querySelector("input[type=text]").value;
+    });
+    return out;
+  }
+
+  function submitSection() {
+    const test = exam.test, sec = test.sections[exam.idx];
+    clearInterval(examTimer);
+    const answers = readAnswers(sec);
+    exam.answers[sec.id] = answers;
+    const g = grade(sec, q => answers[q.n]);
+    recordAttempt(sec, g.correct, g.total, "exam", (Date.now() - exam.startedAt) / 1000);
+    recordMistakes(sec, g.marks, q => answers[q.n]);
+    exam.rows = exam.rows || [];
+    exam.rows.push({ sectionId: sec.id, title: sec.title, correct: g.correct, total: g.total });
+
+    if (exam.idx + 1 < test.sections.length) {
+      exam.idx++;
+      stopAudio();
+      examBody(test);
+      window.scrollTo(0, 0);
+      toast("已进入下一节，音频自动开始");
+    } else {
+      clearInterval(examTimer);
+      stopAudio();
+      sessionStorage.setItem("examResult", JSON.stringify({
+        testId: test.id, rows: exam.rows, ts: Date.now()
+      }));
+      location.hash = "#/result";
+    }
+  }
+
+  function renderResult() {
+    const raw = sessionStorage.getItem("examResult");
+    if (!raw) { location.hash = "#/tests"; return; }
+    const r = JSON.parse(raw);
+    const test = TESTS.find(t => t.id === r.testId);
+    const c = r.rows.reduce((s, x) => s + x.correct, 0);
+    const t = r.rows.reduce((s, x) => s + x.total, 0);
+    $("#view").innerHTML = `
+    <div class="card result fade">
+      <div class="cap">${esc(test ? test.title : "模考")} · 已完成</div>
+      <div class="big">${c}<small> / ${t}</small></div>
+      <div class="cap">正确率 ${pct(c, t)}% · 错题已自动加入错题本</div>
+      <div class="breakdown">
+        ${r.rows.map(x => `<div class="bd-row"><span>${esc(x.title)}</span><b>${x.correct} / ${x.total}</b></div>`).join("")}
+      </div>
+      <div class="row" style="justify-content:center;margin-top:26px">
+        <a class="btn primary" href="#/tests">返回题库</a>
+        <a class="btn" href="#/mistakes">查看错题</a>
+        <a class="btn ghost" href="#/exam/${r.testId}">再考一次</a>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- mistakes ---------------- */
+  let mkFilter = "open";
+
+  function renderMistakes() {
+    const list = state.mistakes
+      .filter(m => mkFilter === "all" ? true : mkFilter === "open" ? !m.mastered : m.mastered)
+      .sort((a, b) => b.ts - a.ts);
+
+    $("#view").innerHTML = `
+    <div class="page-head">
+      <div><h1>错题本</h1><p>做错的题会自动收进来；答对一次即标记为已掌握。</p></div>
+      <span class="badge">${state.mistakes.filter(m => !m.mastered).length} 待攻克</span>
+    </div>
+    <div class="row" style="margin-bottom:16px">
+      ${[["open", "待攻克"], ["done", "已掌握"], ["all", "全部"]].map(([k, l]) =>
+        `<button class="btn sm ${mkFilter === k ? "primary" : "ghost"}" data-f="${k}">${l}</button>`).join("")}
+    </div>
+    <div id="mkList">
+      ${list.length ? list.map(m => {
+        const sec = getSection(m.sectionId);
+        return `<div class="card mk ${m.mastered ? "done" : ""} fade">
+          <div class="qn">${m.n}</div>
+          <div class="body">
+            <div class="qtext">${esc(m.q)}</div>
+            <div class="line">${esc(sec ? sec.title : m.sectionId)} · ${new Date(m.ts).toLocaleDateString("zh-CN")}</div>
+            <div class="cmp"><span>你的答案：<span class="yours">${esc(m.yours)}</span></span><span>正确答案：<span class="right">${esc(m.correct)}</span></span></div>
+          </div>
+          <div class="row">
+            <button class="btn sm ghost" data-go="${m.sectionId}">去重听</button>
+            <button class="btn sm ${m.mastered ? "soft" : ""}" data-mk="${m.key}">${m.mastered ? "已掌握" : "标记掌握"}</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="card empty"><div class="big">✓</div>这个分类下暂时没有题目。</div>`}
+    </div>`;
+
+    document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { mkFilter = b.dataset.f; renderMistakes(); });
+    document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { location.hash = "#/practice/" + b.dataset.go; });
+    document.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => {
+      const m = state.mistakes.find(x => x.key === b.dataset.mk);
+      if (m) { m.mastered = !m.mastered; save(); renderMistakes(); }
+    });
+  }
+
+  /* ---------------- stats page ---------------- */
+  function renderStats() {
+    const s = stats();
+    const last = state.attempts.slice(-8);
+    const max = 100;
+    const bars = last.length ? last.map(a => {
+      const v = pct(a.correct, a.total);
+      return `<div class="bar" title="${esc(getSection(a.sectionId)?.title || "")}">
+        <b>${v}%</b><i class="${v >= 60 ? "fill" : ""}" style="height:${Math.max(4, v / max * 100)}%"></i>
+        <span>${new Date(a.ts).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" })}</span></div>`;
+    }).join("") : `<div class="empty" style="margin:auto">还没有数据</div>`;
+
+    const bySec = ALL_SECTIONS.map(sec => {
+      const list = state.attempts.filter(a => a.sectionId === sec.id);
+      const c = list.reduce((n, x) => n + x.correct, 0), t = list.reduce((n, x) => n + x.total, 0);
+      return `<tr><td>${esc(sec.title)}</td><td class="num">${list.length}</td><td class="num">${t ? pct(c, t) + "%" : "—"}</td></tr>`;
+    }).join("");
+
+    $("#view").innerHTML = `
+    <div class="page-head">
+      <div><h1>统计</h1><p>数据只保存在本机浏览器，换设备不会同步。</p></div>
+      <span class="badge">LOCAL ONLY</span>
+    </div>
+    <div class="stats-4">
+      <div class="card stat"><div class="n">${s.accuracy}%</div><div class="l">平均正确率</div></div>
+      <div class="card stat"><div class="n">${s.totalC}/${s.totalQ}</div><div class="l">累计正确 / 总题数</div></div>
+      <div class="card stat"><div class="n">${Math.round(s.seconds / 60)}</div><div class="l">听力分钟</div></div>
+      <div class="card stat"><div class="n">${s.streak}</div><div class="l">连续天数</div></div>
+    </div>
+    <div class="card" style="padding:20px;margin-bottom:16px">
+      <b style="font-size:14px">最近 8 次正确率</b>
+      <div class="chart">${bars}</div>
+    </div>
+    <div class="card" style="padding:20px">
+      <b style="font-size:14px">分 Section 表现</b>
+      <table class="tbl" style="margin-top:8px">
+        <thead><tr><th>Section</th><th class="num">练习次数</th><th class="num">正确率</th></tr></thead>
+        <tbody>${bySec}</tbody>
+      </table>
+    </div>`;
+  }
+
+  /* ---------------- settings ---------------- */
+  function renderSettings() {
+    $("#view").innerHTML = `
+    <div class="page-head">
+      <div><h1>设置</h1><p>语音与语速会影响所有练习与模考。</p></div>
+    </div>
+
+    <div class="card set-block">
+      <h3>声音</h3><p>默认优先英式发音；列表来自系统语音。</p>
+      <div class="field"><label>语音</label><select data-voice id="setVoice"></select></div>
+      <div class="field"><label>默认语速</label>
+        <select id="setRate">${[0.7, 0.85, 1, 1.15].map(r => `<option value="${r}"${Number(state.settings.rate) === r ? " selected" : ""}>${r}×</option>`).join("")}</select>
+      </div>
+      <div class="set-row">
+        <div class="lab">逐句精听时显示字幕</div>
+        <label class="switch"><input type="checkbox" id="setInt" ${state.settings.intensive ? "checked" : ""}></label>
+      </div>
+    </div>
+
+    <div class="card set-block">
+      <h3>外观</h3><p>深色模式适合晚上练听力。</p>
+      <div class="set-row">
+        <div class="lab">深色模式</div>
+        <label class="switch"><input type="checkbox" id="setDark" ${state.settings.dark ? "checked" : ""}></label>
+      </div>
+    </div>
+
+    <div class="card set-block">
+      <h3>数据</h3><p>练习记录与错题本保存在浏览器 localStorage。</p>
+      <div class="set-row">
+        <div class="lab">清空所有记录（不可恢复）</div>
+        <button class="btn danger sm" id="wipe">清空</button>
+      </div>
+    </div>`;
+
+    fillVoiceSelects();
+    $("#setVoice").onchange = e => { state.settings.voiceName = e.target.value; save(); toast("语音已更新"); };
+    $("#setRate").onchange = e => { state.settings.rate = +e.target.value; save(); };
+    $("#setInt").onchange = e => { state.settings.intensive = e.target.checked; save(); };
+    $("#setDark").onchange = e => {
+      state.settings.dark = e.target.checked; save();
+      document.documentElement.dataset.theme = e.target.checked ? "dark" : "light";
+    };
+    $("#wipe").onclick = () => {
+      if (!confirm("确定清空全部练习记录和错题吗？")) return;
+      state = structuredClone(DEFAULT_STATE);
+      save();
+      document.documentElement.dataset.theme = "light";
+      toast("已清空");
+      renderSettings();
+    };
+  }
+
+  /* ---------------- router ---------------- */
+  function router() {
+    clearInterval(examTimer);
+    stopAudio();
+    const hash = location.hash.replace(/^#\/?/, "") || "home";
+    const [route, arg] = hash.split("/");
+    setNav(route);
+    window.scrollTo(0, 0);
+    switch (route) {
+      case "tests": renderTests(); break;
+      case "practice": renderPractice(arg); break;
+      case "exam": renderExam(arg); break;
+      case "result": renderResult(); break;
+      case "mistakes": renderMistakes(); break;
+      case "stats": renderStats(); break;
+      case "settings": renderSettings(); break;
+      default: renderHome();
+    }
+  }
+
+  /* ---------------- boot ---------------- */
+  document.documentElement.dataset.theme = state.settings.dark ? "dark" : "light";
+  window.addEventListener("hashchange", router);
+  router();
+})();
+
+</script>
+<span id="/home" hidden></span><span id="/tests" hidden></span><span id="/mistakes" hidden></span><span id="/stats" hidden></span><span id="/settings" hidden></span></body>
+</html>

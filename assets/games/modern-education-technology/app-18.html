@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🔍 英语长难句拆解器 · 初高中通用</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:linear-gradient(135deg,#f5f0ff,#e0f2fe);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#2d3748}
+body{display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#667eea,#764ba2);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.15)}
+header h1{font-size:20px;font-weight:600;letter-spacing:1px}
+header .r{display:flex;gap:10px;align-items:center}
+.toggle{display:flex;background:rgba(255,255,255,0.2);border-radius:20px;padding:3px;cursor:pointer;user-select:none}
+.toggle span{padding:5px 16px;border-radius:17px;font-size:13px;font-weight:500;transition:all .2s}
+.toggle span.on{background:#fff;color:#764ba2;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+header button{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
+header button:hover{background:rgba(255,255,255,0.35)}
+header .badge{background:#f093fb;color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500}
+
+main{flex:1;display:flex;gap:18px;padding:18px;overflow:hidden}
+.left{width:40%;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.right{flex:1;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,0.07);border:1px solid #f0e9ff}
+.card h3{font-size:14px;color:#667eea;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.card h3::before{content:'';width:4px;height:16px;background:linear-gradient(180deg,#667eea,#764ba2);border-radius:2px}
+
+textarea.input{width:100%;min-height:110px;border:2px dashed #c4b5fd;border-radius:10px;padding:12px;font-size:14px;resize:vertical;font-family:inherit;color:#2d3748;background:#faf8ff;outline:none;transition:border-color .2s}
+textarea.input:focus{border-color:#667eea;background:#fff}
+.btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{padding:8px 18px;border-radius:8px;border:none;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500;transition:all .15s}
+.btn-primary{background:linear-gradient(90deg,#667eea,#764ba2);color:#fff;box-shadow:0 2px 8px rgba(102,126,234,0.4)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(102,126,234,0.5)}
+.btn-ghost{background:#f0e9ff;color:#667eea}
+.btn-ghost:hover{background:#e5dbff}
+.btn-warn{background:#fef3c7;color:#92400e}
+.btn-warn:hover{background:#fde68a}
+
+.examples{display:flex;flex-direction:column;gap:6px}
+.example-item{padding:8px 10px;background:#faf8ff;border:1px solid #e9d5ff;border-radius:8px;cursor:pointer;font-size:12.5px;color:#4a5568;line-height:1.5;transition:all .15s}
+.example-item:hover{background:#f0e9ff;border-color:#667eea;color:#2d3748}
+.example-item .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;margin-right:6px;margin-bottom:2px}
+.tag-j{background:#dbeafe;color:#1e40af}
+.tag-g{background:#dcfce7;color:#166534}
+.tag-o{background:#fce7f3;color:#9d174d}
+
+/* 拆解结果 */
+.breakdown{display:flex;flex-direction:column;gap:8px}
+.node{position:relative;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.7}
+.node.root{background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-left:4px solid #764ba2}
+.node.attrib{background:linear-gradient(135deg,#dbeafe,#bfdbfe);border-left:4px solid #3b82f6}
+.node.object{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-left:4px solid #22c55e}
+.node.subject{background:linear-gradient(135deg,#fce7f3,#fbcfe8);border-left:4px solid #ec4899}
+.node.predicative{background:linear-gradient(135deg,#fef3c7,#fde68a);border-left:4px solid #f59e0b}
+.node.adverbial{background:linear-gradient(135deg,#fce7f3,#fbcfe8);border-left:4px solid #e11d48}
+.node.appositive{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);border-left:4px solid #6366f1}
+.node.non-pred{background:linear-gradient(135deg,#fef3c7,#fde68a);border-left:4px solid #f59e0b;margin-left:20px}
+.node .label{font-size:11px;font-weight:600;display:inline-block;padding:2px 8px;border-radius:10px;margin-right:8px;color:#fff}
+.node.root .label{background:#764ba2}
+.node.attrib .label{background:#3b82f6}
+.node.object .label{background:#22c55e}
+.node.subject .label{background:#ec4899}
+.node.predicative .label{background:#f59e0b}
+.node.adverbial .label{background:#e11d48}
+.node.appositive .label{background:#6366f1}
+.node.non-pred .label{background:#f59e0b}
+.node .en{color:#2d3748;font-weight:500}
+.node .zh{color:#6b7280;font-size:12px;margin-top:4px}
+.node .role{color:#7c3aed;font-size:11.5px;margin-top:3px;padding:3px 8px;background:rgba(124,58,237,0.1);border-radius:5px;display:inline-block}
+
+.interpret{background:linear-gradient(135deg,#dcfce7,#bbf7d0);padding:14px 16px;border-radius:10px;font-size:13.5px;line-height:1.9;color:#14532d;border-left:4px solid #22c55e}
+.interpret .zh-title{font-weight:600;color:#166534;margin-bottom:6px;font-size:14px}
+.interpret .sentence-zh{font-size:15px;color:#065f46;font-weight:500;margin-bottom:10px;padding:8px 12px;background:rgba(255,255,255,0.5);border-radius:6px;line-height:2}
+.interpret .step{margin-top:8px;padding:8px 10px;background:rgba(255,255,255,0.4);border-radius:6px;font-size:12.5px;color:#065f46}
+.interpret .step b{color:#166534}
+
+.exam-points{display:flex;flex-direction:column;gap:6px}
+.point{padding:10px 14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;font-size:12.5px;line-height:1.7}
+.point .p-title{font-weight:600;color:#ea580c;margin-bottom:3px}
+.point .p-body{color:#7c2d12}
+
+.quiz-question{background:#faf8ff;padding:14px;border-radius:10px;font-size:13px;line-height:1.7;color:#2d3748;border:1px solid #e9d5ff;margin-bottom:12px}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{padding:10px 14px;background:#f9fafb;border:2px solid #e5e7eb;border-radius:8px;cursor:pointer;font-size:13px;text-align:left;font-family:inherit;color:#2d3748;transition:all .15s}
+.quiz-opt:hover{background:#f0e9ff;border-color:#c4b5fd}
+.quiz-opt.correct{background:#dcfce7;border-color:#22c55e;color:#166534}
+.quiz-opt.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.quiz-explain{margin-top:10px;padding:10px;background:#fff7ed;border-radius:8px;font-size:12.5px;color:#92400e;border:1px solid #fed7aa}
+
+.wrong-item{display:flex;gap:10px;padding:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;margin-bottom:8px}
+.wrong-item .wi-en{flex:1;font-size:12.5px;color:#991b1b}
+.wrong-item .wi-del{background:#fee2e2;border:none;color:#991b1b;padding:4px 10px;border-radius:5px;cursor:pointer;font-size:12px}
+.wrong-item .wi-del:hover{background:#fecaca}
+
+.empty{text-align:center;padding:40px 20px;color:#a0aec0;font-size:13px}
+.empty .e-icon{font-size:40px;margin-bottom:10px;display:block}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔍 英语长难句拆解器</h1>
+  <div class="r">
+    <div class="toggle" id="diffToggle">
+      <span data-diff="junior" class="on">🌱 初中</span>
+      <span data-diff="senior">🎓 高中</span>
+    </div>
+    <button onclick="showWrong()">📕 错题本 <span class="badge" id="wrongCount">0</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="left">
+    <div class="card">
+      <h3>✏️ 粘贴你的句子</h3>
+      <textarea class="input" id="sentenceInput" placeholder="在此粘贴英语长难句，例如：The teacher who teaches English said that we should study harder."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="analyze()">🔍 拆解分析</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('sentenceInput').value=''">🗑️ 清空</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>💡 试试这些例子</h3>
+      <div class="examples" id="examples"></div>
+    </div>
+  </div>
+
+  <div class="right" id="resultArea">
+    <div class="card"><div class="empty"><span class="e-icon">📝</span>粘贴句子 → 点「拆解分析」就开始啦～<br>初高中难度一键切换，精准拆解主句/从句/非谓语，纯中文解读</div></div>
+  </div>
+</main>
+
+<script>
+let difficulty='junior';
+document.querySelectorAll('#diffToggle span').forEach(s=>s.onclick=()=>{
+  difficulty=s.dataset.diff;
+  document.querySelectorAll('#diffToggle span').forEach(x=>x.classList.toggle('on',x===s));
+  document.getElementById('examples').innerHTML=buildExamples();
+});
+
+const SAMPLES={
+  junior:[
+    {en:'The girl who is wearing a red dress is my sister.',tag:'定语从句(who)',zh:'穿红裙子的女孩是我妹妹'},
+    {en:'I think that we should help each other.',tag:'宾语从句(that)',zh:'我认为我们应该互相帮助'},
+    {en:'Running in the morning is good for our health.',tag:'动名词作主语',zh:'早上跑步有益健康'},
+    {en:'The book written by Lu Xun is very popular.',tag:'过去分词作定语',zh:'鲁迅写的书很受欢迎'}
+  ],
+  senior:[
+    {en:'The reason why he was late was that he missed the early bus.',tag:'定语+表语从句',zh:'他迟到的原因是错过了早班车'},
+    {en:'Having lived in Beijing for ten years, he can speak Chinese fluently.',tag:'现在分词完成式',zh:'在北京住了十年后他能流利说中文'},
+    {en:'What matters most is how we can make full use of time.',tag:'主语+表语从句',zh:'最重要的是如何充分利用时间'},
+    {en:'It is suggested that the meeting (should) be put off.',tag:'虚拟语气',zh:'建议会议推迟'},
+    {en:'The book, which was written by Lu Xun, was very popular.',tag:'非限定性定语从句',zh:'鲁迅写的那本书很受欢迎'}
+  ]
+};
+function buildExamples(){return SAMPLES[difficulty].map(s=>`<div class="example-item" onclick="document.getElementById('sentenceInput').value=\`${s.en}\`;analyze()">
+  <span class="tag ${s.tag.includes('从句')?'tag-j':'tag-g'}">${s.tag}</span>${s.en}
+  <div style="color:#7c3aed;margin-top:3px">👉 ${s.zh}</div>
+</div>`).join('')}
+document.getElementById('examples').innerHTML=buildExamples();
+
+// ===== 纯中文词典（完整）=====
+const ZH_DICT={
+  'the':'','a':'一个','an':'一个',
+  'is':'是','are':'是','was':'是','were':'是','am':'是','been':'是','being':'是',
+  'i':'我','you':'你','he':'他','she':'她','it':'它','we':'我们','they':'他们',
+  'my':'我的','your':'你的','his':'他的','her':'她的','its':'它的','our':'我们的','their':'他们的',
+  'me':'我','him':'他','us':'我们','them':'他们',
+  'this':'这个','that':'那个','these':'这些','those':'那些',
+  'and':'和','or':'或者','but':'但是','yet':'然而','so':'所以','nor':'也不',
+  'not':'不','no':'没有','never':'从不','always':'总是','often':'经常','usually':'通常','sometimes':'有时','rarely':'很少','seldom':'很少',
+  'very':'非常','too':'太','so':'这么','quite':'相当','rather':'相当','fairly':'相当',
+  'more':'更多','most':'最多','less':'更少','least':'最少','fewer':'更少','fewest':'最少',
+  'much':'很多','many':'很多','little':'少','few':'少','some':'一些','any':'任何','all':'全部','both':'两者都','each':'每个','every':'每个','either':'任一','neither':'都不','other':'其他','another':'另一个','such':'这样',
+  'can':'能','could':'能','will':'将','would':'会','shall':'将','should':'应该','may':'可能','might':'可能','must':'必须','need':'需要','dare':'敢','ought':'应该','used':'过去常常',
+  'be':'是','have':'有','has':'有','had':'有','do':'做','does':'做','did':'做','doing':'做','done':'做','did':'做','been':'是','being':'是',
+  'go':'去','went':'去','gone':'去','going':'去','goes':'去',
+  'come':'来','came':'来','coming':'来','comes':'来',
+  'say':'说','said':'说','saying':'说','says':'说',
+  'tell':'告诉','told':'告诉','telling':'告诉','tells':'告诉',
+  'speak':'说','spoke':'说','spoken':'说','speaking':'说','speaks':'说',
+  'talk':'谈','talked':'谈','talking':'谈','talks':'谈',
+  'think':'想','thought':'想','thinking':'想','thinks':'想',
+  'know':'知道','knew':'知道','known':'知道','knowing':'知道','knows':'知道',
+  'understand':'理解','understood':'理解','understanding':'理解','understands':'理解',
+  'see':'看见','saw':'看见','seen':'看见','seeing':'看见','sees':'看见',
+  'look':'看','looked':'看','looking':'看','looks':'看',
+  'watch':'观看','watched':'观看','watching':'观看','watches':'观看',
+  'study':'学习','studied':'学习','studying':'学习','studies':'学习',
+  'learn':'学习','learned':'学习','learnt':'学习','learning':'学习','learns':'学习',
+  'teach':'教','taught':'教','teaching':'教','teaches':'教',
+  'read':'读','reading':'读','reads':'读',
+  'write':'写','wrote':'写','written':'写','writing':'写','writes':'写',
+  'listen':'听','listened':'听','listening':'听','listens':'听',
+  'help':'帮助','helped':'帮助','helping':'帮助','helps':'帮助',
+  'love':'爱','loved':'爱','loving':'爱','loves':'爱',
+  'like':'喜欢','liked':'喜欢','liking':'喜欢','likes':'喜欢',
+  'want':'想要','wanted':'想要','wanting':'想要','wants':'想要',
+  'need':'需要','needed':'需要','needing':'需要','needs':'需要',
+  'make':'制作','made':'制作','making':'制作','makes':'制作',
+  'get':'得到','got':'得到','gotten':'得到','getting':'得到','gets':'得到',
+  'give':'给','gave':'给','given':'给','giving':'给','gives':'给',
+  'take':'拿','took':'拿','taken':'拿','taking':'拿','takes':'拿',
+  'buy':'买','bought':'买','buying':'买','buys':'买',
+  'eat':'吃','ate':'吃','eaten':'吃','eating':'吃','eats':'吃',
+  'drink':'喝','drank':'喝','drunk':'喝','drinking':'喝','drinks':'喝',
+  'sleep':'睡','slept':'睡','sleeping':'睡','sleeps':'睡',
+  'live':'居住','lived':'居住','living':'居住','lives':'居住',
+  'work':'工作','worked':'工作','working':'工作','works':'工作',
+  'play':'玩','played':'玩','playing':'玩','plays':'玩',
+  'start':'开始','started':'开始','starting':'开始','starts':'开始',
+  'end':'结束','ended':'结束','ending':'结束','ends':'结束',
+  'continue':'继续','continued':'继续','continuing':'继续','continues':'继续',
+  'stop':'停止','stopped':'停止','stopping':'停止','stops':'停止',
+  'begin':'开始','began':'开始','begun':'开始','beginning':'开始','begins':'开始',
+  'run':'跑','ran':'跑','run':'跑','running':'跑','runs':'跑',
+  'walk':'走','walked':'走','walking':'走','walks':'走',
+  'bring':'带来','brought':'带来','bringing':'带来','brings':'带来',
+  'send':'发送','sent':'发送','sending':'发送','sends':'发送',
+  'hold':'握住','held':'握住','holding':'握住','holds':'握住',
+  'let':'让','let':'让','letting':'让','lets':'让',
+  'put':'放','put':'放','putting':'放','puts':'放',
+  'keep':'保持','kept':'保持','keeping':'保持','keeps':'保持',
+  'become':'变成','became':'变成','become':'变成','becoming':'变成','becomes':'变成',
+  'seem':'似乎','seemed':'似乎','seeming':'似乎','seems':'似乎',
+  'appear':'出现','appeared':'出现','appearing':'出现','appears':'出现',
+  'happen':'发生','happened':'发生','happening':'发生','happens':'发生',
+  'book':'书','books':'书',
+  'teacher':'老师','teachers':'老师',
+  'student':'学生','students':'学生',
+  'school':'学校','schools':'学校',
+  'class':'班级','classes':'班级',
+  'friend':'朋友','friends':'朋友',
+  'family':'家庭','families':'家庭',
+  'parent':'父母','parents':'父母','father':'父亲','mother':'母亲','dad':'爸爸','mom':'妈妈','brother':'兄弟','sister':'姐妹','son':'儿子','daughter':'女儿','child':'孩子','children':'孩子们','baby':'婴儿','man':'男人','men':'男人','woman':'女人','women':'女人','boy':'男孩','girl':'女孩',
+  'time':'时间','times':'次数',
+  'life':'生活','lives':'生命',
+  'people':'人们','person':'人','persons':'人',
+  'day':'天','days':'天','year':'年','years':'年','month':'月','months':'月','week':'周','weeks':'周','morning':'早上','evening':'晚上','night':'夜晚','afternoon':'下午',
+  'city':'城市','cities':'城市','country':'国家','countries':'国家','town':'城镇','village':'村庄',
+  'world':'世界','earth':'地球','space':'太空','sun':'太阳','moon':'月亮','star':'星星','sky':'天空','cloud':'云','rain':'雨','snow':'雪','wind':'风','water':'水','fire':'火','earth':'土','stone':'石头','tree':'树','trees':'树','flower':'花','flowers':'花','grass':'草','mountain':'山','river':'河','sea':'海','ocean':'海洋',
+  'food':'食物','foods':'食物','bread':'面包','meat':'肉','egg':'鸡蛋','rice':'米饭','milk':'牛奶','tea':'茶','coffee':'咖啡','fruit':'水果','apple':'苹果','banana':'香蕉','orange':'橙子',
+  'money':'钱','job':'工作','work':'工作','company':'公司','companies':'公司','business':'生意','industry':'工业','farm':'农场','factory':'工厂','hospital':'医院','hospitals':'医院','hotel':'酒店','stores':'商店','store':'商店','shop':'商店','market':'市场',
+  'good':'好的','bad':'坏的','big':'大的','small':'小的','old':'老的','young':'年轻的','new':'新的','happy':'开心的','sad':'难过的','angry':'生气的','tired':'累的','hungry':'饿的','thirsty':'渴的','beautiful':'美丽的','pretty':'漂亮的','nice':'好的','kind':'善良的','important':'重要的','interesting':'有趣的','boring':'无聊的','different':'不同的','same':'相同的','right':'对的','wrong':'错的','true':'真的','false':'假的','possible':'可能的','difficult':'困难的','easy':'容易的','hard':'困难的','soft':'软的','hard':'硬的','warm':'温暖的','cold':'冷的','hot':'热的','cool':'凉爽的','clean':'干净的','dirty':'脏的','empty':'空的','full':'满的','open':'打开的','closed':'关闭的','strong':'强壮的','weak':'虚弱的','fast':'快的','slow':'慢的','early':'早的','late':'晚的','long':'长的','short':'短的','tall':'高的','low':'低的','heavy':'重的','light':'轻的','rich':'富有的','poor':'贫穷的','healthy':'健康的','sick':'生病的','safe':'安全的','dangerous':'危险的','brave':'勇敢的','afraid':'害怕的','proud':'自豪的','shy':'害羞的','funny':'有趣的','serious':'严肃的','quiet':'安静的','noisy':'嘈杂的','polite':'礼貌的','rude':'粗鲁的','honest':'诚实的','lazy':'懒惰的','hardworking':'勤奋的','careful':'小心的','careless':'粗心的',
+  'house':'房子','houses':'房子','room':'房间','rooms':'房间','door':'门','doors':'门','window':'窗户','windows':'窗户','bed':'床','chair':'椅子','table':'桌子','desk':'书桌','book':'书','books':'书','pen':'笔','pencil':'铅笔','paper':'纸','bag':'包','box':'盒子','computer':'电脑','phone':'电话','telephone':'电话','cellphone':'手机','mobile':'手机','camera':'相机','television':'电视','tv':'电视','radio':'收音机','car':'汽车','cars':'汽车','bus':'公交车','buses':'公交车','bike':'自行车','bicycles':'自行车','train':'火车','plane':'飞机','ship':'船','boat':'船',
+  'because':'因为','since':'自从','as':'作为','for':'因为/为了','if':'如果','unless':'除非','until':'直到','while':'当……的时候','when':'当……的时候','before':'在……之前','after':'在……之后','although':'虽然','though':'虽然','even':'即使','even if':'即使','even though':'即使','so':'所以','so that':'以便','in order to':'为了','in case':'以防','whether':'是否',
+  'to':'到','from':'从','in':'在……里','on':'在……上','at':'在','for':'为了','with':'和','without':'没有','by':'被/通过','about':'关于','against':'反对','around':'围绕','behind':'在……后面','below':'在……下面','between':'在……之间','beyond':'在……之外','during':'在……期间','except':'除了','inside':'在……里面','outside':'在……外面','over':'在……上方','under':'在……下面','through':'穿过','toward':'朝向','up':'向上','down':'向下','into':'进入','onto':'到……上','upon':'在……上','of':'的','off':'离开','past':'经过','than':'比','near':'靠近','far':'远','opposite':'在……对面','together':'一起','along':'沿着','across':'横跨','among':'在……之中','throughout':'遍及',
+  'who':'谁(主语)','whom':'谁(宾语)','whose':'谁的','which':'哪个(指物)','that':'那个','what':'什么','whoever':'无论谁','whichever':'无论哪个','whatever':'无论什么',
+  'the reason why':'……的原因','that is':'那就是','in fact':'事实上','of course':'当然','as a result':'结果','at last':'最后','at first':'起初','in the end':'最终','on the contrary':'相反','in other words':'换句话说','for example':'例如','such as':'诸如','in short':'简而言之','in general':'一般来说','on one hand':'一方面','on the other hand':'另一方面','first':'首先','second':'其次','third':'第三','finally':'最后','then':'然后','therefore':'因此','however':'然而','moreover':'此外','furthermore':'而且','also':'也','too':'也','either':'也(否定)','neither':'也不',
+  'everyone':'每个人','everybody':'每个人','someone':'某人','somebody':'某人','anyone':'任何人','anybody':'任何人','nobody':'没有人','no one':'没有人','everything':'一切','something':'某事','anything':'任何事','nothing':'没什么',
+  'place':'地方','way':'方式','thing':'事情','things':'事情','idea':'想法','ideas':'想法','question':'问题','answer':'答案','problem':'问题','problems':'问题','letter':'信','letters':'信','word':'词','words':'词','sentence':'句子','paragraph':'段落','story':'故事','stories':'故事','song':'歌','songs':'歌','game':'游戏','games':'游戏','sport':'运动','sports':'运动','lesson':'课','lessons':'课','test':'测试','tests':'测试','exam':'考试','exams':'考试','homework':'作业','classmate':'同学','classmates':'同学','program':'项目','projects':'项目','plan':'计划','plans':'计划','project':'项目','projects':'项目','report':'报告','reports':'报告','research':'研究','studies':'研究','study':'研究','survey':'调查','surveys':'调查',
+  // 学术/教育类（初高中高频长难句必备）
+  'educator':'教育家','educators':'教育家','education':'教育','educational':'教育的','teach':'教','teaching':'教学','learner':'学习者','learners':'学习者','learn':'学习','learning':'学习','study':'学习','studies':'学习','student':'学生','students':'学生','classroom':'教室','classrooms':'教室','curriculum':'课程','knowledge':'知识','skill':'技能','skills':'技能','ability':'能力','abilities':'能力','intelligence':'智力','intellectual':'智力的','academic':'学术的','academics':'学术','scholar':'学者','scholars':'学者','university':'大学','universities':'大学','college':'学院','institute':'学院','institution':'机构','school':'学校','schools':'学校','primary':'初级的','secondary':'中级的','higher':'高等的','vocational':'职业的','special':'特殊的','public':'公共的','private':'私人的','specialist':'专家','experts':'专家','expert':'专家','professional':'专业的','professionals':'专业人士','train':'培训','training':'培训','trainer':'培训师','instructor':'讲师','lecture':'讲座','lectures':'讲座','lecturer':'讲师','professor':'教授','professors':'教授','course':'课程','courses':'课程','subject':'科目','subjects':'科目','topic':'话题','topics':'话题','theme':'主题','themes':'主题','content':'内容','contents':'内容','material':'材料','materials':'材料','resource':'资源','resources':'资源','data':'数据','information':'信息','knowledge':'知识','wisdom':'智慧','experience':'经验','experiences':'经验','skill':'技能','competence':'能力','performance':'表现','performances':'表现','behavior':'行为','behaviors':'行为','attitude':'态度','attitudes':'态度','motivation':'动机','motivations':'动机','interest':'兴趣','interests':'兴趣','curiosity':'好奇心','curious':'好奇的','imagination':'想象力','creative':'创造性的','creativity':'创造力','creation':'创造','creations':'创造','creation':'创造','invention':'发明','inventions':'发明','discovery':'发现','discoveries':'发现','experiment':'实验','experiments':'实验','science':'科学','sciences':'科学','scientific':'科学的','scientist':'科学家','scientists':'科学家','technology':'技术','technologies':'技术','technical':'技术的','technique':'技巧','techniques':'技巧','engineering':'工程','engineer':'工程师','engineers':'工程师','programming':'编程','computer':'电脑','computers':'电脑','algorithm':'算法','algorithms':'算法','code':'代码','codes':'代码','software':'软件','hardware':'硬件','network':'网络','internet':'互联网','data':'数据','database':'数据库','analysis':'分析','analyses':'分析','analyze':'分析','analyzing':'分析','evaluate':'评估','evaluating':'评估','evaluation':'评估','evaluations':'评估','assessment':'评价','assessments':'评价','judge':'判断','judges':'判断','judgment':'判断','critical':'批判性的','critically':'批判地','criticism':'批评','think':'思考','thinking':'思考','thought':'思想','thoughts':'思想','consider':'考虑','considering':'考虑','consideration':'考虑','discuss':'讨论','discussion':'讨论','debate':'辩论','debates':'辩论','argue':'争论','arguing':'争论','argument':'论点','arguments':'论点','claim':'声称','claims':'声称','state':'陈述','stating':'陈述','statement':'陈述','statements':'陈述','assert':'断言','asserting':'断言','assertion':'断言','prove':'证明','proving':'证明','proof':'证据','evidence':'证据','evidences':'证据','demonstrate':'展示','demonstrating':'展示','demonstration':'展示','illustrate':'说明','illustrating':'说明','illustration':'说明','example':'例子','examples':'例子','sample':'样本','samples':'样本','case':'案例','cases':'案例','instance':'实例','instances':'实例','reason':'原因','reasons':'原因','cause':'原因','causes':'原因','effect':'影响','effects':'影响','result':'结果','results':'结果','outcome':'结果','outcomes':'结果','consequence':'后果','consequences':'后果','impact':'影响','impacts':'影响','influence':'影响','influences':'影响','change':'改变','changes':'改变','changing':'改变','develop':'发展','developing':'发展','development':'发展','developments':'发展','improve':'改善','improving':'改善','improvement':'改善','improvements':'改善','increase':'增加','increasing':'增加','decrease':'减少','decreasing':'减少','maintain':'维持','maintaining':'维持','maintenance':'维护','support':'支持','supporting':'支持','supports':'支持','promote':'促进','promoting':'促进','promotion':'促进','enhance':'增强','enhancing':'增强','strengthen':'加强','strengthening':'加强','establish':'建立','establishing':'建立','establishment':'建立','create':'创造','creating':'创造','creation':'创造','creation':'创造','generate':'产生','generating':'产生','generation':'一代','generations':'几代','produce':'生产','producing':'生产','product':'产品','products':'产品','production':'生产','manufacture':'制造','manufacturing':'制造','manufacturer':'制造商','industry':'工业','industries':'工业','industrial':'工业的','agriculture':'农业','agricultural':'农业的','commerce':'商业','commercial':'商业的','business':'生意','businesses':'生意','market':'市场','markets':'市场','marketing':'营销','finance':'金融','financial':'金融的','invest':'投资','investing':'投资','investment':'投资','investments':'投资','bank':'银行','banks':'银行','trade':'贸易','trading':'贸易','export':'出口','import':'进口','economy':'经济','economies':'经济','economic':'经济的','economics':'经济学','policy':'政策','policies':'政策','strategy':'策略','strategies':'策略','strategic':'战略的','plan':'计划','plans':'计划','planning':'规划','organize':'组织','organizing':'组织','organization':'组织','organizations':'组织','structure':'结构','structures':'结构','system':'系统','systems':'系统','process':'过程','processes':'过程','procedure':'程序','procedures':'程序','method':'方法','methods':'方法','approach':'方法','approaches':'方法','technique':'技术','techniques':'技术','model':'模型','models':'模型','design':'设计','designing':'设计','designer':'设计师','architect':'建筑师','architecture':'建筑','architectural':'建筑的','environment':'环境','environments':'环境','environmental':'环境的','ecosystem':'生态系统','ecosystems':'生态系统','ecological':'生态的','climate':'气候','climates':'气候','weather':'天气','nature':'自然','natural':'自然的','naturally':'自然地','resource':'资源','resources':'资源','recycle':'回收','recycling':'回收','pollution':'污染','pollutions':'污染','pollute':'污染','polluting':'污染','protect':'保护','protecting':'保护','protection':'保护','preserve':'保存','preserving':'保存','preservation':'保存','conserve':'保护','conserving':'保护','conservation':'保护','save':'节省','saving':'节省','waste':'浪费','wasting':'浪费','efficient':'高效的','efficiency':'效率','efficiently':'高效地','effective':'有效的','effectively':'有效地','effectiveness':'有效性','quality':'质量','qualities':'质量','quantity':'数量','quantities':'数量','measure':'措施','measures':'措施','measurement':'测量','measurements':'测量','monitor':'监测','monitoring':'监测','detect':'检测','detecting':'检测','detection':'检测','track':'追踪','tracking':'追踪','trace':'追踪','traces':'痕迹','record':'记录','records':'记录','recording':'记录','document':'文件','documents':'文件','documentation':'文档','report':'报告','reports':'报告','reported':'报告','reporting':'报告','publish':'发布','publishing':'发布','publication':'出版物','published':'已发布','editor':'编辑','editors':'编辑','edit':'编辑','editing':'编辑','article':'文章','articles':'文章','chapter':'章节','chapters':'章节','page':'页','pages':'页','volume':'卷','volumes':'卷','journal':'期刊','journals':'期刊','magazine':'杂志','magazines':'杂志','newspaper':'报纸','newspapers':'报纸','review':'评论','reviews':'评论','comment':'评论','comments':'评论','commentary':'评论','critique':'批评','critic':'批评家','critical':'批评的','critically':'批评地','opinion':'意见','opinions':'意见','view':'观点','views':'观点','viewpoint':'观点','viewpoints':'观点','perspective':'视角','perspectives':'视角','aspect':'方面','aspects':'方面','context':'上下文','contexts':'上下文','background':'背景','backgrounds':'背景','foreground':'前景','situation':'情况','situations':'情况','condition':'条件','conditions':'条件','circumstance':'情况','circumstances':'情况','state':'状态','states':'状态','status':'状态','phase':'阶段','phases':'阶段','stage':'阶段','stages':'阶段','period':'时期','periods':'时期','epoch':'时代','era':'时代','ages':'时代','age':'年龄','century':'世纪','centuries':'世纪','decade':'十年','decades':'十年','generation':'一代','generations':'几代','tradition':'传统','traditions':'传统','traditional':'传统的','custom':'习俗','customs':'习俗','habit':'习惯','habits':'习惯','culture':'文化','cultures':'文化','cultural':'文化的','heritage':'遗产','heritages':'遗产','history':'历史','historical':'历史的','historian':'历史学家','ancient':'古代的','modern':'现代的','contemporary':'当代的','current':'当前的','previous':'之前的','prior':'之前的','initial':'最初的','final':'最终的','ultimate':'最终的','complete':'完整的','completed':'已完成','completing':'完成','completion':'完成','entire':'整个的','whole':'整个的','total':'总的','gross':'总的','overall':'总体的','general':'一般的','generally':'一般地','usual':'通常的','usually':'通常','unusual':'不寻常的','common':'常见的','commonly':'常见地','rare':'罕见的','rarely':'罕见地','frequent':'频繁的','frequently':'频繁地','constant':'不断的','constantly':'不断地','continual':'持续的','continually':'持续地','continuous':'连续的','continuously':'连续地','regular':'规律的','regularly':'规律地','irregular':'不规则的','irregularly':'不规则地','normal':'正常的','normally':'正常地','abnormal':'异常的','stable':'稳定的','stably':'稳定地','unstable':'不稳定的','steady':'稳定的','steadily':'稳定地','reliable':'可靠的','reliably':'可靠地','depend':'依赖','depending':'依赖','dependent':'依赖的','dependent':'依赖的','dependency':'依赖','independent':'独立的','independently':'独立地','independence':'独立','free':'自由的','freedom':'自由','freely':'自由地','liberty':'自由','autonomous':'自主的','autonomy':'自主','automatical':'自动的','automatically':'自动地','automaticity':'自动化','automatic':'自动的','auto':'自动','manually':'手动地','manual':'手动的','operate':'操作','operating':'操作','operation':'操作','operations':'操作','operator':'操作员','handle':'处理','handles':'处理','handling':'处理','process':'处理','processes':'处理','processing':'处理','treat':'对待','treating':'对待','treatment':'治疗','treatments':'治疗','cure':'治愈','curing':'治愈','therapy':'治疗','therapies':'治疗','heal':'治愈','healing':'治愈','recovery':'恢复','recoveries':'恢复','health':'健康','healthy':'健康的','illness':'疾病','illnesses':'疾病','disease':'疾病','diseases':'疾病','disorder':'紊乱','disorders':'紊乱','injury':'受伤','injuries':'受伤','wound':'伤口','wounds':'伤口','pain':'疼痛','pains':'疼痛','symptom':'症状','symptoms':'症状','diagnose':'诊断','diagnosing':'诊断','diagnosis':'诊断','medical':'医学的','medicine':'药','medicines':'药','drug':'药','drugs':'药','prescription':'处方','prescriptions':'处方','hospital':'医院','hospitals':'医院','clinic':'诊所','clinics':'诊所','doctor':'医生','doctors':'医生','nurse':'护士','nurses':'护士','patient':'病人','patients':'病人','recovery':'恢复','recovering':'恢复','healthy':'健康的','fit':'健康的','exercise':'锻炼','exercises':'锻炼','diet':'饮食','diets':'饮食','nutrition':'营养','nutritious':'有营养的','hunger':'饥饿','hungry':'饿的','thirst':'口渴','thirsty':'渴的','sleep':'睡觉','sleeping':'睡觉','asleep':'睡着的','awake':'醒着的','wake':'醒来','waking':'醒来','awaken':'唤醒','relax':'放松','relaxing':'放松','relaxation':'放松','calm':'平静的','calming':'使平静','stress':'压力','stresses':'压力','stressed':'紧张的','anxiety':'焦虑','anxious':'焦虑的','anxiously':'焦虑地','worry':'担心','worries':'担心','worried':'担心的','worrying':'担心','panic':'恐慌','panicked':'恐慌的','fear':'恐惧','fears':'恐惧','afraid':'害怕的','scared':'害怕的','frighten':'使害怕','frightening':'令人恐惧的','horror':'恐怖','horrible':'可怕的','terrible':'糟糕的','terrific':'极好的','terrifying':'令人害怕的','terror':'恐怖','shock':'震惊','shocked':'震惊的','shocking':'令人震惊的','surprise':'惊喜','surprises':'惊喜','surprised':'惊讶的','surprising':'令人惊讶的','amaze':'使惊奇','amazed':'惊讶的','amazing':'惊人的','astonish':'使惊讶','astonished':'惊讶的','astonishing':'令人惊讶的','wonder':'想知道','wonders':'想知道','wondering':'想知道','wonderful':'精彩的','wonderfully':'精彩地','miracle':'奇迹','miracles':'奇迹','magical':'神奇的','magic':'魔法','magically':'神奇地','fantastic':'极好的','fantastically':'极好地','brilliant':'才华横溢的','brilliantly':'才华横溢地','excellent':'优秀的','excellently':'优秀地','outstanding':'突出的','exceptional':'杰出的','remarkable':'非凡的','remarkably':'非凡地','extraordinary':'非凡的','extraordinarily':'非凡地','unique':'独特的','uniquely':'独特地','special':'特别的','specially':'特别地','particular':'特别的','particularly':'特别地','specific':'具体的','specifically':'具体地','specificity':'特异性','precise':'精确的','precisely':'精确地','precision':'精度','exact':'确切的','exactly':'确切地','accuracy':'准确性','accurate':'准确的','accurately':'准确地','precise':'精确的','precisely':'精确地','confuse':'使困惑','confused':'困惑的','confusing':'令人困惑的','confusion':'困惑','complicate':'使复杂','complicated':'复杂的','complicating':'使复杂','complex':'复杂的','complexity':'复杂性','complexes':'复合体','simple':'简单的','simply':'简单地','simplicity':'简单','simplify':'简化','simplified':'简化的','simplifying':'简化','clarify':'澄清','clarified':'已澄清','clarifying':'澄清','clarification':'澄清','explain':'解释','explains':'解释','explaining':'解释','explanation':'解释','explanations':'解释','interpret':'解释','interpreting':'解释','interpretation':'解释','interpretations':'解释','translate':'翻译','translating':'翻译','translation':'翻译','translations':'翻译','translator':'翻译','translators':'翻译','meaning':'意义','meanings':'意义','sense':'感觉','senses':'感觉','concept':'概念','concepts':'概念','notion':'观念','notions':'观念','assumption':'假设','assumptions':'假设','hypothesis':'假设','hypotheses':'假设','theory':'理论','theories':'理论','theoretical':'理论的','principles':'原则','principle':'原则','law':'法律','laws':'法律','legal':'法律的','legally':'合法地','legitimate':'合法的','illegal':'非法的','unlawful':'非法的','legislation':'立法','legislative':'立法的','legislator':'立法者','legislators':'立法者','regulation':'规定','regulations':'规定','regulate':'规定','regulating':'规定','regulatory':'监管的','rule':'规则','rules':'规则','ruling':'裁决','rulings':'裁决','enforce':'执行','enforcing':'执行','enforcement':'执行','enforcer':'执法者','enforcers':'执法者','violate':'违反','violating':'违反','violation':'违反','violations':'违反','violator':'违反者','violators':'违反者','break':'打破','breaking':'打破','broken':'破了','broken':'破碎的','damage':'损坏','damages':'损坏','damaged':'损坏的','destroy':'摧毁','destroying':'摧毁','destroyed':'被摧毁的','destruction':'毁灭','destructive':'破坏性的','destructively':'破坏性地','harm':'伤害','harms':'伤害','harmed':'被伤害的','harmful':'有害的','harmless':'无害的','hurt':'受伤','hurts':'伤害','injured':'受伤的','injury':'受伤','injuries':'受伤','wound':'伤口','wounded':'受伤的','wounds':'伤口','suffer':'受苦','suffering':'受苦','suffered':'遭受的','sufferings':'痛苦','painful':'痛苦的','painfully':'痛苦地','pleasure':'快乐','pleasures':'快乐','pleasant':'愉快的','pleasantly':'愉快地','please':'请/高兴','pleased':'高兴的','pleasing':'令人愉快的','delight':'喜悦','delighted':'高兴的','delightful':'令人愉快的','delightfully':'令人愉快地','joy':'欢乐','joys':'欢乐','joyful':'欢乐的','joyfully':'欢乐地','joyous':'欢乐的','joyously':'欢乐地','happy':'开心的','happily':'开心地','happiness':'幸福','sad':'难过的','sadly':'难过地','sorrow':'悲伤','sorrows':'悲伤','sorrowful':'悲伤的','angry':'生气的','angrily':'生气地','anger':'愤怒','rage':'暴怒','furious':'狂怒的','furiously':'狂怒地','wrath':'愤怒','resent':'愤恨','resentful':'愤恨的','indignant':'愤慨的','indignantly':'愤慨地','indignation':'愤慨','hate':'恨','hates':'恨','hated':'被恨的','hatred':'仇恨','love':'爱','loves':'爱','loving':'爱','loved':'被爱的','beloved':'心爱的','lovely':'可爱的','lovingly':'亲切地','romance':'浪漫','romantic':'浪漫的','romantically':'浪漫地','passion':'激情','passions':'激情','passionate':'热情的','passionately':'热情地','affection':'感情','affections':'感情','affectionate':'深情的','affectionately':'深情地','fond':'喜欢的','fondly':'深情地','like':'喜欢','liked':'被喜欢的','dislike':'不喜欢','disliked':'被讨厌的','prefer':'更喜欢','prefers':'更喜欢','preferred':'更喜欢的','preferring':'更喜欢','preference':'偏好','preferences':'偏好','favorite':'最喜欢的','favorites':'最喜欢的','favourite':'最喜欢的','favourites':'最喜欢的','enjoy':'享受','enjoys':'享受','enjoyed':'享受过的','enjoying':'享受','enjoyable':'令人愉快的','enjoyment':'享受','amuse':'使发笑','amused':'被逗笑的','amusing':'有趣的','amusement':'娱乐','entertain':'招待','entertaining':'有趣的','entertained':'被招待的','entertainment':'娱乐','entertainers':'艺人','entertainer':'艺人','perform':'表演','performs':'表演','performed':'被表演的','performing':'表演','performance':'表演','performances':'表演','performer':'表演者','performers':'表演者','show':'展示','shows':'展示','showed':'展示过','shown':'被展示的','showing':'展示','display':'展示','displays':'展示','displayed':'被展示的','displaying':'展示','demonstrate':'展示','demonstrated':'被展示的','demonstrating':'展示','demonstration':'展示','exhibit':'展览','exhibits':'展览','exhibited':'被展览的','exhibiting':'展览','exhibition':'展览','gallery':'画廊','galleries':'画廊','museum':'博物馆','museums':'博物馆','theater':'剧院','theaters':'剧院','theatre':'剧院','theatres':'剧院','stage':'舞台','stages':'舞台','staged':'上演的','staging':'上演','audience':'观众','audiences':'观众','spectator':'观众','spectators':'观众','viewer':'观看者','viewers':'观看者','watcher':'观看者','watchers':'观看者','listen':'听','listens':'听','listened':'听过','listening':'听','listener':'听众','listeners':'听众','music':'音乐','musics':'音乐','musical':'音乐的','musically':'音乐地','musician':'音乐家','musicians':'音乐家','song':'歌曲','songs':'歌曲','sing':'唱','sings':'唱','sang':'唱过','sung':'被唱过的','singing':'唱歌','singer':'歌手','singers':'歌手','voice':'声音','voices':'声音','vocal':'声音的','vocally':'用声音','speak':'说','speaks':'说','spoke':'说过','spoken':'被说过的','speaking':'说话','speaker':'说话者','speakers':'说话者','speech':'演讲','speeches':'演讲','speechless':'无语的','talk':'谈','talks':'谈','talked':'谈过','talking':'谈话','chat':'聊天','chats':'聊天','chatted':'聊过','chatting':'聊天','conversation':'对话','conversations':'对话','communicate':'沟通','communicating':'沟通','communicated':'被沟通的','communication':'沟通','communications':'沟通','communicator':'沟通者','communicators':'沟通者','communicative':'善于沟通的','discussion':'讨论','discussions':'讨论','discuss':'讨论','discusses':'讨论','discussed':'讨论过的','discussing':'讨论','debate':'辩论','debates':'辩论','debatable':'可辩论的','argue':'争论','argues':'争论','argued':'争论过的','arguing':'争论','argument':'论点','arguments':'论点','argumentative':'好争论的','controversy':'争议','controversies':'争议','controversial':'有争议的','controversially':'有争议地','agree':'同意','agrees':'同意','agreed':'同意过','agreeing':'同意','agreement':'协议','agreements':'协议','agreements':'协议','disagree':'不同意','disagrees':'不同意','disagreed':'不同意过','disagreeing':'不同意','disagreement':'分歧','disagreements':'分歧','approve':'批准','approves':'批准','approved':'已批准的','approving':'批准','approval':'批准','approvals':'批准','disapprove':'不赞成','disapproves':'不赞成','disapproved':'不赞成过','disapproving':'不赞成','disapproval':'不赞成','deny':'否认','denies':'否认','denied':'否认过的','denying':'否认','denial':'否认','denials':'否认','admit':'承认','admits':'承认','admitted':'承认过的','admitting':'承认','admission':'入场','admissions':'入场','confess':'坦白','confesses':'坦白','confessed':'坦白过的','confessing':'坦白','confession':'坦白','confessions':'坦白','declare':'宣布','declares':'宣布','declared':'宣布过的','declaring':'宣布','declaration':'宣言','declarations':'宣言','announce':'宣布','announces':'宣布','announced':'宣布过的','announcing':'宣布','announcement':'公告','announcements':'公告','proclaim':'宣告','proclaims':'宣告','proclaimed':'宣告过的','proclaiming':'宣告','proclamation':'宣告','proclamations':'宣告','state':'陈述','states':'陈述','stated':'陈述过的','stating':'陈述','statement':'陈述','statements':'陈述','assert':'断言','asserts':'断言','asserted':'断言过的','asserting':'断言','assertion':'断言','assertions':'断言','maintain':'维持','maintains':'维持','maintained':'维持过的','maintaining':'维持','maintenance':'维护','preserve':'保存','preserves':'保存','preserved':'被保存的','preserving':'保存','preservation':'保存','conserve':'保护','conserves':'保护','conserved':'被保护的','conserving':'保护','conservation':'保护','protect':'保护','protects':'保护','protected':'被保护的','protecting':'保护','protection':'保护','protections':'保护','defend':'防御','defends':'防御','defended':'防御过的','defending':'防御','defense':'防御','defences':'防御','defensive':'防御性的','guard':'守卫','guards':'守卫','guarded':'被守卫的','guarding':'守卫','guardian':'监护人','guardians':'监护人','guarantee':'保证','guarantees':'保证','guaranteed':'被保证的','guaranteeing':'保证','guarantor':'担保人','guarantors':'担保人','ensure':'确保','ensures':'确保','ensured':'已确保','ensuring':'确保','assure':'使确信','assures':'使确信','assured':'被确保的','assuring':'使确信','assurance':'保证','assurances':'保证','insure':'保险','insures':'保险','insured':'被保险的','insuring':'保险','insurance':'保险','insurances':'保险','security':'安全','securities':'安全','secure':'安全的','securely':'安全地','insecure':'不安全的','safe':'安全的','safely':'安全地','safety':'安全','danger':'危险','dangers':'危险','dangerous':'危险的','dangerously':'危险地','hazard':'危险','hazards':'危险','hazardous':'危险的','risk':'风险','risks':'风险','risked':'承担过风险','risking':'冒险','risky':'有风险的','riskily':'有风险地','endanger':'危及','endangers':'危及','endangered':'被危及的','endangering':'危及','endangered':'濒危的','threat':'威胁','threats':'威胁','threatened':'被威胁的','threatening':'威胁','threatening':'威胁的','threaten':'威胁','threatens':'威胁','threatened':'威胁过的','threatening':'威胁','threatening':'威胁的','intimidate':'恐吓','intimidates':'恐吓','intimidated':'被恐吓的','intimidating':'恐吓','intimidation':'恐吓','bully':'欺负','bullies':'欺负','bullied':'被欺负的','bullying':'欺凌','harass':'骚扰','harasses':'骚扰','harassed':'被骚扰的','harassing':'骚扰','harassment':'骚扰','abuse':'虐待','abuses':'虐待','abused':'被虐待的','abusing':'虐待','abuse':'滥用','abusive':'虐待的','violate':'违反','violates':'违反','violated':'被违反的','violating':'违反','violation':'违反','violations':'违反','infringement':'侵犯','infringements':'侵犯','trespass':'侵入','trespasses':'侵入','trespassed':'侵入过的','trespassing':'侵入','offense':'冒犯','offenses':'冒犯','offence':'冒犯','offences':'冒犯','offender':'冒犯者','offenders':'冒犯者','commit':'犯','commits':'犯','committed':'犯过的','committing':'犯','commission':'委员会','commissions':'委员会','offense':'犯罪','offenses':'犯罪','crime':'罪','crimes':'罪','criminal':'罪犯','criminals':'罪犯','criminality':'犯罪','criminally':'犯罪地','guilt':'内疚','guilty':'有罪的','guiltily':'内疚地','innocent':'无辜的','innocently':'无辜地','innocence':'清白','pardon':'原谅','pardons':'原谅','pardoned':'被原谅的','pardoning':'原谅','forgive':'原谅','forgives':'原谅','forgave':'原谅过','forgiven':'被原谅的','forgiving':'原谅','forgiveness':'宽恕','excuse':'原谅','excuses':'原谅','excused':'被原谅的','excusing':'原谅','apologize':'道歉','apologizes':'道歉','apologized':'道过歉','apologizing':'道歉','apology':'道歉','apologies':'道歉','apologetic':'道歉的','apologetically':'道歉地','regret':'后悔','regrets':'后悔','regretted':'后悔过的','regretting':'后悔','regretful':'后悔的','regretfully':'后悔地','remorse':'懊悔','remorseful':'懊悔的','remorsefully':'懊悔地','repent':'悔改','repents':'悔改','repented':'悔改过的','repenting':'悔改','repentance':'悔改','repentant':'悔改的','repentantly':'悔改地','rehabilitate':'使恢复','rehabilitates':'使恢复','rehabilitated':'被恢复的','rehabilitating':'使恢复','rehabilitation':'恢复','rehabilitative':'康复的','reform':'改革','reforms':'改革','reformed':'被改革的','reforming':'改革','reformer':'改革者','reformers':'改革者','revolution':'革命','revolutions':'革命','revolutionary':'革命的','revolutionaries':'革命者','rebel':'反叛','rebels':'反叛','rebelled':'反叛过的','rebelling':'反叛','rebellion':'反叛','rebellions':'反叛','rebellious':'叛逆的','rebelliously':'叛逆地','oppose':'反对','opposes':'反对','opposed':'反对过的','opposing':'反对','opposition':'反对','oppositions':'反对','opponent':'对手','opponents':'对手','resist':'抵抗','resists':'抵抗','resisted':'抵抗过的','resisting':'抵抗','resistance':'抵抗','resistances':'抵抗','resistant':'抵抗的','counter':'反对','counters':'反对','countered':'反对过的','countering':'反对','counteraction':'对抗','counteractions':'对抗','contradict':'反驳','contradicts':'反驳','contradicted':'反驳过的','contradicting':'反驳','contradiction':'矛盾','contradictions':'矛盾','contradictory':'矛盾的','contradictorily':'矛盾地','object':'反对','objects':'反对','objected':'反对过的','objecting':'反对','objection':'反对','objections':'反对','objectionable':'令人反感的','protest':'抗议','protests':'抗议','protested':'抗议过的','protesting':'抗议','protester':'抗议者','protesters':'抗议者','rally':'集会','rallies':'集会','rallied':'集会过的','rallying':'集会','demonstrate':'示威','demonstrates':'示威','demonstrated':'示威过的','demonstrating':'示威','demonstration':'示威','demonstrations':'示威','demonstrator':'示威者','demonstrators':'示威者','march':'游行','marches':'游行','marched':'游行过的','marching':'游行','strike':'罢工','strikes':'罢工','struck':'罢工过的','striking':'罢工','striker':'罢工者','strikers':'罢工者','boycott':'抵制','boycotts':'抵制','boycotted':'抵制过的','boycotting':'抵制','ban':'禁止','bans':'禁止','banned':'被禁止的','banning':'禁止','banning':'禁止','forbid':'禁止','forbids':'禁止','forbade':'禁止过','forbidden':'被禁止的','forbidding':'禁止','prohibit':'禁止','prohibits':'禁止','prohibited':'被禁止的','prohibiting':'禁止','prohibition':'禁止','prohibitions':'禁止','prohibitive':'禁止的','block':'阻止','blocks':'阻止','blocked':'被阻止的','blocking':'阻止','blockage':'阻塞','blockades':'封锁','blockade':'封锁','obstruct':'阻碍','obstructs':'阻碍','obstructed':'被阻碍的','obstructing':'阻碍','obstruction':'阻碍','obstructions':'阻碍','obstructive':'阻碍的','barrier':'障碍','barriers':'障碍','barricade':'路障','barricades':'路障','impede':'阻碍','impedes':'阻碍','impeded':'被阻碍的','impeding':'阻碍','impediment':'障碍','impediments':'障碍','hinder':'阻碍','hinders':'阻碍','hindered':'被阻碍的','hindering':'阻碍','hindrance':'阻碍','hindrances':'阻碍','hamper':'妨碍','hampers':'妨碍','hampered':'被妨碍的','hampering':'妨碍','restrict':'限制','restricts':'限制','restricted':'被限制的','restricting':'限制','restriction':'限制','restrictions':'限制','restrictive':'限制性的','restraint':'约束','restraints':'约束','restrain':'抑制','restrains':'抑制','restrained':'被抑制的','restraining':'抑制','constrain':'约束','constrains':'约束','constrained':'被约束的','constraining':'约束','constraint':'约束','constraints':'约束','limit':'限制','limits':'限制','limited':'被限制的','limiting':'限制','limitation':'限制','limitations':'限制','limiting':'限制的','delimit':'划界','delimits':'划界','delimited':'被划界的','delimiting':'划界','demarcate':'划界','demarcates':'划界','demarcated':'被划界的','demarcating':'划界','demarcation':'划界','fix':'修复','fixes':'修复','fixed':'已修复','fixing':'修复','fixes':'修复','repair':'修理','repairs':'修理','repaired':'已修理','repairing':'修理','repaired':'已修理','mend':'修补','mends':'修补','mended':'已修补','mending':'修补','patch':'补丁','patches':'补丁','patched':'被修补的','patching':'补丁','reconstruct':'重建','reconstructs':'重建','reconstructed':'被重建的','reconstructing':'重建','reconstruction':'重建','reconstruction':'重建','rebuild':'重建','rebuilds':'重建','rebuilt':'重建过','rebuilding':'重建','reconstruction':'重建','renovate':'翻新','renovates':'翻新','renovated':'被翻新的','renovating':'翻新','renovation':'翻新','renovation':'翻新','restore':'恢复','restores':'恢复','restored':'被恢复的','restoring':'恢复','restoration':'恢复','restoration':'恢复','recover':'恢复','recovers':'恢复','recovered':'恢复过的','recovering':'恢复','recovery':'恢复','recovery':'恢复','rehabilitation':'恢复','rehabilitative':'康复的','reclaim':'开垦','reclaims':'开垦','reclaimed':'被开垦的','reclaiming':'开垦','reclamation':'开垦','recycle':'回收','recycles':'回收','recycled':'被回收的','recycling':'回收','recycling':'回收','reuse':'再利用','reuses':'再利用','reused':'被再利用的','reusing':'再利用','reusage':'再利用','reduce':'减少','reduces':'减少','reduced':'被减少的','reducing':'减少','reduction':'减少','reductions':'减少','minimize':'最小化','minimizes':'最小化','minimized':'被最小化的','minimizing':'最小化','minimization':'最小化','maximize':'最大化','maximizes':'最大化','maximized':'被最大化的','maximizing':'最大化','maximization':'最大化','optimize':'优化','optimizes':'优化','optimized':'被优化的','optimizing':'优化','optimization':'优化','optimizations':'优化','optimization':'优化','refine':'精炼','refines':'精炼','refined':'被精炼的','refining':'精炼','refinement':'精炼','refinements':'精炼','refinement':'精炼','perfect':'完美的','perfectly':'完美地','perfection':'完美','imperfect':'不完美的','imperfectly':'不完美地','flaw':'缺陷','flaws':'缺陷','flawed':'有缺陷的','flawless':'完美无瑕的','flawlessly':'完美无瑕地','error':'错误','errors':'错误','erroneous':'错误的','erroneously':'错误地','mistake':'错误','mistakes':'错误','mistaken':'错误的','mistakenly':'错误地','blunder':'大错','blunders':'大错','blunder':'大错','fault':'故障','faults':'故障','faulty':'有故障的','faultily':'有故障地','defect':'缺陷','defects':'缺陷','defective':'有缺陷的','defectively':'有缺陷地','failure':'失败','failures':'失败','fail':'失败','fails':'失败','failed':'失败过的','failing':'失败','failing':'失败的','fail-safe':'安全的','succeed':'成功','succeeds':'成功','succeeded':'成功过的','succeeding':'成功','success':'成功','successes':'成功','successful':'成功的','successfully':'成功地','triumph':'胜利','triumphs':'胜利','triumphant':'胜利的','triumphantly':'胜利地','victory':'胜利','victories':'胜利','victorious':'胜利的','victoriously':'胜利地','win':'赢','wins':'赢','won':'赢过','winning':'赢','winner':'获胜者','winners':'获胜者','winning':'获胜的','prevail':'占优势','prevails':'占优势','prevailed':'占优势的','prevailing':'占优势','prevailing':'流行的','prevailingly':'占优势地','conquer':'征服','conquers':'征服','conquered':'被征服的','conquering':'征服','conquest':'征服','conquests':'征服','overcome':'克服','overcomes':'克服','overcame':'克服过','overcome':'克服过的','overcoming':'克服','overcome':'克服','surmount':'克服','surmounts':'克服','surmounted':'被克服的','surmounting':'克服','overcome':'克服','defeat':'击败','defeats':'击败','defeated':'被击败的','defeating':'击败','defeat':'失败','defeats':'失败','defeated':'被击败的','defeating':'击败','beat':'打败','beats':'打败','beat':'打败过','beaten':'被打败的','beating':'打败','beating':'跳动','vanquish':'征服','vanquishes':'征服','vanquished':'被征服的','vanquishing':'征服','subdue':'征服','subdues':'征服','subdued':'被征服的','subduing':'征服','subjection':'征服','subjugation':'征服','quell':'镇压','quells':'镇压','quelled':'被镇压的','quelling':'镇压','suppress':'镇压','suppresses':'镇压','suppressed':'被镇压的','suppressing':'镇压','suppression':'镇压','suppressions':'镇压','crush':'镇压','crushes':'镇压','crushed':'被镇压的','crushing':'镇压','crushing':'压倒的','crush':'压倒','annihilate':'歼灭','annihilates':'歼灭','annihilated':'被歼灭的','annihilating':'歼灭','annihilation':'歼灭','annihilate':'歼灭','destroy':'破坏','destroys':'破坏','destroyed':'被破坏的','destroying':'破坏','destruction':'破坏','destructive':'破坏性的','destructively':'破坏性地','ruin':'毁坏','ruins':'毁坏','ruined':'被毁坏的','ruining':'毁坏','ruin':'废墟','ruins':'废墟','ruinous':'毁灭性的','ruinously':'毁灭性地','damage':'损坏','damages':'损坏','damaged':'被损坏的','damaging':'损坏','damage':'损坏','damages':'损坏','damaged':'被损坏的','damaging':'损坏','harm':'伤害','harms':'伤害','harmed':'被伤害的','harming':'伤害','harmful':'有害的','harmfully':'有害地','harmless':'无害的','harmlessly':'无害地','hurt':'受伤','hurts':'伤害','hurt':'受伤的','hurting':'伤害','hurtful':'有害的','hurtfully':'有害地','injure':'受伤','injures':'受伤','injured':'被受伤的','injuring':'受伤','injury':'受伤','injuries':'受伤','injurious':'有害的','injuriously':'有害地','wound':'受伤','wounds':'受伤','wounded':'被受伤的','wounding':'受伤','wound':'伤口','wounds':'伤口','wounded':'受伤的','woundingly':'伤人地','maim':'使残废','maims':'使残废','maimed':'被残废的','maiming':'使残废','mutilate':'使残废','mutilates':'使残废','mutilated':'被残废的','mutilating':'使残废','disable':'使残疾','disables':'使残疾','disabled':'被残疾的','disabling':'使残疾','disablement':'残疾','disabled':'残疾的','disabledly':'残疾地','cripple':'使跛','cripples':'使跛','crippled':'被跛的','crippling':'使跛','crippling':'严重的','cripple':'跛子','cripples':'跛子','crippled':'跛的','crippling':'使跛的','strike':'打击','strikes':'打击','struck':'被打击的','striking':'打击','striking':'引人注目的','strike':'打击','hit':'打击','hits':'打击','hit':'被打击的','hitting':'打击','hit':'命中','impact':'冲击','impacts':'冲击','impacted':'被冲击的','impacting':'冲击','impact':'影响','impacts':'影响','impactful':'有影响的','impactfully':'有影响地','impinge':'影响','impinges':'影响','impinged':'被影响的','impinging':'影响','impinge':'影响','affect':'影响','affects':'影响','affected':'被影响的','affecting':'影响','affect':'情感','affects':'情感','affected':'假装的','affecting':'感动人的','affectation':'做作','affectations':'做作','influence':'影响','influences':'影响','influenced':'被影响的','influencing':'影响','influential':'有影响力的','influentially':'有影响地','influence':'影响','effect':'效果','effects':'效果','effected':'产生的','effecting':'产生','effectual':'有效的','effectually':'有效地','effective':'有效的','effectively':'有效地','effectiveness':'有效性','efficacious':'有效的','efficaciously':'有效地','efficacy':'效能','efficient':'高效的','efficiently':'高效地','efficiency':'效率','inefficient':'低效的','inefficiently':'低效地','inefficiency':'低效','operative':'有效的','operatively':'有效地','operate':'操作','operates':'操作','operated':'被操作的','operating':'操作','operation':'操作','operations':'操作','operative':'有效的','operatives':'代理人','operator':'操作员','operators':'操作员','cooperate':'合作','cooperates':'合作','cooperated':'合作过的','cooperating':'合作','cooperation':'合作','cooperations':'合作','cooperative':'合作的','cooperatively':'合作地','cooperate':'合作','collaborate':'合作','collaborates':'合作','collaborated':'合作过的','collaborating':'合作','collaboration':'合作','collaborations':'合作','collaborative':'合作的','collaboratively':'合作地','collaborator':'合作者','collaborators':'合作者','contribute':'贡献','contributes':'贡献','contributed':'贡献过的','contributing':'贡献','contribution':'贡献','contributions':'贡献','contributor':'贡献者','contributors':'贡献者','donate':'捐赠','donates':'捐赠','donated':'被捐赠的','donating':'捐赠','donation':'捐赠','donations':'捐赠','donor':'捐赠者','donors':'捐赠者','give':'给','gives':'给','gave':'给过','given':'被给的','giving':'给','give':'给','provide':'提供','provides':'提供','provided':'被提供的','providing':'提供','provision':'条款','provisions':'条款','provision':'提供','provided':'假如','supplied':'被供应的','supplying':'供应','supply':'供应','supplies':'供应','supply':'供应','deliver':'交付','delivers':'交付','delivered':'被交付的','delivering':'交付','delivery':'交付','deliveries':'交付','deliverer':'交付者','deliverers':'交付者','hand':'手','hands':'手','handed':'被递交的','handing':'递交','hand':'手','handed':'有手的','handily':'灵巧地','handy':'方便的','handyman':'杂工','handymen':'杂工','deliver':'交付','delivers':'交付','delivered':'被交付的','delivering':'交付','deliver':'交付','deliveries':'交付','deliverer':'交付者','deliverers':'交付者','bear':'承担','bears':'承担','bore':'承担过','borne':'被承担的','bearing':'承担','bear':'熊','bears':'熊','bearing':'举止','bearer':'持票人','bearers':'持票人','undertake':'承担','undertakes':'承担','undertook':'承担过','undertaken':'被承担的','undertaking':'承担','undertaking':'企业','undertakings':'企业','assume':'假设','assumes':'假设','assumed':'被假设的','assuming':'假设','assumption':'假设','assumptions':'假设','assume':'承担','assumes':'承担','assumed':'被承担的','assuming':'假设','take':'拿','takes':'拿','took':'拿过','taken':'被拿的','taking':'拿','take':'拿','takes':'拿','took':'拿过','taken':'被拿的','taking':'拿','acquire':'获得','acquires':'获得','acquired':'被获得的','acquiring':'获得','acquisition':'获得','acquisitions':'获得','gain':'获得','gains':'获得','gained':'被获得的','gaining':'获得','gain':'增加','gains':'增加','gained':'增加过','gaining':'增加','gain':'收益','gains':'收益','earn':'挣','earns':'挣','earned':'被挣的','earning':'挣','earnings':'收入','earn':'挣','earns':'挣','earned':'被挣的','earning':'挣','earnings':'收入','earn':'获得','earns':'获得','earned':'被获得的','earning':'获得','obtain':'获得','obtains':'获得','obtained':'被获得的','obtaining':'获得','obtainable':'可获得的','obtainably':'可获得地','obtainment':'获得','procure':'采购','procures':'采购','procured':'被采购的','procuring':'采购','procurement':'采购','procurement':'采购','acquire':'获得','acquires':'获得','acquired':'被获得的','acquiring':'获得','acquisition':'获得','acquisitions':'获得','acquisitive':'贪婪的','acquisitively':'贪婪地','seize':'抓住','seizes':'抓住','seized':'被抓住的','seizing':'抓住','seizure':'扣押','seizures':'扣押','catch':'抓住','catches':'抓住','caught':'抓住过','caught':'被抓住的','catching':'抓住','catch':'抓住','catches':'抓住','caught':'抓住过','caught':'被抓住的','catching':'抓住','capture':'捕获','captures':'捕获','captured':'被捕获的','capturing':'捕获','capture':'捕获','captures':'捕获','captured':'被捕获的','capturing':'捕获','apprehend':'逮捕','apprehends':'逮捕','apprehended':'被逮捕的','apprehending':'逮捕','apprehension':'逮捕','apprehensions':'逮捕','apprehensive':'担心的','apprehensively':'担心地','arrest':'逮捕','arrests':'逮捕','arrested':'被逮捕的','arresting':'逮捕','arrest':'逮捕','arrests':'逮捕','arrested':'被逮捕的','arresting':'逮捕','detain':'拘留','detains':'拘留','detained':'被拘留的','detaining':'拘留','detention':'拘留','detentions':'拘留','detain':'拘留','detains':'拘留','detained':'被拘留的','detaining':'拘留','hold':'持有','holds':'持有','held':'持有过','held':'被持有的','holding':'持有','hold':'持有','holds':'持有','held':'持有过','held':'被持有的','holding':'持有','possess':'拥有','possesses':'拥有','possessed':'被拥有的','possessing':'拥有','possession':'拥有','possessions':'拥有','possessive':'所有格的','possessively':'所有格地','possessor':'拥有者','possessors':'拥有者','own':'自己的','owns':'拥有','owned':'被拥有的','owning':'拥有','ownership':'所有权','owners':'所有者','owner':'所有者','ownerless':'无主的','own':'自己的','owns':'拥有','owned':'被拥有的','owning':'拥有','have':'有','has':'有','had':'有过','had':'被有的','having':'有','have':'有','has':'有','had':'有过','had':'被有的','having':'有','possess':'拥有','possesses':'拥有','possessed':'被拥有的','possessing':'拥有','possession':'拥有','possessions':'拥有','possessive':'所有格的','possessively':'所有格地','belong':'属于','belongs':'属于','belonged':'属于过','belonging':'属于','belongings':'财产','belonging':'归属感','belong':'属于','belongs':'属于','belonged':'属于过','belonging':'属于','pertain':'关于','pertains':'关于','pertained':'关于过','pertaining':'关于','pertain':'关于','pertains':'关于','pertained':'关于过','pertaining':'关于','relate':'关联','relates':'关联','related':'被关联的','relating':'关联','relation':'关系','relations':'关系','relational':'关系的','relationally':'关系地','relative':'相对的','relatively':'相对地','relatives':'亲戚','relative':'亲戚','connection':'连接','connections':'连接','connect':'连接','connects':'连接','connected':'被连接的','connecting':'连接','connected':'连接的','connective':'连接的','connectively':'连接地','connectivity':'连接','interconnect':'互连','interconnects':'互连','interconnected':'被互连的','interconnecting':'互连','interconnection':'互连','interconnections':'互连','link':'链接','links':'链接','linked':'被链接的','linking':'链接','linkage':'关联','linkages':'关联','link':'链接','links':'链接','linked':'被链接的','linking':'链接','attach':'附加','attaches':'附加','attached':'被附加的','attaching':'附加','attachment':'附件','attachments':'附件','attach':'附加','attaches':'附加','attached':'被附加的','attaching':'附加','append':'附加','appends':'附加','appended':'被附加的','appending':'附加','appendix':'附录','appendices':'附录','appendix':'附录','affix':'附加','affixes':'附加','affixed':'被附加的','affixing':'附加','affix':'词缀','affixes':'词缀','affixed':'词缀的','affixing':'词缀','fasten':'系紧','fastens':'系紧','fastened':'被系紧的','fastening':'系紧','fastener':'紧固件','fasteners':'紧固件','belt':'腰带','belts':'腰带','belted':'被系带的','belting':'系带','strap':'带子','straps':'带子','strapped':'被带子绑的','strapping':'带子','tie':'系','ties':'系','tied':'被系的','tying':'系','tie':'领带','ties':'领带','tied':'被打结的','tying':'打结','knot':'结','knots':'结','knoted':'打结的','knotting':'打结','buckle':'扣','buckles':'扣','buckled':'被扣扣的','buckling':'扣扣','button':'按钮','buttons':'按钮','buttoned':'被扣的','buttoning':'扣','hook':'钩子','hooks':'钩子','hooked':'被钩住的','hooking':'钩住','hook':'钩子','hooks':'钩子','hooked':'钩状的','hooking':'钩住','clip':'夹子','clips':'夹子','clipped':'被夹的','clipping':'夹','clip':'剪辑','clips':'剪辑','clipped':'剪辑过的','clipping':'剪辑','pin':'大头针','pins':'大头针','pinned':'被别住的','pinning':'别住','clip':'剪辑','clips':'剪辑','clipped':'剪辑过的','clipping':'剪辑','needle':'针','needles':'针','needled':'被针刺的','needling':'针刺','sew':'缝','sews':'缝','sewed':'缝过','sewn':'被缝的','sewing':'缝纫','sewer':'缝纫工','sewers':'缝纫工','sewage':'污水','thread':'线','threads':'线','threaded':'被穿线的','threading':'穿线','yarn':'纱','yarns':'纱','yarned':'被纱包裹的','yarning':'用纱','fabric':'织物','fabrics':'织物','fabricate':'编造','fabricates':'编造','fabricated':'被编造的','fabricating':'编造','fabrication':'编造','fabrications':'编造','cloth':'布','cloths':'布','clothed':'被布包裹的','clothing':'布','clothes':'衣服','clothing':'服装','clothe':'给……穿衣','clothes':'衣服','clothed':'被穿衣的','clothing':'穿衣','clothing':'服装','dress':'连衣裙','dresses':'连衣裙','dressed':'被穿衣的','dressing':'穿衣','dress':'连衣裙','dresses':'连衣裙','dressed':'被穿衣的','dressing':'穿衣','dressmaker':'裁缝','dressmakers':'裁缝','wardrobe':'衣柜','wardrobes':'衣柜','closet':'壁橱','closets':'壁橱','drawer':'抽屉','drawers':'抽屉','chest':'箱子','chests':'箱子','chest':'胸部','chests':'胸部','trunk':'树干','trunks':'树干','trunk':'行李箱','trunks':'行李箱','suitcase':'行李箱','suitcases':'行李箱','luggage':'行李','baggage':'行李','bag':'包','bags':'包','bagged':'被装袋的','bagging':'装袋','handbag':'手提包','handbags':'手提包','purse':'钱包','purses':'钱包','wallet':'钱包','wallets':'钱包','backpack':'背包','backpacks':'背包','knapsack':'背包','knapsacks':'背包','suitcase':'行李箱','suitcases':'行李箱','briefcase':'公文包','briefcases':'公文包','travelling':'旅行','traveling':'旅行','travel':'旅行','travels':'旅行','travelled':'旅行过','traveled':'旅行过','travelling':'旅行','traveling':'旅行','traveller':'旅行者','traveler':'旅行者','travellers':'旅行者','travelers':'旅行者','journey':'旅程','journeys':'旅程','journeyed':'旅行过','journeying':'旅行','voyage':'航行','voyages':'航行','voyaged':'航行过','voyaging':'航行','cruise':'巡航','cruises':'巡航','cruised':'巡航过','cruising':'巡航','navigation':'导航','navigations':'导航','navigate':'导航','navigates':'导航','navigated':'被导航的','navigating':'导航','navigator':'导航员','navigators':'导航员','explore':'探索','explores':'探索','explored':'被探索的','exploring':'探索','exploration':'探索','explorations':'探索','explorer':'探险家','explorers':'探险家','adventure':'冒险','adventures':'冒险','adventurous':'冒险的','adventurously':'冒险地','adventurer':'冒险家','adventurers':'冒险家','venture':'冒险','ventures':'冒险','ventured':'冒险过','venturing':'冒险','venture':'企业','ventures':'企业','ventured':'企业的','venturing':'冒险','undertake':'承担','undertakes':'承担','undertook':'承担过','undertaken':'被承担的','undertaking':'承担','undertaking':'企业','undertakings':'企业','enterprise':'企业','enterprises':'企业','enterprising':'有事业心的','enterprisingly':'有事业心地','entrepreneur':'企业家','entrepreneurs':'企业家','entrepreneurial':'企业家的','entrepreneurially':'企业家地','entrepreneurship':'创业','initiative':'主动性','initiatives':'主动性','initiative':'倡议','initiatives':'倡议','initiate':'发起','initiates':'发起','initiated':'被发起的','initiating':'发起','initiation':'开始','initiations':'开始','initiator':'发起人','initiators':'发起人','launch':'发射','launches':'发射','launched':'被发射的','launching':'发射','launch':'发射','launches':'发射','launched':'被发射的','launching':'发射','start':'开始','starts':'开始','started':'开始过','starting':'开始','start':'开始','starts':'开始','started':'开始过','starting':'开始','begin':'开始','begins':'开始','began':'开始过','begun':'被开始的','beginning':'开始','beginning':'开始','beginnings':'开始','beginner':'初学者','beginners':'初学者','inaugurate':'就职','inaugurates':'就职','inaugurated':'被就职的','inaugurating':'就职','inauguration':'就职','inaugurations':'就职','commence':'开始','commences':'开始','commenced':'被开始的','commencing':'开始','commencement':'毕业典礼','commencements':'毕业典礼','opening':'开幕','openings':'开幕','open':'打开','opens':'打开','opened':'被打开的','opening':'打开','open':'打开','opens':'打开','opened':'被打开的','opening':'打开','close':'关闭','closes':'关闭','closed':'被关闭的','closing':'关闭','close':'关闭','closes':'关闭','closed':'被关闭的','closing':'关闭','shut':'关闭','shuts':'关闭','shut':'关闭过','shutting':'关闭','shut':'关闭','shuts':'关闭','shut':'关闭过','shutting':'关闭','lock':'锁','locks':'锁','locked':'被锁的','locking':'锁','lock':'锁','locks':'锁','locked':'被锁的','locking':'锁','unlock':'解锁','unlocks':'解锁','unlocked':'被解锁的','unlocking':'解锁','unlock':'解锁','unlocks':'解锁','unlocked':'被解锁的','unlocking':'解锁','secure':'确保','secures':'确保','secured':'被确保的','securing':'确保','secure':'安全的','securely':'安全地','security':'安全','securities':'安全','secure':'安全的','securely':'安全地','security':'安全','securities':'安全','safety':'安全','safely':'安全地','safe':'安全的','safely':'安全地','danger':'危险','dangers':'危险','dangerous':'危险的','dangerously':'危险地','hazard':'危险','hazards':'危险','hazardous':'危险的','risk':'风险','risks':'风险','risked':'承担过风险','risking':'冒险','risky':'有风险的','riskily':'有风险地','peril':'危险','perils':'危险','perilous':'危险的','perilously':'危险地','jeopardize':'危及','jeopardizes':'危及','jeopardized':'被危及的','jeopardizing':'危及','jeopardy':'危险','endanger':'危及','endangers':'危及','endangered':'被危及的','endangering':'危及','endangered':'濒危的','menace':'威胁','menaces':'威胁','menaced':'被威胁的','menacing':'威胁','menace':'威胁','menaces':'威胁','menaced':'被威胁的','menacing':'威胁','menacingly':'威胁地','threat':'威胁','threats':'威胁','threatened':'被威胁的','threatening':'威胁','threatening':'威胁的','threateningly':'威胁地','threaten':'威胁','threatens':'威胁','threatened':'威胁过的','threatening':'威胁','threatening':'威胁的','threateningly':'威胁地','intimidate':'恐吓','intimidates':'恐吓','intimidated':'被恐吓的','intimidating':'恐吓','intimidatingly':'恐吓地','intimidation':'恐吓','bully':'欺负','bullies':'欺负','bullied':'被欺负的','bullying':'欺凌','harass':'骚扰','harasses':'骚扰','harassed':'被骚扰的','harassing':'骚扰','harassment':'骚扰','harassments':'骚扰','abuse':'虐待','abuses':'虐待','abused':'被虐待的','abusing':'虐待','abuse':'滥用','abusive':'虐待的','abusive':'虐待的','abusively':'虐待地','violate':'违反','violates':'违反','violated':'被违反的','violating':'违反','violation':'违反','violations':'违反','violator':'违反者','violators':'违反者','infringement':'侵犯','infringements':'侵犯','trespass':'侵入','trespasses':'侵入','trespassed':'侵入过的','trespassing':'侵入','offense':'冒犯','offenses':'冒犯','offence':'冒犯','offences':'冒犯','offender':'冒犯者','offenders':'冒犯者','commit':'犯','commits':'犯','committed':'犯过的','committing':'犯','commission':'委员会','commissions':'委员会','offense':'犯罪','offenses':'犯罪','crime':'罪','crimes':'罪','criminal':'罪犯','criminals':'罪犯','criminality':'犯罪','criminally':'犯罪地','guilt':'内疚','guilty':'有罪的','guiltily':'内疚地','innocent':'无辜的','innocently':'无辜地','innocence':'清白','pardon':'原谅','pardons':'原谅','pardoned':'被原谅的','pardoning':'原谅','forgive':'原谅','forgives':'原谅','forgave':'原谅过','forgiven':'被原谅的','forgiving':'原谅','forgiveness':'宽恕','excuse':'原谅','excuses':'原谅','excused':'被原谅的','excusing':'原谅','apologize':'道歉','apologizes':'道歉','apologized':'道过歉','apologizing':'道歉','apology':'道歉','apologies':'道歉','apologetic':'道歉的','apologetically':'道歉地','regret':'后悔','regrets':'后悔','regretted':'后悔过的','regretting':'后悔','regretful':'后悔的','regretfully':'后悔地','remorse':'懊悔','remorseful':'懊悔的','remorsefully':'懊悔地','repent':'悔改','repents':'悔改','repented':'悔改过的','repenting':'悔改','repentance':'悔改','repentant':'悔改的','repentantly':'悔改地','rehabilitate':'使恢复','rehabilitates':'使恢复','rehabilitated':'被恢复的','rehabilitating':'使恢复','rehabilitation':'恢复','rehabilitative':'康复的','reform':'改革','reforms':'改革','reformed':'被改革的','reforming':'改革','reformer':'改革者','reformers':'改革者','revolution':'革命','revolutions':'革命','revolutionary':'革命的','revolutionaries':'革命者','rebel':'反叛','rebels':'反叛','rebelled':'反叛过的','rebelling':'反叛','rebellion':'反叛','rebellions':'反叛','rebellious':'叛逆的','rebelliously':'叛逆地','oppose':'反对','opposes':'反对','opposed':'反对过的','opposing':'反对','opposition':'反对','oppositions':'反对','opponent':'对手','opponents':'对手','resist':'抵抗','resists':'抵抗','resisted':'抵抗过的','resisting':'抵抗','resistance':'抵抗','resistances':'抵抗','resistant':'抵抗的','counter':'反对','counters':'反对','countered':'反对过的','countering':'反对','counteraction':'对抗','counteractions':'对抗','contradict':'反驳','contradicts':'反驳','contradicted':'反驳过的','contradicting':'反驳','contradiction':'矛盾','contradictions':'矛盾','contradictory':'矛盾的','contradictorily':'矛盾地','object':'反对','objects':'反对','objected':'反对过的','objecting':'反对','objection':'反对','objections':'反对','objectionable':'令人反感的','protest':'抗议','protests':'抗议','protested':'抗议过的','protesting':'抗议','protester':'抗议者','protesters':'抗议者','rally':'集会','rallies':'集会','rallied':'集会过的','rallying':'集会','demonstrate':'示威','demonstrates':'示威','demonstrated':'示威过的','demonstrating':'示威','demonstration':'示威','demonstrations':'示威','demonstrator':'示威者','demonstrators':'示威者','march':'游行','marches':'游行','marched':'游行过的','marching':'游行','strike':'罢工','strikes':'罢工','struck':'罢工过的','striking':'罢工','striker':'罢工者','strikers':'罢工者','boycott':'抵制','boycotts':'抵制','boycotted':'抵制过的','boycotting':'抵制','ban':'禁止','bans':'禁止','banned':'被禁止的','banning':'禁止','banning':'禁止','forbid':'禁止','forbids':'禁止','forbade':'禁止过','forbidden':'被禁止的','forbidding':'禁止','prohibit':'禁止','prohibits':'禁止','prohibited':'被禁止的','prohibiting':'禁止','prohibition':'禁止','prohibitions':'禁止','prohibitive':'禁止的','block':'阻止','blocks':'阻止','blocked':'被阻止的','blocking':'阻止','blockage':'阻塞','blockades':'封锁','blockade':'封锁','obstruct':'阻碍','obstructs':'阻碍','obstructed':'被阻碍的','obstructing':'阻碍','obstruction':'阻碍','obstructions':'阻碍','obstructive':'阻碍的','barrier':'障碍','barriers':'障碍','barricade':'路障','barricades':'路障','impede':'阻碍','impedes':'阻碍','impeded':'被阻碍的','impeding':'阻碍','impediment':'障碍','impediments':'障碍','hinder':'阻碍','hinders':'阻碍','hindered':'被阻碍的','hindering':'阻碍','hindrance':'阻碍','hindrances':'阻碍','hamper':'妨碍','hampers':'妨碍','hampered':'被妨碍的','hampering':'妨碍','restrict':'限制','restricts':'限制','restricted':'被限制的','restricting':'限制','restriction':'限制','restrictions':'限制','restrictive':'限制性的','restraint':'约束','restraints':'约束','restrain':'抑制','restrains':'抑制','restrained':'被抑制的','restraining':'抑制','constrain':'约束','constrains':'约束','constrained':'被约束的','constraining':'约束','constraint':'约束','constraints':'约束','limit':'限制','limits':'限制','limited':'被限制的','limiting':'限制','limitation':'限制','limitations':'限制','limiting':'限制的','delimit':'划界','delimits':'划界','delimited':'被划界的','delimiting':'划界','demarcate':'划界','demarcates':'划界','demarcated':'被划界的','demarcating':'划界','demarcation':'划界',
+  
+  // ===== 高频基础词（不能漏！）=====
+  'only':'只有','can':'能','could':'能','able':'能够的','gain':'获得','gains':'获得','gained':'获得的','gaining':'获得',
+  'deep':'深的','deeply':'深深地','depth':'深度',
+  'lasting':'持续的','last':'持续','lasts':'持续','lasted':'持续了','final':'最终的','finally':'最终',
+  'through':'通过','via':'通过','by':'通过',
+  'rather':'宁可','than':'比','instead':'代替','insteadof':'代替',
+  'others':'其他人','other':'其他的','another':'另一个',
+  'quick':'快速的','quickly':'快速地','fast':'快的','fast-paced':'快节奏的',
+  'slow':'慢的','slowly':'慢慢地','slower':'更慢的',
+  'thoughtful':'深思的','thoughtfully':'深思地','thought':'思考','thoughts':'想法',
+  'reflection':'反思','reflect':'反思','reflecting':'反思','reflective':'反思的',
+  'repeated':'重复的','repeat':'重复','repeats':'重复','repeating':'重复','repetition':'重复',
+  'practice':'练习','practices':'练习','practiced':'练习过的','practicing':'练习','practise':'练习','practised':'练习过的',
+  'memorization':'记忆','memorize':'记住','memorizes':'记住','memorized':'记住的','memorizing':'记忆','memory':'记忆','memories':'记忆',
+  'mental':'脑力的','mentally':'精神上','mind':'头脑','minds':'头脑','brain':'大脑','brains':'大脑',
+  'space':'空间','spaces':'空间','room':'空间','capacity':'容量',
+  'higher':'更高的','highest':'最高的','high':'高的','highly':'高度地','order':'层次','levels':'层次','level':'层次',
+  'thinking':'思考','think':'思考','thinks':'思考','thought':'思考','thoughts':'思考',
+  'freed':'解放的','free':'自由的','frees':'释放','freeing':'释放','freeup':'腾出','release':'释放','releases':'释放','released':'释放的',
+  'automaticity':'自动化','automatic':'自动的','automatically':'自动地','automation':'自动化',
+  'build':'建立','builds':'建立','built':'建立过的','building':'建筑','construct':'建造','constructs':'建造','constructed':'建造的','construction':'建设',
+  'helps':'帮助','help':'帮助','helped':'帮助过的','helping':'帮助','helper':'帮助者','helpers':'帮助者',
+  'learners':'学习者','learner':'学习者','learn':'学习','learns':'学习','learned':'学习过的','learnt':'学习过的','learning':'学习',
+  'maintain':'维持','maintains':'维持','maintained':'维持过的','maintaining':'维持','maintenance':'维护',
+  'argue':'争论','argues':'争论','argued':'争论过的','arguing':'争论','argument':'论点','arguments':'论点',
+  'educators':'教育家','educator':'教育家','education':'教育','educational':'教育的',
+  'students':'学生','student':'学生','pupils':'学生','pupil':'学生','learners':'学习者',
+  'complex':'复杂的','complexity':'复杂性','complexes':'复合体','complicated':'复杂的','simple':'简单的',
+  'ideas':'想法','idea':'想法','concepts':'概念','concept':'概念','notions':'观念','notion':'观念',
+  'understanding':'理解','understand':'理解','understands':'理解','understood':'理解了','comprehension':'理解','comprehend':'理解',
+  'certain':'某种的','certainly':'当然','certainty':'确定性','amount':'数量','amounts':'数量','some':'一些','any':'任何的','many':'很多的','much':'很多的','most':'最多的','few':'少数的','several':'几个','various':'各种的','variety':'种类','kinds':'种类','kind':'种类','type':'类型','types':'类型','sort':'种类','sorts':'种类',
+  'such':'这样的','suchas':'诸如','forexample':'例如','forinstance':'例如','including':'包括','include':'包括','includes':'包括','included':'包括的',
+  'analysis':'分析','analyses':'分析','analyze':'分析','analyses':'分析','analyzing':'分析','analyst':'分析师',
+  'evaluation':'评估','evaluations':'评估','evaluate':'评估','evaluates':'评估','evaluated':'评估的','evaluating':'评估',
+  'creative':'创造性的','creativity':'创造力','creatively':'创造性地','create':'创造','creates':'创造','created':'创造的','creating':'创造',
+  'problem-solving':'问题解决','problem':'问题','problems':'问题','solve':'解决','solves':'解决','solved':'解决的','solving':'解决','solution':'解决方案','solutions':'解决方案',
+  'while':'当...的时候','although':'虽然','though':'虽然','whereas':'然而','but':'但是','however':'然而','yet':'然而',
+  'that':'那','which':'哪个','who':'谁','whom':'谁','whose':'谁的','what':'什么','when':'当...时候','where':'在哪里','why':'为什么','how':'如何',
+  'ratherthan':'而不是','insteadof':'代替','otherthan':'除了','morethan':'超过','lessthan':'少于','asmuchas':'多达','aswellas':'以及',
+  'throughthe':'通过','intothe':'进入','outof':'出于','becauseof':'由于','thanksto':'多亏','accordingto':'根据','intermsof':'就...而言',
+  'isnot':'不是','arenot':'不是','wasnot':'不是','werenot':'不是','cannot':'不能','cannot':'不能','shouldnot':'不应该','donot':'不','doesnot':'不',
+  'will':'将要','would':'将要','shall':'将要','should':'应该','may':'可能','might':'可能','must':'必须','haveto':'必须','needto':'需要','wantto':'想要','liketo':'喜欢','planto':'计划','attemptto':'尝试','tryto':'尝试','aimto':'旨在','intendto':'打算','tendto':'倾向于',
+  'there':'那里','here':'这里','where':'哪里','everywhere':'到处','nowhere':'无处','somewhere':'某处','anywhere':'任何地方',
+  'always':'总是','never':'从不','often':'经常','sometimes':'有时','usually':'通常','rarely':'很少','seldom':'很少','frequently':'频繁地','constantly':'不断地','continuously':'连续地',
+  'today':'今天','tomorrow':'明天','yesterday':'昨天','now':'现在','then':'那时','before':'之前','after':'之后','during':'期间','while':'当','when':'当','whenever':'每当','since':'自从','until':'直到','bythetime':'到...的时候','assoonas':'一...就','thefirsttime':'第一次','eachtime':'每次','everytime':'每次','lasttime':'上次','nexttime':'下次',
+  'because':'因为','since':'因为','as':'因为','for':'因为','reason':'原因','causes':'原因','cause':'原因','wholes':'整体','whole':'整个','entire':'整个','complete':'完整','total':'总共','overall':'总体',
+  'make':'使得','makes':'使得','made':'使得','making':'使得','take':'拿','takes':'拿','took':'拿过','taken':'被拿','taking':'拿','give':'给','gives':'给','gave':'给过','given':'被给','giving':'给','get':'得到','gets':'得到','got':'得到过','got':'被得到','getting':'得到',
+  'say':'说','says':'说','said':'说过','saying':'说','speak':'说','speaks':'说','spoke':'说过','spoken':'被说','speaking':'说','tell':'告诉','tells':'告诉','told':'告诉过','telling':'告诉','talk':'谈','talks':'谈','talked':'谈过','talking':'谈',
+  'look':'看','looks':'看','looked':'看过','looking':'看','see':'看见','sees':'看见','saw':'看见过','seen':'被看见','seeing':'看','watch':'观看','watches':'观看','watched':'看过','watching':'观看','find':'发现','finds':'发现','found':'发现过','finding':'发现',
+  'know':'知道','knows':'知道','knew':'知道过','known':'被知道','knowing':'知道','think':'思考','thinks':'思考','thought':'思考过','thinking':'思考','believe':'相信','believes':'相信','believed':'相信过','believing':'相信','feel':'感觉','feels':'感觉','felt':'感觉过','feeling':'感觉',
+  'want':'想要','wants':'想要','wanted':'想要过','wanting':'想要','need':'需要','needs':'需要','needed':'需要过','needing':'需要','like':'喜欢','likes':'喜欢','liked':'喜欢过','liking':'喜欢','love':'爱','loves':'爱','loved':'爱过','loving':'爱','hate':'恨','hates':'恨','hated':'恨过','hating':'恨','prefer':'更喜欢','prefers':'更喜欢','preferred':'更喜欢过','preferring':'更喜欢',
+  'use':'使用','uses':'使用','used':'使用过的','using':'使用','useful':'有用的','usefully':'有用地','usefulness':'有用','user':'用户','users':'用户','utility':'实用性','utilize':'利用','utilizes':'利用','utilized':'利用过的','utilizing':'利用','utilization':'利用',
+  'start':'开始','starts':'开始','started':'开始过','starting':'开始','begin':'开始','begins':'开始','began':'开始过','begun':'开始过的','beginning':'开始','end':'结束','ends':'结束','ended':'结束过','ending':'结束','finish':'完成','finishes':'完成','finished':'完成过','finishing':'完成','complete':'完成','completes':'完成','completed':'完成过','completing':'完成',
+  'increase':'增加','increases':'增加','increased':'增加过','increasing':'增加','decrease':'减少','decreases':'减少','decreased':'减少过','decreasing':'减少','grow':'增长','grows':'增长','grew':'增长过','grown':'增长过的','growing':'增长','develop':'发展','develops':'发展','developed':'发展过','developing':'发展','development':'发展',
+  'change':'变化','changes':'变化','changed':'变化过','changing':'变化','vary':'变化','varies':'变化','varied':'变化过','varying':'变化','variation':'变化','shift':'转变','shifts':'转变','shifted':'转变过','shifting':'转变','transform':'转变','transforms':'转变','transformed':'转变过','transforming':'转变','transformation':'转变',
+  'affect':'影响','affects':'影响','affected':'影响过','affecting':'影响','influence':'影响','influences':'影响','influenced':'影响过','influencing':'影响','impact':'影响','impacts':'影响','impacted':'影响过','impacting':'影响','effect':'效果','effects':'效果','effected':'产生的','effecting':'产生','effective':'有效的',
+  'allow':'允许','allows':'允许','allowed':'允许过','allowing':'允许','enable':'使能够','enables':'使能够','enabled':'使能够过的','enabling':'使能够','permit':'允许','permits':'允许','permitted':'允许过的','permitting':'允许','let':'让','lets':'让','let':'让过','letting':'让','make':'让','makes':'让','made':'让过','making':'让','cause':'导致','causes':'导致','caused':'导致过','causing':'导致',
+  'lead':'导致','leads':'导致','led':'导致过','leading':'导致','resultin':'导致','resultfrom':'起因于','bring':'带来','brings':'带来','brought':'带来过','bringing':'带来','produce':'产生','produces':'产生','produced':'产生过','producing':'产生','generate':'产生','generates':'产生','generated':'产生过','generating':'产生','creation':'创造','creates':'创造','created':'创造过','creating':'创造',
+  'need':'需要','needs':'需要','needed':'需要过','needing':'需要','require':'要求','requires':'要求','required':'要求过','requiring':'要求','requirement':'要求','demand':'需求','demands':'需求','demanded':'需求过','demanding':'需求','necessary':'必要的','necessarily':'必然地','necessity':'必要性','essential':'必要的','essentially':'本质上','essential':'必要的','important':'重要的','importantly':'重要地','importance':'重要性','significant':'重要的','significantly':'显著地','significance':'重要性','crucial':'关键的','crucially':'关键地','vital':'至关重要的','vitally':'至关重要地','critical':'关键的','critically':'关键地',
+  'possible':'可能的','possibly':'可能地','possibility':'可能性','impossible':'不可能的','likely':'可能的','unlikely':'不可能的','probable':'可能的','probably':'可能地','probability':'概率','certainly':'当然','certain':'确定的','definitely':'肯定','sure':'肯定的','assured':'确信的','undoubtedly':'无疑','obviously':'显然','clear':'清楚的','clearly':'清楚地','obvious':'明显的','obviously':'显然','apparent':'明显的','apparently':'显然','evident':'明显的','evidently':'明显','visible':'可见的','visibly':'显然','noticeable':'明显的','noticeably':'明显地','distinct':'明显的','distinctly':'明显地',
+  'common':'常见的','commonly':'常见地','commonness':'常见','ordinary':'普通的','ordinarily':'通常','normal':'正常的','normally':'正常地','regular':'规律的','regularly':'规律地','usual':'通常的','usually':'通常','typical':'典型的','typically':'通常','representative':'代表性的','representatively':'典型地','conventional':'传统的','conventionally':'传统地','traditional':'传统的','traditionally':'传统地','customary':'习惯的','customarily':'通常','habitual':'习惯性的','habitually':'习惯性地','standard':'标准的','standardly':'标准地','conventional':'常规的','conventionally':'常规地','custom':'习俗','customs':'习俗','convention':'惯例','conventions':'惯例','tradition':'传统','traditions':'传统','rule':'规则','rules':'规则','standard':'标准','standards':'标准','pattern':'模式','patterns':'模式','model':'模型','models':'模型','form':'形式','forms':'形式','shape':'形状','shapes':'形状','structure':'结构','structures':'结构','arrangement':'安排','arrangements':'安排','organization':'组织','organizations':'组织','organization':'组织','system':'系统','systems':'系统','framework':'框架','frameworks':'框架','scheme':'方案','schemes':'方案','plan':'计划','plans':'计划','design':'设计','designs':'设计','approach':'方法','approaches':'方法','method':'方法','methods':'方法','technique':'技术','techniques':'技术','way':'方式','ways':'方式','means':'手段','tool':'工具','tools':'工具','instrument':'仪器','instruments':'仪器','device':'设备','devices':'设备','equipment':'设备','machinery':'机械','apparatus':'装置','appliance':'电器','implement':'工具','implements':'工具','utensil':'器具','utensils':'器具','material':'材料','materials':'材料','substance':'物质','substances':'物质','element':'元素','elements':'元素','component':'成分','components':'成分','constituent':'组成部分','constituents':'组成部分','part':'部分','parts':'部分','section':'部分','sections':'部分','segment':'部分','segments':'部分','portion':'部分','portions':'部分','piece':'块','pieces':'块','unit':'单位','units':'单位','fragment':'碎片','fragments':'碎片','bit':'一点','bits':'一点','chunk':'大块','chunks':'大块','lump':'块','lumps':'块','block':'块','blocks':'块','sheet':'片','sheets':'片','strip':'条','strips':'条','slice':'薄片','slices':'薄片','layer':'层','layers':'层','coat':'层','coats':'层','covering':'覆盖','coverings':'覆盖','wrapper':'包装','wrappers':'包装','pack':'包','packs':'包','bundle':'束','bundles':'束','package':'包裹','packages':'包裹','packet':'小盒','packets':'小盒','container':'容器','containers':'容器','vessel':'容器','vessels':'容器','receptacle':'容器','receptacles':'容器','holder':'支架','holders':'支架','rack':'架子','racks':'架子','stand':'架','stands':'架','support':'支撑','supports':'支撑','base':'底部','bases':'底部','foundation':'基础','foundations':'基础','ground':'地面','grounds':'地面','floor':'地板','floors':'地板','surface':'表面','surfaces':'表面','top':'顶部','tops':'顶部','peak':'顶峰','peaks':'顶峰','summit':'山顶','summits':'山顶','apex':'顶点','bottom':'底部','bottoms':'底部','end':'末端','ends':'末端','edge':'边缘','edges':'边缘','border':'边界','borders':'边界','boundary':'边界','boundaries':'边界','margin':'边','margins':'边','perimeter':'周长','perimeters':'周长','outskirts':'郊区','fringe':'边缘','fringes':'边缘','center':'中心','centers':'中心','centre':'中心','centres':'中心','middle':'中间','middles':'中间','midst':'中间','interior':'内部','interiors':'内部','inside':'里面','outside':'外面','exterior':'外部','exteriors':'外部','inner':'内部的','outer':'外部的','internal':'内部的','externally':'外部地','within':'在...内','without':'在...外','throughout':'遍及','along':'沿着','across':'穿过','around':'围绕','behind':'在...后面','before':'在...之前','after':'在...之后','below':'在...下面','beneath':'在...下','under':'在...下面','above':'在...上面','over':'在...上方','between':'在...之间','among':'在...之中','amid':'在...之中','amidst':'在...之中','inside':'在...里面','outside':'在...外面','beside':'在...旁边','by':'在...旁边','near':'靠近','far':'远的','away':'离开','off':'离开','onto':'到...上','into':'进入','from':'从','to':'到','towards':'朝','toward':'朝','through':'穿过','via':'通过','alongside':'沿着','parallelto':'平行于','oppositeto':'反对','against':'反对','contraryto':'与...相反','versus':'对抗','vs':'对抗',
+  };
+
+// ===== 在线翻译 API（主引擎，免费无需 key）=====
+let apiCache={}; // 缓存已翻译的句子
+async function translateOnline(s){
+  s=s.trim();if(!s)return s;
+  if(apiCache[s])return apiCache[s];
+  const local=translateLocal(s);
+  // 强制走在线翻译！不再偷懒用本地词典
+  try{
+    const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(s)+'&langpair=en|zh-CN';
+    const res=await fetch(url,{signal:AbortSignal.timeout(8000)});
+    const j=await res.json();
+    const t=j?.responseData?.translatedText;
+    if(t&&t.length>1){apiCache[s]=t;return t}
+  }catch(e){console.warn('翻译API不可用，用本地词典兜底:',e.message)}
+  // API挂了才兜底
+  apiCache[s]=local;return local;
+}
+
+// ===== 本地词典兜底 =====
+function translateLocal(s){
+  const tokens=s.split(/(\s+|[.,!?;:()""''—])/);
+  let out=tokens.map(t=>{
+    const tw=t.trim().toLowerCase();
+    if(!tw) return t;
+    if(/^[.,!?;:()""''—\s]+$/.test(t)) return t;
+    const zh=ZH_DICT[tw];
+    if(zh!==undefined) return zh;
+    if(tw.endsWith('s')&&ZH_DICT[tw.slice(0,-1)]!==undefined) return ZH_DICT[tw.slice(0,-1)];
+    if(tw.endsWith('ing')){
+      const base=tw.slice(0,-3);
+      if(ZH_DICT[base]!==undefined) return ZH_DICT[base];
+      if(ZH_DICT[base+'e']!==undefined) return ZH_DICT[base+'e'];
+    }
+    if(tw.endsWith('ed')){
+      const base=tw.slice(0,-2);
+      if(ZH_DICT[base]!==undefined) return ZH_DICT[base];
+      if(ZH_DICT[base+'e']!==undefined) return ZH_DICT[base+'e'];
+    }
+    return t;
+  }).filter(x=>x!==undefined).join('').replace(/\s+/g,' ');
+  out=out.replace(/的的/g,'的').replace(/了了/g,'了').replace(/是是/g,'是').replace(/\s*([,.!?;:])/g,'$1');
+  return out;
+}
+
+// 兼容旧的 translate() 调用（同步，走本地）
+function translate(s){return translateLocal(s)}
+
+// ===== 精准 that 从句识别 =====
+function identifyThatClause(sentence,thatIdx){
+  // 找到 that 前面的动词/名词
+  const before=sentence.substring(0,thatIdx);
+  const after=sentence.substring(thatIdx+4).trim();
+  // 1. 看 that 前面有没有"人"名词（定语从句修饰人用 who，用 that 时也是定语从句）
+  //    但定语从句中 that 在从句里要作主语/宾语
+  // 2. 看 that 前是不是及物动词（宾语从句）
+  const transitiveVerbs=['think','say','tell','believe','know','mean','hope','wish','expect','explain','suggest','insist','demand','request','require','order','fear','afraid','glad','sorry','sure','certain','confident','proud','ashamed','disappointed','pleased','satisfied','discover','find','realize','notice','observe','argue','maintain','prove','indicate','conclude','claim','state','declare','report','warn','explain','describe','compare','illustrate','demonstrate','reveal','emphasize','stress','highlight','remark','comment','note','add','imply','mean','assume','suppose','doubt','agree','disagree','deny','accept','reject','support','oppose','establish','create','produce','develop','improve','increase','decrease','preserve','protect','provide','supply','generate','lead','contribute','result','cause','bring','make','let','allow','enable','ensure','guarantee','confirm','imply','tend','want','intend','plan','attempt','try','aim','seek','pursue','achieve','complete','finish','end','stop','cease','continue','hold','keep','remain','stay','turn','become','seem','appear','happen','occur','mean','meant','hear','heard','see','saw','seen','remember','remembered','forget','forgot','forgotten','imagine','imagined','understand','understood','answer','answered','reply','replied','respond','responded','promise','promised','refuse','refused','agree','agreed','object','objected','complain','complained','apologize','apologized','doubt','doubted','wonder','wondered','guess','guessed','bet','bet','betting','swear','sworn','swearing','assure','assured','convince','convinced','persuade','persuaded','invite','invited','remind','reminded','warn','warned','threaten','threatened','encourage','encouraged','discourage','discouraged','advise','advised','suggest','suggested','recommend','recommended','require','required','demand','demanded','request','requested','order','ordered','command','commanded','forbid','forbidden','prohibit','prohibited','allow','allowed','permit','permitted','enable','enabled','cause','caused','make','made','create','created','produce','produced','generate','generated','lead','led','enable','enabled','get','got','gotten','have','had','take','took','taken','give','gave','given','put','put','set','set','keep','kept','hold','held','bring','brought','come','came','go','went','gone','do','did','done','be','been','am','are','is','was','were','can','could','shall','should','will','would','may','might','must'];
+  // 也检查动词 + 副词组合：often discover / also argue / actually find 等
+  const advBeforeVerb=/\b(often|always|usually|sometimes|just|also|then|actually|really|truly|clearly|obviously|apparently|evidently|definitely|certainly|absolutely|possibly|probably|likely|unlikely)\s+(\w+)\s*$/;
+  const beVerbs=['is','are','was','were','am','be'];
+  // 3. 看 that 前是不是 fact/idea/reason/belief/news 等（同位语从句）
+  const appositiveNouns=['fact','idea','news','belief','opinion','truth','hope','thought','plan','suggestion','proposal','demand','request','order','reason','result','possibility','chance','evidence','proof','sign','indication','fear','worry'];
+  // 4. 看是不是 "It is/was + adj + that"（主语从句，it 是形式主语）
+  const itPattern=before.match(/\b(it)\s+(is|was|are|were)\s+(\w+)\s*$/i);
+  
+  const lastWordBefore=before.trim().split(/\s+/).pop().toLowerCase().replace(/[^a-z]/g,'');
+  
+  // 尝试判断类型
+  // 先同位语从句
+  if(appositiveNouns.includes(lastWordBefore)){
+    return {type:'appositive',label:'同位语从句',role:'解释说明前面名词的具体内容',zhExplain:`"${lastWordBefore}"的具体内容是...`};
+  }
+  // It is/was + adj + that → 主语从句（形式主语 it）
+  if(itPattern){
+    return {type:'subject',label:'主语从句(it作形式主语)',role:'真正的主语在that后面',zhExplain:'that引导的从句才是真正的主语，it只是占位置'};
+  }
+  // 系动词 + that → 表语从句
+  const prevWords=before.trim().split(/\s+/);
+  if(prevWords.length>=2){
+    const prevVerb=prevWords[prevWords.length-2].toLowerCase().replace(/[^a-z]/g,'');
+    if(beVerbs.includes(prevVerb)){
+      return {type:'predicative',label:'表语从句',role:'在系动词后作表语，说明主语是什么',zhExplain:`"${prevVerb}"后面的从句用来说明主语的内容`};
+    }
+  }
+  // 及物动词 + that → 宾语从句（支持 "副词+动词+that" 模式）
+  const beforeLower=before.toLowerCase();
+  // 先检查 副词+动词 组合
+  const advMatch=beforeLower.match(advBeforeVerb);
+  if(advMatch && transitiveVerbs.includes(advMatch[2])){
+    return {type:'object',label:'宾语从句',role:'在及物动词后作宾语，是动作的对象',zhExplain:`在"${advMatch[2]}"后面作宾语，是"${advMatch[2]}"的内容`};
+  }
+  // 再检查 纯动词
+  for(const v of transitiveVerbs){
+    if(beforeLower.endsWith(v+' ')||beforeLower.endsWith(v+',')||beforeLower.endsWith(v+'')||beforeLower.endsWith(v+'\n')){
+      return {type:'object',label:'宾语从句',role:'在及物动词后作宾语，是动作的对象',zhExplain:`在"${v}"后面作宾语，是"${v}"的内容`};
+    }
+  }
+  // 定语从句（that 在从句中作主语或宾语修饰前面的名词）
+  const nouns=['man','woman','boy','girl','person','people','child','student','teacher','friend','family','book','pen','car','house','school','city','country','world','thing','time','day','year','place','way','reason','moment','idea','story','letter','word','sentence','problem','question','answer','name'];
+  if(nouns.includes(lastWordBefore)||/^[a-z]+s?$/i.test(lastWordBefore)){
+    return {type:'attrib',label:'定语从句(that)',role:'修饰限定前面的名词，说明"什么样的"',zhExplain:`修饰前面的"${lastWordBefore}"，说明是"什么样的${lastWordBefore}"`};
+  }
+  // fallback
+  return {type:'unknown',label:'that-从句(需结合上下文判断)',role:'',zhExplain:''};
+}
+
+// ===== 主解析引擎 =====
+function parseSentence(sentence){
+  const result={sentence,main:'',mainZh:'',subclauses:[],nonpred:[],zhFull:'',parseSteps:[],points:[]};
+  let work=sentence;
+  
+  // 步骤一：识别所有从句引导词
+  const clauseMarkers=[
+    {re:/\bwho\b/gi, type:'attrib', label:'定语从句(who)', role:'修饰人，who在从句中通常作主语', zhNote:'who = 谁，代替前面的人，在从句里作主语'},
+    {re:/\bwhom\b/gi, type:'attrib', label:'定语从句(whom)', role:'修饰人，whom在从句中作宾语', zhNote:'whom = 谁（宾格），代替前面的人，在从句里作宾语'},
+    {re:/\bwhose\b/gi, type:'attrib', label:'定语从句(whose)', role:'表所属关系，"……的"', zhNote:'whose = 谁的，表示所属，后面必须跟名词'},
+    {re:/\bwhich\b/gi, type:'attrib', label:'定语从句(which)', role:'修饰物，which在从句中作主/宾语', zhNote:'which = 哪个，代替前面的事物，在从句里作主语或宾语'},
+    {re:/\bwhen\b/gi, type:'attrib_or_adv', label:'时间从句', role:'① 定语从句修饰时间名词 ② 时间状语从句', zhNote:'when = 当……的时候，要看前面有没有时间名词'},
+    {re:/\bwhere\b/gi, type:'attrib_or_adv', label:'地点从句', role:'① 定语从句修饰地点名词 ② 地点状语从句', zhNote:'where = 在……地方，要看前面有没有地点名词'},
+    {re:/\bwhy\b/gi, type:'attrib', label:'定语从句(why)', role:'修饰reason等原因名词，"……的原因"', zhNote:'why = 为什么，前面通常是reason'},
+    {re:/\bthat\b/gi, type:'that', label:'that-从句', role:'需精准判断', zhNote:'that最复杂！要根据它前面的词来判断类型'},
+    {re:/\bwhat\b/gi, type:'noun', label:'名词性从句(what)', role:'what在从句中要充当成分(主/宾/表)', zhNote:'what = 什么，引导名词性从句，本身在从句里要作成分'},
+    {re:/\bhow\b/gi, type:'noun_or_adv', label:'名词性/状语从句(how)', role:'how表方式，"如何"', zhNote:'how = 如何，表示方式'},
+    {re:/\bbecause\b/gi, type:'adverbial', label:'原因状语从句', role:'表原因，"因为"', zhNote:'because = 因为'},
+    {re:/\bif\b/gi, type:'adv_or_noun', label:'条件/宾语从句(if)', role:'① 条件状语"如果" ② 宾语从句"是否"', zhNote:'if = 如果/是否，两种意思要看上下文'},
+    {re:/\bwhether\b/gi, type:'noun', label:'名词性从句(whether)', role:'"是否"，可引导主/宾/表/同位语从句', zhNote:'whether = 是否，可以用在介词后、不定式前'},
+    {re:/\balthough\b|\bthough\b/gi, type:'adverbial', label:'让步状语从句', role:'表让步，"虽然"，不能和but同时用', zhNote:'although/though = 虽然，but不能在同一个句子里同时出现'},
+    {re:/\bunless\b/gi, type:'adverbial', label:'条件状语从句(unless)', role:'"除非"= if...not', zhNote:'unless = 除非 = if not'},
+    {re:/\bwhile\b/gi, type:'adv_or_adj', label:'时间/对比状语从句(while)', role:'① 当……的时候 ② 然而(对比)', zhNote:'while = 当……的时候 / 然而'},
+    {re:/\bas\b/gi, type:'adv_or_adj', label:'多义词as', role:'① 当……时 ② 因为 ③ 作为 ④ 尽管(倒装)', zhNote:'as意思很多：当、因为、作为、虽然'},
+    {re:/\buntil\b|\btill\b/gi, type:'adverbial', label:'时间状语从句(until)', role:'"直到"', zhNote:'until = 直到'},
+    {re:/\bsince\b/gi, type:'adv_or_adj', label:'时间/原因状语从句(since)', role:'① 自从(时间) ② 因为(原因)', zhNote:'since = 自从 / 因为'}
+  ];
+  
+  // 收集所有从句位置
+  const allMarkers=[];
+  clauseMarkers.forEach(cm=>{
+    let m;const re=new RegExp(cm.re.source,cm.re.flags);
+    while((m=re.exec(sentence))!==null){
+      allMarkers.push({idx:m.index,word:m[0],...cm});
+    }
+  });
+  allMarkers.sort((a,b)=>a.idx-b.idx);
+  
+  // 处理重叠（that 在 which 后面的情况等）
+  const usedMarkers=[];
+  allMarkers.forEach(m=>{if(!usedMarkers.find(u=>Math.abs(u.idx-m.idx)<4&&u.word.toLowerCase()===m.word.toLowerCase()))usedMarkers.push(m)});
+  
+  // 精准判断每个 that
+  usedMarkers.forEach(m=>{
+    if(m.type==='that'){
+      const info=identifyThatClause(sentence,m.idx);
+      m.preciseType=info.type;
+      m.label=info.label;
+      m.role=info.role;
+      m.zhNote=info.zhExplain||info.zhNote;
+    }
+    // 判断 if/whether：if在句首或在 doubt/wonder 后是宾语从句
+    if(m.word.toLowerCase()==='if'){
+      const before=sentence.substring(0,m.idx).toLowerCase().trim();
+      if(before.endsWith('wonder')||before.endsWith('doubt')||before.endsWith('ask')||before.endsWith('tell')||before.endsWith('know')){
+        m.label='宾语从句(if)';m.preciseType='object';m.role='在动词后作宾语，表示"是否"';m.zhNote='在动词后表示"是否"';
+      }else{
+        m.label='条件状语从句(if)';m.preciseType='adverbial';m.role='表条件，"如果"';m.zhNote='条件句：主句将来时，从句一般现在时(主将从现)';
+      }
+    }
+    if(m.word.toLowerCase()==='whether'){m.preciseType='noun';m.label='名词性从句(whether)';m.role='"是否"，可引导主/宾/表/同位语从句';m.zhNote='whether = 是否';}
+  });
+  
+  // 截取每个从句的范围（彻底重写！基于逗号分隔）
+  usedMarkers.forEach((m,i)=>{
+    let end=sentence.length;
+    const afterStart=m.idx+m.word.length;
+    
+    // ===== 核心算法：从句结束位置 =====
+    // 优先级：逗号 > 主句谓语动词 > 句末
+    
+    // 找逗号、句号
+    let firstComma=-1, firstPeriod=-1;
+    for(let p=afterStart;p<sentence.length;p++){
+      if(sentence[p]===','&&firstComma===-1)firstComma=p;
+      if(sentence[p]==='.'&&firstPeriod===-1)firstPeriod=p;
+      if(firstComma!==-1)break;
+    }
+    
+    // ===== 主句谓语检测（关键！无逗号长难句全靠这个）=====
+    // 定语从句在"主句谓语"出现之前结束！
+    // MAIN_VERBS 只列**明确是主句的动词**，排除从句内部也常用的（take/find/show 等）
+    const MAIN_VERBS=['discover','discovers','discovered','argue','argues','argued','maintain','maintains','maintained','prove','proves','proved','indicate','indicates','suggest','suggests','suggested','conclude','concludes','concluded','realize','realizes','realized','notice','notices','noticed','observe','observes','observed','claim','claims','claimed','state','states','stated','declare','declares','declared','report','reports','reported','warn','warns','warned','explain','explains','explained','describe','describes','described','compare','compares','compared','illustrate','illustrates','illustrated','demonstrate','demonstrates','reveal','reveals','emphasize','emphasizes','stress','stresses','highlight','highlights','remark','remarks','comment','comments','note','notes','add','adds','added','become','becomes','became','remain','remains','remained','appear','appears','appeared','seem','seems','seemed','turn','turns','turned','stay','stays','stayed','keep','keeps','kept','continue','continues','continued','hold','holds','held','occur','occurs','occurred','happen','happens','happened','tend','tends','tended','tendency','prove','proves','proved','confirm','confirms','confirmed','confirming','imply','implies','implied','implication','means','meant','mean','assume','assumes','assumed','assuming','suppose','supposes','supposed','supposing','doubt','doubts','doubted','doubting','agree','agrees','agreed','agreeing','disagree','disagrees','disagreed','deny','denies','denied','denying','accept','accepts','accepted','accepting','reject','rejects','rejected','rejecting','support','supports','supported','supporting','oppose','opposes','opposed','opposing','demonstrate','demonstrated','demonstrating','establish','establishes','established','establishing','create','creates','created','creating','produce','produces','produced','producing','develop','develops','developed','developing','improve','improves','improved','improving','increase','increases','increased','increasing','decrease','decreases','decreased','decreasing','maintain','maintains','maintained','maintaining','preserve','preserves','preserved','preserving','protect','protects','protected','protecting','provide','provides','provided','providing','supply','supplies','supplied','supplying','yield','yields','yielded','yielding','generate','generates','generated','generating','lead','leads','led','leading','contribute','contributes','contributed','contributing','result','results','resulted','resulting','cause','causes','caused','causing','bring','brings','brought','bringing','make','makes','made','making','let','lets','let','letting','allow','allows','allowed','allowing','permit','permits','permitted','permitting','enable','enables','enabled','enabling','ensure','ensures','ensured','ensuring','guarantee','guarantees','guaranteed','guaranteeing','require','requires','required','requiring','demand','demands','demanded','demanding','expect','expects','expected','expecting','want','wants','wanted','wanting','intend','intends','intended','intending','plan','plans','planned','planning','attempt','attempts','attempted','attempting','try','tries','tried','trying','aim','aims','aimed','aiming','seek','seeks','sought','seeking','pursue','pursues','pursued','pursuing','achieve','achieves','achieved','achieving','accomplish','accomplishes','accomplished','accomplishing','complete','completes','completed','completing','finish','finishes','finished','finishing','end','ends','ended','ending','stop','stops','stopped','stopping','cease','ceases','ceased','ceasing','quit','quits','quit','quitting','discontinue','discontinues','discontinued','discontinuing'];
+    
+    const afterLower=sentence.substring(afterStart).toLowerCase();
+    let mainVerbPos=-1;
+    
+    // 优先：副词 + 主句动词（最准！often discover / also argue...）
+    const advVerbRe=/\b(often|always|usually|sometimes|just|also|then|next|finally|however|therefore|thus|consequently|besides|moreover|furthermore|additionally|indeed|in fact|in addition|as a result)\s+(\w+)\b/g;
+    let vm;
+    while((vm=advVerbRe.exec(afterLower))!==null){
+      const v=vm[2];
+      if(MAIN_VERBS.includes(v)){
+        // 关键！mainVerbPos = 动词的位置，不是副词的位置！
+        // vm.index 是整个匹配（副词+空格+动词）的起始位置
+        // 动词位置 = vm.index + 副词长度 + 1（空格）
+        mainVerbPos=afterStart+vm.index+vm[1].length+1;
+        break;
+      }
+    }
+    
+    // 兜底：直接扫 MAIN_VERBS（只在 advVerbRe 没找到时才用）
+    if(mainVerbPos===-1){
+      const verbRe=/\b(\w+)\b/g;
+      let vm2;
+      while((vm2=verbRe.exec(afterLower))!==null){
+        const word=vm2[1];const absPos=afterStart+vm2.index;
+        if(MAIN_VERBS.includes(word)){mainVerbPos=absPos;break}
+      }
+    }
+    
+    // ===== 综合（按从句类型决定截断策略！）=====
+    const ctype = m.preciseType || m.type;
+    
+    if(ctype === 'attrib'){
+      // 定语从句：截到 逗号 或 主句谓语（副词算主句！截到副词之前！）
+      const cand=[];
+      if(firstComma>0)cand.push(firstComma);
+      if(mainVerbPos>0){
+        // 从 mainVerbPos 往前找最后一个空格（把副词留在主句）
+        let before=mainVerbPos;
+        while(before>afterStart && sentence[before-1]!==' ')before--;
+        cand.push(before);
+      }
+      cand.push(sentence.length);
+      end=Math.min(...cand);
+    } else {
+      // 宾语从句/状语从句/主语从句/表语从句/同位语从句：截到 逗号 或 句末
+      const cand=[];
+      if(firstComma>0)cand.push(firstComma);
+      cand.push(sentence.length);
+      end=Math.min(...cand);
+    }
+    
+    // 安全：从句不超过 300 字符
+    if(end-m.idx>300){
+      if(firstComma>0&&firstComma<m.idx+300)end=firstComma;
+      else end=Math.min(m.idx+300,sentence.length);
+    }
+    
+    const clText=sentence.substring(m.idx,end).trim().replace(/[,.;:!?]$/,'');
+    if(clText.length>5&&clText.length<250){
+      result.subclauses.push({
+        start:m.idx,end,text:clText,label:m.label,type:m.preciseType||m.type,
+        role:m.role,zhNote:m.zhNote,zh:translate(clText)
+      });
+    }
+  });
+  
+  // 步骤二：找出非谓语
+  // 现在分词/动名词 doing（不在 be 动词后面 = 非谓语）
+  const beBefore=new Set(['is','are','am','was','were','been','being']);
+  const nonPredIdx=[];
+  const ingRe=/\b(\w+ing)\b/gi;let m;
+  while((m=ingRe.exec(sentence))!==null){
+    const word=m[1];
+    const before=sentence.substring(Math.max(0,m.index-20),m.index).trim().toLowerCase();
+    const lastVerb=before.split(/\s+/).pop().replace(/[^a-z]/g,'');
+    if(!beBefore.has(lastVerb)&&!nonPredIdx.find(x=>x.start===m.index)){
+      nonPredIdx.push({start:m.index,end:m.index+word.length,word,kind:'现在分词/动名词',zh:'表示正在进行或同时发生(主动意义)',pattern:word});
+    }
+  }
+  // 过去分词 done（不在 have/has/had 后面，也不在 be 后面）
+  const haveBefore=new Set(['have','has','had','having']);
+  const doneRe=/\b(\w+ed)\b/gi;
+  while((m=doneRe.exec(sentence))!==null){
+    const word=m[1];
+    const before=sentence.substring(Math.max(0,m.index-20),m.index).trim().toLowerCase();
+    const lastVerb=before.split(/\s+/).pop().replace(/[^a-z]/g,'');
+    if(!haveBefore.has(lastVerb)&&!beBefore.has(lastVerb)&&word.length>4&&!/^(is|was|are|were|did|had|have)/.test(word)){
+      // 排除常见过去式（这些不太长）
+      if(!nonPredIdx.find(x=>x.start===m.index)){
+        nonPredIdx.push({start:m.index,end:m.index+word.length,word,kind:'过去分词',zh:'表示被动或已完成',pattern:word});
+      }
+    }
+  }
+  // 不定式 to do
+  const toRe=/\bto\s+(\w+)\b/gi;
+  while((m=toRe.exec(sentence))!==null){
+    if(!nonPredIdx.find(x=>Math.abs(x.start-m.index)<3)){
+      nonPredIdx.push({start:m.index,end:m.index+m[0].length,word:m[0],kind:'不定式',zh:'表目的(为了…)、将来或作名词',pattern:m[0]});
+    }
+  }
+  // 排序
+  nonPredIdx.sort((a,b)=>a.start-b.start);
+  nonPredIdx.forEach(np=>result.nonpred.push(np));
+  
+  // 步骤三：提取主句（掩码法！避免位置偏移！）
+  // 创建掩码：true=保留，false=删除
+  const mask=new Array(sentence.length).fill(true);
+  result.subclauses.forEach(sc=>{
+    for(let i=sc.start;i<sc.end;i++)mask[i]=false;
+  });
+  // 生成主句
+  let main='';
+  for(let i=0;i<sentence.length;i++){
+    if(mask[i])main+=sentence[i];
+    else if(main[main.length-1]!==' ')main+=' '; // 删除的地方用空格占位
+  }
+  main=main.replace(/\s+/g,' ').trim();
+  result.main=main||sentence;
+  result.mainZh=translate(result.main);
+  
+  // 步骤四：整句纯中文翻译
+  result.zhFull=translate(sentence);
+  
+  // 步骤五：生成考点
+  result.points=genPoints(result);
+  
+  return result;
+}
+
+function genPoints(res){
+  const pts=[];
+  // 从句考点
+  res.subclauses.forEach(sc=>{
+    if(sc.type==='attrib'){
+      if(!pts.find(p=>p.title.includes('定语从句')))pts.push({title:'定语从句考点',body:'① who指人,which指物,that可指人可指物 ② 定语从句中作宾语时that/which可省略 ③ whose表所属"……的" ④ 非限定性定语从句(逗号隔开)不能用that,只能用who/which/whose'});
+    }
+    if(sc.type==='object'){
+      if(!pts.find(p=>p.title.includes('宾语从句')))pts.push({title:'宾语从句考点',body:'① that引导时只起连接作用,不充当成分,常可省略 ② if/whether都可表"是否",whether可用于介词后 ③ 从句必须用陈述句语序 ④ 主句过去时,从句也要用过去相关时态(客观真理除外)'});
+    }
+    if(sc.type==='subject'){
+      if(!pts.find(p=>p.title.includes('主语从句')))pts.push({title:'主语从句考点',body:'① that引导主语从句时that不能省略! ② It is + adj + that...是主语从句的重要句型(it作形式主语) ③ 主语从句作主语时,主句谓语用单数 ④ what在从句中要充当成分,that只起连接作用'});
+    }
+    if(sc.type==='predicative'){
+      if(!pts.find(p=>p.title.includes('表语从句')))pts.push({title:'表语从句考点',body:'① 在系动词(is/was/be/seem/appear)后 ② reason...that...固定搭配(不用because) ③ that只起连接作用,不充当成分'});
+    }
+    if(sc.type==='appositive'){
+      if(!pts.find(p=>p.title.includes('同位语从句')))pts.push({title:'同位语从句考点',body:'① 跟在fact/idea/news/belief等抽象名词后 ② 用that引导,that不充当成分 ③ 同位语从句=解释说明名词内容;定语从句=限定修饰名词 ④ 判断:从句是否完整,完整→同位语,不完整→定语'});
+    }
+    if(sc.type==='adverbial'){
+      if(!pts.find(p=>p.title.includes('状语从句')))pts.push({title:'状语从句考点',body:'① because原因/if条件/when时间/though让步/since原因或时间 ② 主将从现:条件/时间状语从句中,主句将来时,从句用一般现在时 ③ although/though不能和but同时用(但可和yet/still同用) ④ unless=if...not'});
+    }
+  });
+  // 非谓语
+  if(res.nonpred.some(n=>n.kind.includes('现在分词'))&&!pts.find(p=>p.title.includes('现在分词'))){
+    pts.push({title:'非谓语·现在分词/动名词',body:'① doing作主语(动名词):Running is good. ② doing作状语(现在分词表主动/进行):Hearing the news, she cried. ③ doing作定语:a sleeping baby(正在睡觉的婴儿) ④ 注意:现在分词=主动/进行;过去分词=被动/完成'});
+  }
+  if(res.nonpred.some(n=>n.kind.includes('过去分词'))&&!pts.find(p=>p.title.includes('过去分词'))){
+    pts.push({title:'非谓语·过去分词',body:'① done作状语(表被动/完成):Seen from above, the city is beautiful. ② done作定语:the book written by Lu Xun(鲁迅写的书) ③ have sth done:让某事被做 ④ 过去分词=被动/完成;现在分词=主动/进行'});
+  }
+  if(res.nonpred.some(n=>n.kind.includes('不定式'))&&!pts.find(p=>p.title.includes('不定式'))){
+    pts.push({title:'非谓语·不定式(to do)',body:'① 表目的(为了…):He came here to study. ② 表将来:The meeting to be held tomorrow is important. ③ 作名词:To see is to believe. ④ had better / would rather / let / make / have + 动词原形(不带to的不定式)'});
+  }
+  // 虚拟语气检测
+  const lower=res.sentence.toLowerCase();
+  if(lower.match(/suggest|insist|demand|require|request|propose|advise|recommend|desire|order|command/)){
+    pts.push({title:'虚拟语气·建议类动词',body:'suggest/insist/demand/require等表示"建议、命令、要求"的动词后,that从句用虚拟语气:(should)+动词原形,should常省略。例:I suggest that he (should) study harder.'});
+  }
+  if(lower.match(/if.*would|wish.*were|would rather|as if|as though|it is.*time/)){
+    pts.push({title:'虚拟语气·与事实相反',body:'① 与现在事实相反:if+过去式,主句would+动词原形(be用were不用was) ② 与过去事实相反:if+had+过去分词,主句would have+过去分词 ③ wish/as if/it is time that+过去式表与现在相反'});
+  }
+  if(pts.length===0)pts.push({title:'基础语法',body:'本句以基础语法为主,先确保主谓结构正确,再积累词汇。多读范文培养语感,遇到长句先找出主句主干(主+谓+宾/表)。'});
+  return pts;
+}
+
+// ===== 渲染 =====
+async function analyze(){
+  apiCache={}; // 清空缓存！强制重新翻译
+  const raw=document.getElementById('sentenceInput').value.trim();
+  if(!raw){alert('请先输入句子～');return}
+  const area=document.getElementById('resultArea');
+  area.innerHTML='<div class="card"><h3>⏳ 正在用翻译引擎解析...</h3><p style="color:#64748b">先调翻译API，再拆解结构，马上好～</p></div>';
+  try{
+    const res=parseSentence(raw);
+    // ===== 用在线翻译覆盖所有 zh 字段 =====
+    // 并行翻译所有内容，又快又准
+    const jobs=[
+      translateOnline(raw).then(t=>res.zhFull=t),
+      translateOnline(res.main).then(t=>res.mainZh=t),
+      ...res.subclauses.map(sc=>translateOnline(sc.text).then(t=>sc.zh=t)),
+      ...res.nonpred.map(np=>translateOnline(np.word).then(t=>np.zh=t))
+    ];
+    await Promise.all(jobs);
+    // 清理一下（API可能返回奇怪的东西）
+    res.subclauses.forEach(sc=>{if(!sc.zh||sc.zh.length>300)sc.zh=translateLocal(sc.text)});
+    res.nonpred.forEach(np=>{if(!np.zh||np.zh.length>100)np.zh=translateLocal(np.word)});
+    renderResult(res);
+  }catch(e){
+    console.error(e);
+    alert('解析出错啦: '+e.message);
+  }
+}
+
+function renderResult(res){
+  const area=document.getElementById('resultArea');
+  area.innerHTML='';
+  
+  // 1. 句子结构拆解
+  const breakCard=document.createElement('div');
+  breakCard.className='card';
+  let nodesHtml=`<div class="node root"><span class="label">🎯 主句</span><span class="en">${res.main}</span><div class="zh">💡 意思是：${res.mainZh}</div><div class="role">这是句子的核心，去掉从句后剩下的主干</div></div>`;
+  res.subclauses.forEach((sc,i)=>{
+    nodesHtml+=`<div class="node ${sc.type==='attrib'?'attrib':sc.type==='object'?'object':sc.type==='subject'?'subject':sc.type==='predicative'?'predicative':sc.type==='adverbial'?'adverbial':'appositive'}"><span class="label">📖 从句${i+1}·${sc.label}</span><span class="en">${sc.text}</span><div class="zh">💡 中文意思：${sc.zh}</div>${sc.role?`<div class="role">🧩 ${sc.role}</div>`:''}${sc.zhNote?`<div class="role">📝 ${sc.zhNote}</div>`:''}</div>`;
+  });
+  res.nonpred.forEach(np=>{
+    nodesHtml+=`<div class="node non-pred"><span class="label">✨ ${np.kind}</span><span class="en">${np.word}</span><div class="zh">💡 中文意思：${np.zh}</div><div class="role">📝 非谓语 = 不作谓语的动词形式，${np.pattern}</div></div>`;
+  });
+  breakCard.innerHTML=`<h3>🔗 句子结构拆解</h3><div class="breakdown">${nodesHtml}</div>`;
+  area.appendChild(breakCard);
+  
+  // 2. 通俗中文解读
+  const zhCard=document.createElement('div');
+  zhCard.className='card';
+  let steps='';
+  steps+=`<div class="step"><b>第一步：先抓主句</b><br>主句是 "${res.main}"<br>翻译成中文：${res.mainZh}</div>`;
+  res.subclauses.forEach((sc,i)=>{
+    steps+=`<div class="step"><b>第二步：分析从句${i+1}（${sc.label}）</b><br>从句内容："${sc.text}"<br>翻译成中文：${sc.zh}<br>${sc.role?`<span style="color:#7c3aed">它的作用是：${sc.role}</span>`:''}</div>`;
+  });
+  if(res.nonpred.length>0){
+    steps+=`<div class="step"><b>第三步：非谓语动词</b><br>${res.nonpred.map(n=>`"<b>${n.word}</b>" 是${n.kind}，${n.zh}`).join('<br>')}</div>`;
+  }
+  zhCard.innerHTML=`<h3>📖 通俗中文解读（完全不用英语）</h3><div class="interpret"><div class="sentence-zh">✨ 整句翻译：${res.zhFull}</div>${steps}</div>`;
+  area.appendChild(zhCard);
+  
+  // 3. 考点
+  const ptCard=document.createElement('div');
+  ptCard.className='card';
+  ptCard.innerHTML=`<h3>🎯 ${difficulty==='senior'?'高考':'中考'}考点提示</h3><div class="exam-points">${res.points.map(p=>`<div class="point"><div class="p-title">📍 ${p.title}</div><div class="p-body">${p.body}</div></div>`).join('')}</div>`;
+  area.appendChild(ptCard);
+  
+  // 4. 真题
+  const quiz=genQuiz(res);
+  const qCard=document.createElement('div');
+  qCard.className='card';
+  qCard.innerHTML=`<h3>📝 对应真题练习</h3><div class="quiz-question">${quiz.q}</div><div class="quiz-options" id="quizOpts">${quiz.opts.map((o,i)=>`<button class="quiz-opt" onclick="pickOpt(this,'${quiz.a}','${quiz.exp}')">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+  area.appendChild(qCard);
+}
+
+// ===== 真题库 =====
+const QUIZ_BANK={
+  junior:[
+    {q:'The girl ___ is wearing a red dress is my sister.',opts:['who','which','what','whom'],a:'who',exp:'先行词girl是人，定语从句缺主语，用who。which指物，whom作宾语(她)，what不能引导定语从句。'},
+    {q:'I think ___ we should help each other.',opts:['that','what','which','who'],a:'that',exp:'宾语从句，that只起连接作用不充当成分。what/which/who都要在从句中作成分。主句think是及物动词，后面跟宾语从句。'},
+    {q:'___ in the morning is good for health.',opts:['Run','Running','Ran','Runs'],a:'Running',exp:'动名词(doing)作主语，表示习惯性动作。Run是动词原形不能直接作主语。Runs是第三人称单数形式作谓语。'},
+    {q:'The book ___ by Lu Xun is very popular.',opts:['writes','writing','written','wrote'],a:'written',exp:'过去分词(written)作后置定语，表被动"被鲁迅写的"。writes/wrote是谓语形式，这里不能再用谓语，因为主句谓语已经是is。'}
+  ],
+  senior:[
+    {q:'The reason ___ he was late was ___ he missed the early bus.',opts:['why...that','that...that','why...why','that...why'],a:'why...that',exp:'The reason why...was that... 固定句型。why引导定语从句修饰reason(什么原因)，that引导表语从句说明原因的内容。表语从句要用that不能用why。'},
+    {q:'___ lived in Beijing for ten years, he can speak Chinese fluently.',opts:['He has','Having','Has','Having been'],a:'Having',exp:'Having done是现在分词完成式，表示主动且动作发生在谓语之前。He has则变成独立句子，两句话之间没有连词不能直接放一起。Having been是被动，但他主动住了十年，不用被动。'},
+    {q:'What matters most is ___ we can make full use of time.',opts:['how','what','that','which'],a:'how',exp:'表语从句缺方式状语，用how"如何"。what在从句中要作主语/宾语，但make full use of time是完整的(宾语是time)，所以what不行。that只连接不充当成分，但这里缺"如何"的意思。'},
+    {q:'It is suggested that the meeting ___ until next week.',opts:['puts off','is put off','be put off','put off'],a:'be put off',exp:'suggest后的宾语从句用虚拟语气(should)+动词原形，should常省略。meeting和put off是被动关系，所以用(should) be put off。这是英语中"建议类"动词的固定用法：suggest/insist/demand/require等+that从句+(should)+动词原形。'}
+  ]
+};
+
+function genQuiz(res){
+  const pool=QUIZ_BANK[difficulty];
+  // 优先匹配当前拆解到的类型
+  const types=res.subclauses.map(s=>s.type);
+  let picks=pool.filter(p=>{
+    if(types.includes('attrib')&&p.exp.includes('定语'))return true;
+    if(types.includes('object')&&p.exp.includes('宾语'))return true;
+    if(types.includes('subject')&&p.exp.includes('主语'))return true;
+    if(types.includes('predicative')&&p.exp.includes('表语'))return true;
+    if(types.includes('appositive')&&p.exp.includes('同位语'))return true;
+    if(types.includes('adverbial')&&p.exp.includes('状语'))return true;
+    if(res.nonpred.length>0&&p.exp.includes('分词'))return true;
+    if(res.nonpred.length>0&&p.exp.includes('不定式'))return true;
+    return false;
+  });
+  if(picks.length===0)picks=pool;
+  return picks[Math.floor(Math.random()*picks.length)];
+}
+
+function pickOpt(btn,ans,exp){
+  const opts=document.querySelectorAll('#quizOpts .quiz-opt');
+  opts.forEach(o=>o.disabled=true);
+  const txt=btn.textContent.substring(3).trim();
+  const isRight=txt.toLowerCase()===ans.toLowerCase();
+  if(isRight){btn.classList.add('correct');btn.innerHTML+=`<span style="margin-left:8px">✅</span>`}
+  else{btn.classList.add('wrong');btn.innerHTML+=`<span style="margin-left:8px">❌</span>`;opts.forEach(o=>{if(o.textContent.substring(3).trim().toLowerCase()===ans.toLowerCase()){o.classList.add('correct');o.innerHTML+=`<span style="margin-left:8px">✅</span>`}})}
+  const explain=document.createElement('div');
+  explain.className='quiz-explain';
+  explain.innerHTML=`<b>${isRight?'🎉 答对了！':'💡 没关系，看看解析～'}</b><br>✍️ 正确答案: <b>${ans}</b><br><br>📖 <b>详细解析：</b><br>${exp}`;
+  document.getElementById('quizOpts').after(explain);
+  if(!isRight){addWrong({time:new Date().toLocaleString(),sentence:document.getElementById('sentenceInput').value,quiz:`${document.querySelector('.quiz-question').textContent.replace(/\n/g,' ')}`,answer:ans,exp})}
+}
+
+// ===== 错题本 =====
+function addWrong(item){const list=JSON.parse(localStorage.getItem('wrong_book')||'[]');list.unshift(item);if(list.length>50)list.length=50;localStorage.setItem('wrong_book',JSON.stringify(list));updateWrongCount()}
+function updateWrongCount(){const n=JSON.parse(localStorage.getItem('wrong_book')||'[]').length;document.getElementById('wrongCount').textContent=n}
+updateWrongCount();
+
+function showWrong(){
+  const area=document.getElementById('resultArea');
+  const list=JSON.parse(localStorage.getItem('wrong_book')||'[]');
+  if(list.length===0){area.innerHTML=`<div class="card"><div class="empty"><span class="e-icon">📕</span>错题本空空如也～<br>做完练习答错的题会自动记在这里</div></div>`;return}
+  area.innerHTML=`<div class="card"><h3>📕 我的错题本 (${list.length}题)</h3>${list.map((w,i)=>`<div class="wrong-item"><div class="wi-en"><b>⏰ ${w.time}</b><br>📝 ${w.quiz||w.sentence}<br><span style="color:#16a34a">✅ 正确答案: ${w.answer}</span><br>${w.exp?`<span style="color:#78716c;font-size:11.5px">💡 ${w.exp}</span>`:''}</div><button class="wi-del" onclick="delWrong(${i})">删除</button></div>`).join('')}</div>`;
+}
+function delWrong(i){const list=JSON.parse(localStorage.getItem('wrong_book')||'[]');list.splice(i,1);localStorage.setItem('wrong_book',JSON.stringify(list));updateWrongCount();showWrong()}
+</script>
+</body>
+</html>
+

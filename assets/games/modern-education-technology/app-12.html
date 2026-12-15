@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Math Buddy Pro · Step-by-Step Solver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-1: #eef6ff;
+            --accent: #7ba7e0;
+            --accent-2: #a8c8f0;
+            --accent-3: #c9a0ff;
+            --accent-4: #ffb8c8;
+            --accent-5: #a8e0c8;
+            --ink: #2a3a52;
+            --ink-soft: #6a7a92;
+            --glass: rgba(255,255,255,0.6);
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --mono: 'JetBrains Mono', 'SF Mono', monospace;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font);
+            background: #eef4fc;
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+            color: var(--ink);
+        }
+        .bg-layer {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 60% 50% at 10% 0%, #c8e0ff 0%, transparent 55%),
+                radial-gradient(ellipse 50% 60% at 95% 10%, #e0d0ff 0%, transparent 50%),
+                radial-gradient(ellipse 60% 50% at 50% 100%, #ffd8e8 0%, transparent 55%),
+                linear-gradient(160deg, #eef6ff 0%, #e8f0ff 40%, #f0eaff 100%);
+            background-size: 200% 200%;
+            animation: bgShift 18s ease infinite;
+        }
+        @keyframes bgShift { 0%{background-position:0% 0%,100% 0%,50% 100%,0% 0%} 50%{background-position:20% 20%,80% 30%,30% 80%,100% 100%} 100%{background-position:0% 0%,100% 0%,50% 100%,0% 0%} }
+        .blob { position: fixed; border-radius: 50%; filter: blur(60px); opacity: 0.4; z-index: 0; pointer-events: none; animation: floatBlob 14s ease-in-out infinite; }
+        .blob.b1 { width: 280px; height: 280px; background: #a8c8f0; top: -60px; left: -40px; }
+        .blob.b2 { width: 240px; height: 240px; background: #d0b8ff; bottom: -40px; right: -30px; animation-delay: -5s; }
+        .blob.b3 { width: 200px; height: 200px; background: #ffc8d8; top: 40%; left: 70%; animation-delay: -9s; opacity: 0.3; }
+        @keyframes floatBlob { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-20px) scale(1.08)} 66%{transform:translate(-20px,20px) scale(0.95)} }
+        .particle { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; background: rgba(255,255,255,0.8); animation: rise linear infinite; }
+        @keyframes rise { 0%{transform:translateY(110vh) scale(0);opacity:0} 15%{opacity:0.8} 100%{transform:translateY(-10vh) scale(1);opacity:0} }
+        #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+        .app {
+            max-width: 820px; width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(24px) saturate(1.4);
+            -webkit-backdrop-filter: blur(24px) saturate(1.4);
+            border-radius: 36px;
+            padding: 26px 24px 24px;
+            box-shadow: 0 40px 80px -30px rgba(100,120,160,0.35), 0 0 0 1.5px rgba(255,255,255,0.95), inset 0 1px 0 rgba(255,255,255,0.9);
+            position: relative; z-index: 2;
+            animation: appIn 0.6s cubic-bezier(0.22,1,0.36,1);
+        }
+        @keyframes appIn { from{opacity:0;transform:translateY(24px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+        .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 54px; height: 54px; background: linear-gradient(135deg,#a8c8f0,#7ba7e0); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 10px 22px -8px #7ba7e0, inset 0 1px 0 rgba(255,255,255,0.5); border: 2.5px solid #fff; animation: iconFloat 3s ease-in-out infinite; }
+        @keyframes iconFloat { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-4px) rotate(3deg)} }
+        .brand h1 { font-size: 1.3rem; font-weight: 800; color: var(--ink); letter-spacing: -0.5px; }
+        .brand .tag { font-size: 0.62rem; color: var(--ink-soft); letter-spacing: 0.2px; font-weight: 600; margin-top: 2px; }
+        .streak-badge { background: linear-gradient(135deg,#ffe0a8,#ffc8a8); border-radius: 16px; padding: 8px 14px; font-weight: 800; font-size: 0.72rem; color: #8a5a2a; box-shadow: 0 4px 12px -4px #ffc8a8, inset 0 1px 0 rgba(255,255,255,0.6); display: flex; align-items: center; gap: 4px; }
+
+        .exam-selector { display: flex; gap: 8px; margin: 14px 0 12px; background: rgba(255,255,255,0.5); border-radius: 20px; padding: 5px; border: 1.5px solid rgba(255,255,255,0.8); }
+        .exam-opt { flex: 1; padding: 12px 8px; border-radius: 15px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; background: transparent; color: var(--ink-soft); transition: all 0.25s cubic-bezier(0.22,1,0.36,1); font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 7px; -webkit-tap-highlight-color: transparent; }
+        .exam-opt.active { background: linear-gradient(135deg,#ffffff,#eef6ff); color: var(--ink); box-shadow: 0 4px 14px rgba(120,150,190,0.18), inset 0 1px 0 #fff; transform: scale(1.02); }
+        .exam-opt .emoji { font-size: 1.1rem; }
+
+        .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin: 14px 0; }
+        .module-card { background: rgba(255,255,255,0.7); border-radius: 22px; padding: 16px 14px; border: 1.5px solid rgba(255,255,255,0.9); cursor: pointer; transition: all 0.25s cubic-bezier(0.22,1,0.36,1); text-align: left; display: flex; align-items: center; gap: 12px; -webkit-tap-highlight-color: transparent; box-shadow: 0 4px 14px -8px rgba(120,150,190,0.2); animation: cardIn 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+        .module-card:nth-child(1){animation-delay:0.03s} .module-card:nth-child(2){animation-delay:0.06s} .module-card:nth-child(3){animation-delay:0.09s} .module-card:nth-child(4){animation-delay:0.12s} .module-card:nth-child(5){animation-delay:0.15s} .module-card:nth-child(6){animation-delay:0.18s} .module-card:nth-child(7){animation-delay:0.21s} .module-card:nth-child(8){animation-delay:0.24s}
+        @keyframes cardIn { from{opacity:0;transform:translateY(12px) scale(0.96)} to{opacity:1;transform:translateY(0) scale(1)} }
+        .module-card:hover { border-color: var(--accent-2); transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 26px -12px #a8c8f0; background: rgba(255,255,255,0.85); }
+        .module-card.selected { border-color: var(--accent); background: linear-gradient(135deg,#eef6ff,#e0f0ff); box-shadow: 0 10px 24px -10px #7ba7e0, inset 0 1px 0 #fff; }
+        .module-icon { width: 46px; height: 46px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 23px; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.7); }
+        .module-icon.trig { background: linear-gradient(135deg,#c8e0ff,#a8c8f0); }
+        .module-icon.log { background: linear-gradient(135deg,#e0d0ff,#c8b0ff); }
+        .module-icon.alg { background: linear-gradient(135deg,#ffd8e8,#ffc0d8); }
+        .module-icon.geo { background: linear-gradient(135deg,#c8f0e0,#a8e0c8); }
+        .module-icon.stat { background: linear-gradient(135deg,#fff0c8,#ffe0a8); }
+        .module-icon.calc { background: linear-gradient(135deg,#c8f0f0,#a8e0e0); }
+        .module-icon.mech { background: linear-gradient(135deg,#ffe0c8,#ffd0a8); }
+        .module-icon.poly { background: linear-gradient(135deg,#d8f0d8,#c0e0c0); }
+        .module-icon.solid { background: linear-gradient(135deg,#e0c8ff,#c8a8f0); }
+        .module-card h4 { font-size: 0.83rem; font-weight: 700; color: var(--ink); margin-bottom: 2px; letter-spacing: -0.2px; }
+        .module-card .mod-sub { font-size: 0.65rem; color: var(--ink-soft); }
+
+        .mode-tabs { display: flex; gap: 6px; margin: 14px 0; background: rgba(255,255,255,0.5); border-radius: 18px; padding: 5px; border: 1.5px solid rgba(255,255,255,0.8); }
+        .mode-tab { flex: 1; padding: 11px 6px; border-radius: 14px; border: none; font-weight: 700; font-size: 0.78rem; cursor: pointer; background: transparent; color: var(--ink-soft); transition: all 0.22s; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+        .mode-tab.active { background: linear-gradient(135deg,#fff,#eef6ff); color: var(--ink); box-shadow: 0 3px 10px rgba(120,150,190,0.15), inset 0 1px 0 #fff; }
+
+        .panel { display: none; } .panel.active { display: block; animation: fadeIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+        .card { background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border-radius: 24px; padding: 20px 18px; border: 1.5px solid rgba(255,255,255,0.9); margin-bottom: 12px; box-shadow: 0 8px 22px -14px rgba(120,150,190,0.25), inset 0 1px 0 rgba(255,255,255,0.9); animation: cardIn 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+        .card-label { display: inline-block; background: linear-gradient(135deg,#d8e8ff,#c0d8ff); color: #4a6a9a; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; padding: 5px 12px; border-radius: 20px; margin-bottom: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
+        .card h3 { font-size: 1.02rem; color: var(--ink); margin-bottom: 7px; font-weight: 800; letter-spacing: -0.3px; }
+        .card p { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.65; font-weight: 500; }
+
+        .visual-box { background: linear-gradient(135deg,#f4f9ff,#eef6ff); border-radius: 20px; padding: 16px; margin: 12px 0; display: flex; align-items: center; justify-content: center; border: 1.5px dashed #a8c8f0; min-height: 130px; }
+        .visual-box svg { max-width: 100%; height: auto; animation: floatIcon 4s ease-in-out infinite; }
+        @keyframes floatIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+        .video-box { background: linear-gradient(135deg,#f0f4ff,#e8f0ff); border-radius: 20px; padding: 16px; margin: 12px 0; border: 1.5px solid #c8d8f0; }
+        .video-box iframe { width: 100%; aspect-ratio: 16/9; border-radius: 12px; border: none; display: block; }
+        .video-title { font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .video-title .play-icon { width: 24px; height: 24px; background: linear-gradient(135deg,#ff6b6b,#ff8a8a); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; flex-shrink: 0; }
+
+        .demo-box { background: linear-gradient(135deg,#f4f9ff,#eef6ff); border-radius: 16px; padding: 14px; margin: 10px 0; border: 1.5px dashed #a8c8f0; }
+        .demo-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(200,220,240,0.6); font-size: 0.82rem; gap: 12px; }
+        .demo-row:last-child { border-bottom: none; }
+        .demo-row .expr { font-weight: 700; color: var(--ink); font-family: var(--mono); font-size: 0.78rem; flex-shrink: 0; }
+        .demo-row .effect { color: var(--accent); font-weight: 600; font-size: 0.78rem; text-align: right; line-height: 1.5; }
+
+        .q-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--ink-soft); margin-bottom: 10px; font-weight: 600; }
+        .q-text { font-size: 0.94rem; font-weight: 700; color: var(--ink); line-height: 1.6; margin-bottom: 16px; letter-spacing: -0.2px; }
+        .q-text .math { font-family: var(--mono); background: linear-gradient(135deg,#e0eeff,#d0e4ff); padding: 2px 7px; border-radius: 7px; color: #4a6a9a; font-weight: 700; font-size: 0.86em; }
+
+        .options { display: flex; flex-direction: column; gap: 9px; }
+        .opt { padding: 13px 15px; border-radius: 16px; border: 2px solid rgba(200,220,240,0.7); background: rgba(252,254,255,0.8); font-size: 0.87rem; text-align: left; cursor: pointer; font-family: inherit; color: var(--ink); transition: all 0.18s cubic-bezier(0.22,1,0.36,1); display: flex; align-items: flex-start; gap: 11px; line-height: 1.45; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+        .opt:hover { background: #eef6ff; border-color: var(--accent-2); transform: translateX(3px); }
+        .opt.selected { border-color: var(--accent); background: linear-gradient(135deg,#eef6ff,#e0f0ff); box-shadow: 0 4px 14px -6px #7ba7e0; }
+        .opt .key { font-weight: 800; color: var(--accent); flex-shrink: 0; font-family: var(--mono); }
+
+        .fill-input { width: 100%; padding: 14px 16px; border-radius: 16px; border: 2px solid rgba(200,220,240,0.7); background: rgba(252,254,255,0.9); font-size: 1rem; font-family: var(--mono); font-weight: 600; color: var(--ink); outline: none; transition: all 0.18s; margin-bottom: 6px; }
+        .fill-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(123,167,224,0.15); }
+        .fill-hint { font-size: 0.72rem; color: var(--ink-soft); margin-bottom: 10px; font-weight: 500; }
+
+        /* ===== STEPS QUESTION (大题) ===== */
+        .steps-intro { font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 12px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+        .steps-intro .badge { background: linear-gradient(135deg,#ffd8e0,#ffc0cc); color: #8a2a3a; font-size: 0.55rem; font-weight: 800; padding: 3px 8px; border-radius: 8px; letter-spacing: 0.3px; }
+        .step-item { background: rgba(252,254,255,0.9); border-radius: 16px; border: 2px solid rgba(200,220,240,0.7); padding: 14px 15px; margin-bottom: 10px; transition: all 0.2s; }
+        .step-item .step-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .step-item .step-num { width: 26px; height: 26px; border-radius: 13px; background: linear-gradient(135deg,#a8c8f0,#7ba7e0); color: #fff; font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .step-item .step-prompt { font-size: 0.82rem; font-weight: 600; color: var(--ink); line-height: 1.5; padding-top: 3px; }
+        .step-item .step-status { font-size: 0.62rem; font-weight: 800; padding: 3px 8px; border-radius: 8px; margin-left: auto; flex-shrink: 0; }
+        .step-item .step-status.pending { background: #f0f0f0; color: #999; }
+        .step-item .step-status.correct { background: linear-gradient(135deg,#d8f0e0,#c0e8c8); color: #2a6a3a; }
+        .step-item .step-status.wrong { background: linear-gradient(135deg,#ffd8e0,#ffc0cc); color: #8a2a3a; }
+        .step-item.correct-step-item { border-color: #6bc47b; background: #f4fcf6; }
+        .step-item.wrong-step-item { border-color: #e88a8a; background: #fef6f6; }
+        .step-item .step-input-area { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(200,220,240,0.7); background: #fff; font-size: 0.88rem; font-family: var(--mono); font-weight: 500; color: var(--ink); outline: none; transition: all 0.18s; }
+        .step-item .step-input-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(123,167,224,0.12); }
+        .step-item .step-hint-text { font-size: 0.7rem; color: var(--ink-soft); margin-top: 6px; font-weight: 500; font-style: italic; }
+
+        .step-summary { background: linear-gradient(135deg,#f0f4ff,#e8f0ff); border-radius: 14px; padding: 12px 14px; margin-top: 10px; font-size: 0.82rem; font-weight: 700; color: var(--ink); text-align: center; border: 1.5px solid #c8d8f0; }
+        .step-summary .score-num { color: var(--accent); font-size: 1.1rem; }
+
+        .feedback { border-radius: 16px; padding: 15px 17px; margin: 12px 0 6px; font-size: 0.84rem; line-height: 1.65; display: none; animation: fadeIn 0.25s ease; font-weight: 500; }
+        .feedback.show { display: block; }
+        .feedback.correct-fb { background: linear-gradient(135deg,#e8f8e8,#d4f0d4); border-left: 4px solid #5cb85c; color: #2a5a2a; }
+        .feedback.wrong-fb { background: linear-gradient(135deg,#ffeaea,#ffd4d4); border-left: 4px solid #e05a5a; color: #7a2a2a; }
+        .feedback.partial-fb { background: linear-gradient(135deg,#fff8e8,#ffeec8); border-left: 4px solid #e0a84a; color: #7a5a1a; }
+        .feedback strong { font-weight: 800; }
+
+        .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+        .btn { flex: 1; border: none; border-radius: 24px; padding: 14px; font-weight: 700; font-size: 0.86rem; cursor: pointer; font-family: inherit; transition: all 0.2s cubic-bezier(0.22,1,0.36,1); -webkit-tap-highlight-color: transparent; letter-spacing: -0.1px; }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: linear-gradient(135deg,#a8c8f0,#7ba7e0); color: #fff; box-shadow: 0 8px 20px -8px #7ba7e0, inset 0 1px 0 rgba(255,255,255,0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -10px #7ba7e0; }
+        .btn-secondary { background: rgba(255,255,255,0.85); border: 2px solid rgba(200,220,240,0.8); color: var(--ink-soft); }
+        .btn-secondary:hover { background: #fff; border-color: var(--accent-2); }
+        .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+        .timer-bar-wrap { background: rgba(200,220,240,0.5); border-radius: 10px; height: 8px; margin: 8px 0 12px; overflow: hidden; display: none; }
+        .timer-bar-wrap.show { display: block; }
+        .timer-bar { height: 100%; background: linear-gradient(90deg,#a8c8f0,#7ba7e0); border-radius: 10px; transition: width 0.3s linear; }
+        .timer-bar.warning { background: linear-gradient(90deg,#ff8a8a,#e05a5a); animation: pulseBar 0.8s ease infinite; }
+        @keyframes pulseBar { 0%,100%{opacity:1} 50%{opacity:0.6} }
+        .timer-text { font-size: 0.74rem; color: var(--ink-soft); text-align: right; margin-top: -6px; margin-bottom: 8px; display: none; font-weight: 700; font-family: var(--mono); }
+        .timer-text.show { display: block; }
+
+        .progress-wrap { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(200,220,240,0.6); transition: all 0.25s; }
+        .dot.active { background: var(--accent); transform: scale(1.35); box-shadow: 0 0 8px #7ba7e0; }
+        .dot.done { background: #5cb85c; }
+
+        .difficulty-badge { font-size: 0.55rem; font-weight: 800; padding: 3px 9px; border-radius: 10px; margin-left: 6px; letter-spacing: 0.3px; }
+        .diff-1 { background: linear-gradient(135deg,#d8f0e0,#c0e8c8); color: #2a5a3a; }
+        .diff-2 { background: linear-gradient(135deg,#fff3d6,#ffe8b0); color: #8a5a1a; }
+        .diff-3 { background: linear-gradient(135deg,#ffd8e0,#ffc0cc); color: #8a2a3a; }
+        .type-badge { font-size: 0.5rem; font-weight: 800; padding: 3px 8px; border-radius: 8px; margin-left: 4px; background: linear-gradient(135deg,#e0d0ff,#c8b0ff); color: #5a3a8a; }
+        .type-badge.tf { background: linear-gradient(135deg,#fff0c8,#ffe0a8); color: #8a6a2a; }
+        .type-badge.app { background: linear-gradient(135deg,#c8f0e0,#a8e0c8); color: #2a6a4a; }
+        .type-badge.steps { background: linear-gradient(135deg,#ffd8e0,#ffc0cc); color: #8a2a3a; }
+
+        .level-tabs { display: flex; gap: 6px; margin: 12px 0; }
+        .level-tab { flex: 1; padding: 10px 6px; border-radius: 14px; border: 2px solid rgba(200,220,240,0.7); background: rgba(252,254,255,0.8); font-weight: 700; font-size: 0.76rem; color: var(--ink-soft); cursor: pointer; font-family: inherit; transition: all 0.18s; }
+        .level-tab.active { border-color: var(--accent); background: linear-gradient(135deg,#eef6ff,#e0f0ff); color: var(--accent); box-shadow: 0 4px 12px -6px #7ba7e0; }
+
+        .hint-text { text-align: center; font-size: 0.66rem; color: #9aa8bc; margin-top: 14px; font-weight: 600; }
+        .review-item { padding: 12px 0; border-bottom: 1px solid rgba(200,220,240,0.5); } .review-item:last-child { border-bottom: none; }
+        .empty-state { text-align: center; padding: 36px 20px; color: var(--ink-soft); font-size: 0.86rem; font-weight: 500; }
+        .empty-state .big-emoji { font-size: 2.8rem; margin-bottom: 10px; display: block; animation: floatIcon 3s ease-in-out infinite; }
+        .finish-screen { text-align: center; padding: 24px 0; } .finish-screen .big-emoji { font-size: 2.8rem; margin-bottom: 10px; animation: floatIcon 2.5s ease-in-out infinite; }
+
+        .example-item { background: linear-gradient(135deg,#f4f9ff,#eef6ff); border-radius: 16px; margin-bottom: 8px; border: 1.5px solid rgba(200,220,240,0.6); overflow: hidden; transition: all 0.2s; }
+        .example-item:hover { border-color: var(--accent-2); }
+        .example-header { padding: 13px 15px; font-size: 0.83rem; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .example-header .arrow { transition: transform 0.25s; color: var(--accent); font-size: 0.9rem; flex-shrink: 0; }
+        .example-item.open .arrow { transform: rotate(90deg); }
+        .example-body { padding: 0 15px 15px; font-size: 0.81rem; color: var(--ink-soft); line-height: 1.7; display: none; font-weight: 500; }
+        .example-item.open .example-body { display: block; animation: fadeIn 0.2s ease; }
+        .example-body .step { margin: 6px 0; padding-left: 14px; border-left: 2.5px solid var(--accent-2); }
+        .example-body .why { margin: 8px 0; padding: 10px 12px; background: linear-gradient(135deg,#fff0f4,#ffe8f0); border-radius: 10px; font-size: 0.78rem; color: #8a4a6a; border-left: 3px solid #ffb8c8; }
+        .example-body .alt { margin: 8px 0; padding: 10px 12px; background: linear-gradient(135deg,#f0fff4,#e8f8ee); border-radius: 10px; font-size: 0.78rem; color: #3a6a4a; border-left: 3px solid #a8e0c8; }
+
+        .def-block { background: linear-gradient(135deg,#f0f4ff,#e8f0ff); border-radius: 18px; padding: 16px 18px; margin: 12px 0; border: 1.5px solid #c8d8f0; border-left: 4px solid var(--accent); }
+        .def-block .def-label { font-size: 0.6rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .def-block .def-text { font-size: 0.88rem; color: var(--ink); line-height: 1.7; font-weight: 500; }
+
+        .theorem-block { background: linear-gradient(135deg,#fff8f0,#fff0e8); border-radius: 18px; padding: 16px 18px; margin: 12px 0; border: 1.5px solid #ffd8c0; border-left: 4px solid #ffb88c; }
+        .theorem-block .thm-label { font-size: 0.6rem; font-weight: 800; color: #c07a4a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .theorem-block .thm-text { font-size: 0.88rem; color: var(--ink); line-height: 1.7; font-weight: 500; }
+
+        @media (max-width: 480px) {
+            .app { padding: 18px 15px; border-radius: 28px; }
+            .module-grid { grid-template-columns: 1fr; }
+            .q-text { font-size: 0.88rem; }
+            .opt { font-size: 0.81rem; padding: 11px 12px; }
+            .brand h1 { font-size: 1.15rem; }
+            .brand-icon { width: 46px; height: 46px; font-size: 24px; }
+            .step-item .step-prompt { font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="app">
+    <div class="top">
+        <div class="brand">
+            <div class="brand-icon">🧮</div>
+            <div><h1>Math Buddy Pro</h1><div class="tag">Step-by-Step Solver · SAT & A-Level</div></div>
+        </div>
+        <div class="streak-badge">📝 Steps</div>
+    </div>
+
+    <div class="exam-selector" id="examSelector">
+        <button class="exam-opt active" data-exam="SAT"><span class="emoji">🇺🇸</span> SAT</button>
+        <button class="exam-opt" data-exam="ALEVE"><span class="emoji">🇬🇧</span> A-Level</button>
+    </div>
+
+    <div class="module-grid" id="moduleGrid"></div>
+
+    <div class="mode-tabs" id="modeTabs">
+        <button class="mode-tab active" data-mode="learn">📖 Lesson</button>
+        <button class="mode-tab" data-mode="practice">✏️ Practice</button>
+        <button class="mode-tab" data-mode="timed">⏱️ Timed</button>
+    </div>
+
+    <div class="panel active" id="panel-learn"><div id="learnContent"></div></div>
+
+    <div class="panel" id="panel-practice">
+        <div class="level-tabs" id="practiceLevelTabs">
+            <button class="level-tab active" data-level="1">🌱 Foundation</button>
+            <button class="level-tab" data-level="2">⭐ Standard</button>
+            <button class="level-tab" data-level="3">🔥 Challenge</button>
+        </div>
+        <div class="progress-wrap" id="practiceProgress"></div>
+        <div class="card" id="practiceCard">
+            <div id="practiceBody">
+                <div class="q-meta"><span id="practiceNum"></span><span id="practiceTopic"></span></div>
+                <div id="practiceVisual"></div>
+                <div class="q-text" id="practiceQText"></div>
+                <div id="practiceAnswerArea"></div>
+                <div class="feedback" id="practiceFeedback"></div>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" id="practiceHintBtn">💡 Hint</button>
+                    <button class="btn btn-primary" id="practiceCheckBtn">Check Answer</button>
+                    <button class="btn btn-primary" id="practiceNextBtn" disabled>Next →</button>
+                </div>
+            </div>
+            <div id="practiceFinish" class="finish-screen" style="display:none;">
+                <div class="big-emoji">🎉</div><h3>Level Complete!</h3>
+                <p style="font-size:0.86rem; color:var(--ink-soft); margin-top:6px;">You reviewed all questions at this level.</p>
+                <div class="btn-row" style="margin-top:16px;">
+                    <button class="btn btn-secondary" id="practiceAgainBtn">Practice Again</button>
+                    <button class="btn btn-primary" id="practiceNextLevelBtn">Next Level →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="panel-timed">
+        <div class="card" id="timedIntroCard">
+            <div class="card-label">⏱️ Timed Challenge</div>
+            <h3 id="timedIntroTitle">8 Questions · 10 Minutes</h3>
+            <p>Mixed difficulty and mixed question types. No hints. Explanations after submission. Step questions are scored by step.</p>
+            <div class="btn-row"><button class="btn btn-primary" id="startTimedBtn">Start Timed Set</button></div>
+        </div>
+        <div id="timedQuizArea" style="display:none;">
+            <div class="timer-bar-wrap show" id="timerBarWrap"><div class="timer-bar" id="timerBar" style="width:100%;"></div></div>
+            <div class="timer-text show" id="timerText">10:00</div>
+            <div class="card">
+                <div class="q-meta"><span id="timedNum"></span><span id="timedScore">Score: 0</span></div>
+                <div id="timedVisual"></div>
+                <div class="q-text" id="timedQText"></div>
+                <div id="timedAnswerArea"></div>
+                <div class="btn-row"><button class="btn btn-primary" id="timedCheckBtn">Check & Next →</button></div>
+            </div>
+        </div>
+        <div id="timedResultArea" style="display:none;"><div class="card" id="timedResultCard"></div></div>
+    </div>
+
+    <div class="hint-text">— Step-by-step questions · Partial credit · Full solutions —</div>
+</div>
+
+<script>
+(function() {
+    // ===== PARTICLES =====
+    for (let i = 0; i < 14; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 3;
+        p.style.width = size + 'px'; p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 12 + 10) + 's';
+        p.style.animationDelay = (Math.random() * 12) + 's';
+        p.style.opacity = Math.random() * 0.5 + 0.3;
+        document.body.appendChild(p);
+    }
+
+    // ===== CONFETTI + SOUND =====
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cctx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    function resizeCanvas() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas();
+    function launchConfetti() {
+        confettiParticles = [];
+        const colors = ['#7ba7e0','#a8c8f0','#c9a0ff','#ffb8c8','#a8e0c8','#ffd166','#ff9a76','#4ecdc4'];
+        for (let i = 0; i < 140; i++) {
+            confettiParticles.push({ x: window.innerWidth/2 + (Math.random()-0.5)*220, y: window.innerHeight/2 - 80 + (Math.random()-0.5)*100, vx: (Math.random()-0.5)*14, vy: Math.random()*-15-5, size: Math.random()*9+4, color: colors[Math.floor(Math.random()*colors.length)], rotation: Math.random()*360, rotSpeed: (Math.random()-0.5)*12, life: 1 });
+        }
+        animateConfetti();
+    }
+    function animateConfetti() {
+        if (confettiParticles.length === 0) { cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); return; }
+        cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+        confettiParticles.forEach((p,i) => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.38; p.vx *= 0.99; p.rotation += p.rotSpeed; p.life -= 0.008;
+            if (p.life <= 0 || p.y > window.innerHeight+60) { confettiParticles.splice(i,1); return; }
+            cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rotation*Math.PI/180);
+            cctx.globalAlpha = Math.max(0,p.life); cctx.fillStyle = p.color;
+            cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); cctx.restore();
+        });
+        requestAnimationFrame(animateConfetti);
+    }
+    let audioCtx = null;
+    function playSuccessSound() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [523.25,659.25,783.99,1046.5].forEach((freq,i) => {
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.type = 'sine'; osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0, now+i*0.07);
+                gain.gain.linearRampToValueAtTime(0.13, now+i*0.07+0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now+i*0.07+0.4);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now+i*0.07); osc.stop(now+i*0.07+0.45);
+            });
+        } catch(e) {}
+    }
+    function playWrongSound() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(320,now); osc.frequency.linearRampToValueAtTime(170,now+0.18);
+            gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.32);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now+0.32);
+        } catch(e) {}
+    }
+
+    // ===== VISUALS =====
+    const VISUALS = {
+        rightTriangle: () => `<svg viewBox="0 0 200 160" width="180" height="140"><polygon points="30,130 170,130 30,30" fill="#d8e8ff" stroke="#7ba7e0" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="110" width="18" height="18" fill="none" stroke="#7ba7e0" stroke-width="2" rx="3"/><text x="46" y="124" font-size="10" fill="#7ba7e0" font-weight="bold">90°</text><text x="42" y="50" font-size="14" fill="#7ba7e0" font-weight="bold">θ</text><text x="95" y="148" font-size="12" fill="#4a6a9a" font-weight="600" text-anchor="middle">3</text><text x="15" y="85" font-size="12" fill="#4a6a9a" font-weight="600" text-anchor="middle">4</text><text x="110" y="75" font-size="12" fill="#4a6a9a" font-weight="600" text-anchor="middle">5</text><circle cx="30" cy="130" r="4" fill="#7ba7e0"/><circle cx="170" cy="130" r="4" fill="#7ba7e0"/><circle cx="30" cy="30" r="4" fill="#7ba7e0"/></svg>`,
+        parabola: () => `<svg viewBox="0 0 240 180" width="200" height="150"><line x1="20" y1="140" x2="220" y2="140" stroke="#d0e0f0" stroke-width="2"/><line x1="120" y1="20" x2="120" y2="160" stroke="#d0e0f0" stroke-width="2"/><path d="M40,30 Q120,170 200,30" fill="none" stroke="#7ba7e0" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="75" r="6" fill="#a8c8f0" stroke="#7ba7e0" stroke-width="2"/><text x="132" y="70" font-size="11" fill="#4a6a9a" font-weight="700">Vertex</text><text x="208" y="155" font-size="10" fill="#6a7a92">x</text><text x="128" y="28" font-size="10" fill="#6a7a92">y</text><text x="180" y="50" font-size="14">✨</text></svg>`,
+        unitCircle: () => `<svg viewBox="0 0 220 200" width="190" height="170"><circle cx="110" cy="100" r="70" fill="#e0d0ff" stroke="#c9a0ff" stroke-width="2.5" opacity="0.4"/><circle cx="110" cy="100" r="70" fill="none" stroke="#c9a0ff" stroke-width="2.5"/><line x1="30" y1="100" x2="190" y2="100" stroke="#d0e0f0" stroke-width="1.5"/><line x1="110" y1="20" x2="110" y2="180" stroke="#d0e0f0" stroke-width="1.5"/><path d="M110,100 L170,100 A70,70 0 0,0 140,38" fill="none" stroke="#7ba7e0" stroke-width="2.5"/><text x="148" y="72" font-size="13" fill="#7ba7e0" font-weight="bold">θ</text><line x1="110" y1="100" x2="140" y2="38" stroke="#7ba7e0" stroke-width="2.5" stroke-linecap="round"/><circle cx="140" cy="38" r="5" fill="#a8c8f0" stroke="#7ba7e0" stroke-width="2"/><text x="200" y="105" font-size="10" fill="#6a7a92">1</text><text x="105" y="18" font-size="10" fill="#6a7a92">1</text><text x="85" y="180" font-size="10" fill="#6a7a92">-1</text><text x="18" y="105" font-size="10" fill="#6a7a92">-1</text></svg>`,
+        expLog: () => `<svg viewBox="0 0 240 190" width="210" height="160"><line x1="20" y1="150" x2="220" y2="150" stroke="#d0e0f0" stroke-width="2"/><line x1="120" y1="20" x2="120" y2="170" stroke="#d0e0f0" stroke-width="2"/><path d="M40,145 Q70,140 100,100 Q110,80 120,40" fill="none" stroke="#7ba7e0" stroke-width="3" stroke-linecap="round"/><text x="30" y="38" font-size="11" fill="#7ba7e0" font-weight="700">y = eˣ</text><path d="M130,150 Q135,120 160,110 Q190,100 210,60" fill="none" stroke="#c9a0ff" stroke-width="3" stroke-linecap="round"/><text x="180" y="145" font-size="11" fill="#c9a0ff" font-weight="700">y = ln x</text><line x1="50" y1="150" x2="210" y2="30" stroke="#d0e0f0" stroke-width="1.5" stroke-dasharray="5,5"/><text x="200" y="45" font-size="9" fill="#9aa8bc">y = x</text><text x="70" y="60" font-size="12">🌸</text></svg>`,
+        boxPlot: () => `<svg viewBox="0 0 240 160" width="210" height="140"><line x1="20" y1="100" x2="220" y2="100" stroke="#d0e0f0" stroke-width="2"/><rect x="70" y="70" width="80" height="40" fill="#fff0c8" stroke="#ffc8a8" stroke-width="2.5" rx="6"/><line x1="110" y1="70" x2="110" y2="110" stroke="#7ba7e0" stroke-width="3"/><line x1="40" y1="90" x2="70" y2="90" stroke="#ffc8a8" stroke-width="2.5"/><line x1="150" y1="90" x2="190" y2="90" stroke="#ffc8a8" stroke-width="2.5"/><line x1="40" y1="78" x2="40" y2="102" stroke="#ffc8a8" stroke-width="2.5"/><line x1="190" y1="78" x2="190" y2="102" stroke="#ffc8a8" stroke-width="2.5"/><text x="105" y="125" font-size="9" fill="#6a7a92">median</text><text x="60" y="135" font-size="9" fill="#6a7a92">Q1</text><text x="160" y="135" font-size="9" fill="#6a7a92">Q3</text><text x="200" y="60" font-size="14">🍰</text></svg>`,
+        forceDiagram: () => `<svg viewBox="0 0 240 180" width="200" height="150"><rect x="30" y="130" width="180" height="8" fill="#d0e0f0" rx="4"/><rect x="90" y="90" width="60" height="40" fill="#d8e8ff" stroke="#7ba7e0" stroke-width="2.5" rx="6"/><text x="120" y="115" font-size="12" fill="#4a6a9a" font-weight="700" text-anchor="middle">m</text><line x1="150" y1="110" x2="200" y2="110" stroke="#7ba7e0" stroke-width="3" marker-end="url(#arrow)"/><text x="175" y="100" font-size="11" fill="#7ba7e0" font-weight="700">F</text><line x1="120" y1="90" x2="120" y2="45" stroke="#6bc47b" stroke-width="3"/><text x="130" y="55" font-size="11" fill="#6bc47b" font-weight="700">N</text><line x1="120" y1="130" x2="120" y2="165" stroke="#c9a0ff" stroke-width="3"/><text x="130" y="160" font-size="11" fill="#c9a0ff" font-weight="700">W</text><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7ba7e0"/></marker></defs><text x="40" y="30" font-size="14">🚀</text></svg>`,
+        transformation: () => `<svg viewBox="0 0 240 160" width="200" height="140"><polygon points="30,120 80,120 30,70" fill="#d8e8ff" stroke="#a8c8f0" stroke-width="2"/><text x="35" y="140" font-size="9" fill="#6a7a92">original</text><polygon points="140,110 210,110 140,40" fill="#d8e8ff" stroke="#7ba7e0" stroke-width="2.5"/><text x="155" y="135" font-size="9" fill="#7ba7e0" font-weight="700">transformed</text><path d="M90,90 L125,80" fill="none" stroke="#a8b8c8" stroke-width="2" marker-end="url(#arrow2)"/><defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#a8b8c8"/></marker></defs><text x="80" y="30" font-size="14">🔄</text></svg>`,
+        sineWave: () => `<svg viewBox="0 0 260 150" width="220" height="130"><line x1="20" y1="75" x2="240" y2="75" stroke="#d0e0f0" stroke-width="1.5"/><line x1="130" y1="20" x2="130" y2="130" stroke="#d0e0f0" stroke-width="1.5"/><path d="M20,75 Q50,15 80,75 Q110,135 140,75 Q170,15 200,75 Q220,110 240,75" fill="none" stroke="#7ba7e0" stroke-width="3" stroke-linecap="round"/><text x="210" y="30" font-size="11" fill="#7ba7e0" font-weight="700">sin x</text><text x="250" y="80" font-size="9" fill="#6a7a92">x</text><text x="130" y="16" font-size="9" fill="#6a7a92">y</text><text x="30" y="30" font-size="12">🌊</text></svg>`,
+        normalCurve: () => `<svg viewBox="0 0 240 150" width="210" height="130"><line x1="20" y1="120" x2="220" y2="120" stroke="#d0e0f0" stroke-width="2"/><path d="M20,118 Q80,118 100,60 Q110,35 120,35 Q130,35 140,60 Q160,118 220,118" fill="#fff0c8" stroke="#ffc8a8" stroke-width="2.5" opacity="0.7"/><path d="M20,118 Q80,118 100,60 Q110,35 120,35 Q130,35 140,60 Q160,118 220,118" fill="none" stroke="#ffc8a8" stroke-width="2.5"/><line x1="120" y1="35" x2="120" y2="118" stroke="#7ba7e0" stroke-width="2" stroke-dasharray="4,4"/><text x="125" y="45" font-size="9" fill="#7ba7e0" font-weight="700">μ</text><text x="70" y="135" font-size="9" fill="#6a7a92">−σ</text><text x="160" y="135" font-size="9" fill="#6a7a92">+σ</text><text x="40" y="30" font-size="14">🔔</text></svg>`,
+        fractionBar: () => `<svg viewBox="0 0 240 120" width="210" height="110"><rect x="20" y="40" width="200" height="40" fill="#eef6ff" stroke="#7ba7e0" stroke-width="2" rx="8"/><line x1="120" y1="40" x2="120" y2="80" stroke="#7ba7e0" stroke-width="2"/><rect x="20" y="40" width="100" height="40" fill="#7ba7e0" opacity="0.3" rx="8"/><text x="70" y="65" font-size="12" fill="#2a3a52" font-weight="700" text-anchor="middle">3</text><text x="170" y="65" font-size="12" fill="#2a3a52" font-weight="700" text-anchor="middle">8</text><text x="120" y="100" font-size="10" fill="#6a7a92" text-anchor="middle">3/8 of the bar is shaded</text><text x="30" y="30" font-size="14">🍕</text></svg>`,
+        polynomial: () => `<svg viewBox="0 0 240 140" width="210" height="120"><text x="120" y="30" font-size="16" fill="#2a3a52" font-weight="700" text-anchor="middle" font-family="monospace">3x² + 2x − 5</text><rect x="40" y="50" width="50" height="30" fill="#ffd8e8" stroke="#ffb8c8" stroke-width="2" rx="6"/><text x="65" y="70" font-size="11" fill="#2a3a52" text-anchor="middle">3x²</text><text x="100" y="70" font-size="14" fill="#6a7a92">+</text><rect x="110" y="50" width="40" height="30" fill="#fff0c8" stroke="#ffc8a8" stroke-width="2" rx="6"/><text x="130" y="70" font-size="11" fill="#2a3a52" text-anchor="middle">2x</text><text x="160" y="70" font-size="14" fill="#6a7a92">−</text><rect x="170" y="50" width="40" height="30" fill="#d8e8ff" stroke="#7ba7e0" stroke-width="2" rx="6"/><text x="190" y="70" font-size="11" fill="#2a3a52" text-anchor="middle">5</text><text x="60" y="105" font-size="9" fill="#6a7a92">quadratic</text><text x="125" y="105" font-size="9" fill="#6a7a92">linear</text><text x="185" y="105" font-size="9" fill="#6a7a92">constant</text><text x="200" y="25" font-size="14">🧩</text></svg>`,
+        cube: () => `<svg viewBox="0 0 220 200" width="190" height="170"><polygon points="40,140 140,140 180,100 80,100" fill="#d8e8ff" stroke="#7ba7e0" stroke-width="2.5" stroke-linejoin="round"/><polygon points="40,140 40,60 80,20 80,100" fill="#c8ddf5" stroke="#7ba7e0" stroke-width="2.5" stroke-linejoin="round"/><polygon points="80,20 180,20 180,100 80,100" fill="#e8f0ff" stroke="#7ba7e0" stroke-width="2.5" stroke-linejoin="round"/><line x1="40" y1="60" x2="140" y2="60" stroke="#7ba7e0" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="140" y1="60" x2="180" y2="20" stroke="#7ba7e0" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="140" y1="60" x2="140" y2="140" stroke="#7ba7e0" stroke-width="1.5" stroke-dasharray="4,3"/><text x="60" y="155" font-size="10" fill="#4a6a9a" font-weight="700">A</text><text x="185" y="105" font-size="10" fill="#4a6a9a" font-weight="700">B</text><text x="85" y="95" font-size="10" fill="#4a6a9a" font-weight="700">C</text><text x="60" y="50" font-size="10" fill="#4a6a9a" font-weight="700">D</text><text x="25" y="60" font-size="10" fill="#4a6a9a" font-weight="700">E</text><text x="185" y="25" font-size="10" fill="#4a6a9a" font-weight="700">F</text><text x="85" y="15" font-size="10" fill="#4a6a9a" font-weight="700">G</text><text x="145" y="155" font-size="10" fill="#4a6a9a" font-weight="700">H</text><text x="190" y="180" font-size="12">📦</text></svg>`,
+        generic: () => `<svg viewBox="0 0 200 100" width="160" height="80"><text x="100" y="55" font-size="40" text-anchor="middle">📐</text></svg>`
+    };
+
+    // ===== MODULES =====
+    const MODULES = {
+        SAT: [
+            { id: 'sat_trig', name: 'Trigonometry', icon: '📐', cls: 'trig', desc: 'sin, cos, tan, unit circle' },
+            { id: 'sat_log', name: 'Exponents & Logs', icon: '📊', cls: 'log', desc: 'exponential growth, log rules' },
+            { id: 'sat_alg', name: 'Algebra', icon: '🔢', cls: 'alg', desc: 'linear, systems, inequalities' },
+            { id: 'sat_poly', name: 'Fractions & Polynomials', icon: '🧩', cls: 'poly', desc: 'rational expressions, factoring' },
+            { id: 'sat_geo', name: 'Plane Geometry', icon: '📏', cls: 'geo', desc: 'angles, circles, triangles' },
+            { id: 'sat_solid', name: 'Solid Geometry', icon: '📦', cls: 'solid', desc: '3D shapes, vectors' },
+            { id: 'sat_stat', name: 'Data Analysis', icon: '📈', cls: 'stat', desc: 'statistics, probability' },
+            { id: 'sat_adv', name: 'Advanced Math', icon: '🧠', cls: 'calc', desc: 'quadratics, functions' }
+        ],
+        ALEVE: [
+            { id: 'al_pure_trig', name: 'Pure · Trigonometry', icon: '📐', cls: 'trig', desc: 'identities, radians' },
+            { id: 'al_pure_log', name: 'Pure · Exp & Logs', icon: '📊', cls: 'log', desc: 'e^x, ln, modelling' },
+            { id: 'al_pure_alg', name: 'Pure · Algebra', icon: '🔢', cls: 'alg', desc: 'quadratics, functions' },
+            { id: 'al_pure_poly', name: 'Pure · Polynomials', icon: '🧩', cls: 'poly', desc: 'division, factor theorem' },
+            { id: 'al_pure_calc', name: 'Pure · Calculus', icon: '📐', cls: 'calc', desc: 'differentiation, integration' },
+            { id: 'al_pure_solid', name: 'Pure · Vectors & 3D', icon: '📦', cls: 'solid', desc: 'vector geometry, planes' },
+            { id: 'al_mech', name: 'Mechanics', icon: '⚙️', cls: 'mech', desc: 'SUVAT, forces' },
+            { id: 'al_stat', name: 'Statistics', icon: '📊', cls: 'stat', desc: 'hypothesis testing' }
+        ]
+    };
+
+    // ===== CONCEPTS (full teaching notes) =====
+    const CONCEPTS = {
+        sat_trig: {
+            visual: 'rightTriangle',
+            video: { title: 'Khan Academy · Right triangle trigonometry', src: 'https://www.youtube.com/embed/F21S9Wpi0y8' },
+            definitions: [
+                { term: 'Trigonometric ratios', text: 'For an acute angle θ in a right triangle: sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse, tan θ = opposite/adjacent.' },
+                { term: 'Pythagorean identity', text: 'For any angle θ: sin²θ + cos²θ = 1. This follows from the Pythagorean theorem applied to the unit circle.' },
+                { term: 'Unit circle', text: 'A circle of radius 1 centered at the origin. A point at angle θ has coordinates (cos θ, sin θ).' }
+            ],
+            theorems: [
+                { name: 'Pythagorean theorem', text: 'In a right triangle with legs a, b and hypotenuse c: a² + b² = c². If a, b, c are all integers, (a, b, c) is called a Pythagorean triple. Examples: (3, 4, 5), (5, 12, 13), (7, 24, 25), (8, 15, 17).' },
+                { name: 'Special triangles', text: '45-45-90 triangle has sides in ratio 1 : 1 : √2. 30-60-90 triangle has sides in ratio 1 : √3 : 2.' }
+            ],
+            why: 'Why are 3-4-5 a Pythagorean triple? Because 3² + 4² = 9 + 16 = 25 = 5². Any triangle with sides in this ratio is a right triangle. The same works for 5-12-13 (25+144=169) and 7-24-25 (49+576=625). Memorizing these triples lets you skip the Pythagorean calculation on SAT — when you see two sides, you instantly know the third.',
+            points: ['<strong>SOH-CAH-TOA:</strong> sin=opp/hyp, cos=adj/hyp, tan=opp/adj.', '<strong>Identity:</strong> sin²θ+cos²θ=1 comes from the Pythagorean theorem on the unit circle.', '<strong>Unit circle:</strong> point (cosθ, sinθ) on radius-1 circle.', '<strong>Triples:</strong> 3-4-5, 5-12-13, 7-24-25, 8-15-17.'],
+            examples: [
+                { q: 'sin θ = 3/5, find cos θ.', steps: ['Recognize 3-4-5: opp=3, hyp=5, adj=4.', 'cos θ = adj/hyp = 4/5.', 'Or: cos²θ = 1 − (3/5)² = 16/25 → cos = 4/5.'], why: 'Both methods give the same answer — the triangle method is faster on SAT.' },
+                { q: 'What is sin 30°?', steps: ['30-60-90 triangle has sides 1 : √3 : 2.', 'sin 30° = opp/hyp = 1/2.'], why: 'The 30-60-90 triangle is one of two "special triangles" whose exact ratios you should memorize.' }
+            ]
+        },
+        sat_log: {
+            visual: 'expLog',
+            video: { title: 'Khan Academy · Logarithms', src: 'https://www.youtube.com/embed/Z5myJ8dg_rM' },
+            definitions: [
+                { term: 'Logarithm', text: 'log_b(x) = y means bʸ = x. The logarithm answers the question "what power of b gives x?"' },
+                { term: 'Natural logarithm', text: 'ln(x) = log_e(x), where e ≈ 2.718. The inverse of the exponential function eˣ.' },
+                { term: 'Exponential function', text: 'f(x) = aˣ where a > 0, a ≠ 1. It models growth (a > 1) or decay (0 < a < 1).' }
+            ],
+            theorems: [
+                { name: 'Product rule', text: 'aᵐ × aⁿ = aᵐ⁺ⁿ. Multiplying powers with the same base means adding exponents.' },
+                { name: 'Power rule', text: '(aᵐ)ⁿ = aᵐⁿ. Raising a power to a power means multiplying exponents.' },
+                { name: 'Log laws', text: 'log(ab) = log a + log b; log(a/b) = log a − log b; log(aⁿ) = n log a.' }
+            ],
+            why: 'A logarithm answers the question "what power do I need?" log₂(8) = 3 because 2³ = 8. This is why log and exponential are inverses: if y = 2ˣ, then x = log₂(y). The graph of y = eˣ and y = ln(x) are mirror images across the line y = x — that\'s what "inverse function" means geometrically.',
+            points: ['<strong>Product:</strong> aᵐ×aⁿ=aᵐ⁺ⁿ — multiplying same base means adding exponents.', '<strong>Power:</strong> (aᵐ)ⁿ=aᵐⁿ — raising a power to a power means multiplying.', '<strong>Log def:</strong> log_b(x)=y ⇔ bʸ=x.', '<strong>Log rules:</strong> log(ab)=log a+log b; log(aⁿ)=n log a.'],
+            examples: [
+                { q: '2³×2⁴?', steps: ['Same base, multiply → add exponents.', '2³⁺⁴ = 2⁷ = 128.'], why: 'This is not a coincidence — 2³ means 2×2×2 and 2⁴ means 2×2×2×2. Multiplying them gives seven 2\'s.' },
+                { q: 'log₂(x)=5?', steps: ['Rewrite as exponential: 2⁵ = x.', 'x = 32.'], why: '"log₂(x)=5" literally asks: 2 to what power gives x? The answer is 5, so x = 2⁵.' }
+            ]
+        },
+        sat_alg: {
+            visual: null,
+            video: { title: 'Khan Academy · Linear equations', src: 'https://www.youtube.com/embed/bAerID24QJ0' },
+            definitions: [
+                { term: 'Linear equation', text: 'An equation of the form ax + b = 0 where a ≠ 0. The solution is x = −b/a.' },
+                { term: 'System of linear equations', text: 'Two or more linear equations with the same variables. The solution is the point where the graphs intersect.' },
+                { term: 'Inequality', text: 'An expression like ax + b > c. The solution is a range of values, not a single point.' }
+            ],
+            theorems: [
+                { name: 'Elimination method', text: 'Add or subtract the equations to eliminate one variable, then solve for the other.' },
+                { name: 'Substitution method', text: 'Solve one equation for one variable, then substitute into the other.' }
+            ],
+            why: 'Why does the inequality sign flip when you divide by a negative? Because multiplying or dividing by a negative reflects the number line. If 2 < 3, then −2 > −3. The inequality direction reverses. This is the single most common algebra trap on SAT.',
+            points: ['<strong>Isolate:</strong> same operation both sides.', '<strong>Systems:</strong> elimination when coefficients align, substitution when easy.', '<strong>Inequalities:</strong> flip when ×/÷ negative.', '<strong>Word problems:</strong> translate carefully — "is" = equals.'],
+            examples: [
+                { q: '3x+7=22.', steps: ['3x = 15.', 'x = 5.'], why: 'The order matters: undo addition/subtraction first, then multiplication/division.' },
+                { q: '−3x+4>19.', steps: ['−3x > 15.', 'Divide by −3: x < −5. FLIP the sign.'], why: 'If you forget to flip, you get x > −5 which is the opposite direction — a guaranteed wrong answer.' }
+            ]
+        },
+        sat_poly: {
+            visual: 'polynomial',
+            video: { title: 'Khan Academy · Polynomial factorization', src: 'https://www.youtube.com/embed/U6a_cn3qUyQ' },
+            definitions: [
+                { term: 'Polynomial', text: 'An expression of the form aₙxⁿ + ... + a₁x + a₀ where the exponents are non-negative integers.' },
+                { term: 'Rational expression', text: 'A fraction whose numerator and denominator are polynomials.' },
+                { term: 'Factorization', text: 'Writing a polynomial as a product of simpler polynomials.' }
+            ],
+            theorems: [
+                { name: 'Difference of squares', text: 'a² − b² = (a − b)(a + b).' },
+                { name: 'Perfect square trinomial', text: 'a² + 2ab + b² = (a + b)²; a² − 2ab + b² = (a − b)².' },
+                { name: 'Factor theorem', text: 'For a polynomial f(x), (x − a) is a factor if and only if f(a) = 0.' }
+            ],
+            why: 'Why does (x²−9)/(x−3) simplify to x+3? Because x²−9 factors as (x−3)(x+3) — the difference of squares. The (x−3) in numerator and denominator cancel. But this only works when x ≠ 3, because at x=3 the original expression is 0/0 (undefined). That\'s why we write "x ≠ 3".',
+            points: ['<strong>Simplify:</strong> factor numerator and denominator, cancel common factors.', '<strong>Difference of squares:</strong> a²−b² = (a−b)(a+b).', '<strong>Add/sub:</strong> common denominator first.', '<strong>FOIL:</strong> First, Outer, Inner, Last.'],
+            examples: [
+                { q: '(x²−9)/(x−3).', steps: ['Factor: (x−3)(x+3)/(x−3).', 'Cancel: x+3, x ≠ 3.'], why: 'The restriction x ≠ 3 is essential — without it, the simplification is technically invalid at that point.' },
+                { q: '(2x/3)×(9/4x).', steps: ['(2x×9)/(3×4x) = 18x/12x.', 'Simplify: 3/2 (x ≠ 0).'], why: 'The x cancels because it appears in both numerator and denominator — but only if x is not zero.' }
+            ]
+        },
+        sat_geo: {
+            visual: 'rightTriangle',
+            video: { title: 'Khan Academy · Geometry basics', src: 'https://www.youtube.com/embed/xw5J6q5Jq5w' },
+            definitions: [
+                { term: 'Triangle', text: 'A polygon with three sides. The sum of interior angles is 180°.' },
+                { term: 'Circle', text: 'The set of points at a fixed distance (radius r) from a center. Area = πr², circumference = 2πr.' },
+                { term: 'Similar triangles', text: 'Triangles with the same shape but possibly different sizes. Corresponding angles are equal and corresponding sides are proportional.' }
+            ],
+            theorems: [
+                { name: 'Pythagorean theorem', text: 'In a right triangle: a² + b² = c², where c is the hypotenuse.' },
+                { name: 'Triangle angle sum', text: 'The interior angles of any triangle sum to 180°.' }
+            ],
+            why: 'Why does a²+b²=c² work? The Pythagorean theorem says the area of the square on the hypotenuse equals the sum of the areas of the squares on the two legs. For 3-4-5: 9 + 16 = 25. This is why 3-4-5 is a "Pythagorean triple" — all three sides are integers.',
+            points: ['<strong>Angles</strong> sum to 180° in a triangle.', '<strong>Pythagoras:</strong> a²+b²=c² for right triangles only.', '<strong>Circle:</strong> area πr², circumference 2πr.', '<strong>Similar triangles:</strong> corresponding sides are proportional.'],
+            examples: [
+                { q: '45°+65°, third?', steps: ['180−45−65 = 70°.'], why: 'Every triangle\'s angles add to 180°. This is a definition, not a formula you need to look up.' },
+                { q: 'Legs 5,12, hyp?', steps: ['5²+12² = 25+144 = 169.', '√169 = 13.'], why: '5-12-13 is a Pythagorean triple — if you recognize it, you skip the calculation entirely.' }
+            ]
+        },
+        sat_solid: {
+            visual: 'cube',
+            video: { title: '3D geometry basics', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Polyhedron', text: 'A 3D solid bounded by flat polygonal faces. Examples: cube, pyramid, prism.' },
+                { term: 'Volume', text: 'The amount of space occupied by a 3D object. Measured in cubic units.' },
+                { term: 'Surface area', text: 'The total area of all the faces of a 3D object. Measured in square units.' }
+            ],
+            theorems: [
+                { name: 'Volume formulas', text: 'Cube: V = s³. Rectangular prism: V = lwh. Cylinder: V = πr²h. Sphere: V = (4/3)πr³. Cone: V = (1/3)πr²h. Pyramid: V = (1/3)Bh (B = base area).' },
+                { name: 'Surface area formulas', text: 'Cube: SA = 6s². Rectangular prism: SA = 2(lw + lh + wh). Cylinder: SA = 2πr² + 2πrh. Sphere: SA = 4πr².' },
+                { name: 'Space diagonal of a box', text: 'For a box with dimensions l, w, h: d = √(l² + w² + h²). This is the 3D Pythagorean theorem.' }
+            ],
+            why: 'Why is the space diagonal of a box √(l²+w²+h²)? Because you can apply the Pythagorean theorem twice. First find the diagonal of the base: √(l²+w²). Then use that as one leg of a right triangle whose other leg is the height h. The hypotenuse is √(l²+w²+h²). This is the 3D version of Pythagoras.',
+            points: ['<strong>Volume:</strong> cube s³, prism lwh, cylinder πr²h, sphere (4/3)πr³.', '<strong>Surface area:</strong> sum of all face areas.', '<strong>3D Pythagoras:</strong> d = √(l²+w²+h²).', '<strong>Similar solids:</strong> if scale factor is k, volume scales by k³, surface area by k².'],
+            examples: [
+                { q: 'Cube with side 3: volume and surface area?', steps: ['V = s³ = 27.', 'SA = 6s² = 54.'], why: 'A cube has 6 identical square faces, each of area s². That\'s why SA = 6s².' },
+                { q: 'Box 2×3×6: space diagonal?', steps: ['d = √(2²+3²+6²) = √(4+9+36) = √49 = 7.'], why: 'Apply Pythagoras twice: base diagonal √(4+9) = √13; then √(13+36) = √49 = 7.' }
+            ]
+        },
+        sat_stat: {
+            visual: 'boxPlot',
+            video: { title: 'Khan Academy · Statistics', src: 'https://www.youtube.com/embed/uhxtUt_-m6U' },
+            definitions: [
+                { term: 'Mean', text: 'The average: sum of all values divided by the number of values.' },
+                { term: 'Median', text: 'The middle value when data is sorted. For an even number of values, the average of the two middle values.' },
+                { term: 'Correlation', text: 'A statistical relationship between two variables. Correlation does not imply causation.' }
+            ],
+            theorems: [
+                { name: 'Percent change', text: 'Percent change = (new − old)/old × 100%.' },
+                { name: 'Unit rate', text: 'A rate expressed per one unit of the denominator, e.g. miles per hour.' }
+            ],
+            why: 'Why is correlation not causation? Because two variables can move together without one causing the other. Ice cream sales and drowning rates both rise in summer — but ice cream doesn\'t cause drowning. The hidden variable is temperature. SAT loves testing whether you can spot this logical trap.',
+            points: ['<strong>Percent change:</strong> (new−old)/old×100%.', '<strong>Unit rate:</strong> divide quantity by time.', '<strong>Correlation ≠ causation.</strong>', '<strong>Average ≠ individual:</strong> the mean can rise while many individuals stay flat.'],
+            examples: [
+                { q: '$80, 25% off.', steps: ['Discount = 0.25×80 = 20.', 'Sale = 80−20 = 60.'], why: 'The trap is answering $20 — that\'s the discount, not the sale price. SAT asks for the final value.' },
+                { q: '150mi in 2.5h.', steps: ['150÷2.5 = 60 mph.'], why: 'Unit rate means "per 1 unit" — here, per 1 hour. Dividing gives miles per hour directly.' }
+            ]
+        },
+        sat_adv: {
+            visual: 'parabola',
+            video: { title: 'Khan Academy · Quadratic functions', src: 'https://www.youtube.com/embed/6q5C4J5J5J5' },
+            definitions: [
+                { term: 'Quadratic function', text: 'A function of the form f(x) = ax² + bx + c where a ≠ 0. Its graph is a parabola.' },
+                { term: 'Vertex form', text: 'y = a(x − h)² + k. The vertex is at (h, k).' },
+                { term: 'Discriminant', text: 'For ax² + bx + c = 0, the discriminant is Δ = b² − 4ac. It determines the number of real roots: Δ > 0 → 2 roots, Δ = 0 → 1 root, Δ < 0 → no real roots.' }
+            ],
+            theorems: [
+                { name: 'Quadratic formula', text: 'For ax² + bx + c = 0: x = (−b ± √(b²−4ac)) / (2a).' },
+                { name: 'Vertex formula', text: 'The vertex of y = ax² + bx + c is at x = −b/(2a).' }
+            ],
+            why: 'Why does f(x+2) shift the graph LEFT when the sign is plus? Because the input x+2 reaches any given value two units earlier than x alone. If you want f(x+2) = f(0), you need x = −2. So the feature that was at x=0 is now at x=−2 — it moved left. This counter-intuitive direction is tested constantly.',
+            points: ['<strong>Vertex form:</strong> y=(x−h)²+k → vertex (h,k).', '<strong>Transformations:</strong> f(x+2) left 2; f(x)+3 up 3.', '<strong>Complete square:</strong> rewrite into vertex form.', '<strong>Discriminant:</strong> b²−4ac → 2, 1, or 0 real roots.'],
+            examples: [
+                { q: 'Vertex of (x−3)²+4?', steps: ['(h,k) = (3,4).'], why: 'The h is the number subtracted inside the bracket — not its opposite. This is the #1 vertex-form trap.' },
+                { q: 'Min of x²−4x+7?', steps: ['Complete square: (x−2)²+3.', 'Min = 3 at x=2.'], why: 'A squared term is always ≥ 0, so the minimum of (x−2)²+3 is when (x−2)²=0, giving 3.' }
+            ]
+        },
+        al_pure_trig: {
+            visual: 'unitCircle',
+            video: { title: 'A-Level · Trigonometric identities', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Radian', text: 'A unit of angle measure. 180° = π radians. One radian is the angle subtended by an arc equal in length to the radius.' },
+                { term: 'Trigonometric identity', text: 'An equation involving trig functions that is true for all values of the variable, e.g. sin²θ + cos²θ = 1.' }
+            ],
+            theorems: [
+                { name: 'Pythagorean identity', text: 'sin²θ + cos²θ = 1 for all θ.' },
+                { name: 'Quotient identity', text: 'tan θ = sin θ / cos θ (where cos θ ≠ 0).' },
+                { name: 'Double angle formulas', text: 'sin 2θ = 2 sin θ cos θ; cos 2θ = cos²θ − sin²θ = 2cos²θ − 1 = 1 − 2sin²θ.' }
+            ],
+            why: 'Why do trig equations have multiple solutions? Because sine and cosine are periodic — they repeat every 2π. sin x = 0.5 has solutions in Q1 and Q2 because sine is positive in both. A-Level requires you to find ALL solutions in the given range, not just the first one.',
+            points: ['<strong>Radians:</strong> 180°=π, 90°=π/2, 60°=π/3, 45°=π/4, 30°=π/6.', '<strong>Identity:</strong> sin²+cos²=1; tan=sin/cos.', '<strong>Solve:</strong> reference angle + quadrant rules for ALL solutions.', '<strong>Exact values:</strong> memorize sin/cos/tan of 30°, 45°, 60°.'],
+            examples: [
+                { q: 'sin x=0.5, 0≤x<2π.', steps: ['Reference angle: sin⁻¹(0.5) = π/6.', 'Sine positive in Q1, Q2.', 'x = π/6 and x = π−π/6 = 5π/6.'], why: 'The second solution comes from the symmetry of sine: sin(π−θ) = sin θ. If π/6 works, so does 5π/6.' },
+                { q: '(1−cos²θ)/sinθ.', steps: ['1−cos²θ = sin²θ (from identity).', 'sin²θ/sinθ = sinθ.'], why: 'The identity sin²+cos²=1 rearranges to 1−cos²=sin². Substituting makes the fraction collapse.' }
+            ]
+        },
+        al_pure_log: {
+            visual: 'expLog',
+            video: { title: 'A-Level · Exponentials and logarithms', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Exponential function', text: 'f(x) = eˣ where e ≈ 2.718. It is its own derivative — the only function with this property.' },
+                { term: 'Natural logarithm', text: 'ln(x) = log_e(x). The inverse of eˣ.' }
+            ],
+            theorems: [
+                { name: 'Inverse property', text: 'ln(eˣ) = x and e^(ln x) = x for x > 0.' },
+                { name: 'Log laws', text: 'log(ab) = log a + log b; log(a/b) = log a − log b; log(aⁿ) = n log a.' },
+                { name: 'Modelling', text: 'Exponential growth/decay: P = P₀e^(kt). k > 0 → growth, k < 0 → decay. Doubling time = ln2/k.' }
+            ],
+            why: 'Why does doubling time use ln 2? Because if P = P₀e^(kt), doubling means 2P₀ = P₀e^(kt), so 2 = e^(kt). Taking ln of both sides: ln 2 = kt, so t = ln2/k. The ln 2 is a constant (≈0.693) that appears in every doubling problem.',
+            points: ['<strong>ln inverse of e:</strong> ln(eˣ)=x and e^(lnx)=x.', '<strong>Solve e^(kx)=A:</strong> take ln, divide by k.', '<strong>Log laws:</strong> log(ab)=log a+log b; log(a/b)=log a−log b.', '<strong>Modelling:</strong> P=P₀e^(kt); doubling uses ln2.'],
+            examples: [
+                { q: 'e^(2x)=10.', steps: ['Take ln: 2x = ln10.', 'x = ln10/2 ≈ 1.15.'], why: 'ln undoes e — that\'s the whole point of the inverse relationship.' },
+                { q: 'P=500e^(0.03t), double?', steps: ['1000 = 500e^(0.03t).', '2 = e^(0.03t).', 'ln2 = 0.03t → t ≈ 23.1.'], why: 'Divide by 500 first, then take ln. The 500 is just the initial value and cancels out.' }
+            ]
+        },
+        al_pure_alg: {
+            visual: 'parabola',
+            video: { title: 'A-Level · Functions and transformations', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Domain', text: 'The set of all possible input values (x-values) for which the function is defined.' },
+                { term: 'Range', text: 'The set of all possible output values (y-values) the function can produce.' },
+                { term: 'Composite function', text: 'f(g(x)) means apply g first, then f. The output of g becomes the input of f.' },
+                { term: 'Inverse function', text: 'f⁻¹(x) undoes f(x). If f(a) = b, then f⁻¹(b) = a. To find it, swap x and y and solve for y.' }
+            ],
+            theorems: [
+                { name: 'Domain of square root', text: 'For f(x) = √(g(x)), the domain is the set of x where g(x) ≥ 0.' },
+                { name: 'Domain of reciprocal', text: 'For f(x) = 1/g(x), the domain excludes values where g(x) = 0.' },
+                { name: 'Composite order', text: 'f(g(x)) ≠ g(f(x)) in general. Order matters.' }
+            ],
+            why: 'Why is the domain of √(x−5) restricted to x ≥ 5? Because the square root of a negative number is not real. So whatever is under the root must be ≥ 0. For √(x−5), that means x−5 ≥ 0, so x ≥ 5. A-Level mark schemes explicitly check this — forgetting it loses marks.',
+            points: ['<strong>Domain:</strong> √(x−a) → x≥a. State it explicitly.', '<strong>Complete square.</strong>', '<strong>Composite:</strong> f(g(x)) = substitute g into f, not multiply.', '<strong>Inverse:</strong> swap x,y, solve, state domain.'],
+            examples: [
+                { q: 'Vertex form x²−6x+5.', steps: ['Half of −6 = −3; (−3)²=9.', 'x²−6x+9−9+5 = (x−3)²−4.', 'Vertex (3,−4).'], why: 'Adding and subtracting the same number doesn\'t change the expression — it just lets us write it as a perfect square plus a constant.' },
+                { q: 'f(g(x)), f=x², g=x+1.', steps: ['Substitute g(x) into f: (g(x))².', '(x+1)², NOT x²+1.'], why: 'The entire g(x) gets squared, not just the x part. This is the most common composite function error.' }
+            ]
+        },
+        al_pure_poly: {
+            visual: 'polynomial',
+            video: { title: 'A-Level · Polynomial division', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Polynomial', text: 'An expression of the form aₙxⁿ + ... + a₁x + a₀.' },
+                { term: 'Factor theorem', text: '(x − a) is a factor of f(x) if and only if f(a) = 0.' },
+                { term: 'Remainder theorem', text: 'When f(x) is divided by (x − a), the remainder is f(a).' }
+            ],
+            theorems: [
+                { name: 'Factor theorem', text: '(x − a) is a factor of f(x) iff f(a) = 0.' },
+                { name: 'Remainder theorem', text: 'f(x) = (x − a)Q(x) + f(a).' },
+                { name: 'Difference of squares', text: 'a² − b² = (a − b)(a + b).' }
+            ],
+            why: 'Why does f(a)=0 mean (x−a) is a factor? Because if you divide f(x) by (x−a) and the remainder is 0, then f(x) = (x−a)·Q(x). Substituting x=a gives f(a) = 0·Q(a) = 0. Conversely, if f(a)=0, the remainder must be 0, so (x−a) divides evenly.',
+            points: ['<strong>Factor theorem:</strong> (x−a) is a factor iff f(a)=0.', '<strong>Division:</strong> f(x) = (x−a)Q(x) + R.', '<strong>Simplify rational:</strong> factor, cancel, state restrictions.', '<strong>Difference of squares:</strong> a²−b² = (a−b)(a+b).'],
+            examples: [
+                { q: '(x²−9)/(x−3).', steps: ['(x−3)(x+3)/(x−3).', 'x+3, x≠3.'], why: 'The cancel only works because the factor (x−3) appears in both — and x≠3 ensures we\'re not dividing by zero.' },
+                { q: '(x−2) factor of x³−4x²+x+6?', steps: ['f(2) = 8−16+2+6 = 0.', 'Yes, f(2)=0 → (x−2) is a factor.'], why: 'Evaluating at x=2 is much faster than polynomial long division when you just need to check yes/no.' }
+            ]
+        },
+        al_pure_calc: {
+            visual: 'transformation',
+            video: { title: 'A-Level · Differentiation', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Derivative', text: 'The instantaneous rate of change of a function. Notated dy/dx or f\'(x).' },
+                { term: 'Integral', text: 'The reverse of differentiation. The indefinite integral ∫f(x)dx gives a family of antiderivatives.' },
+                { term: 'Definite integral', text: '∫ₐᵇ f(x)dx gives the signed area under the curve from x=a to x=b.' }
+            ],
+            theorems: [
+                { name: 'Power rule', text: 'd/dx(axⁿ) = naxⁿ⁻¹.' },
+                { name: 'Integration power rule', text: '∫axⁿ dx = axⁿ⁺¹/(n+1) + C (n ≠ −1).' },
+                { name: 'Fundamental theorem', text: '∫ₐᵇ f(x)dx = F(b) − F(a), where F is any antiderivative of f.' }
+            ],
+            why: 'Why does the derivative of x² equal 2x? The derivative measures how fast y changes as x changes. For y=x², a small increase in x produces a change in y that\'s approximately 2x times the x-change. Geometrically, the tangent line at any point (x, x²) has slope 2x.',
+            points: ['<strong>Power rule:</strong> d/dx(axⁿ)=naxⁿ⁻¹.', '<strong>Gradient:</strong> evaluate dy/dx at the given x (not y).', '<strong>Integration:</strong> ∫axⁿ dx = axⁿ⁺¹/(n+1)+C.', '<strong>Definite:</strong> integrate, then upper minus lower.'],
+            examples: [
+                { q: 'y=3x²+2x−7.', steps: ['d/dx(3x²) = 6x.', 'd/dx(2x) = 2.', 'd/dx(−7) = 0.', 'Result: 6x+2.'], why: 'The constant −7 disappears because a constant doesn\'t change — its rate of change is zero.' },
+                { q: '∫₀¹3x²dx.', steps: ['∫3x²dx = x³.', 'x³ |₀¹ = 1−0 = 1.'], why: 'The definite integral gives the area under the curve. Here, the area under y=3x² from x=0 to x=1 is exactly 1.' }
+            ]
+        },
+        al_pure_solid: {
+            visual: 'cube',
+            video: { title: 'A-Level · Vectors and 3D geometry', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Position vector', text: 'The vector from the origin to a point P, denoted OP or r. For P(a,b,c), r = ai + bj + ck.' },
+                { term: 'Direction vector', text: 'A vector that gives the direction of a line. The line through point A with direction d has equation r = a + td.' },
+                { term: 'Normal vector', text: 'A vector perpendicular to a plane. The plane with normal n and containing point A has equation n · (r − a) = 0.' }
+            ],
+            theorems: [
+                { name: 'Vector equation of a line', text: 'r = a + td, where a is a position vector on the line, d is the direction vector, t is a scalar.' },
+                { name: 'Vector equation of a plane', text: 'r · n = d, where n is the normal vector and d = a · n for any point a on the plane.' },
+                { name: 'Angle between vectors', text: 'cos θ = (a · b)/(|a||b|). The dot product gives the angle between two vectors.' },
+                { name: 'Vector method for 3D geometry', text: 'To prove lines are perpendicular: show a·b = 0. To find distance from point to plane: distance = |(r−a)·n| / |n|. To find angle between line and plane: use the direction vector and the normal vector.' }
+            ],
+            why: 'Why does the vector method work for 3D geometry? Instead of relying on visual intuition (which is hard in 3D), vectors turn geometry into algebra. Two lines are perpendicular if their direction vectors have dot product zero. Two planes are parallel if their normals are parallel. The angle between them comes directly from the dot product formula. This is more reliable than the traditional "draw a diagram and hope" method.',
+            points: ['<strong>Line:</strong> r = a + td (position + direction).', '<strong>Plane:</strong> r · n = d (normal form).', '<strong>Perpendicular:</strong> a·b = 0.', '<strong>Angle:</strong> cos θ = (a·b)/(|a||b|).'],
+            examples: [
+                { q: 'Are lines r₁ = (1,2,3) + t(1,0,−1) and r₂ = (0,1,2) + s(2,1,2) perpendicular?', steps: ['Direction vectors: d₁ = (1,0,−1), d₂ = (2,1,2).', 'd₁ · d₂ = 2 + 0 − 2 = 0.', 'Yes, perpendicular.'], why: 'The dot product being zero means the angle between them is 90°. No diagram needed.', alt: 'Vector method is essential here — visualizing two arbitrary 3D lines is error-prone.' },
+                { q: 'Find the distance from P(1,2,3) to the plane 2x − y + 2z = 5.', steps: ['Normal: n = (2,−1,2), |n| = √(4+1+4) = 3.', 'Pick a point on plane: (0,0,5/2) or any satisfying the equation.', 'distance = |(1−0)·2 + (2−0)·(−1) + (3−5/2)·2| / 3 = |2−2+1|/3 = 1/3.'], why: 'The distance formula in vector form is |(P − A)·n| / |n|. This comes from projecting the vector AP onto the normal direction.' }
+            ]
+        },
+        al_mech: {
+            visual: 'forceDiagram',
+            video: { title: 'A-Level · Mechanics basics', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Velocity', text: 'Rate of change of displacement. A vector quantity (has direction).' },
+                { term: 'Acceleration', text: 'Rate of change of velocity. A vector quantity.' },
+                { term: 'Force', text: 'A push or pull on an object. Measured in newtons (N). F = ma.' }
+            ],
+            theorems: [
+                { name: 'SUVAT equations', text: 'v = u + at; s = ut + ½at²; v² = u² + 2as; s = ½(u+v)t.' },
+                { name: 'Newton\'s second law', text: 'F = ma. Net force equals mass times acceleration.' },
+                { name: 'Connected particles', text: 'For two masses connected by a string over a pulley: net force = (m₁ − m₂)g, total mass = m₁ + m₂, acceleration = (m₁ − m₂)g/(m₁ + m₂).' }
+            ],
+            why: 'Why do connected particles share the same acceleration? Because they\'re connected by a taut string — if one moves 1 cm, the other must also move 1 cm. Same displacement in the same time means same acceleration. That\'s why we treat them as one system for finding acceleration, then split them to find tension.',
+            points: ['<strong>SUVAT:</strong> v=u+at, s=ut+½at², v²=u²+2as.', '<strong>F=ma.</strong>', '<strong>Connected:</strong> net=(m₁−m₂)g, total=m₁+m₂.', '<strong>g=9.8 m/s²</strong> unless told otherwise.'],
+            examples: [
+                { q: 'v after 3s, dropped from rest.', steps: ['v = u+at = 0+9.8×3.', 'v = 29.4 m/s.'], why: '"From rest" means u=0. That\'s the key piece of information.' },
+                { q: 'F for 5kg at 2m/s²?', steps: ['F = ma = 5×2 = 10 N.'], why: 'Newton\'s second law: net force equals mass times acceleration. This is the foundation of all mechanics.' }
+            ]
+        },
+        al_stat: {
+            visual: 'normalCurve',
+            video: { title: 'A-Level · Hypothesis testing', src: 'https://www.youtube.com/embed/8G6S6S6S6S6' },
+            definitions: [
+                { term: 'Null hypothesis (H₀)', text: 'The default assumption — typically "no effect" or "no difference".' },
+                { term: 'Alternative hypothesis (H₁)', text: 'The claim we\'re testing. Often "there is an effect".' },
+                { term: 'p-value', text: 'The probability of observing a result at least as extreme as the one obtained, assuming H₀ is true.' },
+                { term: 'Significance level (α)', text: 'The threshold for rejecting H₀. Common values: 0.05 (5%), 0.01 (1%).' }
+            ],
+            theorems: [
+                { name: 'Decision rule', text: 'Reject H₀ if p-value < α. Do not reject H₀ if p-value ≥ α.' },
+                { name: 'Binomial distribution', text: 'X ~ B(n, p): mean = np, variance = np(1−p).' },
+                { name: 'Normal approximation', text: 'For large n, B(n,p) ≈ N(np, np(1−p)). Apply continuity correction ±0.5.' }
+            ],
+            why: 'Why is "small p = reject"? The p-value is the probability of seeing your result (or more extreme) if H₀ were true. If that probability is very small, your result is unlikely under H₀ — so you reject H₀. The significance level α is the threshold: if p < α, reject.',
+            points: ['<strong>Binomial:</strong> X~B(n,p); mean=np, variance=np(1−p).', '<strong>Normal approx:</strong> continuity correction ±0.5.', '<strong>Hypothesis:</strong> reject H₀ when p < α.', '<strong>Small p = reject.</strong>'],
+            examples: [
+                { q: 'B(20,0.3), mean, var?', steps: ['Mean = np = 20×0.3 = 6.', 'Var = np(1−p) = 20×0.3×0.7 = 4.2.'], why: 'Mean and variance have separate formulas — don\'t mix them up.' },
+                { q: 'P(X≥10) correction?', steps: ['≥10 includes 10.', 'Start at 9.5: P(Y≥9.5).'], why: 'Discrete 10 covers the continuous interval [9.5, 10.5]. The continuity correction bridges discrete and continuous.' }
+            ]
+        }
+    };
+
+    // ===== QUESTION HELPERS =====
+    // type: 'mc', 'fill', 'tf', 'app', 'steps'
+    function MC(level, text, opts, correct, explanation, hint, visual) {
+        return { type: 'mc', level, text, options: opts.map((t,i)=>({key:String.fromCharCode(65+i),text:t})), correct: String.fromCharCode(65+correct), explanation, hint, visual: visual||null };
+    }
+    function FILL(level, text, answer, explanation, hint, visual, placeholder) {
+        return { type: 'fill', level, text, answer: String(answer).toLowerCase().replace(/\s+/g,''), explanation, hint, visual: visual||null, placeholder: placeholder||'Type your answer...' };
+    }
+    function TF(level, text, answer, explanation, hint, visual) {
+        return { type: 'tf', level, text, answer, explanation, hint, visual: visual||null };
+    }
+    function APP(level, text, answer, explanation, hint, visual, placeholder) {
+        return { type: 'app', level, text, answer: String(answer).toLowerCase().replace(/\s+/g,''), explanation, hint, visual: visual||null, placeholder: placeholder||'Write your answer...' };
+    }
+    // STEPS: each step has { label, check(value), hint, sample }
+    function STEPS(level, text, steps, explanation, hint, visual) {
+        return { type: 'steps', level, text, steps, explanation, hint, visual: visual||null };
+    }
+
+    // ===== QUESTIONS (mixed types, 10+ per module) =====
+    const QUESTIONS = {
+        // ---------- SAT ----------
+        sat_trig: [
+            MC(1,'In a right triangle, <span class="math">sin θ = 3/5</span>. What is <span class="math">cos θ</span>? (θ acute)',['3/4','4/5','5/3','5/4'],1,'sin²+cos²=1 → cos²=16/25 → cos=4/5. Or 3-4-5 triangle.','Use sin²+cos²=1 or 3-4-5.','rightTriangle'),
+            MC(1,'What is <span class="math">tan 45°</span>?',['0','1','√3','1/√3'],1,'In 45-45-90, opp=adj → tan=1.','45-45-90: opp=adj.','rightTriangle'),
+            FILL(1,'If <span class="math">cos θ = 5/13</span> (θ acute), what is <span class="math">sin θ</span>? (enter as fraction like 12/13)', '12/13', 'sin²=1−25/169=144/169 → 12/13. 5-12-13.','Use identity or 5-12-13.','rightTriangle','e.g. 12/13'),
+            MC(2,'What is the period of <span class="math">y = sin(2x)</span>?',['π','2π','π/2','4π'],0,'Period = 2π/|b| = 2π/2 = π.','Period = 2π ÷ coefficient.','sineWave'),
+            FILL(2,'If <span class="math">sin θ = 7/25</span> (θ acute), what is <span class="math">cos θ</span>? (enter as fraction)', '24/25', 'cos²=1−49/625=576/625 → 24/25. 7-24-25.','Use identity or 7-24-25.','rightTriangle','e.g. 24/25'),
+            TF(2,'The point <span class="math">(cos θ, sin θ)</span> lies on the unit circle for every real θ.', true, 'By definition of the unit circle: x²+y²=1 → cos²θ+sin²θ=1.','Use the Pythagorean identity.','unitCircle'),
+            APP(3,'A ladder 5 m long leans against a wall. The base is 3 m from the wall. How high up the wall does the ladder reach? (enter a number, in metres)', '4', '3-4-5 triangle: height = √(5²−3²) = √16 = 4 m.','Use Pythagoras: 3² + h² = 5².','rightTriangle','e.g. 4'),
+            STEPS(3,'In a right triangle, <span class="math">tan θ = 3/4</span>. Find <span class="math">sin θ</span>. Show your steps.', [
+                { label: 'Draw the 3-4-5 triangle and identify opp/adj', check: v => /3|4|5|opp|adj/i.test(v), hint: 'tan = opp/adj = 3/4', sample: 'opp=3, adj=4' },
+                { label: 'Find the hypotenuse using Pythagoras (or recognize 3-4-5)', check: v => /5|√25|hyp/i.test(v), hint: '√(3²+4²) = √25 = 5', sample: 'hyp = 5' },
+                { label: 'Write sin θ = opp/hyp', check: v => /3\/5|0\.6/i.test(v), hint: 'sin = opposite / hypotenuse', sample: 'sin θ = 3/5' }
+            ], 'tan=opp/adj=3/4 → hyp=5. sin=opp/hyp=3/5.','Draw 3-4-5 triangle, find hyp.','rightTriangle'),
+            STEPS(3,'A point on the unit circle has coordinates (−√3/2, 1/2). Find the angle θ in degrees, showing your reasoning.', [
+                { label: 'Identify which quadrant the point is in', check: v => /Q2|QII|second|II|二/i.test(v), hint: 'x < 0, y > 0 → quadrant II', sample: 'Quadrant II' },
+                { label: 'Find the reference angle from cos or sin', check: v => /30|π\/6|√3\/2/i.test(v), hint: 'cos θ = √3/2 → reference angle 30°', sample: 'Reference angle = 30°' },
+                { label: 'Combine reference angle + quadrant to get θ', check: v => /150/i.test(v), hint: 'QII angle = 180° − 30° = 150°', sample: 'θ = 150°' }
+            ], 'x<0, y>0 → QII. Reference angle 30°. θ = 180−30 = 150°.','Reference angle + quadrant rules.','unitCircle')
+        ],
+        sat_log: [
+            MC(1,'Simplify <span class="math">2³ × 2⁴</span>.',['2⁷','2¹²','4⁷','4¹²'],0,'Add exponents: 2⁷.','Multiply same base → add.'),
+            MC(1,'Simplify <span class="math">(3²)³</span>.',['3⁵','3⁶','3⁹','9⁶'],1,'Multiply exponents: 3⁶.','Power of power → multiply.'),
+            FILL(1,'Solve <span class="math">log₂(x) = 5</span>. (enter a number)', '32', '2⁵ = 32.','Rewrite as exponential.','expLog','e.g. 32'),
+            MC(2,'Simplify <span class="math">log(1000)</span> (base 10).',['2','3','10','100'],1,'10³=1000 → log=3.','10 to what power = 1000?'),
+            FILL(2,'Solve <span class="math">2^x = 16</span>. (enter a number)', '4', '2⁴=16 → x=4.','2 to what power = 16?','expLog','e.g. 4'),
+            TF(2,'<span class="math">log(a + b) = log(a) + log(b)</span> for all positive a, b.', false, 'FALSE. The correct rule is log(ab) = log a + log b. log(a+b) ≠ log a + log b.','Product rule applies to multiplication, not addition.'),
+            APP(3,'A population doubles every 10 years. If it starts at 100, what is the population after 30 years? (enter a number)', '800', 'Doubles 3 times: 100 → 200 → 400 → 800.','30 years = 3 doubling periods.'),
+            STEPS(3,'Simplify <span class="math">log(a³b)</span>. Show each step.', [
+                { label: 'Use log(product) = sum of logs', check: v => /log\(a³\)|log a³|log\(a\^3\)|log.*a³.*\+|log\(a³b\)\s*=\s*log\(a³\)/i.test(v), hint: 'log(a³b) = log(a³) + log(b)', sample: 'log(a³) + log(b)' },
+                { label: 'Use log(power) = coefficient × log', check: v => /3\s*log|3log|3\s*×\s*log/i.test(v), hint: 'log(a³) = 3 log a', sample: '3 log a' },
+                { label: 'Write the final answer', check: v => /3log\s*a\s*\+\s*log\s*b|3\s*log\s*a\s*\+\s*log\s*b/i.test(v), hint: 'Combine the two results', sample: '3 log a + log b' }
+            ], 'log(a³b) = log(a³) + log(b) = 3log a + log b.','Two log rules: product → sum, power → coefficient.')
+        ],
+        sat_alg: [
+            MC(1,'If <span class="math">3x + 7 = 22</span>, what is <span class="math">x</span>?',['3','5','7','15'],1,'3x=15 → x=5.','Subtract 7 first.'),
+            FILL(1,'If <span class="math">2x − 5 = 11</span>, what is <span class="math">x</span>? (enter a number)', '8', '2x=16 → x=8.','Add 5, divide 2.'),
+            FILL(1,'If <span class="math">x/4 = 9</span>, what is <span class="math">x</span>? (enter a number)', '36', 'Multiply both sides by 4: x=36.','Multiply by 4.'),
+            MC(2,'If <span class="math">2x + y = 10</span> and <span class="math">x − y = 2</span>, what is <span class="math">x</span>?',['2','3','4','6'],2,'Add: 3x=12 → x=4.','Add to eliminate y.'),
+            MC(2,'If <span class="math">y = 3x + 2</span> and <span class="math">y = x + 8</span>, what is <span class="math">x</span>?',['2','3','4','5'],1,'3x+2=x+8 → 2x=6 → x=3.','Set y expressions equal.'),
+            TF(2,'When you multiply both sides of an inequality by a negative number, the inequality sign stays the same.', false, 'FALSE. The sign must flip. Example: 2 < 3, but −2 > −3.','Multiplying/dividing by negative flips the sign.'),
+            APP(3,'A taxi charges $3 plus $2 per mile. If the total fare is $15, how many miles was the trip? (enter a number)', '6', '3 + 2m = 15 → 2m = 12 → m = 6.','Set up equation: fixed + rate × miles = total.'),
+            STEPS(3,'Solve <span class="math">|2x − 6| = 10</span>. Show both cases.', [
+                { label: 'Case 1: 2x − 6 = 10. Solve.', check: v => /x\s*=\s*8|8/i.test(v), hint: '2x = 16 → x = 8', sample: 'x = 8' },
+                { label: 'Case 2: 2x − 6 = −10. Solve.', check: v => /x\s*=\s*−?2|−2/i.test(v), hint: '2x = −4 → x = −2', sample: 'x = −2' },
+                { label: 'List both solutions', check: v => /8.*−?2|−?2.*8/i.test(v), hint: 'Both 8 and −2 are solutions', sample: 'x = 8 or x = −2' }
+            ], 'Case 1: x=8. Case 2: x=−2. Solutions: −2, 8.','Absolute value gives two equations.'),
+            STEPS(3,'Solve <span class="math">−3x + 4 > 19</span>. Show each step and explain the inequality flip.', [
+                { label: 'Subtract 4 from both sides', check: v => /−3x\s*>\s*15|-3x\s*>\s*15/i.test(v), hint: '−3x > 19 − 4', sample: '−3x > 15' },
+                { label: 'Divide both sides by −3 and flip the inequality', check: v => /x\s*<\s*−5|x<−5/i.test(v), hint: 'Dividing by a negative flips the sign', sample: 'x < −5' }
+            ], '−3x > 15 → x < −5. The sign flips because we divide by a negative.','Dividing by negative flips the inequality.')
+        ],
+        sat_poly: [
+            MC(1,'Simplify <span class="math">(2/3) + (1/6)</span>.',['3/9','5/6','1/2','3/6'],1,'Common denom 6: 4/6+1/6=5/6.','Common denominator.','fractionBar'),
+            FILL(1,'Simplify <span class="math">(3/4) × (8/9)</span>. (enter as fraction in lowest terms, e.g. 2/3)', '2/3', '24/36 = 2/3.','Multiply across, simplify.'),
+            MC(1,'Expand <span class="math">(x + 3)(x − 5)</span>.',['x² − 2x − 15','x² + 2x − 15','x² − 8x − 15','x² − 15'],0,'FOIL: x²−5x+3x−15 = x²−2x−15.','FOIL.','polynomial'),
+            MC(2,'Simplify <span class="math">(x² − 9)/(x − 3)</span> for <span class="math">x ≠ 3</span>.',['x − 3','x + 3','x² − 3','3'],1,'(x−3)(x+3)/(x−3) = x+3.','Difference of squares.','polynomial'),
+            FILL(2,'Factor <span class="math">x² − 5x + 6</span>. (enter as (x−a)(x−b), e.g. (x−2)(x−3))', '(x−2)(x−3)', '−2 and −3 multiply to 6, add to −5.','Product 6, sum −5.','polynomial','e.g. (x−2)(x−3)'),
+            TF(2,'<span class="math">(x + 3)² = x² + 9</span> for all x.', false, 'FALSE. (x+3)² = x² + 6x + 9. You must multiply all terms (FOIL), not just square each part.','Write (x+3)(x+3) and FOIL.','polynomial'),
+            APP(3,'A rectangle has length <span class="math">(x+3)</span> and width <span class="math">(x−2)</span>. Write its area as a polynomial.', 'x²+x−6', '(x+3)(x−2) = x² + x − 6.','Area = length × width.','polynomial','e.g. x²+x−6'),
+            STEPS(3,'Simplify <span class="math">(x² − 4)/(x² + 4x + 4)</span> for <span class="math">x ≠ −2</span>. Show steps.', [
+                { label: 'Factor numerator as difference of squares', check: v => /\(x-?2\)\(x\+?2\)|\(x\+?2\)\(x-?2\)/i.test(v), hint: 'x² − 4 = (x−2)(x+2)', sample: '(x−2)(x+2)' },
+                { label: 'Factor denominator as a perfect square', check: v => /\(x\+?2\)²|\(x\+?2\)\(x\+?2\)/i.test(v), hint: 'x² + 4x + 4 = (x+2)²', sample: '(x+2)²' },
+                { label: 'Cancel common factor and state result', check: v => /\(x-?2\)\/\(x\+?2\)|\(x−2\)\/\(x\+2\)/i.test(v), hint: 'Cancel one (x+2)', sample: '(x−2)/(x+2)' }
+            ], '(x−2)(x+2)/(x+2)² = (x−2)/(x+2).','Factor both, cancel one (x+2).','polynomial'),
+            STEPS(3,'Solve the rational equation <span class="math">(x+1)/(x−2) = 3</span>. Show each step and check for extraneous solutions.', [
+                { label: 'Multiply both sides by (x − 2)', check: v => /x\+1\s*=\s*3\(x-?2\)|x\+1\s*=\s*3x-?6/i.test(v), hint: 'Cross-multiply', sample: 'x + 1 = 3(x − 2)' },
+                { label: 'Expand and solve for x', check: v => /x\s*=\s*3\.5|7\/2|3\.5/i.test(v), hint: 'x + 1 = 3x − 6 → 7 = 2x', sample: 'x = 7/2' },
+                { label: 'State any restrictions (x ≠ 2)', check: v => /x\s*≠\s*2|x\s*!=\s*2/i.test(v), hint: 'Denominator cannot be zero', sample: 'x ≠ 2' }
+            ], 'x + 1 = 3x − 6 → 7 = 2x → x = 7/2. Check x ≠ 2: valid.','Cross-multiply, solve, check domain.','polynomial')
+        ],
+        sat_geo: [
+            MC(1,'Angles 45° and 65° in a triangle. Third angle?',['60°','70°','80°','110°'],1,'180−45−65=70°.','Sum to 180°.','rightTriangle'),
+            FILL(1,'Circle radius 6. What is its area? (enter as 36π)', '36π', 'A=πr²=36π.','Area = πr².'),
+            FILL(1,'Right triangle legs 3 and 4. Hypotenuse? (enter a number)', '5', '3²+4²=25 → √25=5.','Pythagoras.','rightTriangle'),
+            MC(2,'Right triangle: hyp 13, leg 5. Other leg?',['8','12','√194','18'],1,'25+b²=169 → b=12. 5-12-13.','a²+b²=c².','rightTriangle'),
+            FILL(2,'Circle circumference 20π. Radius? (enter a number)', '10', '2πr=20π → r=10.','C = 2πr.'),
+            TF(2,'If two triangles are similar, their corresponding sides are equal in length.', false, 'FALSE. Similar triangles have equal corresponding angles, but sides are proportional, not necessarily equal. Equal sides would make them congruent.','Similar = same shape. Congruent = same size.','rightTriangle'),
+            APP(3,'A circular garden has radius 5 m. A path 1 m wide is built around it. What is the area of the path? (enter as a multiple of π, e.g. 11π)', '11π', 'Outer radius 6, inner radius 5. Area = π(6²−5²) = 11π.','Outer circle area minus inner circle area.'),
+            STEPS(3,'Right triangle: hypotenuse 13, one leg 5. Find the other leg. Show steps.', [
+                { label: 'Write Pythagoras: a² + 5² = 13²', check: v => /a²\s*\+\s*25\s*=\s*169|25\s*\+\s*b²\s*=\s*169/i.test(v), hint: 'a² + 25 = 169', sample: 'a² + 25 = 169' },
+                { label: 'Subtract 25 from both sides', check: v => /144|a²\s*=\s*144|b²\s*=\s*144/i.test(v), hint: 'a² = 144', sample: 'a² = 144' },
+                { label: 'Take square root', check: v => /12/i.test(v), hint: 'a = √144', sample: 'a = 12' }
+            ], 'a² = 169−25 = 144 → a = 12.','Pythagoras: a²+b²=c².','rightTriangle'),
+            STEPS(3,'A triangle has sides 6, 8, 10. Determine whether it is a right triangle. Show your reasoning.', [
+                { label: 'Identify the longest side (hypotenuse candidate)', check: v => /10|longest/i.test(v), hint: 'Longest side is 10', sample: 'Longest side = 10' },
+                { label: 'Check whether a² + b² = c²', check: v => /36.*64.*100|6².*8².*10²|100\s*=\s*100/i.test(v), hint: '6² + 8² = 36 + 64 = 100 = 10²', sample: '6² + 8² = 10²' },
+                { label: 'State the conclusion', check: v => /yes|right|是|直角/i.test(v), hint: 'Since the equation holds, it is a right triangle', sample: 'Yes, right triangle' }
+            ], '6² + 8² = 36 + 64 = 100 = 10². So it is a right triangle.','Converse of Pythagoras.','rightTriangle')
+        ],
+        sat_solid: [
+            MC(1,'A cube has side length 3. What is its volume?',['9','18','27','54'],2,'V = s³ = 27.','Volume of cube = side³.','cube'),
+            FILL(1,'A rectangular prism has dimensions 2, 3, 4. Volume? (enter a number)', '24', 'V = lwh = 24.','V = length × width × height.','cube'),
+            FILL(1,'A cube has side 4. Surface area? (enter a number)', '96', 'SA = 6s² = 6×16 = 96.','A cube has 6 identical faces.','cube'),
+            MC(2,'A cylinder has radius 3 and height 5. Volume?',['15π','30π','45π','90π'],2,'V = πr²h = π×9×5 = 45π.','V = πr²h.'),
+            TF(2,'The space diagonal of a box with dimensions l, w, h is √(l² + w² + h²).', true, 'TRUE. This is the 3D Pythagorean theorem. Apply Pythagoras twice.','Base diagonal first, then add height.','cube'),
+            FILL(2,'A sphere has radius 3. Volume? (enter as a multiple of π, e.g. 36π)', '36π', 'V = (4/3)πr³ = (4/3)π×27 = 36π.','V = (4/3)πr³.'),
+            APP(3,'Two similar solids have a scale factor of 2. If the smaller has volume 10, what is the larger volume? (enter a number)', '80', 'Volume scales by k³ = 8. 10 × 8 = 80.','Linear scale k → volume scale k³.'),
+            STEPS(3,'Find the space diagonal of a box with dimensions 2, 3, 6. Show steps.', [
+                { label: 'Write the 3D Pythagoras formula', check: v => /√\(|sqrt|√\(l²|√\(2²/i.test(v), hint: 'd = √(l² + w² + h²)', sample: 'd = √(2² + 3² + 6²)' },
+                { label: 'Substitute: √(2² + 3² + 6²)', check: v => /4.*9.*36|√49|√(4\+9\+36)/i.test(v), hint: '4 + 9 + 36 = 49', sample: '√49' },
+                { label: 'Simplify to get the answer', check: v => /7/i.test(v), hint: '√49 = 7', sample: 'd = 7' }
+            ], 'd = √(4+9+36) = √49 = 7.','Apply Pythagoras twice.','cube'),
+            STEPS(3,'A cone has radius 3 and height 4. Find its volume. Show steps.', [
+                { label: 'Write the volume formula for a cone', check: v => /1\/3.*π.*r².*h|\(1\/3\)πr²h|πr²h\/3/i.test(v), hint: 'V = (1/3)πr²h', sample: 'V = (1/3)πr²h' },
+                { label: 'Substitute r=3, h=4', check: v => /9.*4|36|1\/3.*9.*4/i.test(v), hint: 'r² = 9', sample: '(1/3)π(9)(4)' },
+                { label: 'Simplify to get the answer', check: v => /12π/i.test(v), hint: '(1/3)(9)(4) = 12', sample: 'V = 12π' }
+            ], 'V = (1/3)π(9)(4) = 12π.','Cone volume = 1/3 of cylinder.','cube')
+        ],
+        sat_stat: [
+            MC(1,'$80 jacket 25% off. Sale price?',['$20','$55','$60','$75'],2,'80−20=60.','Discount 25% of 80 = 20.'),
+            FILL(1,'Car travels 150 mi in 2.5 h. Speed in mph? (enter a number)', '60', '150÷2.5=60 mph.','Distance ÷ time.'),
+            FILL(1,'Average of 4, 7, 9, 10? (enter a number)', '7.5', '(4+7+9+10)/4 = 30/4 = 7.5.','Sum ÷ count.'),
+            MC(2,'Same rate 60mph, distance in 4h?',['200','240','300','375'],1,'60×4=240.','Rate × time.'),
+            FILL(2,'$120 item marked up 10% then 10% off. Final price? (enter a number)', '118.8', '120×1.1=132; 132×0.9=118.80.','Percent changes don\'t cancel.'),
+            TF(2,'If a study finds that students who eat breakfast have higher GPAs, we can conclude that eating breakfast causes higher GPAs.', false, 'FALSE. This is an observational study. Correlation does not imply causation — confounding variables (routine, income, parental support) may explain the difference.','Randomized experiment vs observational study.','boxPlot'),
+            APP(3,'A shirt costs $40. It is discounted 20%, then tax of 10% is added. What is the final price? (enter a number)', '35.2', '40 × 0.8 = 32. 32 × 1.1 = 35.20.','Apply discount, then tax.'),
+            STEPS(3,'A $120 item is marked up 10%, then discounted 10%. Find the final price. Show steps.', [
+                { label: 'Calculate the marked-up price: 120 × 1.10', check: v => /132/i.test(v), hint: '120 × 1.10 = 132', sample: '132' },
+                { label: 'Apply the 10% discount: 132 × 0.90', check: v => /118\.8|118\.80|118,8/i.test(v), hint: '132 × 0.90 = 118.80', sample: '118.80' },
+                { label: 'State the final price', check: v => /118\.8|118\.80|118,8/i.test(v), hint: 'The final price is 118.80', sample: '$118.80' }
+            ], 'Markup: 132. Discount: 118.80. The percentages don\'t cancel because the base changes.','Apply the two percentages in sequence.'),
+            STEPS(3,'The mean of five numbers is 12. Four of the numbers are 10, 14, 8, and 15. Find the fifth number. Show steps.', [
+                { label: 'Use the mean formula to find the total sum', check: v => /60|12.*5|5.*12/i.test(v), hint: 'Sum = mean × count = 12 × 5', sample: 'Total sum = 60' },
+                { label: 'Add the four known numbers', check: v => /47|10.*14.*8.*15/i.test(v), hint: '10 + 14 + 8 + 15 = 47', sample: 'Sum of four = 47' },
+                { label: 'Subtract to find the fifth', check: v => /13/i.test(v), hint: '60 − 47 = 13', sample: 'Fifth number = 13' }
+            ], 'Total = 12×5 = 60. Known sum = 47. Fifth = 60−47 = 13.','Mean = sum ÷ count.')
+        ],
+        sat_adv: [
+            MC(1,'Vertex of <span class="math">y = (x − 3)² + 4</span>?',['(−3, 4)','(3, 4)','(3, −4)','(−3, −4)'],1,'Vertex form → (3,4).','h is the number subtracted.','parabola'),
+            MC(1,'Axis of symmetry of <span class="math">y = (x + 2)² − 1</span>?',['x = 2','x = −2','x = 1','x = −1'],1,'(x+2)² = (x−(−2))² → h=−2. Axis x=−2.','Rewrite as (x−h)².','parabola'),
+            FILL(1,'Vertex of <span class="math">y = x²</span>? (enter as (0,0))', '(0,0)', 'Standard parabola vertex at origin.','Simplest parabola.','parabola','e.g. (0,0)'),
+            MC(2,'<span class="math">y = f(x) → y = f(x + 2) − 5</span>. Describe.',['Right 2, down 5','Left 2, down 5','Right 2, up 5','Left 2, up 5'],1,'Inside +2 → left 2. Outside −5 → down 5.','Inside plus = left.','transformation'),
+            FILL(2,'Min of <span class="math">f(x) = x² + 6x + 5</span>? (enter a number)', '−4', '(x+3)²−4 → min −4.','Complete square.','parabola'),
+            TF(2,'The graph of <span class="math">y = f(x + 2)</span> is shifted 2 units to the right compared to <span class="math">y = f(x)</span>.', false, 'FALSE. It shifts LEFT 2. Inside the bracket, plus means left — counter-intuitive but tested constantly.','Inside bracket: plus = left, minus = right.','transformation'),
+            APP(3,'A ball is thrown upward. Its height is <span class="math">h(t) = −5t² + 20t</span>. What is the maximum height? (enter a number)', '20', 'Vertex at t = −b/2a = −20/(−10) = 2. h(2) = −5(4)+40 = 20.','Find vertex, plug into h(t).'),
+            STEPS(3,'Find the minimum value of <span class="math">f(x) = x² − 4x + 7</span>. Show steps.', [
+                { label: 'Take half of −4 and square it', check: v => /4|−2|\(x-?2\)/i.test(v), hint: 'Half of −4 is −2; (−2)² = 4', sample: '4' },
+                { label: 'Rewrite as a perfect square plus a constant', check: v => /\(x-?2\)²\s*\+\s*3|\(x−2\)²\+3/i.test(v), hint: 'x²−4x+4−4+7 = (x−2)²+3', sample: '(x−2)² + 3' },
+                { label: 'State the minimum value', check: v => /3/i.test(v), hint: 'Minimum is the constant term', sample: 'Minimum = 3' }
+            ], '(x−2)²+3 → minimum 3 at x=2.','Complete the square.','parabola'),
+            STEPS(3,'Find the number of real solutions of <span class="math">x² + 2x + 5 = 0</span>. Show your reasoning.', [
+                { label: 'Identify a, b, c from the quadratic', check: v => /a\s*=\s*1|b\s*=\s*2|c\s*=\s*5/i.test(v), hint: 'a = 1, b = 2, c = 5', sample: 'a=1, b=2, c=5' },
+                { label: 'Compute the discriminant b² − 4ac', check: v => /4.*20|−16|-16|2².*4.*1.*5/i.test(v), hint: 'b² − 4ac = 4 − 20', sample: '−16' },
+                { label: 'Interpret the discriminant', check: v => /0|no real|none|无实数|没有/i.test(v), hint: 'Δ < 0 means no real roots', sample: '0 real solutions' }
+            ], 'Δ = 4 − 20 = −16 < 0 → no real solutions.','Discriminant determines number of roots.','parabola')
+        ],
+        // ---------- A-LEVEL ----------
+        al_pure_trig: [
+            MC(1,'Convert <span class="math">180°</span> to radians.',['π/2','π','2π','3π/2'],1,'180°=π.','Half of 360°=2π.','unitCircle'),
+            FILL(1,'Convert <span class="math">60°</span> to radians. (enter as π/3)', 'π/3', '60°=π/3.','30°=π/6, 45°=π/4, 60°=π/3.','unitCircle','e.g. π/3'),
+            FILL(1,'What is <span class="math">cos(π/3)</span>? (enter as fraction)', '1/2', 'π/3=60°, cos60°=1/2.','Exact values.','unitCircle'),
+            MC(2,'Solve <span class="math">sin x = 0.5</span> for <span class="math">0≤x<2π</span>. How many solutions?',['1','2','3','4'],1,'Q1,Q2 → π/6, 5π/6.','Sine positive in Q1,Q2.','sineWave'),
+            FILL(2,'What is <span class="math">sin(π/4)</span>? (enter as √2/2)', '√2/2', 'π/4=45°, sin45°=√2/2.','Exact values.','unitCircle','e.g. √2/2'),
+            TF(2,'<span class="math">sin²θ + cos²θ = 1</span> only for acute angles θ.', false, 'FALSE. The identity holds for ALL real θ. It comes from the unit circle definition of sine and cosine.','Think about the unit circle definition.','unitCircle'),
+            MC(3,'Solve <span class="math">tan x = 1</span> for <span class="math">0≤x<2π</span>.',['π/4 only','π/4, 5π/4','π/4, 3π/4','π/2 only'],1,'tan positive Q1,Q3 → π/4, 5π/4.','Tangent positive Q1,Q3.','sineWave'),
+            APP(3,'A wheel of radius 2 m rotates through an angle of 3 radians. What is the arc length traveled by a point on the rim? (enter a number)', '6', 'Arc length = rθ = 2 × 3 = 6 m.','s = rθ (θ in radians).'),
+            STEPS(3,'Solve <span class="math">sin x = 0.5</span> for <span class="math">0 ≤ x < 2π</span>. Show all solutions.', [
+                { label: 'Find the reference angle: sin⁻¹(0.5)', check: v => /π\/6|30/i.test(v), hint: 'sin⁻¹(0.5) = π/6', sample: 'π/6' },
+                { label: 'Identify quadrants where sine is positive', check: v => /Q1|Q2|第一|第二|quadrant 1|quadrant 2|I.*II/i.test(v), hint: 'Sine is positive in Q1 and Q2', sample: 'Q1 and Q2' },
+                { label: 'Write both solutions', check: v => /π\/6.*5π\/6|5π\/6.*π\/6/i.test(v), hint: 'Q1: π/6; Q2: π − π/6 = 5π/6', sample: 'x = π/6 or x = 5π/6' }
+            ], 'Reference π/6. Q1: π/6. Q2: π−π/6 = 5π/6.','Reference angle + quadrant rules.','sineWave'),
+            STEPS(3,'Simplify <span class="math">(1 − cos²θ)/sin θ</span> for <span class="math">sin θ ≠ 0</span>. Show each step.', [
+                { label: 'Use the Pythagorean identity to replace 1 − cos²θ', check: v => /sin²θ|sin²/i.test(v), hint: '1 − cos²θ = sin²θ', sample: 'sin²θ' },
+                { label: 'Divide by sin θ', check: v => /sin²θ\/sinθ|sin²\/sin|sinθ|sin θ/i.test(v), hint: 'sin²θ / sinθ = sinθ', sample: 'sin θ' }
+            ], '1−cos²θ = sin²θ. Then sin²θ/sinθ = sinθ.','Pythagorean identity.','unitCircle')
+        ],
+        al_pure_log: [
+            MC(1,'Evaluate <span class="math">log₃(27)</span>.',['3','9','27','81'],0,'3³=27.','3 to what power = 27?','expLog'),
+            FILL(1,'Simplify <span class="math">ln(e⁵)</span>. (enter a number)', '5', 'ln(eˣ)=x.','ln and e are inverses.','expLog'),
+            FILL(1,'Solve <span class="math">e^x = 1</span>. (enter a number)', '0', 'e⁰=1.','Anything⁰=1.','expLog'),
+            MC(2,'Solve <span class="math">e^(2x) = 10</span>.',['ln(10)/2','2ln(10)','ln(5)','5'],0,'2x=ln10 → x=ln10/2.','Take ln, divide by 2.','expLog'),
+            MC(2,'Simplify <span class="math">log(a) + log(b)</span>.',['log(a+b)','log(ab)','log(a/b)','log(a)·log(b)'],1,'Sum of logs = log of product.','Product rule.'),
+            TF(2,'<span class="math">e^(ln x) = x</span> for all real x.', false, 'FALSE. It is true only for x > 0, because ln(x) is only defined for x > 0.','Domain of ln is x > 0.'),
+            MC(3,'P=500e^(0.03t). Doubling time?',['~23.1','~33.3','~16.7','~50.0'],0,'ln2=0.03t → t≈23.1.','Set P=1000, take ln.','expLog'),
+            FILL(3,'Solve <span class="math">ln(x) + ln(x−2) = ln(3)</span>. (enter a number)', '3', 'x²−2x−3=0 → (x−3)(x+1). Domain x>2 → x=3.','Combine, solve, check domain.'),
+            APP(3,'A radioactive substance decays as <span class="math">A = 100e^(−0.05t)</span>. What is the half-life? (enter a number rounded to 1 decimal place)', '13.9', 'Set A=50: 0.5 = e^(−0.05t) → ln0.5 = −0.05t → t = ln2/0.05 ≈ 13.9.','Half-life means A drops to half.'),
+            STEPS(3,'Solve <span class="math">e^(2x) = 10</span>. Show steps.', [
+                { label: 'Take ln of both sides', check: v => /ln.*10|ln10|ln\(10\)/i.test(v), hint: 'ln(e^(2x)) = 2x', sample: '2x = ln 10' },
+                { label: 'Divide both sides by 2', check: v => /\/2|÷2|ln.*\/2/i.test(v), hint: 'x = ln10 / 2', sample: 'x = ln10 / 2' },
+                { label: 'Write final answer', check: v => /ln\(10\)\/2|ln10\/2|ln\s*10\s*\/\s*2/i.test(v), hint: '≈ 1.15', sample: 'x ≈ 1.15' }
+            ], '2x = ln10 → x = ln10/2 ≈ 1.15.','ln undoes e, then divide.','expLog'),
+            STEPS(3,'Solve <span class="math">ln(x) + ln(x − 2) = ln(3)</span>. Show steps and check the domain.', [
+                { label: 'Combine the logs using the product rule', check: v => /ln\(x\(x-?2\)\)|ln\(x²-?2x\)|x²-?2x/i.test(v), hint: 'ln(a) + ln(b) = ln(ab)', sample: 'ln(x(x−2)) = ln(3)' },
+                { label: 'Set the arguments equal and solve the quadratic', check: v => /x²-?2x-?3\s*=\s*0|\(x-?3\)\(x\+?1\)|x\s*=\s*3.*−1/i.test(v), hint: 'x² − 2x = 3 → x² − 2x − 3 = 0', sample: 'x = 3 or x = −1' },
+                { label: 'Reject any solution that violates the domain (x > 2)', check: v => /x\s*=\s*3|−1.*reject|reject.*−1/i.test(v), hint: 'x must be > 2, so x = −1 is invalid', sample: 'x = 3' }
+            ], 'x²−2x−3=0 → (x−3)(x+1). Domain requires x>2, so x=3.','Combine, solve, check domain.','expLog')
+        ],
+        al_pure_alg: [
+            MC(1,'Domain of <span class="math">f(x) = √(x − 5)</span>?',['x≥0','x≥5','x≥−5','All real'],1,'x−5≥0 → x≥5.','Radicand ≥0.'),
+            MC(1,'Domain of <span class="math">f(x) = 1/(x−4)</span>?',['x≠0','x≠4','x≠−4','All real'],1,'Denominator≠0 → x≠4.','Denominator zero?'),
+            FILL(1,'If <span class="math">f(x)=2x+1</span>, <span class="math">f(3)</span>? (enter a number)', '7', '2(3)+1=7.','Substitute x=3.'),
+            MC(2,'Vertex form of <span class="math">y=x²−6x+5</span>?',['(x−3)²−4,(3,−4)','(x+3)²−4,(−3,−4)','(x−3)²+4,(3,4)','(x−6)²+5,(6,5)'],0,'Complete square: (x−3)²−4.','Half of −6 = −3.','parabola'),
+            FILL(2,'If <span class="math">f(x)=2x+1</span>, <span class="math">f⁻¹(x)</span>? (enter as (x−1)/2)', '(x−1)/2', 'Swap: x=2y+1 → y=(x−1)/2.','Swap x,y.'),
+            TF(2,'For the function <span class="math">f(x) = √(x − 3)</span>, the domain is x ≥ 3.', true, 'TRUE. The radicand must be non-negative: x − 3 ≥ 0 → x ≥ 3. A-Level mark schemes require stating this explicitly.','Radicand ≥ 0.'),
+            MC(3,'f(x)=x², g(x)=x+1. <span class="math">f(g(x))</span>?',['x²+1','(x+1)²','x²+x+1','x³+1'],1,'Substitute: (x+1)².','Do NOT expand to x²+1.','transformation'),
+            MC(3,'f(x)=x²+2, g(x)=√(x−2). <span class="math">g(f(x))</span>?',['x','|x|','x²','x+2'],1,'√(x²+2−2)=√(x²)=|x|.','√(x²)=|x|.'),
+            STEPS(3,'Given <span class="math">f(x)=x²</span> and <span class="math">g(x)=x+1</span>, find <span class="math">f(g(x))</span>. Show steps.', [
+                { label: 'Substitute g(x) into f in place of x', check: v => /\(g\(x\)\)²|\(x\+?1\)²|\(x\+1\)\^2/i.test(v), hint: 'f(g(x)) = (g(x))²', sample: '(g(x))² = (x+1)²' },
+                { label: 'Write the simplified expression', check: v => /\(x\+?1\)²|\(x\+1\)\^2/i.test(v), hint: 'Do not expand to x²+1', sample: '(x+1)²' }
+            ], 'f(g(x)) = (g(x))² = (x+1)². NOT x²+1.','Replace every x in f with g(x).','transformation'),
+            STEPS(3,'Find the inverse function of <span class="math">f(x) = 2x + 3</span>. Show each step.', [
+                { label: 'Write y = f(x)', check: v => /y\s*=\s*2x\s*\+\s*3/i.test(v), hint: 'Start with y = 2x + 3', sample: 'y = 2x + 3' },
+                { label: 'Swap x and y', check: v => /x\s*=\s*2y\s*\+\s*3/i.test(v), hint: 'Replace every x with y and vice versa', sample: 'x = 2y + 3' },
+                { label: 'Solve for y to get f⁻¹(x)', check: v => /y\s*=\s*\(x-?3\)\/2|\(x-?3\)\/2/i.test(v), hint: '2y = x − 3', sample: 'f⁻¹(x) = (x−3)/2' }
+            ], 'y = 2x+3 → x = 2y+3 → y = (x−3)/2.','Swap x,y then solve.','transformation')
+        ],
+        al_pure_poly: [
+            MC(1,'Simplify <span class="math">(x²−9)/(x−3)</span>, <span class="math">x≠3</span>.',['x−3','x+3','x²−3','3'],1,'(x−3)(x+3)/(x−3)=x+3.','Difference of squares.','polynomial'),
+            FILL(1,'Expand <span class="math">(x+2)(x−3)</span>. (enter as x²+bx+c)', 'x²−x−6', 'FOIL: x²−3x+2x−6=x²−x−6.','FOIL.','polynomial','e.g. x²−x−6'),
+            FILL(1,'Factor <span class="math">x²−4</span>. (enter as (x−a)(x+a))', '(x−2)(x+2)', 'Difference of squares.','a²−b²=(a−b)(a+b).','polynomial','e.g. (x−2)(x+2)'),
+            MC(2,'Simplify <span class="math">(2/x)+(3/x²)</span>.',['5/x²','(2x+3)/x²','5/x³','6/x³'],1,'Common denom x²: (2x+3)/x².','Multiply first by x/x.','fractionBar'),
+            FILL(2,'Factor <span class="math">x²−5x+6</span>. (enter as (x−a)(x−b))', '(x−2)(x−3)', '−2 and −3: product 6, sum −5.','Product 6, sum −5.','polynomial','e.g. (x−2)(x−3)'),
+            TF(2,'If <span class="math">f(2) = 0</span> for a polynomial f(x), then <span class="math">(x−2)</span> is a factor of f(x).', true, 'TRUE. This is the factor theorem. f(a)=0 ⟺ (x−a) is a factor.','Factor theorem.','polynomial'),
+            MC(3,'Is <span class="math">(x−2)</span> a factor of <span class="math">x³−4x²+x+6</span>?',['Yes, f(2)=0','No, f(2)=4','No, f(2)=−2','Cannot tell'],0,'f(2)=8−16+2+6=0.','Evaluate at x=2.','polynomial'),
+            FILL(3,'Divide <span class="math">x³−3x²+2x−6</span> by <span class="math">(x−3)</span>. Quotient? (enter as x²+a)', 'x²+2', '(x−3)(x²+2). Check: x³+2x−3x²−6. ✓','Long division or grouping.','polynomial','e.g. x²+2'),
+            STEPS(3,'Is <span class="math">(x−2)</span> a factor of <span class="math">x³−4x²+x+6</span>? Show your reasoning.', [
+                { label: 'Use the factor theorem: evaluate f(2)', check: v => /f\(2\)|代入|substitut/i.test(v), hint: 'Substitute x = 2 into the polynomial', sample: 'f(2)' },
+                { label: 'Compute f(2) = 8 − 16 + 2 + 6', check: v => /0|＝0|=0/i.test(v), hint: '8 − 16 + 2 + 6 = 0', sample: 'f(2) = 0' },
+                { label: 'Conclude: since f(2)=0, (x−2) is a factor', check: v => /yes|是|factor|因式/i.test(v), hint: 'By the factor theorem', sample: 'Yes, (x−2) is a factor' }
+            ], 'f(2) = 8−16+2+6 = 0 → (x−2) is a factor.','Factor theorem: f(a)=0 means (x−a) is a factor.','polynomial'),
+            STEPS(3,'Use polynomial division to divide <span class="math">x³ − 3x² + 2x − 6</span> by <span class="math">(x − 3)</span>. Show steps.', [
+                { label: 'Divide leading term: x³ ÷ x', check: v => /x²/i.test(v), hint: 'x³ / x = x²', sample: 'x²' },
+                { label: 'Multiply (x − 3) by x² and subtract', check: v => /x³.*3x²|subtract|x³-?3x²/i.test(v), hint: 'x²(x−3) = x³−3x²', sample: 'x³ − 3x²' },
+                { label: 'State the final quotient', check: v => /x²\s*\+\s*2|x²\+2/i.test(v), hint: 'The quotient is x² + 2', sample: 'x² + 2' }
+            ], 'x³−3x²+2x−6 = (x−3)(x²+2).','Long division or factor by grouping.','polynomial')
+        ],
+        al_pure_calc: [
+            MC(1,'Differentiate <span class="math">y=3x²+2x−7</span>.',['6x+2','3x+2','6x²+2x','6x−7'],0,'Power rule: 6x+2.','Bring power down.'),
+            FILL(1,'Differentiate <span class="math">y=x⁴</span>. (enter as 4x³)', '4x³', 'd/dx x⁴ = 4x³.','Power rule.','','e.g. 4x³'),
+            FILL(1,'Integrate <span class="math">∫ 4x³ dx</span>. (enter as x⁴+C)', 'x⁴+C', '4x⁴/4+C=x⁴+C.','Raise power, divide.','','e.g. x⁴+C'),
+            MC(2,'Gradient of <span class="math">y=x³</span> at <span class="math">x=2</span>?',['6','8','12','4'],2,'dy/dx=3x². At x=2: 12.','Differentiate, substitute.'),
+            FILL(2,'Integrate <span class="math">∫ 6x² dx</span>. (enter as 2x³+C)', '2x³+C', '6x³/3+C=2x³+C.','Raise power, divide.','','e.g. 2x³+C'),
+            TF(2,'If <span class="math">dy/dx = 0</span> at a point, the point must be a minimum.', false, 'FALSE. dy/dx=0 identifies a stationary point, which could be a maximum, minimum, or inflection. You need the second derivative to classify it.','Stationary ≠ minimum.'),
+            FILL(3,'Evaluate <span class="math">∫₀¹ 3x² dx</span>. (enter a number)', '1', 'x³ |₀¹ = 1.','Integrate, substitute limits.'),
+            MC(3,'Tangent to <span class="math">y=x²</span> at <span class="math">x=3</span>?',['y=6x−9','y=6x+9','y=3x−9','y=9x−6'],0,'dy/dx=2x=6; point (3,9). y−9=6(x−3) → y=6x−9.','Gradient + point.'),
+            APP(3,'A particle moves along a line with velocity <span class="math">v(t) = 3t²</span> m/s. What is the displacement from t=0 to t=2? (enter a number)', '8', 's = ∫₀² 3t² dt = t³ |₀² = 8 m.','Displacement = definite integral of velocity.'),
+            STEPS(3,'Evaluate <span class="math">∫₀¹ 3x² dx</span>. Show steps.', [
+                { label: 'Find the antiderivative of 3x²', check: v => /x³|x\^3/i.test(v), hint: '∫3x² dx = x³', sample: 'x³' },
+                { label: 'Substitute the upper limit x=1', check: v => /1³|1\^3|=1|1−0/i.test(v), hint: '1³ = 1', sample: '1' },
+                { label: 'Subtract the lower limit x=0 and state the result', check: v => /1|一/i.test(v), hint: '1 − 0 = 1', sample: '1' }
+            ], '∫3x²dx = x³. x³|₀¹ = 1−0 = 1.','Integrate, then upper minus lower.'),
+            STEPS(3,'Find the equation of the tangent to <span class="math">y = x²</span> at <span class="math">x = 3</span>. Show all steps.', [
+                { label: 'Differentiate to find dy/dx', check: v => /2x|dy\/dx\s*=\s*2x/i.test(v), hint: 'dy/dx = 2x', sample: 'dy/dx = 2x' },
+                { label: 'Evaluate the gradient at x = 3', check: v => /6/i.test(v), hint: '2 × 3 = 6', sample: 'm = 6' },
+                { label: 'Find the point (3, 9) and use y − y₁ = m(x − x₁)', check: v => /y-?9\s*=\s*6\(x-?3\)|y\s*=\s*6x-?9/i.test(v), hint: 'y − 9 = 6(x − 3)', sample: 'y = 6x − 9' }
+            ], 'dy/dx=2x=6. Point (3,9). y−9=6(x−3) → y=6x−9.','Gradient + point + point-slope form.')
+        ],
+        al_pure_solid: [
+            MC(1,'Which of these is a vector quantity?',['Speed','Distance','Velocity','Mass'],2,'Velocity has both magnitude and direction. Speed, distance, and mass are scalars.','Vector = magnitude + direction.'),
+            FILL(1,'For points A(1,2,3) and B(4,5,6), what is the vector AB? (enter as (3,3,3))', '(3,3,3)', 'AB = B − A = (4−1, 5−2, 6−3) = (3,3,3).','Vector AB = position of B − position of A.','','e.g. (3,3,3)'),
+            FILL(1,'What is the dot product of (1,2,3) and (4,5,6)? (enter a number)', '32', '1×4 + 2×5 + 3×6 = 4+10+18 = 32.','Dot product = sum of products of components.'),
+            MC(2,'Two lines with direction vectors (1,0,−1) and (2,1,2). Are they perpendicular?',['Yes, dot product = 0','No, dot product = 1','No, dot product = −1','Cannot tell'],0,'d₁·d₂ = 2+0−2 = 0 → perpendicular.','Dot product zero means perpendicular.','cube'),
+            TF(2,'The vector equation of a line is r = a + td, where a is a point on the line and d is the direction.', true, 'TRUE. This is the standard vector equation of a line in 3D.','a = position, d = direction, t = parameter.','cube'),
+            FILL(2,'Find the magnitude of vector (3,4). (enter a number)', '5', '|v| = √(9+16) = 5.','Magnitude = √(x²+y²).'),
+            MC(3,'What is the angle between vectors (1,0) and (0,1)?',['0°','45°','90°','180°'],2,'cos θ = (1×0+0×1)/(1×1) = 0 → θ = 90°.','Use cos θ = (a·b)/(|a||b|).'),
+            FILL(3,'Find the distance from point (1,2,3) to the plane 2x − y + 2z = 5. (enter as a fraction, e.g. 1/3)', '1/3', 'Distance = |2(1) − 2 + 2(3) − 5| / √(4+1+4) = |2−2+6−5|/3 = 1/3.','Use distance formula |(P−A)·n|/|n|.','cube','e.g. 1/3'),
+            APP(3,'Line L₁: r = (1,2,3) + t(1,0,−1). Line L₂: r = (0,1,2) + s(2,1,2). Are they perpendicular? (enter yes or no)', 'yes', 'Direction vectors: (1,0,−1)·(2,1,2) = 2+0−2 = 0 → perpendicular.','Dot product zero → perpendicular.','cube','yes or no'),
+            STEPS(3,'Find the distance from point P(1,2,3) to the plane 2x − y + 2z = 5. Show steps.', [
+                { label: 'Identify the normal vector n and its magnitude', check: v => /\(2,−1,2\)|2.*−1.*2|3/i.test(v), hint: 'n = (2,−1,2); |n| = √(4+1+4) = 3', sample: 'n = (2,−1,2), |n| = 3' },
+                { label: 'Substitute into the distance formula', check: v => /2.*1.*−.*2.*2.*3.*−.*5|distance.*formula/i.test(v), hint: '|2(1) − 2 + 2(3) − 5| / 3', sample: '|2−2+6−5| / 3' },
+                { label: 'Simplify to get the answer', check: v => /1\/3|0\.33/i.test(v), hint: '|1| / 3 = 1/3', sample: '1/3' }
+            ], 'Distance = |2+0+6−5|/3 = |1|/3 = 1/3.','Distance formula: |(P−A)·n|/|n|.','cube'),
+            STEPS(3,'Line L₁ has direction d₁ = (1, 0, −1). Line L₂ has direction d₂ = (2, 1, 2). Show that the lines are perpendicular.', [
+                { label: 'Write down the dot product d₁ · d₂', check: v => /\(1,0,−1\)\s*·\s*\(2,1,2\)|1.*2.*0.*1.*−1.*2/i.test(v), hint: 'd₁ · d₂ = (1)(2) + (0)(1) + (−1)(2)', sample: '(1)(2) + (0)(1) + (−1)(2)' },
+                { label: 'Compute the dot product', check: v => /2.*0.*−2|0/i.test(v), hint: '2 + 0 − 2 = 0', sample: '0' },
+                { label: 'State the conclusion', check: v => /perpendicular|垂直|90/i.test(v), hint: 'Dot product zero → perpendicular', sample: 'Perpendicular' }
+            ], 'd₁ · d₂ = 2 + 0 − 2 = 0 → perpendicular.','Dot product zero means perpendicular.','cube')
+        ],
+        al_mech: [
+            MC(1,'Ball dropped from rest, g=9.8. v after 3s?',['9.8','19.6','29.4','3.0'],2,'v=u+at=9.8×3=29.4.','v = u + at.','forceDiagram'),
+            FILL(1,'5kg at 2m/s². Net force? (enter a number, in N)', '10', 'F=ma=10 N.','F = ma.','forceDiagram','e.g. 10'),
+            FILL(1,'Object at rest, a=4m/s², t=5s. v? (enter a number)', '20', 'v=0+4×5=20 m/s.','v = u + at.','forceDiagram'),
+            MC(2,'Car 10→30 m/s in 5s. Acceleration?',['2','4','5','8'],1,'a=(30−10)/5=4 m/s².','a = (v−u)/t.','forceDiagram'),
+            FILL(2,'Object at rest, a=3m/s², 4s. Distance? (enter a number, in m)', '24', 's=½at²=½×3×16=24 m.','s = ut + ½at².','forceDiagram','e.g. 24'),
+            TF(2,'For two masses connected by a string over a pulley, they have different accelerations.', false, 'FALSE. They share the same acceleration because the string is taut — if one moves 1 cm, the other must also move 1 cm.','Connected particles share acceleration.','forceDiagram'),
+            MC(3,'3kg and 2kg over smooth pulley. Acceleration? (g=9.8)',['1.96','2.0','4.9','9.8'],0,'Net=(3−2)×9.8=9.8 N; total=5kg; a=1.96.','Net ÷ total mass.','forceDiagram'),
+            FILL(3,'4kg block, friction 6N, applied 14N. Acceleration? (enter a number)', '2', 'Net=14−6=8N; a=8/4=2.','Net force = applied − friction.','forceDiagram'),
+            APP(3,'A car accelerates from rest at 2 m/s² for 5 s. How far does it travel? (enter a number, in m)', '25', 's = ½at² = ½ × 2 × 25 = 25 m.','s = ut + ½at² with u=0.','forceDiagram','e.g. 25'),
+            STEPS(3,'Two masses, 3 kg and 2 kg, connected over a smooth pulley. Find the acceleration. (g=9.8) Show steps.', [
+                { label: 'Find the net driving force: (3−2)×9.8', check: v => /9\.8|3-2|1×9\.8/i.test(v), hint: 'Net force = (3 − 2) × 9.8', sample: '9.8 N' },
+                { label: 'Find total mass being accelerated: 3+2', check: v => /5|5\s*kg/i.test(v), hint: 'Total mass = 3 + 2 = 5 kg', sample: '5 kg' },
+                { label: 'Divide net force by total mass', check: v => /1\.96|9\.8\/5/i.test(v), hint: 'a = 9.8 / 5', sample: 'a = 1.96 m/s²' }
+            ], 'Net = 9.8 N. Total mass = 5 kg. a = 9.8/5 = 1.96 m/s².','Net driving force ÷ total mass.','forceDiagram'),
+            STEPS(3,'A ball is dropped from rest from a height of 45 m. Using g = 9.8 m/s², find the time it takes to hit the ground. Show steps.', [
+                { label: 'Write the SUVAT equation for displacement', check: v => /s\s*=\s*ut\s*\+\s*½at²|45\s*=\s*0\s*\+\s*½.*9\.8.*t²/i.test(v), hint: 's = ut + ½at² with u = 0', sample: '45 = ½(9.8)t²' },
+                { label: 'Solve for t²', check: v => /t²\s*=\s*9\.18|t²\s*=\s*90\/9\.8|9\.18/i.test(v), hint: '45 = 4.9t² → t² ≈ 9.18', sample: 't² ≈ 9.18' },
+                { label: 'Take the square root to find t', check: v => /3\.03|3\.0/i.test(v), hint: 't ≈ 3.03 s', sample: 't ≈ 3.0 s' }
+            ], '45 = ½(9.8)t² → t² = 45/4.9 ≈ 9.18 → t ≈ 3.03 s.','Use s = ut + ½at² with u = 0.','forceDiagram')
+        ],
+        al_stat: [
+            MC(1,'For <span class="math">X~B(n,p)</span>, mean?',['np','np(1−p)','n/p','p/n'],0,'Mean=np.','Expected value.','normalCurve'),
+            FILL(1,'For <span class="math">X~B(20,0.3)</span>, variance? (enter a number)', '4.2', 'np(1−p)=20×0.3×0.7=4.2.','Variance formula.','normalCurve'),
+            FILL(1,'For <span class="math">X~B(10,0.5)</span>, mean? (enter a number)', '5', 'np=10×0.5=5.','Mean=np.','normalCurve'),
+            MC(2,'<span class="math">P(X≥10)</span> normal approx: correction?',['P(Y≥10)','P(Y≥9.5)','P(Y≥10.5)','P(Y≤9.5)'],1,'≥10 includes 10 → 9.5.','Discrete 10 covers 9.5–10.5.','normalCurve'),
+            MC(2,'<span class="math">P(X≤7)</span> normal approx: correction?',['P(Y≤7)','P(Y≤7.5)','P(Y≤6.5)','P(Y≥6.5)'],1,'≤7 includes 7 → 7.5.','Discrete 7 covers 6.5–7.5.','normalCurve'),
+            TF(2,'A p-value of 0.03 means there is a 3% chance that H₀ is true.', false, 'FALSE. A p-value is the probability of observing a result at least as extreme as the one obtained, ASSUMING H₀ is true. It is NOT the probability that H₀ is true.','p-value is conditional on H₀, not the probability of H₀.','normalCurve'),
+            MC(3,'H₀ rejected when:',['p>α','p<α','statistic positive','sample large'],1,'Small p = reject.','p < significance level.','normalCurve'),
+            MC(3,'Significance 5%, p=0.03. Conclusion?',['Reject H₀','Accept H₀','Increase sample','Use one-tailed'],0,'0.03<0.05 → reject H₀.','Compare p to α.','normalCurve'),
+            APP(3,'A coin is flipped 100 times and lands heads 60 times. Under H₀ (fair coin), the p-value is 0.045. At the 5% level, what is the conclusion? (enter reject or not reject)', 'reject', '0.045 < 0.05 → reject H₀. The coin is biased at the 5% significance level.','Compare p-value to α = 0.05.','normalCurve','reject or not reject'),
+            STEPS(3,'A test uses significance level 5%. The p-value is 0.03. Should you reject H₀? Show reasoning.', [
+                { label: 'State the significance level α', check: v => /0\.05|5%|5 ?%/i.test(v), hint: 'α = 0.05', sample: 'α = 0.05' },
+                { label: 'Compare p-value to α', check: v => /0\.03\s*<\s*0\.05|0\.03.*小于.*0\.05/i.test(v), hint: '0.03 < 0.05', sample: '0.03 < 0.05' },
+                { label: 'State the conclusion', check: v => /reject|拒绝/i.test(v), hint: 'Since p < α, reject H₀', sample: 'Reject H₀' }
+            ], '0.03 < 0.05 → reject H₀.','Small p = reject.','normalCurve'),
+            STEPS(3,'For <span class="math">X ~ B(20, 0.3)</span>, find the mean and variance. Show each step.', [
+                { label: 'Write the formula for the mean of a binomial', check: v => /mean\s*=\s*np|μ\s*=\s*np/i.test(v), hint: 'Mean = np', sample: 'Mean = np' },
+                { label: 'Substitute n=20, p=0.3 to find the mean', check: v => /6/i.test(v), hint: '20 × 0.3 = 6', sample: 'Mean = 6' },
+                { label: 'Write the variance formula and compute', check: v => /np\(1-?p\)|4\.2/i.test(v), hint: 'Variance = np(1−p) = 20×0.3×0.7', sample: 'Variance = 4.2' }
+            ], 'Mean = np = 6. Variance = np(1−p) = 4.2.','Mean and variance formulas for binomial.','normalCurve')
+        ]
+    };
+
+    // ===== STATE =====
+    let currentExam = 'SAT';
+    let currentModule = null;
+    let currentPracticeLevel = 1;
+    let practiceQuestions = [];
+    let practiceIndex = 0;
+    let practiceAnswered = {};
+    let practiceStepStatus = {}; // {qIndex: [true, false, ...] per step}
+    let timedQuestions = [];
+    let timedIndex = 0;
+    let timedScore = 0;
+    let timedAnswers = [];
+    let timedStepStatus = {};
+    let timedInterval = null;
+    let timedSecondsLeft = 600;
+    let timedActive = false;
+
+    const examSelector = document.getElementById('examSelector');
+    const moduleGrid = document.getElementById('moduleGrid');
+    const modeTabs = document.getElementById('modeTabs');
+    const learnContent = document.getElementById('learnContent');
+    const practiceLevelTabs = document.getElementById('practiceLevelTabs');
+    const practiceProgress = document.getElementById('practiceProgress');
+    const practiceBody = document.getElementById('practiceBody');
+    const practiceFinish = document.getElementById('practiceFinish');
+    const practiceNum = document.getElementById('practiceNum');
+    const practiceTopic = document.getElementById('practiceTopic');
+    const practiceVisual = document.getElementById('practiceVisual');
+    const practiceQText = document.getElementById('practiceQText');
+    const practiceAnswerArea = document.getElementById('practiceAnswerArea');
+    const practiceFeedback = document.getElementById('practiceFeedback');
+    const practiceCheckBtn = document.getElementById('practiceCheckBtn');
+    const practiceNextBtn = document.getElementById('practiceNextBtn');
+    const practiceHintBtn = document.getElementById('practiceHintBtn');
+    const practiceAgainBtn = document.getElementById('practiceAgainBtn');
+    const practiceNextLevelBtn = document.getElementById('practiceNextLevelBtn');
+    const timedIntroCard = document.getElementById('timedIntroCard');
+    const timedQuizArea = document.getElementById('timedQuizArea');
+    const timedResultArea = document.getElementById('timedResultArea');
+    const timedNum = document.getElementById('timedNum');
+    const timedScoreEl = document.getElementById('timedScore');
+    const timedVisual = document.getElementById('timedVisual');
+    const timedQText = document.getElementById('timedQText');
+    const timedAnswerArea = document.getElementById('timedAnswerArea');
+    const timedCheckBtn = document.getElementById('timedCheckBtn');
+    const timerBar = document.getElementById('timerBar');
+    const timerText = document.getElementById('timerText');
+    const startTimedBtn = document.getElementById('startTimedBtn');
+    const timedIntroTitle = document.getElementById('timedIntroTitle');
+    const panels = { learn: document.getElementById('panel-learn'), practice: document.getElementById('panel-practice'), timed: document.getElementById('panel-timed') };
+
+    function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+    function levelBadge(level) { const labels={1:'Foundation',2:'Standard',3:'Challenge'}; return `<span class="difficulty-badge diff-${level}">${labels[level]}</span>`; }
+    function typeBadge(type) { const labels={mc:'MCQ',fill:'Fill',tf:'True/False',app:'Apply',steps:'Show Steps'}; const cls = type==='tf'?'tf':(type==='app'?'app':(type==='steps'?'steps':'')); return `<span class="type-badge ${cls}">${labels[type]||'MCQ'}</span>`; }
+    function getQuestionsForModule() { return currentModule ? (QUESTIONS[currentModule]||[]) : []; }
+    function getModuleInfo() { if(!currentModule) return null; return (MODULES[currentExam]||[]).find(m=>m.id===currentModule)||null; }
+    function getQuestionsByLevel(level) { return getQuestionsForModule().filter(q=>q.level===level); }
+
+    // ===== RENDER MODULES =====
+    function renderModules() {
+        const mods = MODULES[currentExam] || [];
+        moduleGrid.innerHTML = mods.map(m => `<button class="module-card ${currentModule===m.id?'selected':''}" data-module="${m.id}"><div class="module-icon ${m.cls}">${m.icon}</div><div><h4>${m.name}</h4><div class="mod-sub">${m.desc}</div></div></button>`).join('');
+        moduleGrid.querySelectorAll('.module-card').forEach(card => card.addEventListener('click', () => { currentModule=card.dataset.module; currentPracticeLevel=1; renderModules(); renderLearn(); switchMode('learn'); }));
+    }
+
+    // ===== RENDER LEARN =====
+    function renderLearn() {
+        if (!currentModule) { learnContent.innerHTML = `<div class="card"><div class="empty-state"><span class="big-emoji">👆</span>Pick a module above to start teaching.</div></div>`; return; }
+        const mod = getModuleInfo(); const c = CONCEPTS[currentModule];
+        if (!mod) { learnContent.innerHTML = ''; return; }
+
+        const visualHtml = (c && c.visual && VISUALS[c.visual]) ? `<div class="visual-box">${VISUALS[c.visual]()}</div>` : '';
+        const videoHtml = (c && c.video) ? `<div class="video-box"><div class="video-title"><span class="play-icon">▶</span>${c.video.title}</div><iframe src="${c.video.src}" allowfullscreen loading="lazy"></iframe></div>` : '';
+        const defsHtml = (c && c.definitions) ? c.definitions.map(d=>`<div class="def-block"><div class="def-label">Definition · ${d.term}</div><div class="def-text">${d.text}</div></div>`).join('') : '';
+        const thmsHtml = (c && c.theorems) ? c.theorems.map(t=>`<div class="theorem-block"><div class="thm-label">Theorem · ${t.name}</div><div class="thm-text">${t.text}</div></div>`).join('') : '';
+        const whyHtml = (c && c.why) ? `<div class="demo-box" style="background:linear-gradient(135deg,#fff0f4,#ffe8f0);border-color:#ffb8c8;"><div style="font-size:0.82rem;color:#8a4a6a;line-height:1.7;font-weight:500;"><strong style="color:#c05a8a;">💡 Why this works:</strong> ${c.why}</div></div>` : '';
+        const pointsHtml = (c && c.points) ? c.points.map(p=>`<div class="demo-row"><span class="effect" style="font-size:0.8rem;text-align:left;">${p}</span></div>`).join('') : '';
+        const examplesHtml = (c && c.examples) ? c.examples.map((ex,i)=>`<div class="example-item" data-example="${i}"><div class="example-header"><span>📝 Example ${i+1}: ${ex.q}</span><span class="arrow">▶</span></div><div class="example-body">${ex.steps.map(s=>`<div class="step">${s}</div>`).join('')}${ex.why?`<div class="why">💡 ${ex.why}</div>`:''}${ex.alt?`<div class="alt">🔀 <strong>Alternative method:</strong> ${ex.alt}</div>`:''}</div></div>`).join('') : '';
+        const qs = getQuestionsForModule();
+        const l1=qs.filter(q=>q.level===1).length, l2=qs.filter(q=>q.level===2).length, l3=qs.filter(q=>q.level===3).length;
+        const stepsCount=qs.filter(q=>q.type==='steps').length;
+
+        learnContent.innerHTML = `
+            <div class="card"><div class="card-label">${mod.icon} ${mod.name}</div><h3>Teaching Notes</h3><p>Complete definitions, theorems, and worked examples for this topic.</p>${visualHtml}</div>
+            ${videoHtml}
+            ${defsHtml}
+            ${thmsHtml}
+            ${whyHtml}
+            <div class="card"><div class="card-label">🔑 Key Points</div><div class="demo-box">${pointsHtml}</div></div>
+            <div class="card"><div class="card-label">📖 Worked Examples</div>${examplesHtml}</div>
+            <div class="card"><div class="card-label">📊 Question Bank</div><div class="demo-box">
+                <div class="demo-row"><span class="expr">🌱 Foundation</span><span class="effect">${l1} questions</span></div>
+                <div class="demo-row"><span class="expr">⭐ Standard</span><span class="effect">${l2} questions</span></div>
+                <div class="demo-row"><span class="expr">🔥 Challenge</span><span class="effect">${l3} questions</span></div>
+                <div class="demo-row" style="border-top:1px solid rgba(200,220,240,0.6);margin-top:4px;padding-top:8px;"><span class="expr">📝 Show Steps</span><span class="effect">${stepsCount} step-by-step questions</span></div>
+            </div><p style="margin-top:8px;font-size:0.82rem;color:var(--ink-soft);">Show Steps questions are scored by step — partial credit for correct reasoning.</p></div>
+            <div class="btn-row"><button class="btn btn-primary" id="goPracticeBtn">Start Practice →</button></div>
+        `;
+        learnContent.querySelectorAll('.example-header').forEach(h=>h.addEventListener('click',()=>h.closest('.example-item').classList.toggle('open')));
+        document.getElementById('goPracticeBtn').addEventListener('click',()=>switchMode('practice'));
+    }
+
+    // ===== ANSWER RENDERING =====
+    function renderAnswerArea(container, q, savedAnswer, savedStepStatus, disabled) {
+        if (q.type === 'mc') {
+            container.innerHTML = `<div class="options">${q.options.map(opt=>`<button class="opt ${savedAnswer===opt.key?'selected':''}" data-key="${opt.key}"><span class="key">${opt.key}.</span><span>${opt.text}</span></button>`).join('')}</div>`;
+            container.querySelectorAll('.opt').forEach(btn=>btn.addEventListener('click',()=>{
+                if (disabled) return;
+                container.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+                btn.classList.add('selected');
+                container.dispatchEvent(new CustomEvent('answer', {detail: {key: btn.dataset.key}}));
+            }));
+        } else if (q.type === 'fill' || q.type === 'app') {
+            container.innerHTML = `<input type="text" class="fill-input" id="fillInput" placeholder="${q.placeholder||'Type your answer...'}" value="${savedAnswer||''}" ${disabled?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false"><div class="fill-hint">💡 Enter your answer, then click Check.</div>`;
+            const input = container.querySelector('#fillInput');
+            input.addEventListener('input', ()=>{ container.dispatchEvent(new CustomEvent('answer', {detail: {key: input.value}})); });
+        } else if (q.type === 'tf') {
+            container.innerHTML = `<div class="tf-row"><button class="tf-btn ${savedAnswer==='true'?'selected':''}" data-val="true">✓ True</button><button class="tf-btn ${savedAnswer==='false'?'selected':''}" data-val="false">✗ False</button></div>`;
+            container.querySelectorAll('.tf-btn').forEach(btn=>btn.addEventListener('click',()=>{
+                if (disabled) return;
+                container.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('selected'));
+                btn.classList.add('selected');
+                container.dispatchEvent(new CustomEvent('answer', {detail: {key: btn.dataset.val}}));
+            }));
+        } else if (q.type === 'steps') {
+            // savedAnswer is an array of strings
+            const saved = Array.isArray(savedAnswer) ? savedAnswer : [];
+            const status = savedStepStatus || [];
+            container.innerHTML = `<div class="steps-intro"><span class="badge">SHOW STEPS</span> Write your working below. Each step is checked separately — partial credit for correct reasoning.</div>` +
+                q.steps.map((s,i)=>{
+                    let cls = 'step-item';
+                    let statusCls = 'pending';
+                    let statusText = 'Not checked';
+                    if (status[i] === true) { cls += ' correct-step-item'; statusCls = 'correct'; statusText = '✓ Correct'; }
+                    else if (status[i] === false) { cls += ' wrong-step-item'; statusCls = 'wrong'; statusText = '✗ Try again'; }
+                    return `<div class="${cls}" data-step="${i}">
+                        <div class="step-header">
+                            <span class="step-num">${i+1}</span>
+                            <span class="step-prompt">${s.label}</span>
+                            <span class="step-status ${statusCls}">${statusText}</span>
+                        </div>
+                        <input type="text" class="step-input-area" data-step="${i}" placeholder="Write your working for step ${i+1}..." value="${saved[i]||''}" ${disabled?'disabled':''} autocomplete="off" spellcheck="false">
+                        ${s.hint?`<div class="step-hint-text">💡 ${s.hint}</div>`:''}
+                    </div>`;
+                }).join('');
+            container.querySelectorAll('.step-input-area').forEach((input,i)=>input.addEventListener('input',()=>{
+                const vals = Array.from(container.querySelectorAll('.step-input-area')).map(inp=>inp.value);
+                container.dispatchEvent(new CustomEvent('answer', {detail: {key: vals}}));
+            }));
+        }
+    }
+
+    function checkAnswer(q, answer) {
+        if (q.type === 'mc') return answer === q.correct;
+        if (q.type === 'fill' || q.type === 'app') {
+            const normalize = s => String(s||'').toLowerCase().replace(/\s+/g,'').replace(/−/g,'-').replace(/，/g,',').replace(/。/g,'.').replace(/＝/g,'=');
+            return normalize(answer) === normalize(q.answer);
+        }
+        if (q.type === 'tf') return String(answer) === String(q.answer);
+        if (q.type === 'steps') {
+            if (!Array.isArray(answer)) return false;
+            return q.steps.every((s,i)=> s.check(String(answer[i]||'')));
+        }
+        return false;
+    }
+
+    // For steps: returns array of booleans per step
+    function checkSteps(q, answerArray) {
+        if (!Array.isArray(answerArray)) return q.steps.map(()=>false);
+        return q.steps.map((s,i)=> s.check(String(answerArray[i]||'')));
+    }
+
+    function renderFeedback(q, answer, feedbackEl, isCorrect, stepStatus) {
+        feedbackEl.className = `feedback show ${isCorrect?'correct-fb':'wrong-fb'}`;
+        if (isCorrect) {
+            feedbackEl.innerHTML = `<strong>✅ Fully correct!</strong><br>${q.explanation}`;
+        } else if (q.type === 'steps' && stepStatus) {
+            const correctCount = stepStatus.filter(x=>x).length;
+            const total = q.steps.length;
+            if (correctCount > 0) {
+                feedbackEl.className = 'feedback show partial-fb';
+                feedbackEl.innerHTML = `<strong>⚡ Partial credit: ${correctCount}/${total} steps correct.</strong><br>Review the steps marked in red and try again, or reveal the full solution below.<br><br><strong>Full solution:</strong> ${q.explanation}`;
+            } else {
+                feedbackEl.innerHTML = `<strong>❌ Not quite.</strong> Review the step hints and try again.<br><br><strong>Full solution:</strong> ${q.explanation}`;
+            }
+        } else {
+            let correctDisplay = '';
+            if (q.type === 'mc') correctDisplay = q.correct;
+            else if (q.type === 'fill' || q.type === 'app') correctDisplay = q.answer;
+            else if (q.type === 'tf') correctDisplay = q.answer ? 'True' : 'False';
+            feedbackEl.innerHTML = `<strong>❌ Not quite.</strong> Correct answer: <strong>${correctDisplay}</strong>.<br>${q.explanation}`;
+        }
+    }
+
+    // ===== PRACTICE =====
+    function startPractice() {
+        const qs = getQuestionsByLevel(currentPracticeLevel);
+        if (qs.length === 0) { practiceBody.style.display='none'; practiceFinish.style.display='block'; practiceFinish.innerHTML = `<div class="big-emoji">📭</div><h3>No questions</h3><p style="font-size:0.86rem;color:var(--ink-soft);">Try another level.</p>`; return; }
+        practiceQuestions = shuffle(qs); practiceIndex=0; practiceAnswered={}; practiceStepStatus={};
+        practiceBody.style.display='block'; practiceFinish.style.display='none';
+        practiceFinish.innerHTML = `<div class="big-emoji">🎉</div><h3>Level Complete!</h3><p style="font-size:0.86rem;color:var(--ink-soft);margin-top:6px;">You reviewed all ${practiceQuestions.length} questions.</p><div class="btn-row" style="margin-top:16px;"><button class="btn btn-secondary" id="practiceAgainBtn2">Practice Again</button><button class="btn btn-primary" id="practiceNextLevelBtn2">Next Level →</button></div>`;
+        document.getElementById('practiceAgainBtn2').addEventListener('click', startPractice);
+        document.getElementById('practiceNextLevelBtn2').addEventListener('click', goNextLevel);
+        practiceLevelTabs.querySelectorAll('.level-tab').forEach(t=>t.classList.toggle('active', parseInt(t.dataset.level)===currentPracticeLevel));
+        renderPracticeProgress(); renderPracticeQuestion();
+    }
+
+    function goNextLevel() { if (currentPracticeLevel<3) { currentPracticeLevel++; startPractice(); } else { switchMode('timed'); } }
+    function renderPracticeProgress() { practiceProgress.innerHTML = practiceQuestions.map((_,i)=>{ let cls='dot'; if(i===practiceIndex) cls+=' active'; else if(practiceAnswered[i]!==undefined) cls+=' done'; return `<div class="${cls}"></div>`; }).join(''); }
+
+    function renderPracticeQuestion() {
+        const q = practiceQuestions[practiceIndex];
+        practiceNum.innerHTML = `Q ${practiceIndex+1} of ${practiceQuestions.length} ${levelBadge(q.level)} ${typeBadge(q.type)}`;
+        practiceTopic.textContent = getModuleInfo()?getModuleInfo().name:'';
+        practiceVisual.innerHTML = (q.visual && VISUALS[q.visual]) ? `<div class="visual-box">${VISUALS[q.visual]()}</div>` : '';
+        practiceQText.innerHTML = q.text;
+        practiceFeedback.classList.remove('show');
+        practiceCheckBtn.disabled = false;
+        practiceNextBtn.disabled = true;
+        practiceHintBtn.disabled = false;
+        const saved = practiceAnswered[practiceIndex];
+        const savedStatus = practiceStepStatus[practiceIndex];
+        renderAnswerArea(practiceAnswerArea, q, saved, savedStatus, false);
+        // Re-render step status styling
+        if (q.type === 'steps' && savedStatus) {
+            practiceAnswerArea.querySelectorAll('.step-item').forEach((item,i)=>{
+                if (savedStatus[i] === true) {
+                    item.classList.add('correct-step-item');
+                    const status = item.querySelector('.step-status');
+                    status.className = 'step-status correct'; status.textContent = '✓ Correct';
+                } else if (savedStatus[i] === false) {
+                    item.classList.add('wrong-step-item');
+                    const status = item.querySelector('.step-status');
+                    status.className = 'step-status wrong'; status.textContent = '✗ Try again';
+                }
+            });
+        }
+        practiceAnswerArea.addEventListener('answer', function handler(e) {
+            practiceAnswered[practiceIndex] = e.detail.key;
+            if (q.type === 'steps') {
+                // Live-check step status for real-time feedback
+                const status = checkSteps(q, e.detail.key);
+                practiceStepStatus[practiceIndex] = status;
+                practiceAnswerArea.querySelectorAll('.step-item').forEach((item,i)=>{
+                    item.classList.remove('correct-step-item','wrong-step-item');
+                    const statusEl = item.querySelector('.step-status');
+                    statusEl.className = 'step-status pending'; statusEl.textContent = 'Not checked';
+                    if (status[i] === true) { item.classList.add('correct-step-item'); statusEl.className = 'step-status correct'; statusEl.textContent = '✓ Correct'; }
+                    else if (status[i] === false) { item.classList.add('wrong-step-item'); statusEl.className = 'step-status wrong'; statusEl.textContent = '✗ Try again'; }
+                });
+            }
+            practiceCheckBtn.disabled = false;
+        });
+        practiceCheckBtn.disabled = false;
+        practiceNextBtn.textContent = (practiceIndex===practiceQuestions.length-1)?'Finish ✓':'Next →';
+        renderPracticeProgress();
+    }
+
+    practiceCheckBtn.addEventListener('click', ()=>{
+        const q = practiceQuestions[practiceIndex];
+        const ans = practiceAnswered[practiceIndex];
+        if (ans === undefined) return;
+        const isCorrect = checkAnswer(q, ans);
+        const status = q.type === 'steps' ? checkSteps(q, ans) : null;
+        if (q.type === 'steps') {
+            practiceStepStatus[practiceIndex] = status;
+            practiceAnswerArea.querySelectorAll('.step-item').forEach((item,i)=>{
+                item.classList.remove('correct-step-item','wrong-step-item');
+                const statusEl = item.querySelector('.step-status');
+                if (status[i] === true) { item.classList.add('correct-step-item'); statusEl.className = 'step-status correct'; statusEl.textContent = '✓ Correct'; }
+                else { item.classList.add('wrong-step-item'); statusEl.className = 'step-status wrong'; statusEl.textContent = '✗ Try again'; }
+            });
+        }
+        renderFeedback(q, ans, practiceFeedback, isCorrect, status);
+        practiceNextBtn.disabled = false;
+        practiceHintBtn.disabled = true;
+        renderPracticeProgress();
+        if (isCorrect) { playSuccessSound(); launchConfetti(); } else { playWrongSound(); }
+    });
+
+    practiceNextBtn.addEventListener('click', ()=>{
+        if (practiceAnswered[practiceIndex]===undefined) return;
+        if (practiceIndex < practiceQuestions.length-1) { practiceIndex++; renderPracticeQuestion(); }
+        else { practiceBody.style.display='none'; practiceFinish.style.display='block'; practiceProgress.innerHTML=''; }
+    });
+    practiceHintBtn.addEventListener('click', ()=>{ const q = practiceQuestions[practiceIndex]; if (practiceAnswered[practiceIndex]!==undefined) return; practiceFeedback.className='feedback show wrong-fb'; practiceFeedback.innerHTML=`<strong>💡 Hint:</strong> ${q.hint}`; practiceHintBtn.disabled=true; });
+    practiceAgainBtn.addEventListener('click', startPractice);
+    practiceNextLevelBtn.addEventListener('click', goNextLevel);
+    practiceLevelTabs.querySelectorAll('.level-tab').forEach(tab=>tab.addEventListener('click',()=>{ currentPracticeLevel = parseInt(tab.dataset.level); practiceLevelTabs.querySelectorAll('.level-tab').forEach(t=>t.classList.remove('active')); tab.classList.add('active'); startPractice(); }));
+
+    // ===== TIMED =====
+    function startTimed() {
+        const qs = getQuestionsForModule(); if (qs.length===0) return;
+        const l1=shuffle(qs.filter(q=>q.level===1)).slice(0,3), l2=shuffle(qs.filter(q=>q.level===2)).slice(0,3), l3=shuffle(qs.filter(q=>q.level===3)).slice(0,2);
+        timedQuestions = shuffle([...l1,...l2,...l3]); timedIndex=0; timedScore=0; timedAnswers=new Array(timedQuestions.length).fill(null); timedStepStatus={}; timedSecondsLeft=600; timedActive=true;
+        timedIntroCard.style.display='none'; timedResultArea.style.display='none'; timedQuizArea.style.display='block';
+        clearInterval(timedInterval); updateTimerDisplay();
+        timedInterval = setInterval(()=>{ timedSecondsLeft--; updateTimerDisplay(); if(timedSecondsLeft<=0){ clearInterval(timedInterval); endTimed(); } },1000);
+        renderTimedQuestion();
+    }
+    function updateTimerDisplay() { const mins=Math.floor(Math.max(0,timedSecondsLeft)/60), secs=Math.max(0,timedSecondsLeft)%60; timerText.textContent=`${mins}:${secs.toString().padStart(2,'0')}`; timerBar.style.width=Math.max(0,(timedSecondsLeft/600)*100)+'%'; timerBar.classList.toggle('warning',timedSecondsLeft<=60); }
+    function renderTimedQuestion() {
+        if (!timedActive) return;
+        const q = timedQuestions[timedIndex];
+        timedNum.innerHTML=`Q ${timedIndex+1} of ${timedQuestions.length} ${levelBadge(q.level)} ${typeBadge(q.type)}`;
+        timedScoreEl.textContent=`Score: ${timedScore}`;
+        timedVisual.innerHTML=(q.visual&&VISUALS[q.visual])?`<div class="visual-box">${VISUALS[q.visual]()}</div>`:'';
+        timedQText.innerHTML=q.text;
+        timedCheckBtn.disabled = false;
+        const saved = timedAnswers[timedIndex];
+        renderAnswerArea(timedAnswerArea, q, saved, timedStepStatus[timedIndex], false);
+        timedAnswerArea.addEventListener('answer', function handler(e) {
+            timedAnswers[timedIndex] = e.detail.key;
+            if (q.type === 'steps') {
+                const status = checkSteps(q, e.detail.key);
+                timedStepStatus[timedIndex] = status;
+                timedAnswerArea.querySelectorAll('.step-item').forEach((item,i)=>{
+                    item.classList.remove('correct-step-item','wrong-step-item');
+                    const statusEl = item.querySelector('.step-status');
+                    statusEl.className = 'step-status pending'; statusEl.textContent = 'Not checked';
+                    if (status[i] === true) { item.classList.add('correct-step-item'); statusEl.className = 'step-status correct'; statusEl.textContent = '✓ Correct'; }
+                    else if (status[i] === false) { item.classList.add('wrong-step-item'); statusEl.className = 'step-status wrong'; statusEl.textContent = '✗ Try again'; }
+                });
+            }
+            timedCheckBtn.disabled = false;
+        });
+        timedCheckBtn.textContent = (timedIndex===timedQuestions.length-1)?'Submit ✓':'Check & Next →';
+    }
+    timedCheckBtn.addEventListener('click', ()=>{
+        if(!timedActive) return;
+        const selected=timedAnswers[timedIndex];
+        if(selected===null||selected===undefined) return;
+        const q=timedQuestions[timedIndex];
+        // For steps, compute partial credit
+        let scoreEarned = 0;
+        if (q.type === 'steps') {
+            const status = checkSteps(q, selected);
+            scoreEarned = status.filter(x=>x).length / q.steps.length; // fraction of step score
+        } else {
+            scoreEarned = checkAnswer(q,selected) ? 1 : 0;
+        }
+        // accumulate
+        timedAnswers[timedIndex] = { key: selected, score: scoreEarned };
+        if(timedIndex<timedQuestions.length-1){ timedIndex++; renderTimedQuestion(); } else { clearInterval(timedInterval); endTimed(); }
+    });
+    function endTimed() {
+        timedActive=false; clearInterval(timedInterval); timedQuizArea.style.display='none'; timedResultArea.style.display='block';
+        let totalScore=0, maxScore=0;
+        const reviewHtml = timedQuestions.map((q,i)=>{
+            const ans = timedAnswers[i];
+            const userScore = ans ? ans.score : 0;
+            const isC = userScore === 1;
+            totalScore += userScore;
+            maxScore += 1;
+            let correctDisplay = q.type==='mc'?q.correct:(q.type==='fill'||q.type==='app'?q.answer:(q.type==='tf'?(q.answer?'True':'False'):'See solution'));
+            const scoreText = q.type === 'steps' ? `${Math.round(userScore*100)}% (${Math.round(userScore*q.steps.length)}/${q.steps.length} steps)` : (isC?'✅ Correct':'❌ Correct: '+correctDisplay);
+            return `<div class="review-item"><div style="font-size:0.8rem;font-weight:700;margin-bottom:3px;">Q${i+1} ${levelBadge(q.level)} ${typeBadge(q.type)}</div><div style="font-size:0.78rem;margin-top:4px;"><span style="color:${isC?'#5cb85c':(userScore>0?'#e0a84a':'#e05a5a')};font-weight:700;">${scoreText}</span></div><div style="font-size:0.74rem;color:var(--ink-soft);margin-top:3px;line-height:1.5;">${q.explanation}</div></div>`;
+        }).join('');
+        const finalPct = Math.round((totalScore/maxScore)*100);
+        document.getElementById('timedResultCard').innerHTML = `<div style="text-align:center;margin-bottom:12px;"><div style="font-size:2.2rem;margin-bottom:4px;">${finalPct>=80?'🎯':finalPct>=50?'📈':'📚'}</div><h3>Score: ${Math.round(totalScore*10)/10} / ${maxScore} (${finalPct}%)</h3><p style="font-size:0.8rem;color:var(--ink-soft);">${finalPct>=80?'Strong performance!':finalPct>=50?'Review the traps you missed.':'Go back to Lesson and review concepts.'} Step questions earn partial credit per correct step.</p></div><div style="max-height:340px;overflow-y:auto;padding-right:4px;">${reviewHtml}</div><div class="btn-row" style="margin-top:12px;"><button class="btn btn-secondary" id="timedAgainBtn">Try Again</button><button class="btn btn-primary" id="timedPracticeBtn">Practice Mode</button></div>`;
+        document.getElementById('timedAgainBtn').addEventListener('click', startTimed);
+        document.getElementById('timedPracticeBtn').addEventListener('click', ()=>switchMode('practice'));
+    }
+
+    function switchMode(mode) {
+        Object.values(panels).forEach(p=>p.classList.remove('active')); panels[mode].classList.add('active');
+        modeTabs.querySelectorAll('.mode-tab').forEach(t=>t.classList.toggle('active',t.dataset.mode===mode));
+        if (mode==='practice' && currentModule) startPractice();
+        else if (mode==='timed') {
+            timedIntroCard.style.display='block'; timedQuizArea.style.display='none'; timedResultArea.style.display='none';
+            if (currentModule) { timedIntroTitle.textContent='8 Questions · 10 Minutes'; startTimedBtn.disabled=false; }
+            else { timedIntroTitle.textContent='Pick a module first'; startTimedBtn.disabled=true; }
+        }
+    }
+
+    examSelector.querySelectorAll('.exam-opt').forEach(btn=>btn.addEventListener('click',()=>{ examSelector.querySelectorAll('.exam-opt').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); currentExam=btn.dataset.exam; currentModule=null; currentPracticeLevel=1; renderModules(); renderLearn(); switchMode('learn'); }));
+    modeTabs.querySelectorAll('.mode-tab').forEach(tab=>tab.addEventListener('click',()=>switchMode(tab.dataset.mode)));
+    startTimedBtn.addEventListener('click', startTimed);
+
+    renderModules(); renderLearn(); switchMode('learn');
+})();
+</script>
+</body>
+</html>

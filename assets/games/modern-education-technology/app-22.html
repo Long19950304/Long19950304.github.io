@@ -1,0 +1,3574 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#4a90d9" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="韵律朗读" />
+<meta name="format-detection" content="telephone=no" />
+<title>英语语音韵律练习 · 单词与句子朗读评测</title>
+<style>
+/* ============================================================
+   1. 设计变量（浅色 / 深色）
+   ============================================================ */
+:root{
+  --bg:#f4f7fb;
+  --bg-grad-1:#eef4fc;
+  --bg-grad-2:#f7fafd;
+  --card:#ffffff;
+  --card-soft:#f7fafd;
+  --text:#1e2b3c;
+  --text-soft:#64748b;
+  --text-mute:#8b9aae;
+  --primary:#4a90d9;
+  --primary-deep:#2f6fb4;
+  --primary-soft:#e8f1fb;
+  --border:#e3ecf6;
+  --shadow:0 8px 24px rgba(43,86,136,.08);
+  --shadow-sm:0 2px 8px rgba(43,86,136,.06);
+  --radius:18px;
+  --radius-sm:12px;
+  --red:#e0575b;
+  --red-bg:#fdecec;
+  --orange:#e2893c;
+  --orange-bg:#fdf1e5;
+  --blue:#4a7fd9;
+  --blue-bg:#eaf1fd;
+  --purple:#8a6ed0;
+  --purple-bg:#f1ecfb;
+  --gray:#98a6b8;
+  --gray-bg:#eef2f7;
+  --green:#3fa07a;
+  --green-bg:#e8f6f0;
+}
+html[data-theme="dark"]{
+  --bg:#101722;
+  --bg-grad-1:#141d2a;
+  --bg-grad-2:#0d131d;
+  --card:#19222f;
+  --card-soft:#1e2836;
+  --text:#e6eef8;
+  --text-soft:#a3b2c6;
+  --text-mute:#7f8fa3;
+  --primary:#5b9fe3;
+  --primary-deep:#7db6ec;
+  --primary-soft:#1f2f43;
+  --border:#27333f;
+  --shadow:0 8px 24px rgba(0,0,0,.38);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.28);
+  --red:#f07b7e;
+  --red-bg:#3a2224;
+  --orange:#eda45f;
+  --orange-bg:#3a2d1f;
+  --blue:#7fa8ea;
+  --blue-bg:#1e2c42;
+  --purple:#a992e2;
+  --purple-bg:#2b2440;
+  --gray:#8b9aae;
+  --gray-bg:#232e3c;
+  --green:#5fc39a;
+  --green-bg:#1c332a;
+}
+
+/* ============================================================
+   2. 基础样式
+   ============================================================ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+[hidden]{display:none !important;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  background:linear-gradient(170deg,var(--bg-grad-1) 0%,var(--bg-grad-2) 42%,var(--bg) 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+  transition:background .35s ease,color .35s ease;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0 0 .5em;line-height:1.3;letter-spacing:.2px;}
+h1{font-size:26px;font-weight:700;}
+h2{font-size:21px;font-weight:700;}
+h3{font-size:16.5px;font-weight:650;}
+p{margin:0 0 .8em;}
+.muted{color:var(--text-soft);font-size:14px;}
+.tiny{font-size:12.5px;color:var(--text-mute);}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px 72px;}
+
+/* 顶部栏 */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  background:var(--bg);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{
+  max-width:780px;margin:0 auto;padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;color:var(--text);cursor:pointer;border:0;background:none;padding:4px;}
+.brand .logo{
+  width:30px;height:30px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(140deg,var(--primary),#6fb0e8);
+  display:grid;place-items:center;color:#fff;font-size:15px;
+  box-shadow:0 4px 12px rgba(74,144,217,.35);
+}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+  background:var(--card);color:var(--text-soft);font-size:17px;cursor:pointer;
+  display:grid;place-items:center;transition:.2s;
+}
+.icon-btn:hover{color:var(--primary);border-color:var(--primary);}
+
+/* 页面切换动画 */
+.page{display:none;}
+.page.active{display:block;animation:pageIn .38s cubic-bezier(.22,.8,.36,1);}
+@keyframes pageIn{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* 卡片 */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:20px;
+  margin-bottom:14px;
+  transition:background .3s,border-color .3s,box-shadow .3s;
+}
+.card.tight{padding:16px;}
+
+/* 按钮 */
+.btn{
+  appearance:none;border:1px solid var(--border);background:var(--card);color:var(--text);
+  font-size:15px;font-weight:600;font-family:inherit;
+  padding:12px 20px;border-radius:14px;min-height:46px;
+  cursor:pointer;transition:transform .12s ease,background .2s,border-color .2s,color .2s,box-shadow .2s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:active{transform:scale(.97);}
+.btn.primary{background:linear-gradient(135deg,var(--primary),#5fa3e0);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(74,144,217,.32);}
+.btn.primary:hover{filter:brightness(1.04);}
+.btn.ghost{background:var(--card-soft);}
+.btn.ghost:hover{border-color:var(--primary);color:var(--primary-deep);}
+.btn.small{padding:8px 14px;min-height:38px;font-size:13.5px;border-radius:11px;}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--border));background:var(--red-bg);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn.block{width:100%;}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.row.between{justify-content:space-between;}
+.row.center{justify-content:center;}
+.row.gap{gap:10px;}
+
+/* 首页 */
+.hero{
+  text-align:center;padding:34px 22px 28px;margin:18px 0 16px;
+  background:radial-gradient(120% 130% at 50% 0%,var(--primary-soft) 0%,var(--card) 62%);
+  border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);
+}
+.hero .badge{
+  display:inline-block;font-size:12.5px;font-weight:600;color:var(--primary-deep);
+  background:var(--primary-soft);padding:5px 12px;border-radius:999px;margin-bottom:14px;
+}
+.hero h1{font-size:27px;margin-bottom:10px;}
+.hero p{color:var(--text-soft);font-size:14.8px;max-width:480px;margin:0 auto 20px;}
+.nav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.nav-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow-sm);
+  transition:.22s;color:var(--text);font-family:inherit;
+}
+.nav-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--primary) 45%,var(--border));box-shadow:var(--shadow);}
+.nav-card .ico{font-size:22px;display:block;margin-bottom:6px;}
+.nav-card .t{font-weight:650;font-size:14.5px;}
+.nav-card .d{font-size:12px;color:var(--text-mute);margin-top:2px;}
+
+/* 练习页 */
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{
+  border:1px solid var(--border);background:var(--card-soft);color:var(--text-soft);
+  font-family:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;
+  cursor:pointer;transition:.2s;min-height:36px;
+}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(74,144,217,.28);}
+
+.question{text-align:center;padding:22px 8px 18px;}
+.q-kind{
+  display:inline-block;font-size:12px;font-weight:600;color:var(--primary-deep);
+  background:var(--primary-soft);padding:4px 11px;border-radius:999px;margin-bottom:12px;
+}
+.q-text{
+  font-size:27px;font-weight:700;line-height:1.45;letter-spacing:.2px;
+  color:var(--text);margin-bottom:8px;word-break:break-word;
+}
+.q-text.sentence{font-size:22px;}
+.q-ipa{font-family:"Segoe UI","Lucida Sans Unicode",sans-serif;color:var(--primary-deep);font-size:15px;margin-bottom:6px;letter-spacing:.4px;}
+.q-cn{color:var(--text-soft);font-size:15px;}
+.speak-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap;}
+
+/* 句子的朗读提示 */
+.hint-panel{
+  margin:16px auto 0;max-width:620px;text-align:left;
+  background:var(--card-soft);border:1px solid var(--border);
+  border-radius:14px;padding:12px 14px;animation:pageIn .3s ease;
+}
+.hint-panel .hint-title{
+  font-size:12.5px;font-weight:700;color:var(--primary-deep);
+  letter-spacing:.3px;margin-bottom:6px;
+}
+.hint-panel .hint-tip{font-size:13.5px;color:var(--text-soft);line-height:1.7;}
+.hint-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+.hint-tag{
+  font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;
+  border:1px solid transparent;line-height:1.5;
+}
+.hint-tag.stress{color:var(--orange);background:var(--orange-bg);border-color:color-mix(in srgb,var(--orange) 28%,transparent);}
+.hint-tag.weak{color:var(--blue);background:var(--blue-bg);border-color:color-mix(in srgb,var(--blue) 28%,transparent);}
+.hint-tag.link{color:var(--purple);background:var(--purple-bg);border-color:color-mix(in srgb,var(--purple) 28%,transparent);}
+
+/* 录音区 */
+.recorder{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:12px 0 6px;
+}
+.mic{
+  position:relative;width:82px;height:82px;border-radius:50%;border:0;cursor:pointer;
+  background:linear-gradient(140deg,var(--primary),#63a7e2);
+  color:#fff;font-size:30px;display:grid;place-items:center;
+  box-shadow:0 10px 26px rgba(74,144,217,.35);
+  transition:transform .15s ease,background .25s;
+  touch-action:manipulation;
+}
+.mic:active{transform:scale(.94);}
+.mic::before{
+  content:"";position:absolute;inset:-8px;border-radius:50%;
+  border:2px solid color-mix(in srgb,var(--primary) 45%,transparent);
+  opacity:0;transition:opacity .3s;
+}
+.mic.recording{background:linear-gradient(140deg,#e0575b,#ef7d7d);box-shadow:0 10px 26px rgba(224,87,91,.35);}
+.mic.recording::before{opacity:1;animation:breathe 2s ease-in-out infinite;}
+@keyframes breathe{
+  0%,100%{transform:scale(1);opacity:.65;}
+  50%{transform:scale(1.22);opacity:.15;}
+}
+.mic:disabled{opacity:.55;cursor:not-allowed;}
+.wave-wrap{width:100%;position:relative;}
+#waveCanvas{width:100%;height:76px;display:block;border-radius:12px;background:var(--card-soft);}
+.timer{font-variant-numeric:tabular-nums;font-size:14px;color:var(--text-soft);font-weight:600;}
+.rec-status{text-align:center;font-size:14px;color:var(--text-soft);min-height:22px;}
+.rec-status.error{color:var(--red);}
+.rec-status.warn{color:var(--orange);}
+.rec-status.ok{color:var(--green);}
+
+/* 结果页 */
+.score-card{text-align:center;padding:26px 20px;}
+.ring-wrap{position:relative;width:150px;height:150px;margin:0 auto 10px;}
+.ring{width:150px;height:150px;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--card-soft);stroke-width:11;}
+.ring-fg{
+  fill:none;stroke:var(--primary);stroke-width:11;stroke-linecap:round;
+  transition:stroke-dashoffset 1.1s cubic-bezier(.22,.8,.36,1),stroke .4s;
+}
+.score-num{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:40px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-1px;
+}
+.score-num small{font-size:14px;font-weight:600;color:var(--text-soft);margin-left:2px;}
+.score-msg{color:var(--text-soft);font-size:14.5px;max-width:420px;margin:0 auto;}
+
+.dim{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.dim:last-child{margin-bottom:0;}
+.dim-name{width:96px;flex:0 0 auto;font-size:13.5px;color:var(--text-soft);}
+.dim-bar{flex:1;height:9px;border-radius:99px;background:var(--card-soft);overflow:hidden;position:relative;}
+.dim-fill{height:100%;border-radius:99px;width:0;transition:width .9s cubic-bezier(.22,.8,.36,1);background:var(--primary);}
+.dim-val{width:72px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+.dim.na .dim-name,.dim.na .dim-val{color:var(--text-mute);font-weight:500;}
+.ref-tag{
+  font-size:10.5px;font-weight:600;color:var(--orange);background:var(--orange-bg);
+  border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px;
+}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 16px;font-size:12.5px;color:var(--text-soft);}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px;}
+
+.annotated{
+  font-size:19px;line-height:2.1;letter-spacing:.2px;
+  padding:6px 2px 10px;word-break:break-word;
+}
+.tk{
+  border-radius:8px;padding:2px 5px;margin:0 1px;cursor:pointer;
+  transition:background .18s,box-shadow .18s,color .18s;
+  border-bottom:2px solid transparent;
+}
+.tk:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 35%,transparent);}
+.tk-ok{color:var(--text);}
+.tk-wrong{color:var(--red);background:var(--red-bg);border-bottom-color:var(--red);}
+.tk-stress{color:var(--orange);background:var(--orange-bg);border-bottom-color:var(--orange);}
+.tk-weak{color:var(--blue);background:var(--blue-bg);border-bottom-color:var(--blue);}
+.tk-link{color:var(--purple);background:var(--purple-bg);border-bottom-color:var(--purple);}
+.tk-missing{color:var(--gray);background:var(--gray-bg);border-bottom:2px dashed var(--gray);text-decoration:line-through;text-decoration-thickness:1px;}
+.tk-active{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 55%,transparent);}
+.punc{color:var(--text-soft);}
+
+.issue-detail{
+  margin-top:14px;padding:14px 16px;border-radius:14px;
+  background:var(--card-soft);border:1px solid var(--border);
+  animation:pageIn .28s ease;
+}
+.issue-detail .t{font-weight:700;font-size:14.5px;margin-bottom:4px;}
+.issue-detail .d{font-size:13.5px;color:var(--text-soft);}
+.issue-detail .act{margin-top:10px;}
+
+.advice-list{margin:0;padding-left:20px;color:var(--text-soft);font-size:14.3px;}
+.advice-list li{margin-bottom:6px;}
+
+.footnote{
+  text-align:center;font-size:12.5px;color:var(--text-mute);
+  padding:10px 6px 0;line-height:1.7;
+}
+
+/* 记录页 */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.stat{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:14px 10px;text-align:center;box-shadow:var(--shadow-sm);
+}
+.stat .n{font-size:23px;font-weight:750;color:var(--primary-deep);font-variant-numeric:tabular-nums;}
+.stat .l{font-size:12px;color:var(--text-mute);}
+.trend-box{width:100%;height:130px;}
+.trend-empty{text-align:center;color:var(--text-mute);font-size:13.5px;padding:26px 0;}
+
+.err-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13.5px;}
+.err-name{width:88px;flex:0 0 auto;color:var(--text-soft);}
+.err-bar{flex:1;height:8px;background:var(--card-soft);border-radius:99px;overflow:hidden;}
+.err-fill{height:100%;border-radius:99px;}
+.err-num{width:34px;text-align:right;color:var(--text-mute);font-variant-numeric:tabular-nums;}
+
+.rec-item{
+  border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin-bottom:10px;
+  background:var(--card-soft);transition:.2s;
+}
+.rec-item:hover{border-color:color-mix(in srgb,var(--primary) 40%,var(--border));}
+.rec-head{display:flex;align-items:center;gap:10px;}
+.rec-score{
+  flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-weight:750;font-size:16px;font-variant-numeric:tabular-nums;
+}
+.rec-score.good{background:var(--green-bg);color:var(--green);}
+.rec-score.mid{background:var(--orange-bg);color:var(--orange);}
+.rec-score.low{background:var(--red-bg);color:var(--red);}
+.rec-title{flex:1;min-width:0;font-size:13.8px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rec-sub{font-size:12px;color:var(--text-mute);margin-top:6px;}
+.rec-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--border);color:var(--text-soft);}
+.del-btn{
+  border:0;background:transparent;color:var(--text-mute);cursor:pointer;font-size:13px;
+  padding:6px 8px;border-radius:8px;
+}
+.del-btn:hover{color:var(--red);background:var(--red-bg);}
+.rec-more{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:13px;color:var(--text-soft);}
+.rec-more .line{margin-bottom:4px;}
+
+/* 我的题库 / 导入 */
+.lib-input{
+  width:100%;min-height:150px;resize:vertical;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;
+  font-size:13px;line-height:1.7;padding:12px 14px;
+  border-radius:12px;border:1px solid var(--border);
+  background:var(--card-soft);color:var(--text);
+  margin:10px 0 12px;box-sizing:border-box;
+}
+.lib-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);}
+.lib-file{display:inline-flex;align-items:center;justify-content:center;}
+.lib-result{margin-top:14px;font-size:13.5px;line-height:1.8;color:var(--text-soft);}
+.lib-result.ok{color:var(--green);}
+.lib-result.err{color:var(--red);}
+.lib-result ul{margin:6px 0 0;padding-left:18px;}
+.lib-result li{color:var(--text-soft);}
+.lib-format{
+  background:var(--card-soft);border:1px solid var(--border);border-radius:12px;
+  padding:10px 14px;font-size:12.5px;color:var(--text-soft);line-height:1.8;
+}
+.lib-format code{
+  background:var(--card);border:1px solid var(--border);border-radius:6px;
+  padding:1px 6px;font-size:12px;color:var(--primary-deep);
+}
+.lib-check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text-soft);margin-top:10px;cursor:pointer;}
+.lib-check input{width:17px;height:17px;accent-color:var(--primary);}
+.lib-item{
+  border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:9px;
+  background:var(--card-soft);display:flex;align-items:center;gap:10px;
+}
+.lib-item .txt{flex:1;min-width:0;}
+.lib-item .t1{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lib-item .t2{font-size:12px;color:var(--text-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.scroll-box{max-height:360px;overflow-y:auto;padding-right:4px;}
+
+/* 帮助页 */
+.help-section{margin-bottom:22px;}
+.help-section h3{color:var(--primary-deep);margin-bottom:8px;font-size:16px;}
+.help-section p,.help-section li{font-size:14.2px;color:var(--text-soft);}
+.help-section ul{padding-left:20px;margin:0;}
+.help-section li{margin-bottom:5px;}
+.kbd{
+  display:inline-block;background:var(--card-soft);border:1px solid var(--border);
+  border-radius:6px;padding:1px 6px;font-size:12.5px;font-weight:600;color:var(--text);
+  font-family:inherit;
+}
+
+/* 设置页 */
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:0;}
+.setting-row .label{font-size:14.5px;font-weight:600;}
+.setting-row .desc{font-size:12.3px;color:var(--text-mute);margin-top:2px;}
+.seg{display:flex;gap:4px;background:var(--card-soft);border-radius:12px;padding:4px;border:1px solid var(--border);}
+.seg button{
+  border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:600;
+  color:var(--text-soft);padding:7px 12px;border-radius:9px;cursor:pointer;transition:.2s;min-height:34px;
+}
+.seg button.active{background:var(--card);color:var(--primary-deep);box-shadow:var(--shadow-sm);}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:130px;height:5px;border-radius:99px;
+  background:var(--primary-soft);outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+  background:var(--primary);cursor:pointer;box-shadow:0 2px 6px rgba(74,144,217,.4);
+}
+input[type=range]::-moz-range-thumb{
+  width:19px;height:19px;border:0;border-radius:50%;background:var(--primary);cursor:pointer;
+}
+
+/* 提示条 */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+  background:var(--text);color:var(--bg);
+  padding:11px 20px;border-radius:14px;font-size:13.8px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:86vw;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* 响应式 */
+@media (max-width:560px){
+  .wrap{padding:0 13px 66px;}
+  h1{font-size:23px;}
+  .hero{padding:28px 18px 24px;border-radius:20px;}
+  .hero h1{font-size:22.5px;}
+  .nav-grid{grid-template-columns:1fr 1fr;}
+  .nav-card .ico{font-size:20px;}
+  .q-text{font-size:22px;}
+  .q-text.sentence{font-size:19px;}
+  .annotated{font-size:17.5px;line-height:2.05;}
+  .card{padding:16px;border-radius:16px;}
+  .dim-name{width:78px;font-size:12.5px;}
+  .dim-val{width:62px;font-size:12px;}
+  .grid-3{grid-template-columns:repeat(3,1fr);gap:8px;}
+  .stat .n{font-size:20px;}
+  .setting-row{flex-direction:column;align-items:flex-start;gap:10px;}
+  .rec-order{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="brandHome">
+      <span class="logo">◍</span>
+      <span>英语语音韵律练习</span>
+    </button>
+    <button class="icon-btn" id="themeBtn" title="切换深色模式" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= 首页 ================= -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <span class="badge" id="homeBadge">60 个单词 · 40 个句子 · 三个难度</span>
+      <h1>大声读出来，看看哪里可以更好</h1>
+      <p>跟着标准发音朗读，页面会帮你检查读错、漏读、多读，并试着看看重读、弱读和连读。所有录音都在你自己的浏览器里处理。</p>
+      <button class="btn primary" id="btnStart" style="padding:14px 34px;font-size:16px;">开始练习</button>
+    </div>
+
+    <div class="nav-grid">
+      <button class="nav-card" data-go="records">
+        <span class="ico">📈</span>
+        <span class="t">练习记录</span>
+        <span class="d">得分趋势与常见问题</span>
+      </button>
+      <button class="nav-card" data-go="library">
+        <span class="ico">📚</span>
+        <span class="t">我的题库</span>
+        <span class="d">导入自己的单词和句子</span>
+      </button>
+      <button class="nav-card" data-go="help">
+        <span class="ico">💡</span>
+        <span class="t">帮助</span>
+        <span class="d">重读 / 弱读 / 连读是什么</span>
+      </button>
+      <button class="nav-card" data-go="settings">
+        <span class="ico">⚙️</span>
+        <span class="t">设置</span>
+        <span class="d">发音口音与播放速度</span>
+      </button>
+    </div>
+
+    <p class="footnote">
+      录音不会上传到任何服务器，练习记录只保存在当前浏览器。<br>检测结果仅供参考。
+    </p>
+  </section>
+
+  <!-- ================= 练习页 ================= -->
+  <section class="page" id="page-practice">
+    <div class="card">
+      <div class="row between" style="margin-bottom:14px;">
+        <div class="chips" id="levelChips">
+          <button class="chip active" data-level="all">全部</button>
+          <button class="chip" data-level="beginner">初级</button>
+          <button class="chip" data-level="intermediate">中级</button>
+          <button class="chip" data-level="advanced">高级</button>
+          <button class="chip" data-level="custom">自定义</button>
+        </div>
+        <span class="tiny" id="qProgress">1 / 100</span>
+      </div>
+
+      <div class="question">
+        <div class="q-kind" id="qKind">单词</div>
+        <div class="q-text" id="qText">comfortable</div>
+        <div class="q-ipa" id="qIpa">/ˈkʌmftəbl/</div>
+        <div class="q-cn" id="qCn">舒适的</div>
+        <div class="speak-row">
+          <button class="btn ghost small" id="btnSpeak">🔊 听标准发音</button>
+          <select class="btn ghost small" id="speakRate" style="padding-right:8px;" aria-label="播放速度">
+            <option value="0.6">0.6× 慢</option>
+            <option value="0.8">0.8×</option>
+            <option value="1" selected>1.0× 正常</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 句子朗读提示：重读 / 弱读 / 连读 / 文字提示 -->
+      <div class="hint-panel" id="qHint" hidden>
+        <div class="hint-title">朗读提示</div>
+        <div class="hint-tip" id="qHintTip"></div>
+        <div class="hint-tags" id="qHintTags"></div>
+      </div>
+
+      <div class="recorder">
+        <div class="wave-wrap"><canvas id="waveCanvas"></canvas></div>
+        <button class="mic" id="micBtn" aria-label="开始录音">🎙</button>
+        <div class="rec-status" id="recStatus">点击麦克风开始朗读</div>
+        <div class="timer" id="recTimer">00:00</div>
+        <div class="tiny" id="recFormat">录音格式：WAV · 只在本机处理</div>
+      </div>
+
+      <div class="row center gap" id="afterRecord" hidden style="margin-top:6px;">
+        <button class="btn ghost" id="btnPlayback">▶ 试听</button>
+        <button class="btn ghost" id="btnRedo">↻ 重录</button>
+        <button class="btn primary" id="btnSubmit">提交评分</button>
+      </div>
+
+      <div class="row between" style="margin-top:18px;">
+        <button class="btn ghost small" id="btnPrev">← 上一题</button>
+        <button class="btn ghost small" id="btnRandom">🎲 随机练习</button>
+        <button class="btn ghost small" id="btnNext">下一题 →</button>
+      </div>
+
+      <p class="tiny" style="text-align:center;margin:14px 0 0;">
+        重读、弱读、连读由音量与停顿近似判断，检测结果仅供练习参考。
+      </p>
+    </div>
+    <div id="sttNotice"></div>
+  </section>
+
+  <!-- ================= 结果页 ================= -->
+  <section class="page" id="page-result">
+    <div class="card score-card">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 150 150">
+          <circle class="ring-bg" cx="75" cy="75" r="64"></circle>
+          <circle class="ring-fg" id="ringFg" cx="75" cy="75" r="64"
+                  stroke-dasharray="402.1" stroke-dashoffset="402.1"></circle>
+        </svg>
+        <div class="score-num" id="scoreNum">0<small>分</small></div>
+      </div>
+      <div class="tiny" id="resultTitle" style="margin-bottom:6px;"></div>
+      <div class="score-msg" id="scoreMsg"></div>
+    </div>
+
+    <div class="card">
+      <h3>各维度得分</h3>
+      <div id="dimList"></div>
+      <p class="tiny" style="margin:12px 0 0;" id="dimNote"></p>
+    </div>
+
+    <div class="card">
+      <h3>问题标注</h3>
+      <div class="legend">
+        <span><i style="background:var(--red)"></i>发音错误</span>
+        <span><i style="background:var(--orange)"></i>重读错误</span>
+        <span><i style="background:var(--blue)"></i>弱读未完成</span>
+        <span><i style="background:var(--purple)"></i>连读未完成</span>
+        <span><i style="background:var(--gray)"></i>漏读</span>
+      </div>
+      <div class="annotated" id="annotated"></div>
+      <div id="extraWords"></div>
+      <div id="issueDetail"></div>
+    </div>
+
+    <div class="card">
+      <h3>可以这样改进</h3>
+      <ul class="advice-list" id="adviceList"></ul>
+    </div>
+
+    <div class="row center gap">
+      <button class="btn ghost" id="btnRetry">再练一次</button>
+      <button class="btn primary" id="btnNextQ">下一题</button>
+      <button class="btn ghost" id="btnHomeResult">返回首页</button>
+    </div>
+
+    <p class="footnote">
+      检测结果仅供参考。重读、弱读与连读由程序根据音量包络与停顿近似判断，可能存在偏差。
+    </p>
+  </section>
+
+  <!-- ================= 记录页 ================= -->
+  <section class="page" id="page-records">
+    <div class="grid-3" id="statCards"></div>
+
+    <div class="card">
+      <h3>得分趋势</h3>
+      <div id="trend"><div class="trend-empty">还没有练习记录，先去读一读吧。</div></div>
+    </div>
+
+    <div class="card">
+      <h3>常见问题</h3>
+      <div id="commonErrors"><div class="trend-empty">练习几次之后，这里会总结你最常出现的问题。</div></div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:12px;">
+        <h3 style="margin:0;">练习记录</h3>
+        <div class="row gap">
+          <button class="btn ghost small" id="btnExport">导出报告</button>
+          <button class="btn danger small" id="btnClearAll">清空全部</button>
+        </div>
+      </div>
+      <div id="recordList"></div>
+    </div>
+
+    <p class="footnote">
+      记录只保存在当前浏览器的 localStorage 中，换设备或清理浏览器数据后不会保留。
+    </p>
+  </section>
+
+  <!-- ================= 我的题库 ================= -->
+  <section class="page" id="page-library">
+    <div class="card">
+      <h2 style="margin-bottom:6px;">我的题库</h2>
+      <p class="muted" style="font-size:13.5px;margin-bottom:14px;">
+        内置的 <span id="libBuiltinCount">160</span> 道题一直保留，你导入的内容会单独存在「自定义题库」里，可以一起练，也可以只练自己的。
+        导入的内容只保存在当前浏览器，不会上传。
+      </p>
+      <div class="grid-3" id="libStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:6px;">
+        <div class="seg" id="libTab">
+          <button class="active" data-tab="word">单词</button>
+          <button data-tab="sentence">句子</button>
+        </div>
+        <button class="btn ghost small" id="libTemplate">下载模板</button>
+      </div>
+
+      <div class="lib-format" id="libFormat"></div>
+
+      <textarea class="lib-input" id="libInput" spellcheck="false"></textarea>
+
+      <div class="row gap">
+        <label class="btn ghost small lib-file">
+          选择文件
+          <input type="file" id="libFile" accept=".txt,.csv,.json,.text" hidden />
+        </label>
+        <button class="btn primary small" id="libImport">校验并导入</button>
+        <button class="btn ghost small" id="libExport">导出全部题库</button>
+      </div>
+
+      <label class="lib-check">
+        <input type="checkbox" id="libReplace" />
+        导入前先清空我已有的自定义题目
+      </label>
+
+      <div class="lib-result" id="libResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:12px;">
+        <h3 style="margin:0;">已导入的内容</h3>
+        <button class="btn danger small" id="libClear">清空我的题库</button>
+      </div>
+      <div class="scroll-box" id="libList"></div>
+    </div>
+
+    <p class="footnote">
+      导入的题目保存在本浏览器的 localStorage 中，换设备不会同步。
+    </p>
+  </section>
+
+  <!-- ================= 帮助页 ================= -->
+  <section class="page" id="page-help">
+    <div class="card">
+      <h2 style="margin-bottom:14px;">帮助</h2>
+
+      <div class="help-section">
+        <h3>重读、弱读、连读是什么</h3>
+        <ul>
+          <li><strong>重读</strong>：句子里承载主要信息的词（名词、动词、形容词等）读得更响、更长、更清晰。比如 “I <strong>like</strong> this <strong>book</strong>.” 里的 like 和 book。</li>
+          <li><strong>弱读</strong>：a、of、to、the、and 这类功能词通常读得又轻又快，元音会变弱，比如 of 读成 /əv/。</li>
+          <li><strong>连读</strong>：前一个词以辅音结尾、后一个词以元音开头时，两部分常常连在一起，中间不停顿，比如 “cup of” 读起来像 “cu-pof”。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>怎么使用麦克风</h3>
+        <ul>
+          <li>点击圆形麦克风按钮开始录音，再点一次结束。</li>
+          <li>第一次使用时，浏览器会询问是否允许使用麦克风，请选择“允许”。</li>
+          <li>如果误点了“阻止”，可点击地址栏左侧的锁形或设置图标，把“麦克风”改为允许，然后刷新页面。</li>
+          <li>录音结束后可以试听、重录，确认没问题再点“提交评分”。</li>
+          <li>录音时间太短或几乎没有声音时，页面会提示你重新录制，不会给出分数。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>支持的浏览器</h3>
+        <ul>
+          <li>语音识别与录音：最新版 <strong>Chrome</strong>、<strong>Edge</strong>（桌面端与安卓端）。</li>
+          <li>Safari、Firefox 目前不支持网页语音识别（Web Speech API 的识别部分），可以练习录音和听标准发音，但无法给出评分。</li>
+          <li>网页语音识别需要联网，由浏览器自带的识别引擎完成。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>怎么导入自己的单词和句子</h3>
+        <ul>
+          <li>在首页进入「我的题库」，可以选择「单词」或「句子」标签，按提示每行写一条，粘进输入框后点「校验并导入」。</li>
+          <li>单词格式：<code>单词 | 音标 | 中文 | 难度</code>；句子格式：<code>英文 | 中文 | 重读词 | 弱读词 | 连读对 | 难度 | 朗读提示</code>。难度与朗读提示可省略，难度省略时按中级处理。</li>
+          <li>也可以点「选择文件」，直接导入 .txt / .csv / .json 文件。文本文件请保存为 UTF-8 编码，否则中文可能变成乱码。</li>
+          <li>导入时会自动跳过与已有题目重复的内容；句子里写的重读、弱读、连读如果和英文对不上，会被自动去掉并在结果里提示。</li>
+          <li>导入的题目只存在当前浏览器，可以随时在「我的题库」里单条删除或整体清空，内置题库不会被改动。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>隐私说明</h3>
+        <ul>
+          <li>本页面没有后端服务器，录音不会上传到我们这里，也不会被保存成文件。</li>
+          <li>语音识别使用的是浏览器内置能力，识别过程由浏览器（例如 Chrome）与其语音服务完成。</li>
+          <li>不会收集姓名、手机号等任何个人信息。</li>
+          <li>练习记录只保存在当前浏览器的 localStorage 中，换设备或换浏览器不会同步，你可以在“练习记录”里随时删除。</li>
+        </ul>
+      </div>
+
+      <div class="help-section" style="margin-bottom:0;">
+        <h3>关于“仅供参考”</h3>
+        <p>读音对错来自识别文本与原文的比对，相对可靠；而重读、弱读、连读没有逐词对齐的时间信息，程序只能用音量包络和停顿做近似判断，所以这几项会标注“参考”。如果你觉得判断不准，以老师或标准音频为准。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 设置页 ================= -->
+  <section class="page" id="page-settings">
+    <div class="card">
+      <h2 style="margin-bottom:8px;">设置</h2>
+      <p class="muted" style="font-size:13.5px;">这些设置只影响你自己的浏览器。</p>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">外观</div>
+          <div class="desc">深色模式对夜间练习更友好</div>
+        </div>
+        <div class="seg" id="themeSeg">
+          <button data-theme="auto">跟随系统</button>
+          <button data-theme="light">浅色</button>
+          <button data-theme="dark">深色</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">标准发音速度</div>
+          <div class="desc">跟着慢速读几遍，再回到正常速度</div>
+        </div>
+        <div class="row" style="gap:10px;">
+          <input type="range" id="rateRange" min="0.5" max="1.2" step="0.05" />
+          <span class="tiny" id="rateVal" style="width:34px;">0.9×</span>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">发音口音</div>
+          <div class="desc" id="accentNote">用于标准发音与语音识别</div>
+        </div>
+        <div class="seg" id="accentSeg">
+          <button data-accent="en-US">美式</button>
+          <button data-accent="en-GB">英式</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">试听标准发音</div>
+          <div class="desc" id="voiceInfo">正在读取系统发音…</div>
+        </div>
+        <button class="btn ghost small" id="btnTestSpeak">试一下</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="label">清除本地数据</div>
+          <div class="desc">删除全部练习记录与设置，无法恢复</div>
+        </div>
+        <button class="btn danger small" id="btnClearData">清除数据</button>
+      </div>
+    </div>
+
+    <p class="footnote">
+      本页面无后端服务，不收集任何个人信息。检测结果仅供参考。
+    </p>
+  </section>
+
+</main>
+
+<audio id="audioPlayer" hidden></audio>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   0. 快捷工具
+   ============================================================ */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+/* ============================================================
+   1. 题库
+   ------------------------------------------------------------
+   ▼ 以后加题：直接在 WORDS / SENTENCES 数组末尾追加一项即可。
+   · 单词字段：id, text, ipa, cn, level
+   · 句子字段：id, text, cn, level, stress[], weak[], link[], tip
+     stress / weak 填空格分隔的英文单词；
+     link 填相邻两个单词（用空格隔开），例如 "cup of"；
+     tip 是朗读提示，直接写一句中文建议即可。
+   · level 只能是 beginner / intermediate / advanced。
+   ============================================================ */
+const WORDS = [
+  /* ---- 初级 ---- */
+  { id:'w01',  text:'comfortable',     ipa:'/ˈkʌmftəbl/',        cn:'舒适的；舒服的',   level:'beginner' },
+  { id:'w02',  text:'vegetable',       ipa:'/ˈvedʒtəbl/',        cn:'蔬菜',             level:'beginner' },
+  { id:'w03',  text:'favorite',        ipa:'/ˈfeɪvərɪt/',        cn:'最喜欢的',         level:'beginner' },
+  { id:'w04',  text:'water',           ipa:'/ˈwɔːtər/',          cn:'水',               level:'beginner' },
+  { id:'w05',  text:'happy',           ipa:'/ˈhæpi/',            cn:'快乐的',           level:'beginner' },
+  { id:'w06',  text:'school',          ipa:'/skuːl/',            cn:'学校',             level:'beginner' },
+  { id:'w07',  text:'morning',         ipa:'/ˈmɔːrnɪŋ/',         cn:'早晨',             level:'beginner' },
+  { id:'w08',  text:'family',          ipa:'/ˈfæməli/',          cn:'家庭',             level:'beginner' },
+  { id:'w09',  text:'teacher',         ipa:'/ˈtiːtʃər/',         cn:'老师',             level:'beginner' },
+  { id:'w10',  text:'window',          ipa:'/ˈwɪndoʊ/',          cn:'窗户',             level:'beginner' },
+  { id:'w11',  text:'orange',          ipa:'/ˈɔːrɪndʒ/',         cn:'橙子；橙色',       level:'beginner' },
+  { id:'w12',  text:'animal',          ipa:'/ˈænɪml/',           cn:'动物',             level:'beginner' },
+  { id:'w13',  text:'garden',          ipa:'/ˈɡɑːrdn/',          cn:'花园',             level:'beginner' },
+  { id:'w14',  text:'kitchen',         ipa:'/ˈkɪtʃɪn/',          cn:'厨房',             level:'beginner' },
+  { id:'w15',  text:'holiday',         ipa:'/ˈhɑːlədeɪ/',        cn:'假期',             level:'beginner' },
+  { id:'w16',  text:'weather',         ipa:'/ˈweðər/',           cn:'天气',             level:'beginner' },
+  { id:'w17',  text:'breakfast',       ipa:'/ˈbrekfəst/',        cn:'早餐',             level:'beginner' },
+  { id:'w18',  text:'shopping',        ipa:'/ˈʃɑːpɪŋ/',          cn:'购物',             level:'beginner' },
+  { id:'w19',  text:'question',        ipa:'/ˈkwestʃən/',        cn:'问题',             level:'beginner' },
+  { id:'w20',  text:'music',           ipa:'/ˈmjuːzɪk/',         cn:'音乐',             level:'beginner' },
+  /* ---- 中级 ---- */
+  { id:'w21',  text:'delicious',       ipa:'/dɪˈlɪʃəs/',         cn:'美味的',           level:'intermediate' },
+  { id:'w22',  text:'important',       ipa:'/ɪmˈpɔːrtnt/',       cn:'重要的',           level:'intermediate' },
+  { id:'w23',  text:'beautiful',       ipa:'/ˈbjuːtɪfl/',        cn:'美丽的',           level:'intermediate' },
+  { id:'w24',  text:'chocolate',       ipa:'/ˈtʃɔːklət/',        cn:'巧克力',           level:'intermediate' },
+  { id:'w25',  text:'interesting',     ipa:'/ˈɪntrəstɪŋ/',       cn:'有趣的',           level:'intermediate' },
+  { id:'w26',  text:'development',     ipa:'/dɪˈveləpmənt/',     cn:'发展；开发',       level:'intermediate' },
+  { id:'w27',  text:'environment',     ipa:'/ɪnˈvaɪrənmənt/',    cn:'环境',             level:'intermediate' },
+  { id:'w28',  text:'difficult',       ipa:'/ˈdɪfɪkəlt/',        cn:'困难的',           level:'intermediate' },
+  { id:'w29',  text:'knowledge',       ipa:'/ˈnɑːlɪdʒ/',         cn:'知识',             level:'intermediate' },
+  { id:'w30',  text:'experience',      ipa:'/ɪkˈspɪriəns/',      cn:'经验；经历',       level:'intermediate' },
+  { id:'w31',  text:'opportunity',     ipa:'/ˌɑːpərˈtuːnəti/',   cn:'机会',             level:'intermediate' },
+  { id:'w32',  text:'necessary',       ipa:'/ˈnesəseri/',        cn:'必要的',           level:'intermediate' },
+  { id:'w33',  text:'temperature',     ipa:'/ˈtemprətʃər/',      cn:'温度',             level:'intermediate' },
+  { id:'w34',  text:'government',      ipa:'/ˈɡʌvərnmənt/',      cn:'政府',             level:'intermediate' },
+  { id:'w35',  text:'schedule',        ipa:'/ˈskedʒuːl/',        cn:'日程；时间表',     level:'intermediate' },
+  { id:'w36',  text:'appreciate',      ipa:'/əˈpriːʃieɪt/',      cn:'欣赏；感激',       level:'intermediate' },
+  { id:'w37',  text:'recommend',       ipa:'/ˌrekəˈmend/',       cn:'推荐',             level:'intermediate' },
+  { id:'w38',  text:'achieve',         ipa:'/əˈtʃiːv/',          cn:'实现；达到',       level:'intermediate' },
+  { id:'w39',  text:'advantage',       ipa:'/ədˈvæntɪdʒ/',       cn:'优势；好处',       level:'intermediate' },
+  { id:'w40',  text:'concentrate',     ipa:'/ˈkɑːnsntreɪt/',     cn:'集中（注意力）',   level:'intermediate' },
+  /* ---- 高级 ---- */
+  { id:'w41',  text:'unfortunately',   ipa:'/ʌnˈfɔːrtʃənətli/',  cn:'不幸地；遗憾的是', level:'advanced' },
+  { id:'w42',  text:'pronunciation',   ipa:'/prəˌnʌnsiˈeɪʃn/',   cn:'发音',             level:'advanced' },
+  { id:'w43',  text:'communication',   ipa:'/kəˌmjuːnɪˈkeɪʃn/',  cn:'交流；沟通',       level:'advanced' },
+  { id:'w44',  text:'responsibility',  ipa:'/rɪˌspɑːnsəˈbɪləti/',cn:'责任',             level:'advanced' },
+  { id:'w45',  text:'entrepreneur',    ipa:'/ˌɑːntrəprəˈnɜːr/',  cn:'企业家',           level:'advanced' },
+  { id:'w46',  text:'psychological',   ipa:'/ˌsaɪkəˈlɑːdʒɪkl/',  cn:'心理的',           level:'advanced' },
+  { id:'w47',  text:'extraordinary',   ipa:'/ɪkˈstrɔːrdəneri/',  cn:'非凡的；特别的',   level:'advanced' },
+  { id:'w48',  text:'characteristic',  ipa:'/ˌkærəktəˈrɪstɪk/',  cn:'特征；特点',       level:'advanced' },
+  { id:'w49',  text:'simultaneously',  ipa:'/ˌsaɪmlˈteɪniəsli/', cn:'同时地',           level:'advanced' },
+  { id:'w50',  text:'sophisticated',   ipa:'/səˈfɪstɪkeɪtɪd/',   cn:'复杂精密的；老练的', level:'advanced' },
+  { id:'w51',  text:'enthusiastic',    ipa:'/ɪnˌθuːziˈæstɪk/',   cn:'热情的',           level:'advanced' },
+  { id:'w52',  text:'infrastructure',  ipa:'/ˈɪnfrəstrʌktʃər/',  cn:'基础设施',         level:'advanced' },
+  { id:'w53',  text:'controversial',   ipa:'/ˌkɑːntrəˈvɜːrʃl/',  cn:'有争议的',         level:'advanced' },
+  { id:'w54',  text:'inevitably',      ipa:'/ɪnˈevɪtəbli/',      cn:'不可避免地',       level:'advanced' },
+  { id:'w55',  text:'vulnerability',   ipa:'/ˌvʌlnərəˈbɪləti/',  cn:'脆弱性；弱点',     level:'advanced' },
+  { id:'w56',  text:'misconception',   ipa:'/ˌmɪskənˈsepʃn/',    cn:'误解',             level:'advanced' },
+  { id:'w57',  text:'accountability',  ipa:'/əˌkaʊntəˈbɪləti/',  cn:'问责；责任心',     level:'advanced' },
+  { id:'w58',  text:'unprecedented',   ipa:'/ʌnˈpresɪdentɪd/',   cn:'前所未有的',       level:'advanced' },
+  { id:'w59',  text:'sustainability',  ipa:'/səˌsteɪnəˈbɪləti/', cn:'可持续性',         level:'advanced' },
+  { id:'w60',  text:'comprehensively', ipa:'/ˌkɑːmprɪˈhensɪvli/',cn:'全面地；综合地',   level:'advanced' },
+
+  /* ---- 初级补充 ---- */
+  { id:'w61',  text:'computer',        ipa:'/kəmˈpjuːtər/',       cn:'电脑',             level:'beginner' },
+  { id:'w62',  text:'doctor',          ipa:'/ˈdɑːktər/',          cn:'医生',             level:'beginner' },
+  { id:'w63',  text:'dinner',          ipa:'/ˈdɪnər/',            cn:'晚餐',             level:'beginner' },
+  { id:'w64',  text:'summer',          ipa:'/ˈsʌmər/',            cn:'夏天',             level:'beginner' },
+  { id:'w65',  text:'yellow',          ipa:'/ˈjeloʊ/',            cn:'黄色的；黄色',     level:'beginner' },
+  { id:'w66',  text:'office',          ipa:'/ˈɔːfɪs/',            cn:'办公室',           level:'beginner' },
+  { id:'w67',  text:'river',           ipa:'/ˈrɪvər/',            cn:'河流',             level:'beginner' },
+  { id:'w68',  text:'mother',          ipa:'/ˈmʌðər/',            cn:'母亲',             level:'beginner' },
+  { id:'w69',  text:'brother',         ipa:'/ˈbrʌðər/',           cn:'兄弟；哥哥；弟弟', level:'beginner' },
+  { id:'w70',  text:'paper',           ipa:'/ˈpeɪpər/',           cn:'纸；文件',         level:'beginner' },
+  { id:'w71',  text:'ticket',          ipa:'/ˈtɪkɪt/',            cn:'票；入场券',       level:'beginner' },
+  { id:'w72',  text:'birthday',        ipa:'/ˈbɜːrθdeɪ/',         cn:'生日',             level:'beginner' },
+  { id:'w73',  text:'mountain',        ipa:'/ˈmaʊntn/',           cn:'山；高山',         level:'beginner' },
+  { id:'w74',  text:'bicycle',         ipa:'/ˈbaɪsɪkl/',          cn:'自行车',           level:'beginner' },
+  { id:'w75',  text:'sentence',        ipa:'/ˈsentəns/',          cn:'句子',             level:'beginner' },
+  { id:'w76',  text:'practice',        ipa:'/ˈpræktɪs/',          cn:'练习；实践',       level:'beginner' },
+
+  /* ---- 中级补充 ---- */
+  { id:'w77',  text:'successful',      ipa:'/səkˈsesfl/',         cn:'成功的',           level:'intermediate' },
+  { id:'w78',  text:'competition',     ipa:'/ˌkɑːmpəˈtɪʃn/',      cn:'比赛；竞争',       level:'intermediate' },
+  { id:'w79',  text:'education',       ipa:'/ˌedʒuˈkeɪʃn/',       cn:'教育',             level:'intermediate' },
+  { id:'w80',  text:'encourage',       ipa:'/ɪnˈkɜːrɪdʒ/',        cn:'鼓励',             level:'intermediate' },
+  { id:'w81',  text:'ingredient',      ipa:'/ɪnˈɡriːdiənt/',      cn:'原料；成分',       level:'intermediate' },
+  { id:'w82',  text:'medicine',        ipa:'/ˈmedɪsn/',           cn:'药；医学',         level:'intermediate' },
+  { id:'w83',  text:'atmosphere',      ipa:'/ˈætməsfɪr/',         cn:'气氛；大气',       level:'intermediate' },
+  { id:'w84',  text:'celebrate',       ipa:'/ˈselɪbreɪt/',        cn:'庆祝',             level:'intermediate' },
+  { id:'w85',  text:'consider',        ipa:'/kənˈsɪdər/',         cn:'考虑；认为',       level:'intermediate' },
+  { id:'w86',  text:'determine',       ipa:'/dɪˈtɜːrmɪn/',        cn:'决定；确定',       level:'intermediate' },
+  { id:'w87',  text:'efficient',       ipa:'/ɪˈfɪʃnt/',           cn:'高效的',           level:'intermediate' },
+  { id:'w88',  text:'guarantee',       ipa:'/ˌɡærənˈtiː/',        cn:'保证；担保',       level:'intermediate' },
+  { id:'w89',  text:'influence',       ipa:'/ˈɪnfluəns/',         cn:'影响',             level:'intermediate' },
+  { id:'w90',  text:'participate',     ipa:'/pɑːrˈtɪsɪpeɪt/',     cn:'参与；参加',       level:'intermediate' },
+
+  /* ---- 高级补充 ---- */
+  { id:'w91',  text:'methodology',     ipa:'/ˌmeθəˈdɑːlədʒi/',    cn:'方法论',           level:'advanced' },
+  { id:'w92',  text:'implications',    ipa:'/ˌɪmplɪˈkeɪʃnz/',     cn:'影响；含义',       level:'advanced' },
+  { id:'w93',  text:'preliminary',     ipa:'/prɪˈlɪmɪneri/',      cn:'初步的；预备的',   level:'advanced' },
+  { id:'w94',  text:'phenomenon',      ipa:'/fəˈnɑːmɪnən/',       cn:'现象',             level:'advanced' },
+  { id:'w95',  text:'accumulate',      ipa:'/əˈkjuːmjəleɪt/',     cn:'积累；积聚',       level:'advanced' },
+  { id:'w96',  text:'indigenous',      ipa:'/ɪnˈdɪdʒənəs/',       cn:'本土的；土著的',   level:'advanced' },
+  { id:'w97',  text:'jeopardize',      ipa:'/ˈdʒepərdaɪz/',       cn:'危及；损害',       level:'advanced' },
+  { id:'w98',  text:'meticulous',      ipa:'/məˈtɪkjələs/',       cn:'一丝不苟的；细致的', level:'advanced' },
+  { id:'w99',  text:'paradigm',        ipa:'/ˈpærədaɪm/',         cn:'范式；典范',       level:'advanced' },
+  { id:'w100', text:'discrepancy',     ipa:'/dɪˈskrepənsi/',      cn:'差异；不一致',     level:'advanced' }
+];
+
+const SENTENCES = [
+  /* ---- 初级 ---- */
+  { id:'s01', text:'I would like a cup of tea, please.', cn:'我想要一杯茶，谢谢。', level:'beginner',
+    stress:['like','cup','tea'], weak:['a','of'], link:['cup of'],
+    tip:'like、cup、tea 读得更重更清晰；a、of 轻轻带过；“cup of”连起来读，像 cu-pof，中间不要停。' },
+
+  { id:'s02', text:'It is a beautiful day today.', cn:'今天是个好天气。', level:'beginner',
+    stress:['beautiful','day','today'], weak:['it','is','a'], link:['is a'],
+    tip:'句首 it is a 轻快连读，像 i-ti-za；beautiful、day、today 音量抬高，today 句尾自然降调。' },
+
+  { id:'s03', text:'Could you help me with this bag?', cn:'你能帮我拿一下这个包吗？', level:'beginner',
+    stress:['help','bag'], weak:['you','me','with'], link:['with this'],
+    tip:'礼貌请求，句尾上扬；help、bag 重读；with this 连成 wi-this，不要一词一顿。' },
+
+  { id:'s04', text:'My sister works in a small shop.', cn:'我姐姐在一家小商店工作。', level:'beginner',
+    stress:['sister','works','small','shop'], weak:['in','a'], link:['in a'],
+    tip:'四个实词均匀重读；in a 连起来弱读，像 i-na，整句节奏平稳。' },
+
+  { id:'s05', text:'I am going to visit my grandparents this weekend.', cn:'这个周末我要去看望我的祖父母。', level:'beginner',
+    stress:['going','visit','grandparents','weekend'], weak:['i','am','to','my','this'], link:['going to'],
+    tip:'going to 口语里常读成 gonna；visit、grandparents、weekend 是信息重点，要读清楚。' },
+
+  { id:'s06', text:'There is a park near my house.', cn:'我家附近有一个公园。', level:'beginner',
+    stress:['park','house'], weak:['there','is','a','my'], link:['is a'],
+    tip:'there is a 一口气轻读，像 there-za；park、house 提高音量，house 句尾降调。' },
+
+  { id:'s07', text:'She bought two apples and some milk.', cn:'她买了两个苹果和一些牛奶。', level:'beginner',
+    stress:['bought','apples','milk'], weak:['she','and'], link:['two apples'],
+    tip:'two apples 连成 two-wapples；and 弱读成 /ən/；apples、milk 重读。' },
+
+  { id:'s08', text:'We often play football after school.', cn:'我们放学后经常踢足球。', level:'beginner',
+    stress:['often','play','football','school'], weak:['we','after'], link:['play football'],
+    tip:'play football 两个词连紧；often 的 t 可以不发音；school 在句尾降调收住。' },
+
+  { id:'s09', text:'Can I have a glass of water?', cn:'可以给我一杯水吗？', level:'beginner',
+    stress:['glass','water'], weak:['can','i','a','of'], link:['glass of'],
+    tip:'礼貌问句，water 尾音上扬；glass of 连成 gla-sof，can、a、of 都要轻。' },
+
+  { id:'s10', text:'This book is very interesting and easy to read.', cn:'这本书很有趣，也很好读。', level:'beginner',
+    stress:['book','interesting','easy','read'], weak:['this','is','and','to'], link:['interesting and'],
+    tip:'interesting and 中间不停，and 弱读；easy to read 节奏轻快，book 重读。' },
+
+  { id:'s11', text:'He usually gets up at six in the morning.', cn:'他通常早上六点起床。', level:'beginner',
+    stress:['usually','gets','six','morning'], weak:['he','up','at','the'], link:['gets up'],
+    tip:'gets up 连成 get-sup；at six in the morning 一串虚词快速带过，six、morning 重读。' },
+
+  { id:'s12', text:'My mother is cooking dinner in the kitchen.', cn:'我妈妈正在厨房做晚饭。', level:'beginner',
+    stress:['mother','cooking','dinner','kitchen'], weak:['my','is','the'], link:['cooking dinner'],
+    tip:'cooking dinner 连读，中间不停；mother、kitchen 重读，is 和 the 轻读。' },
+
+  { id:'s13', text:'Where did you buy that jacket?', cn:'你在哪里买的那件夹克？', level:'beginner',
+    stress:['buy','jacket'], weak:['did','you','that'], link:['buy that'],
+    tip:'特殊疑问句句尾下降；did you 可读成 did-ja，buy that 连起来，jacket 重读。' },
+
+  { id:'s14', text:'I think it is going to rain soon.', cn:'我觉得很快要下雨了。', level:'beginner',
+    stress:['think','rain','soon'], weak:['i','it','is','to'], link:['think it'],
+    tip:'think it 连成 thin-kit；going to 弱读，rain、soon 重读，soon 收尾降调。' },
+
+  /* ---- 中级 ---- */
+  { id:'s15', text:'I have been learning English for three years.', cn:'我学英语已经三年了。', level:'intermediate',
+    stress:['learning','English','three','years'], weak:['have','for'], link:['learning English'],
+    tip:'learning English 连成 learn-ninglish；have been 轻快带过，three years 重读并拉长。' },
+
+  { id:'s16', text:'She usually takes the bus to work.', cn:'她通常坐公交车上班。', level:'intermediate',
+    stress:['usually','takes','bus','work'], weak:['the','to'], link:['bus to'],
+    tip:'bus to 连成 bus-tu；usually 重音在 u，takes、work 重读，the 轻读。' },
+
+  { id:'s17', text:'Do you think it will rain tomorrow?', cn:'你觉得明天会下雨吗？', level:'intermediate',
+    stress:['think','rain','tomorrow'], weak:['do','you','it','will'], link:['think it'],
+    tip:'Do you 可读成 d-ya；think it 连读，tomorrow 重音在 mo，句尾上扬。' },
+
+  { id:'s18', text:'We should leave early so as not to miss the train.', cn:'我们应该早点出发，以免错过火车。', level:'intermediate',
+    stress:['leave','early','miss','train'], weak:['we','as','to','the'], link:['not to'],
+    tip:'not to 连成 no-tu；so as 轻轻带过；leave early 重读，train 句尾降调。' },
+
+  { id:'s19', text:'My father has worked in this company for many years.', cn:'我父亲在这家公司工作很多年了。', level:'intermediate',
+    stress:['worked','company','many','years'], weak:['my','has','in','this','for'], link:['worked in'],
+    tip:'worked in 连成 work-din；for many years 节奏平稳，years 拉长并降调。' },
+
+  { id:'s20', text:'The meeting will start at nine in the morning.', cn:'会议将在早上九点开始。', level:'intermediate',
+    stress:['meeting','start','nine','morning'], weak:['the','will','at','in'], link:['start at'],
+    tip:'start at 连成 star-tat；at nine 时间信息重读，will 弱读成 /wəl/。' },
+
+  { id:'s21', text:'Could you please tell me how to get to the station?', cn:'能告诉我怎么去车站吗？', level:'intermediate',
+    stress:['tell','how','get','station'], weak:['could','you','me','to','the'], link:['get to'],
+    tip:'get to 连成 ge-tu；礼貌请求句尾上扬；tell、station 重读。' },
+
+  { id:'s22', text:'I would rather stay at home than go out tonight.', cn:'我今晚宁愿待在家里，也不想出去。', level:'intermediate',
+    stress:['rather','stay','home','tonight'], weak:['i','would','at','than'], link:['stay at'],
+    tip:'stay at 连成 stay-yat；would rather 弱读，tonight 重读并在句尾降调。' },
+
+  { id:'s23', text:'She apologized for being late and promised to come earlier.', cn:'她为迟到道了歉，并答应下次早点来。', level:'intermediate',
+    stress:['apologized','late','promised','earlier'], weak:['for','and','to'], link:['late and'],
+    tip:'late and 连读；apologized 重音在 po，promised、earlier 重读，for 轻读成 /fə/。' },
+
+  { id:'s24', text:'It is important to practice speaking every single day.', cn:'每天练习口语很重要。', level:'intermediate',
+    stress:['important','practice','speaking','every','day'], weak:['it','is','to'], link:['important to'],
+    tip:'important to 连成 importan-tu；every single day 逐词加重，single 的 g 轻读。' },
+
+  { id:'s25', text:'You should drink plenty of water every day.', cn:'你每天应该多喝水。', level:'intermediate',
+    stress:['drink','plenty','water','day'], weak:['you','should','of'], link:['plenty of'],
+    tip:'plenty of 连成 plen-tyof；should 弱读成 /ʃəd/，drink、water 重读。' },
+
+  { id:'s26', text:'He explained the rules clearly before the game started.', cn:'比赛开始前，他把规则解释得很清楚。', level:'intermediate',
+    stress:['explained','rules','clearly','started'], weak:['he','the','before'], link:['before the'],
+    tip:'before the 连读；explained、rules、clearly 放慢加重，started 句尾降调。' },
+
+  { id:'s27', text:'I am looking forward to meeting you next week.', cn:'我很期待下周和你见面。', level:'intermediate',
+    stress:['looking','forward','meeting','week'], weak:['i','am','to','you'], link:['meeting you'],
+    tip:'meeting you 连成 meetin-gyou；looking forward to 一口气读完，不要断开。' },
+
+  { id:'s28', text:'They decided to move to another city last summer.', cn:'去年夏天他们决定搬到另一座城市。', level:'intermediate',
+    stress:['decided','move','another','city','summer'], weak:['they','to'], link:['decided to'],
+    tip:'decided to 连成 deci-ded-to；another city 重读，last summer 句尾降调。' },
+
+  /* ---- 高级 ---- */
+  { id:'s29', text:'The environment is becoming more and more important to all of us.', cn:'环境对我们所有人来说越来越重要。', level:'advanced',
+    stress:['environment','becoming','important','all'], weak:['the','is','and','to','of','us'], link:['important to'],
+    tip:'important to 连成 importan-tu；more and more 节奏递进，environment 重音在 vi。' },
+
+  { id:'s30', text:'Although it was raining heavily, we decided to keep going.', cn:'尽管雨下得很大，我们还是决定继续前进。', level:'advanced',
+    stress:['raining','heavily','decided','keep','going'], weak:['it','was','to'], link:['decided to','keep going'],
+    tip:'decided to、keep going 都连起来；although 从句后稍作停顿，heavily 重读。' },
+
+  { id:'s31', text:'If I had known about the meeting, I would have prepared more carefully.', cn:'要是我早知道有这个会议，我会准备得更认真。', level:'advanced',
+    stress:['known','meeting','prepared','carefully'], weak:['had','about','the','would','have'], link:['known about'],
+    tip:'known about 连成 know-nabout；虚拟语气，would have 弱读成 would-ve，carefully 重读。' },
+
+  { id:'s32', text:'The research suggests that regular exercise can significantly improve mental health.', cn:'研究表明，规律运动能显著改善心理健康。', level:'advanced',
+    stress:['research','suggests','regular','exercise','significantly','improve','mental','health'], weak:['the','that','can'], link:['exercise can'],
+    tip:'exercise can 连读；长句按意群停顿，significantly 重音在 fi，health 降调收尾。' },
+
+  { id:'s33', text:'What surprised me most was how quickly the team adapted to the new system.', cn:'最让我意外的是，团队适应新系统的速度之快。', level:'advanced',
+    stress:['surprised','most','quickly','adapted','new','system'], weak:['me','was','how','the','to'], link:['adapted to'],
+    tip:'adapted to 连成 adapte-du；主语从句后稍停，quickly、new system 重读。' },
+
+  { id:'s34', text:'Despite the heavy traffic, she managed to arrive at the airport on time.', cn:'尽管交通拥堵，她还是设法准时到了机场。', level:'advanced',
+    stress:['despite','heavy','traffic','managed','arrive','airport','time'], weak:['the','to','at','on'], link:['arrive at'],
+    tip:'arrive at 连成 arri-vat；despite 短语后停顿，airport on time 平稳降调。' },
+
+  { id:'s35', text:'Nobody expected the project to be completed ahead of schedule.', cn:'没人想到这个项目会提前完成。', level:'advanced',
+    stress:['nobody','expected','project','completed','ahead','schedule'], weak:['the','to','be','of'], link:['ahead of'],
+    tip:'ahead of 连成 ahea-dof；nobody、expected 重读，schedule 重音在 sche。' },
+
+  { id:'s36', text:'The company is committed to reducing its carbon emissions by half.', cn:'这家公司承诺将碳排放减少一半。', level:'advanced',
+    stress:['company','committed','reducing','carbon','emissions','half'], weak:['the','is','to','its','by'], link:['committed to'],
+    tip:'committed to 连成 committe-du；carbon emissions 两个词都重读，half 降调。' },
+
+  { id:'s37', text:'It is widely believed that technology has changed the way we communicate.', cn:'人们普遍认为，科技改变了我们交流的方式。', level:'advanced',
+    stress:['widely','believed','technology','changed','way','communicate'], weak:['it','is','that','has','the','we'], link:['changed the'],
+    tip:'changed the 连读；that 从句前微停，communicate 重音在 mu，句尾降调。' },
+
+  { id:'s38', text:'She was so absorbed in her work that she forgot about the appointment.', cn:'她太专注于工作，以至于忘了约好的事情。', level:'advanced',
+    stress:['absorbed','work','forgot','appointment'], weak:['she','was','so','in','her','that','about','the'], link:['absorbed in'],
+    tip:'absorbed in 连成 absor-bin；so...that 结构，that 前稍停，appointment 重音在 point。' },
+
+  { id:'s39', text:'Unless we take action now, the situation will only get worse.', cn:'除非我们现在采取行动，否则情况只会更糟。', level:'advanced',
+    stress:['unless','action','now','situation','worse'], weak:['we','the','will','only'], link:['take action'],
+    tip:'take action 连成 ta-kaction；unless 从句重读，worse 在句尾降调收住。' },
+
+  { id:'s40', text:'The lecture was so inspiring that many students stayed to ask questions.', cn:'这场讲座太鼓舞人心了，很多学生留下来提问。', level:'advanced',
+    stress:['lecture','inspiring','many','students','stayed','questions'], weak:['the','was','so','that','to'], link:['stayed to'],
+    tip:'stayed to 连成 stay-du；inspiring、students 重读，questions 句尾上扬。' },
+
+  /* ---- 初级补充 ---- */
+  { id:'s41', text:'I get up at seven every morning.', cn:'我每天早上七点起床。', level:'beginner',
+    stress:['get','seven','morning'], weak:['i','up','at','every'], link:['get up'],
+    tip:'get up 连成 ge-tup；at seven 轻快带过；seven、morning 重读，句尾降调。' },
+
+  { id:'s42', text:'Please open the window for me.', cn:'请帮我打开窗户。', level:'beginner',
+    stress:['open','window'], weak:['please','the','for','me'], link:['open the'],
+    tip:'open the 连成 ope-n the；window 重读；please、for me 语气轻一些。' },
+
+  { id:'s43', text:'My brother likes playing basketball.', cn:'我哥哥喜欢打篮球。', level:'beginner',
+    stress:['brother','likes','basketball'], weak:['my'], link:['likes playing'],
+    tip:'likes playing 连成 like-splaying；basketball 重音在 bas，句尾降调。' },
+
+  { id:'s44', text:'The bus leaves at eight thirty.', cn:'公交车八点半开。', level:'beginner',
+    stress:['bus','leaves','eight','thirty'], weak:['the','at'], link:['leaves at'],
+    tip:'leaves at 连成 leave-sat；eight thirty 是时间重点，thirty 句尾降调。' },
+
+  { id:'s45', text:'Would you like some coffee or tea?', cn:'你想喝咖啡还是茶？', level:'beginner',
+    stress:['like','coffee','tea'], weak:['would','you','some','or'], link:['coffee or'],
+    tip:'coffee or 连成 coffe-ror；选择疑问句 or 前升调、or 后降调；coffee、tea 重读。' },
+
+  { id:'s46', text:'There are many books on the desk.', cn:'桌子上有很多书。', level:'beginner',
+    stress:['many','books','desk'], weak:['there','are','on','the'], link:['books on'],
+    tip:'books on 连成 book-son；there are 轻快带过；many、books 重读。' },
+
+  /* ---- 中级补充 ---- */
+  { id:'s47', text:'I usually check my email before I start working.', cn:'我通常开始工作前先查看邮件。', level:'intermediate',
+    stress:['usually','check','email','start','working'], weak:['i','my','before'], link:['check my'],
+    tip:'check my 连成 che-ckmy；usually 重音在 u；email、working 重读。' },
+
+  { id:'s48', text:'The train was delayed because of the heavy snow.', cn:'火车因为大雪晚点了。', level:'intermediate',
+    stress:['train','delayed','heavy','snow'], weak:['the','was','because','of'], link:['because of'],
+    tip:'because of 连成 becau-zof；delayed、heavy snow 重读，snow 句尾降调。' },
+
+  { id:'s49', text:'Would you mind closing the door quietly?', cn:'你介意轻轻把门关上吗？', level:'intermediate',
+    stress:['mind','closing','door','quietly'], weak:['would','you','the'], link:['closing the'],
+    tip:'closing the 连读；Would you 可读成 woul-ja；礼貌请求句尾上扬。' },
+
+  { id:'s50', text:'She has been working here since she graduated.', cn:'她毕业后一直在这里工作。', level:'intermediate',
+    stress:['working','here','graduated'], weak:['she','has','been','since'], link:['been working'],
+    tip:'been working 连成 bee-nworking；since 从句轻读；graduated 重音在 gra。' },
+
+  { id:'s51', text:'It took me almost two hours to finish the report.', cn:'我花了将近两个小时写完报告。', level:'intermediate',
+    stress:['took','almost','two','hours','finish','report'], weak:['it','me','to','the'], link:['took me'],
+    tip:'took me 连成 too-kme；almost two hours 一口气读完；report 重音在 port。' },
+
+  { id:'s52', text:'You had better take an umbrella with you.', cn:'你最好带把伞。', level:'intermediate',
+    stress:['better','take','umbrella'], weak:['you','had','an','with'], link:['take an'],
+    tip:'take an 连成 ta-kan；umbrella 重音在 bre；had better 弱读成 had-better。' },
+
+  { id:'s53', text:'The film was not as good as I expected.', cn:'这部电影没有我预期的那么好。', level:'intermediate',
+    stress:['film','good','expected'], weak:['the','was','as','i'], link:['not as'],
+    tip:'not as 连成 no-tas；as...as 中间轻读；expected 重音在 pec，句尾降调。' },
+
+  { id:'s54', text:'He apologized for keeping us waiting so long.', cn:'他为让我们等这么久而道歉。', level:'intermediate',
+    stress:['apologized','keeping','waiting','long'], weak:['he','for','us','so'], link:['keeping us'],
+    tip:'keeping us 连成 keepin-gus；apologized 重音在 po；waiting so long 渐慢降调。' },
+
+  /* ---- 高级补充 ---- */
+  { id:'s55', text:'What matters most is not how fast you go but how far you can reach.', cn:'最重要的不是走得多快，而是能走多远。', level:'advanced',
+    stress:['matters','most','fast','far','reach'], weak:['what','is','not','how','you','but','can'], link:['matters most'],
+    tip:'matters most 连读；not...but... 对比结构两处重读；reach 拉长后降调。' },
+
+  { id:'s56', text:'The proposal, which was submitted last week, still requires careful review.', cn:'上周提交的那份提案仍需要仔细审查。', level:'advanced',
+    stress:['proposal','submitted','requires','careful','review'], weak:['the','which','was','last'], link:['submitted last'],
+    tip:'submitted last 连成 submitte-dlast；定语从句前后各微停；review 句尾降调。' },
+
+  { id:'s57', text:'Had it not been for your support, we would have given up long ago.', cn:'要不是你的支持，我们早就放弃了。', level:'advanced',
+    stress:['support','given','long','ago'], weak:['had','it','not','been','for','your','we','would','have'], link:['given up'],
+    tip:'given up 连成 gi-venup；would have 弱读成 would-ve；support、ago 重读。' },
+
+  { id:'s58', text:'The extent to which technology shapes our daily lives is often underestimated.', cn:'科技对我们日常生活的影响程度常被低估。', level:'advanced',
+    stress:['extent','technology','shapes','daily','lives','underestimated'], weak:['the','to','which','our','is','often'], link:['extent to'],
+    tip:'extent to 连成 exten-tu；主语较长，谓语前稍停；underestimated 重音在 es。' },
+
+  { id:'s59', text:'Only when we look back can we understand how much we have grown.', cn:'只有回头看，我们才明白自己成长了多少。', level:'advanced',
+    stress:['look','back','understand','much','grown'], weak:['only','when','we','can','how','have'], link:['look back'],
+    tip:'look back 连成 loo-kback；only 置于句首引起倒装；understand 重读，grown 降调。' },
+
+  { id:'s60', text:'Despite considerable progress, the gap between rich and poor remains a global concern.', cn:'尽管取得了相当大的进步，贫富差距仍是全球性问题。', level:'advanced',
+    stress:['considerable','progress','gap','rich','poor','global','concern'], weak:['the','between','and','remains','a'], link:['between rich'],
+    tip:'between rich 连读；despite 短语后停顿；rich and poor 两个词都重读；concern 降调收尾。' }
+];
+
+/* 统一的题目结构 */
+const QUESTIONS = []
+  .concat(WORDS.map(w => Object.assign({}, w, { kind:'word', stress:[], weak:[], link:[] })))
+  .concat(SENTENCES.map(s => Object.assign({}, s, { kind:'sentence' })));
+
+const LEVEL_NAME = { all:'全部', beginner:'初级', intermediate:'中级', advanced:'高级', custom:'自定义' };
+
+/* ============================================================
+   2. 文本处理工具
+   ============================================================ */
+const CONTRACTIONS = {
+  "i'm":['i','am'], "i'd":['i','would'], "i'll":['i','will'], "i've":['i','have'],
+  "you're":['you','are'], "you've":['you','have'], "you'll":['you','will'],
+  "he's":['he','is'], "she's":['she','is'], "it's":['it','is'],
+  "we're":['we','are'], "they're":['they','are'], "that's":['that','is'],
+  "there's":['there','is'], "let's":['let','us'],
+  "don't":['do','not'], "doesn't":['does','not'], "didn't":['did','not'],
+  "can't":['can','not'], "cannot":['can','not'], "couldn't":['could','not'],
+  "won't":['will','not'], "wouldn't":['would','not'], "shouldn't":['should','not'],
+  "isn't":['is','not'], "aren't":['are','not'], "wasn't":['was','not'],
+  "weren't":['were','not'], "haven't":['have','not']
+};
+
+function normWord(w){
+  return String(w || '').toLowerCase().replace(/[^a-z']/g, '');
+}
+
+/* 把题干拆成展示用 token（单词 + 尾部标点） */
+function buildTokens(text){
+  return String(text).split(/\s+/).filter(Boolean).map(function(raw){
+    const m = raw.match(/^([A-Za-z']+)([^A-Za-z']*)$/);
+    const word = m ? m[1] : raw;
+    const punc = m ? m[2] : '';
+    return { display: word, punc: punc, norm: normWord(word) };
+  });
+}
+
+/* token → 用于比对的原子单元（缩写会展开） */
+function tokensToUnits(tokens){
+  const units = [];
+  tokens.forEach(function(tk, ti){
+    const parts = CONTRACTIONS[tk.norm] || [tk.norm];
+    parts.forEach(function(p, pi){
+      units.push({ w:p, ti:ti });
+    });
+  });
+  return units;
+}
+
+/* 编辑距离 */
+function lev(a, b){
+  const m = a.length, n = b.length;
+  if(!m) return n;
+  if(!n) return m;
+  let prev = new Array(n + 1), cur = new Array(n + 1);
+  for(let j = 0; j <= n; j++) prev[j] = j;
+  for(let i = 1; i <= m; i++){
+    cur[0] = i;
+    for(let j = 1; j <= n; j++){
+      const c = a[i-1] === b[j-1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + c);
+    }
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[n];
+}
+
+/* 相似度 0~1 */
+function sim(a, b){
+  if(!a || !b) return 0;
+  return Math.max(0, 1 - lev(a, b) / Math.max(a.length, b.length));
+}
+
+/* 近似发音（仅大小错一个字母，且长度>=4）时从宽处理 */
+function isFuzzy(a, b){
+  if(a === b) return false;
+  if(Math.min(a.length, b.length) < 4) return false;
+  if(Math.abs(a.length - b.length) > 1) return false;
+  return lev(a, b) <= 1;
+}
+
+/* 粗略音节数（用于估算语速与按比例切分时间） */
+function countSyllables(word){
+  const w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if(!w) return 1;
+  const groups = w.match(/[aeiouy]+/g);
+  let n = groups ? groups.length : 1;
+  if(/e$/.test(w) && n > 1 && !/le$/.test(w)) n--;
+  return Math.max(1, n);
+}
+
+/* 从音标里读出主重音落在第几个音节（0 起算），读不出返回 -1 */
+function ipaStressIndex(ipa){
+  const s = String(ipa || '').replace(/[\/\[\]]/g, '');
+  const pos = s.indexOf('ˈ');
+  if(pos < 0) return -1;
+  const isVowel = function(ch){ return 'iɪeæɑɒɔʌʊuɜəɚɐɝ'.indexOf(ch) >= 0; };
+  let n = 0, inVowel = false;
+  for(let i = 0; i < pos; i++){
+    if(isVowel(s[i])){
+      if(!inVowel){ n++; inVowel = true; }
+    }else{
+      inVowel = false;
+    }
+  }
+  return n;
+}
+
+function median(arr){
+  if(!arr.length) return 0;
+  const s = arr.slice().sort(function(a, b){ return a - b; });
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid-1] + s[mid]) / 2;
+}
+
+function fmtTime(sec){
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function fmtDate(ts){
+  const d = new Date(ts);
+  const p = function(n){ return String(n).padStart(2, '0'); };
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+/* ============================================================
+   3. 状态与持久化
+   ============================================================ */
+const LS_REC = 'eng_prosody_records_v1';
+const LS_SET = 'eng_prosody_settings_v1';
+const LS_LIB = 'eng_prosody_library_v1';
+
+const DEFAULT_SETTINGS = { theme:'auto', rate:1, accent:'en-US', level:'all' };
+
+const state = {
+  page: 'home',
+  queue: [],
+  index: 0,
+  settings: Object.assign({}, DEFAULT_SETTINGS),
+  imported: [],       // 用户导入的题目（单词 + 句子）
+  lastRecord: null,   // { blob, url, duration, pcm, sr, transcript, sttError }
+  result: null,       // 最近一次评分结果
+  lastQuestionId: null
+};
+
+function loadSettings(){
+  try{
+    const raw = localStorage.getItem(LS_SET);
+    if(raw){
+      const obj = JSON.parse(raw);
+      state.settings = Object.assign({}, DEFAULT_SETTINGS, obj || {});
+    }
+  }catch(e){ /* 忽略损坏的数据 */ }
+}
+function saveSettings(){
+  try{ localStorage.setItem(LS_SET, JSON.stringify(state.settings)); }catch(e){}
+}
+function loadRecords(){
+  try{
+    const raw = localStorage.getItem(LS_REC);
+    const arr = JSON.parse(raw || '[]');
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function saveRecords(list){
+  try{ localStorage.setItem(LS_REC, JSON.stringify(list.slice(0, 200))); }
+  catch(e){ toast('浏览器存储空间不足，本次记录没有保存'); }
+}
+
+/* ---------- 自定义题库（导入内容） ---------- */
+function loadLibrary(){
+  try{
+    const raw = localStorage.getItem(LS_LIB);
+    const obj = JSON.parse(raw || '{}');
+    const arr = Array.isArray(obj.items) ? obj.items : (Array.isArray(obj) ? obj : []);
+    state.imported = arr
+      .filter(function(q){ return q && q.id && q.text; })
+      .map(function(q){
+        return {
+          id: q.id,
+          kind: q.kind === 'word' ? 'word' : 'sentence',
+          text: String(q.text),
+          ipa: q.ipa || '',
+          cn: q.cn || '',
+          level: LEVEL_NAME[q.level] ? q.level : 'intermediate',
+          stress: Array.isArray(q.stress) ? q.stress : [],
+          weak: Array.isArray(q.weak) ? q.weak : [],
+          link: Array.isArray(q.link) ? q.link : [],
+          tip: q.tip || '',
+          custom: true
+        };
+      });
+  }catch(e){ state.imported = []; }
+}
+function saveLibrary(){
+  try{ localStorage.setItem(LS_LIB, JSON.stringify({ version:1, items: state.imported })); }
+  catch(e){ toast('本地存储空间不足，导入内容未能保存'); }
+}
+/* 内置题库 + 自定义题库 */
+function allQuestions(){
+  return QUESTIONS.concat(state.imported);
+}
+
+/* ============================================================
+   4. 页面路由 / 主题 / 提示
+   ============================================================ */
+function setPage(name){
+  state.page = name;
+  $$('.page').forEach(function(p){ p.classList.remove('active'); });
+  const el = $('#page-' + name);
+  if(el) el.classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  if(name === 'records') renderRecordsPage();
+  if(name === 'settings') renderSettings();
+  if(name === 'library') renderLibrary();
+  if(name === 'practice') refreshSttNotice();
+}
+
+function applyTheme(){
+  const t = state.settings.theme;
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = (t === 'dark') || (t === 'auto' && prefersDark);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#themeBtn').textContent = dark ? '☀' : '☾';
+  $('#themeBtn').title = dark ? '切换到浅色模式' : '切换到深色模式';
+}
+
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+/* ============================================================
+   5. 语音合成（标准发音）
+   ============================================================ */
+function getVoices(){ try{ return window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }catch(e){ return []; } }
+
+function normLang(l){ return String(l || '').replace('_', '-').toLowerCase(); }
+
+function pickVoice(lang){
+  const vs = getVoices();
+  if(!vs.length) return null;
+  const target = lang.toLowerCase();
+  const exact = vs.filter(function(v){ return normLang(v.lang) === target; });
+  if(exact.length) return exact[0];
+  const prefix = vs.filter(function(v){ return normLang(v.lang).indexOf(target.slice(0,2)) === 0; });
+  return prefix.length ? prefix[0] : null;
+}
+
+function hasAccentVoice(lang){
+  const vs = getVoices();
+  if(!vs.length) return true; // 还没加载完，先不报警
+  const target = lang.toLowerCase();
+  return vs.some(function(v){ return normLang(v.lang).indexOf(target) === 0; });
+}
+
+function speak(text, opts){
+  opts = opts || {};
+  if(!('speechSynthesis' in window)){ toast('当前浏览器不支持语音合成'); return; }
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const lang = opts.lang || state.settings.accent;
+    u.lang = lang;
+    u.rate = typeof opts.rate === 'number' ? opts.rate : state.settings.rate;
+    const v = pickVoice(lang);
+    if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }catch(e){ toast('标准发音播放失败'); }
+}
+
+/* ============================================================
+   6. 练习页
+   ============================================================ */
+function currentQuestion(){
+  const id = state.queue[state.index];
+  return allQuestions().filter(function(q){ return q.id === id; })[0] || null;
+}
+
+function buildQueue(level){
+  state.queue = allQuestions()
+    .filter(function(q){
+      if(level === 'custom') return q.custom === true;
+      return level === 'all' || q.level === level;
+    })
+    .map(function(q){ return q.id; });
+  state.index = 0;
+}
+
+function startPractice(){
+  buildQueue(state.settings.level);
+  if(!state.queue.length){ toast('这个难度还没有题目'); return; }
+  setPage('practice');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = currentQuestion();
+  if(!q) return;
+
+  $('#qKind').textContent = (q.kind === 'word' ? '单词' : '句子') + ' · ' + LEVEL_NAME[q.level] + (q.custom ? ' · 自定义' : '');
+  $('#qText').textContent = q.text;
+  $('#qText').className = 'q-text' + (q.kind === 'sentence' ? ' sentence' : '');
+  $('#qIpa').textContent = q.ipa || '';
+  $('#qIpa').hidden = !q.ipa;
+  $('#qCn').textContent = q.cn || '';
+  $('#qProgress').textContent = (state.index + 1) + ' / ' + state.queue.length;
+
+  renderHint(q);
+  resetRecordUI();
+  $('#recFormat').textContent = '录音格式：WAV · 只在本机处理';
+  setRecStatus('点击麦克风开始朗读', '');
+  refreshSttNotice();
+}
+
+/* 句子：展示朗读提示与重读/弱读/连读标注；单词不显示 */
+function renderHint(q){
+  const panel = $('#qHint');
+  if(!panel) return;
+  if(q.kind !== 'sentence'){
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+
+  $('#qHintTip').textContent = q.tip ||
+    '先听一遍标准发音，注意重读的词更响亮、更清晰，虚词轻轻带过，连读处不要停顿。';
+
+  const box = $('#qHintTags');
+  box.innerHTML = '';
+  const groups = [
+    { key:'stress', label:'重读', words:q.stress || [] },
+    { key:'weak',   label:'弱读', words:q.weak || [] },
+    { key:'link',   label:'连读', words:q.link || [] }
+  ];
+  groups.forEach(function(g){
+    if(!g.words.length) return;
+    const tag = document.createElement('span');
+    tag.className = 'hint-tag ' + g.key;
+    tag.textContent = g.label + '：' + g.words.join(' · ');
+    box.appendChild(tag);
+  });
+}
+
+/* 语音识别支持提示 */
+function refreshSttNotice(){
+  const box = $('#sttNotice');
+  const parts = [];
+  if(!STT.supported){
+    parts.push(
+      '<div class="card" style="border-color:color-mix(in srgb,var(--orange) 40%,var(--border));background:var(--orange-bg);">' +
+        '<h3 style="color:var(--orange);margin-bottom:6px;">这个浏览器暂时不能识别语音</h3>' +
+        '<p class="muted" style="margin:0;color:var(--text-soft);">' +
+          '评分需要浏览器的语音识别能力（Web Speech API）。请换用最新版 <strong>Chrome</strong> 或 <strong>Edge</strong> 打开本页面；' +
+          'Safari 和 Firefox 目前不支持。你仍然可以录音、听标准发音和查看题库。' +
+        '</p>' +
+      '</div>'
+    );
+  }
+  if(location.protocol === 'file:'){
+    parts.push(
+      '<div class="card" style="border-color:color-mix(in srgb,var(--blue) 35%,var(--border));background:var(--blue-bg);">' +
+        '<h3 style="color:var(--blue);margin-bottom:6px;">正在用本地文件方式打开</h3>' +
+        '<p class="muted" style="margin:0;color:var(--text-soft);">' +
+          'Chrome / Edge 直接打开本地 HTML 时，麦克风或语音识别可能被安全策略拦下。' +
+          '如果点麦克风后提示权限或网络错误，请把本文件放到任意 <strong>HTTPS 网页</strong>（如 GitHub Pages、Netlify）' +
+          '或用本机 localhost 服务打开，麦克风就会正常工作。' +
+        '</p>' +
+      '</div>'
+    );
+  }
+  box.innerHTML = parts.join('');
+}
+
+function setRecStatus(text, type){
+  const el = $('#recStatus');
+  el.textContent = text;
+  el.className = 'rec-status' + (type ? ' ' + type : '');
+}
+
+function prevQuestion(){
+  if(!state.queue.length) return;
+  state.index = (state.index - 1 + state.queue.length) % state.queue.length;
+  renderQuestion();
+}
+function nextQuestion(){
+  if(!state.queue.length) return;
+  state.index = (state.index + 1) % state.queue.length;
+  renderQuestion();
+}
+function randomQuestion(){
+  if(state.queue.length <= 1) return;
+  let i = state.index;
+  while(i === state.index) i = Math.floor(Math.random() * state.queue.length);
+  state.index = i;
+  renderQuestion();
+}
+
+/* ============================================================
+   7. 录音（Web Audio + 手动编码 WAV）
+   ============================================================ */
+const rec = {
+  stream:null, ctx:null, src:null, proc:null, mute:null,
+  chunks:[], sr:44100, t0:0, timerId:null,
+  levels:[], raf:0, active:false
+};
+
+const cv = $('#waveCanvas');
+const c2d = cv.getContext('2d');
+
+function fitCanvas(){
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 320;
+  const h = cv.clientHeight || 76;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function drawBars(levels){
+  const w = cv.clientWidth || 320;
+  const h = cv.clientHeight || 76;
+  c2d.clearRect(0, 0, w, h);
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#4a90d9';
+  const N = 56;
+  const step = w / N;
+  for(let i = 0; i < N; i++){
+    let v = 0;
+    if(levels.length){
+      const idx = Math.min(levels.length - 1, Math.floor(i * levels.length / N));
+      v = levels[idx];
+    }
+    const amp = Math.min(1, v * 7);
+    const bh = Math.max(3, amp * h * 0.86);
+    c2d.globalAlpha = 0.3 + 0.7 * amp;
+    c2d.fillStyle = color;
+    roundRect(c2d, i * step + step * 0.22, h / 2 - bh / 2, step * 0.56, bh, step * 0.28);
+    c2d.fill();
+  }
+  c2d.globalAlpha = 1;
+}
+
+function drawLive(){
+  if(!rec.active) return;
+  const tail = rec.levels.slice(-160);
+  drawBars(tail);
+  rec.raf = requestAnimationFrame(drawLive);
+}
+
+function clearLastRecording(){
+  if(state.lastRecord && state.lastRecord.url){
+    try{ URL.revokeObjectURL(state.lastRecord.url); }catch(e){}
+  }
+  state.lastRecord = null;
+  $('#audioPlayer').removeAttribute('src');
+}
+
+function resetRecordUI(){
+  clearLastRecording();
+  $('#afterRecord').hidden = true;
+  $('#recTimer').textContent = '00:00';
+  rec.levels = [];
+  drawBars([]);
+  $('#micBtn').classList.remove('recording');
+  $('#micBtn').disabled = false;
+}
+
+function startTimer(){
+  const t0 = performance.now();
+  clearInterval(rec.timerId);
+  rec.timerId = setInterval(function(){
+    $('#recTimer').textContent = fmtTime((performance.now() - t0) / 1000);
+  }, 200);
+}
+function stopTimer(){ clearInterval(rec.timerId); rec.timerId = null; }
+
+async function toggleRecord(){
+  if(rec.active){ stopRecording(); return; }
+  await startRecording();
+}
+
+async function startRecording(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setRecStatus('这个浏览器不支持录音，请换用最新版 Chrome 或 Edge。', 'error');
+    return;
+  }
+  clearLastRecording();
+  resetRecordUI();
+
+  try{
+    rec.stream = await navigator.mediaDevices.getUserMedia({
+      audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:false }
+    });
+  }catch(err){
+    const name = err && err.name;
+    if(name === 'NotAllowedError' || name === 'SecurityError'){
+      setRecStatus('麦克风权限被拒绝了。点地址栏左侧的锁/设置图标，把“麦克风”改成“允许”，再刷新页面。', 'error');
+    }else if(name === 'NotFoundError' || name === 'DevicesNotFoundError'){
+      setRecStatus('没有找到可用的麦克风，请检查设备连接。', 'error');
+    }else if(name === 'NotReadableError'){
+      setRecStatus('麦克风被其他程序占用了，关掉其他录音软件再试。', 'error');
+    }else{
+      setRecStatus('无法打开麦克风：' + (err && err.message ? err.message : '未知错误'), 'error');
+    }
+    return;
+  }
+
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    rec.ctx = new AC();
+    if(rec.ctx.state === 'suspended') await rec.ctx.resume();
+    rec.sr = rec.ctx.sampleRate || 44100;
+    rec.src = rec.ctx.createMediaStreamSource(rec.stream);
+    rec.proc = rec.ctx.createScriptProcessor(4096, 1, 1);
+    rec.chunks = [];
+    rec.levels = [];
+
+    rec.proc.onaudioprocess = function(e){
+      if(!rec.active) return;
+      const input = e.inputBuffer.getChannelData(0);
+      rec.chunks.push(new Float32Array(input));
+      let sum = 0;
+      for(let i = 0; i < input.length; i++) sum += input[i] * input[i];
+      rec.levels.push(Math.sqrt(sum / input.length));
+      if(rec.levels.length > 4000) rec.levels.shift();
+    };
+
+    rec.mute = rec.ctx.createGain();
+    rec.mute.gain.value = 0;
+    rec.src.connect(rec.proc);
+    rec.proc.connect(rec.mute);
+    rec.mute.connect(rec.ctx.destination);
+  }catch(e){
+    setRecStatus('初始化录音失败，请刷新页面后重试。', 'error');
+    try{ rec.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(_){}
+    return;
+  }
+
+  rec.active = true;
+  rec.t0 = performance.now();
+  $('#micBtn').classList.add('recording');
+  setRecStatus('正在录音… 再点一次结束', 'ok');
+  $('#afterRecord').hidden = true;
+  startTimer();
+  drawLive();
+
+  // 朗读与识别同时开始
+  sttStart();
+}
+
+async function stopRecording(){
+  if(!rec.active) return;
+  rec.active = false;
+  $('#micBtn').classList.remove('recording');
+  cancelAnimationFrame(rec.raf);
+  stopTimer();
+
+  const duration = (performance.now() - rec.t0) / 1000;
+
+  try{ rec.proc.disconnect(); }catch(e){}
+  try{ rec.src.disconnect(); }catch(e){}
+  try{ rec.mute.disconnect(); }catch(e){}
+  try{ rec.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+  try{ rec.ctx.close(); }catch(e){}
+
+  // 合并 PCM
+  let total = 0;
+  rec.chunks.forEach(function(ch){ total += ch.length; });
+  const pcm = new Float32Array(total);
+  let off = 0;
+  rec.chunks.forEach(function(ch){ pcm.set(ch, off); off += ch.length; });
+
+  // 结束语音识别，等待最终结果
+  await sttStop();
+
+  if(duration < 0.7){
+    setRecStatus('录音太短了，按一下麦克风再完整读一遍吧。', 'warn');
+    drawBars([]);
+    return;
+  }
+
+  let peak = 0;
+  for(let i = 0; i < pcm.length; i += 8){
+    const v = Math.abs(pcm[i]);
+    if(v > peak) peak = v;
+  }
+  if(peak < 0.008){
+    setRecStatus('没有检测到明显的声音，靠近麦克风再大声一点试试。', 'warn');
+    drawBars([]);
+    return;
+  }
+
+  // 编码 WAV
+  const blob = encodeWav(pcm, rec.sr);
+  const url = URL.createObjectURL(blob);
+
+  state.lastRecord = {
+    blob: blob,
+    url: url,
+    duration: duration,
+    pcm: pcm,
+    sr: rec.sr,
+    transcript: takeTranscript(),
+    sttError: STT.error
+  };
+
+  // 画整段波形
+  drawBars(downsample(pcm, 200));
+  $('#recTimer').textContent = fmtTime(duration);
+
+  $('#afterRecord').hidden = false;
+  if(state.lastRecord.transcript){
+    setRecStatus('录音完成，可以试听或直接提交评分。', 'ok');
+  }else{
+    setRecStatus('录音完成，但没有识别到文字。可以再读一遍，或检查网络后重试。', 'warn');
+  }
+}
+
+function downsample(pcm, n){
+  const out = [];
+  const step = Math.max(1, Math.floor(pcm.length / n));
+  for(let i = 0; i < pcm.length; i += step){
+    let m = 0;
+    const end = Math.min(pcm.length, i + step);
+    for(let j = i; j < end; j++) m = Math.max(m, Math.abs(pcm[j]));
+    out.push(m);
+  }
+  return out;
+}
+
+/* 16-bit 单声道 WAV 编码 */
+function encodeWav(pcm, sampleRate){
+  const len = pcm.length;
+  const buf = new ArrayBuffer(44 + len * 2);
+  const view = new DataView(buf);
+  const ws = function(offset, str){
+    for(let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  ws(0, 'RIFF');
+  view.setUint32(4, 36 + len * 2, true);
+  ws(8, 'WAVE');
+  ws(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  ws(36, 'data');
+  view.setUint32(40, len * 2, true);
+  let o = 44;
+  for(let i = 0; i < len; i++){
+    let s = Math.max(-1, Math.min(1, pcm[i]));
+    s = s < 0 ? s * 0x8000 : s * 0x7fff;
+    view.setInt16(o, s, true);
+    o += 2;
+  }
+  return new Blob([buf], { type:'audio/wav' });
+}
+
+/* ============================================================
+   8. 语音识别（Web Speech API）
+   ============================================================ */
+const STT = {
+  supported: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+  rec: null,
+  final: '',
+  interim: '',
+  error: null,
+  wantListen: false,
+  endResolve: null
+};
+
+function sttInit(){
+  if(!STT.supported) return;
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const r = new Ctor();
+  r.lang = state.settings.accent;
+  r.continuous = true;
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+
+  r.onresult = function(e){
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const res = e.results[i];
+      if(res.isFinal) STT.final += ' ' + res[0].transcript;
+      else STT.interim = res[0].transcript;
+    }
+  };
+  r.onerror = function(e){
+    STT.error = e.error;
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      STT.wantListen = false;
+    }
+  };
+  r.onend = function(){
+    if(STT.wantListen){
+      // Chrome 在静音后会自己停下，这里自动续上
+      try{ r.start(); }catch(err){}
+    }else if(STT.endResolve){
+      const fn = STT.endResolve;
+      STT.endResolve = null;
+      setTimeout(fn, 250);
+    }
+  };
+  STT.rec = r;
+}
+
+function sttStart(){
+  if(!STT.supported || !STT.rec) return;
+  STT.final = '';
+  STT.interim = '';
+  STT.error = null;
+  STT.wantListen = true;
+  try{ STT.rec.lang = state.settings.accent; }catch(e){}
+  try{ STT.rec.start(); }catch(e){}
+}
+
+function sttStop(){
+  return new Promise(function(resolve){
+    if(!STT.supported || !STT.rec){ resolve(); return; }
+    STT.wantListen = false;
+    let done = false;
+    const finish = function(){
+      if(done) return;
+      done = true;
+      STT.endResolve = null;
+      resolve();
+    };
+    STT.endResolve = finish;
+    try{ STT.rec.stop(); }catch(e){ finish(); }
+    setTimeout(finish, 2600);
+  });
+}
+
+function takeTranscript(){
+  const fin = (STT.final || '').trim();
+  const interim = (STT.interim || '').trim();
+  return (fin || interim).replace(/\s+/g, ' ').trim();
+}
+
+/* ============================================================
+   9. 音频分析（音量包络 / 停顿 / 语速）
+   ============================================================ */
+function analyzeAudio(pcm, sr){
+  const hop = Math.max(1, Math.round(sr * 0.02)); // 20ms 一帧
+  const n = Math.floor(pcm.length / hop);
+  if(n < 5) return null;
+
+  const rms = new Float32Array(n);
+  for(let i = 0; i < n; i++){
+    let sum = 0;
+    const base = i * hop;
+    for(let k = 0; k < hop; k++){
+      const v = pcm[base + k];
+      sum += v * v;
+    }
+    rms[i] = Math.sqrt(sum / hop);
+  }
+
+  const sorted = Array.from(rms).sort(function(a, b){ return a - b; });
+  const p95 = sorted[Math.floor(n * 0.95)] || 1e-5;
+  const peak = sorted[n - 1] || 1e-5;
+  const thresh = Math.max(p95 * 0.10, peak * 0.03, 1e-4);
+
+  let start = -1, end = -1;
+  for(let i = 0; i < n; i++){ if(rms[i] > thresh){ start = i; break; } }
+  for(let i = n - 1; i >= 0; i--){ if(rms[i] > thresh){ end = i; break; } }
+  if(start < 0) return null;
+
+  const env = new Float32Array(n);
+  for(let i = 0; i < n; i++) env[i] = Math.min(1, rms[i] / (p95 || 1));
+
+  const pauses = [];
+  let gapStart = -1;
+  for(let i = start; i <= end; i++){
+    if(rms[i] <= thresh){
+      if(gapStart < 0) gapStart = i;
+    }else{
+      if(gapStart >= 0){
+        const dur = (i - gapStart) * hop / sr;
+        if(dur >= 0.15) pauses.push({ start: gapStart * hop / sr, end: i * hop / sr, dur: dur });
+        gapStart = -1;
+      }
+    }
+  }
+
+  const speechDur = (end - start + 1) * hop / sr;
+  return {
+    hop: hop, sr: sr, env: env, rms: rms, p95: p95, peak: peak, thresh: thresh,
+    startIdx: start, endIdx: end,
+    startTime: start * hop / sr,
+    endTime: (end + 1) * hop / sr,
+    speechDur: speechDur,
+    totalDur: pcm.length / sr,
+    pauses: pauses
+  };
+}
+
+/* 按音节比例把语音区间分配给每个单词（近似，无逐词时间戳） */
+function wordWindows(tokens, audio){
+  const syl = tokens.map(function(t){ return countSyllables(t.norm); });
+  const total = syl.reduce(function(a, b){ return a + b; }, 0) || 1;
+  let acc = 0;
+  return syl.map(function(s){
+    const s0 = audio.startTime + audio.speechDur * (acc / total);
+    acc += s;
+    const s1 = audio.startTime + audio.speechDur * (acc / total);
+    return { start: s0, end: s1 };
+  });
+}
+
+function windowStats(audio, win){
+  const i0 = Math.max(audio.startIdx, Math.floor(win.start * audio.sr / audio.hop));
+  const i1 = Math.min(audio.endIdx, Math.ceil(win.end * audio.sr / audio.hop) - 1);
+  if(i1 < i0) return { mean:0, peak:0, prom:0 };
+  let sum = 0, pk = 0;
+  for(let i = i0; i <= i1; i++){
+    sum += audio.env[i];
+    if(audio.env[i] > pk) pk = audio.env[i];
+  }
+  const mean = sum / (i1 - i0 + 1);
+  return { mean: mean, peak: pk, prom: 0.65 * mean + 0.35 * pk };
+}
+
+/* ============================================================
+   10. 对齐与评分
+   ============================================================ */
+function alignUnits(tUnits, rUnits){
+  const n = tUnits.length, m = rUnits.length;
+  const DEL = 1, INS = 0.85, SUB = 1, CLOSE = 0.35;
+
+  const D = [];
+  for(let i = 0; i <= n; i++){
+    D.push(new Array(m + 1).fill(0));
+  }
+  for(let i = 0; i <= n; i++) D[i][0] = i * DEL;
+  for(let j = 0; j <= m; j++) D[0][j] = j * INS;
+
+  for(let i = 1; i <= n; i++){
+    for(let j = 1; j <= m; j++){
+      const a = tUnits[i-1].w, b = rUnits[j-1];
+      let c = SUB;
+      if(a === b) c = 0;
+      else if(isFuzzy(a, b)) c = CLOSE;
+      D[i][j] = Math.min(D[i-1][j-1] + c, D[i-1][j] + DEL, D[i][j-1] + INS);
+    }
+  }
+
+  const ops = [];
+  let i = n, j = m;
+  while(i > 0 || j > 0){
+    if(i > 0 && j > 0){
+      const a = tUnits[i-1].w, b = rUnits[j-1];
+      let c = SUB;
+      if(a === b) c = 0;
+      else if(isFuzzy(a, b)) c = CLOSE;
+      if(Math.abs(D[i][j] - (D[i-1][j-1] + c)) < 1e-6){
+        ops.push({ t:i-1, r:j-1, cost:c });
+        i--; j--;
+        continue;
+      }
+    }
+    if(i > 0 && Math.abs(D[i][j] - (D[i-1][j] + DEL)) < 1e-6){
+      ops.push({ t:i-1, r:-1, cost:DEL });
+      i--;
+      continue;
+    }
+    ops.push({ t:-1, r:j-1, cost:INS });
+    j--;
+  }
+  return ops.reverse();
+}
+
+/* 找第 word 个词在 token 数组中的位置（跳过已使用） */
+function findTokenIndex(tokens, word, used){
+  const w = normWord(word);
+  for(let i = 0; i < tokens.length; i++){
+    if(tokens[i].norm === w && !used[i]) return i;
+  }
+  return -1;
+}
+
+/* 主评分函数：返回完整结果对象 */
+function evaluate(q, transcript, audio, timing){
+  const tokens = buildTokens(q.text);
+  const tUnits = tokensToUnits(tokens);
+
+  const rawRec = String(transcript || '').split(/\s+/).filter(Boolean);
+  const recWords = rawRec.map(normWord).filter(Boolean);
+
+  if(!recWords.length){
+    return { ok:false, reason:'empty' };
+  }
+
+  const rUnits = [];
+  recWords.forEach(function(w){
+    (CONTRACTIONS[w] || [w]).forEach(function(p){ rUnits.push(p); });
+  });
+
+  const ops = alignUnits(tUnits, rUnits);
+  const info = tokens.map(function(){ return { total:0, hit:0, wrong:0, del:0, close:0 }; });
+  const extra = [];
+  let subUnits = 0, delUnits = 0, closeUnits = 0;
+
+  ops.forEach(function(op){
+    if(op.t >= 0){
+      const u = tUnits[op.t];
+      const s = info[u.ti];
+      s.total++;
+      if(op.r >= 0){
+        if(op.cost === 0){ s.hit++; }
+        else if(op.cost < 0.5){ s.hit++; s.close++; closeUnits++; }
+        else { s.wrong++; subUnits++; }
+      }else{
+        s.del++; delUnits++;
+      }
+    }else{
+      extra.push(rUnits[op.r]);
+    }
+  });
+
+  const status = info.map(function(s){
+    if(s.total === 0) return 'ok';
+    if(s.hit === s.total) return s.close > 0 ? 'close' : 'ok';
+    // 整个词都没对上，且没有任何替换 → 漏读；否则视为读错
+    if(s.del === s.total) return 'missing';
+    return 'wrong';
+  });
+
+  /* ---------- 发音准确性 ---------- */
+  const isWord = (q.kind === 'word');
+
+  /* 单词重音：按音标里 ˈ 的位置，看读出来的那一拍是否最突出 */
+  let wordStress = null;
+  if(isWord && audio && tokens.length === 1){
+    const nSyl = countSyllables(tokens[0].norm);
+    const at = ipaStressIndex(q.ipa);
+    const win = wordWindows(tokens, audio)[0];
+    const dur = win.end - win.start;
+    if(nSyl >= 2 && at >= 0 && at < nSyl && dur > 0.12){
+      const proms = [];
+      for(let k = 0; k < nSyl; k++){
+        proms.push(windowStats(audio, {
+          start: win.start + dur * k / nSyl,
+          end: win.start + dur * (k + 1) / nSyl
+        }).prom);
+      }
+      let maxIdx = 0;
+      for(let k = 1; k < proms.length; k++){ if(proms[k] > proms[maxIdx]) maxIdx = k; }
+      const others = proms.filter(function(_, k){ return k !== maxIdx; });
+      const spread = proms[maxIdx] - median(others);
+      wordStress = { at: at, detected: maxIdx, pass: maxIdx === at, spread: spread, proms: proms };
+    }
+  }
+
+  const accMax = isWord ? (wordStress ? 50 : 70) : 40;
+  let accRatio;
+
+  if(isWord){
+    const target = tokens[0] ? tokens[0].norm : normWord(q.text);
+    let best = sim(target, recWords.join(' '));
+    recWords.forEach(function(w){ best = Math.max(best, sim(target, w)); });
+    accRatio = best;
+    if(best >= 0.86) status[0] = 'ok';
+    else if(best >= 0.55) status[0] = 'close';
+    else status[0] = 'wrong';
+  }else{
+    const bad = subUnits + 0.65 * delUnits + 0.55 * extra.length + 0.2 * closeUnits;
+    accRatio = Math.max(0, Math.min(1, 1 - bad / Math.max(1, tUnits.length)));
+  }
+  const accScore = accMax * Math.pow(accRatio, 1.05);
+
+  /* ---------- 韵律（仅句子 + 有音频） ---------- */
+  const prosody = { stress:null, weak:null, link:null, ready:false };
+  if(!isWord && audio){
+    const wins = wordWindows(tokens, audio);
+    const stats = wins.map(function(w){ return windowStats(audio, w); });
+    const proms = stats.map(function(s){ return s.prom; });
+    const med = median(proms.filter(function(v){ return v > 0; }));
+    const usedS = {}, usedW = {};
+
+    if(med > 0.01){
+      prosody.ready = true;
+
+      // 重读
+      const sItems = [], wItems = [], lItems = [];
+
+      (q.stress || []).forEach(function(word){
+        const idx = findTokenIndex(tokens, word, usedS);
+        if(idx < 0) return;
+        usedS[idx] = true;
+        if(status[idx] === 'wrong' || status[idx] === 'missing'){
+          sItems.push({ i:idx, word:word, skipped:true, pass:true, prom:stats[idx].prom });
+          return;
+        }
+        const pass = stats[idx].prom >= med * 0.98;
+        sItems.push({ i:idx, word:word, skipped:false, pass:pass, prom:stats[idx].prom });
+      });
+
+      (q.weak || []).forEach(function(word){
+        const idx = findTokenIndex(tokens, word, usedW);
+        if(idx < 0) return;
+        usedW[idx] = true;
+        if(status[idx] === 'wrong' || status[idx] === 'missing'){
+          wItems.push({ i:idx, word:word, skipped:true, pass:true, prom:stats[idx].prom });
+          return;
+        }
+        const pass = stats[idx].prom <= med * 1.06;
+        wItems.push({ i:idx, word:word, skipped:false, pass:pass, prom:stats[idx].prom });
+      });
+
+      (q.link || []).forEach(function(phrase){
+        const parts = String(phrase).split(/\s+/).filter(Boolean);
+        if(parts.length < 2) return;
+        let idx = -1;
+        for(let k = 0; k < tokens.length - 1; k++){
+          if(tokens[k].norm === normWord(parts[0]) && tokens[k+1].norm === normWord(parts[1])){
+            idx = k; break;
+          }
+        }
+        if(idx < 0) return;
+        if(status[idx] === 'wrong' || status[idx] === 'missing' ||
+           status[idx+1] === 'wrong' || status[idx+1] === 'missing'){
+          lItems.push({ i:idx, word:phrase, skipped:true, pass:true });
+          return;
+        }
+        const boundary = wins[idx + 1].start;
+        const gap = audio.pauses.some(function(p){
+          return p.dur >= 0.18 && p.start < boundary + 0.25 && p.end > boundary - 0.25;
+        });
+        lItems.push({ i:idx, i2:idx+1, word:phrase, skipped:false, pass:!gap });
+      });
+
+      prosody.stress = summarize(sItems);
+      prosody.weak = summarize(wItems);
+      prosody.link = summarize(lItems);
+    }
+  }
+
+  function summarize(items){
+    const valid = items.filter(function(it){ return !it.skipped; });
+    const passed = valid.filter(function(it){ return it.pass; });
+    return {
+      items: items,
+      total: valid.length,
+      passed: passed.length,
+      ratio: valid.length ? passed.length / valid.length : 1
+    };
+  }
+
+  /* ---------- 完整性与语速 ---------- */
+  const fluencyMax = isWord ? 30 : 10;
+  const completeness = Math.max(0, Math.min(1, (tUnits.length - delUnits) / Math.max(1, tUnits.length)));
+  const totalSyl = tokens.reduce(function(a, t){ return a + countSyllables(t.norm); }, 0);
+  const expected = totalSyl * 0.30 + 0.40;
+  const actual = (audio && audio.speechDur > 0.3) ? audio.speechDur : (timing && timing.duration) || expected;
+  const rateRatio = actual / expected;
+  const speedFactor = Math.max(0, Math.min(1, 1 - Math.abs(Math.log(rateRatio)) / 0.9));
+
+  const fluencyScore = fluencyMax * (0.6 * completeness + 0.4 * speedFactor);
+
+  /* ---------- 维度汇总 ---------- */
+  const dims = [];
+  dims.push({ key:'accuracy', name:'发音准确性', score:accScore, max:accMax, ref:false });
+
+  if(isWord){
+    if(wordStress){
+      dims.push({ key:'stress', name:'词重音位置', score:wordStress.pass ? 20 : 6, max:20, ref:true });
+    }else{
+      dims.push({ key:'stress', name:'词重音位置', score:0, max:0, ref:false, na:true });
+    }
+    dims.push({ key:'weak',   name:'弱读准确性', score:0, max:0, ref:false, na:true });
+    dims.push({ key:'link',   name:'连读准确性', score:0, max:0, ref:false, na:true });
+  }else{
+    dims.push({ key:'stress', name:'重读准确性', score:20 * (prosody.stress ? prosody.stress.ratio : 1), max:20, ref:true });
+    dims.push({ key:'weak',   name:'弱读准确性', score:15 * (prosody.weak ? prosody.weak.ratio : 1), max:15, ref:true });
+    dims.push({ key:'link',   name:'连读准确性', score:15 * (prosody.link ? prosody.link.ratio : 1), max:15, ref:true });
+  }
+  dims.push({ key:'fluency', name:'完整性与语速', score:fluencyScore, max:fluencyMax, ref:false });
+
+  let total = 0;
+  dims.forEach(function(d){ total += d.score; });
+  total = Math.round(Math.max(0, Math.min(100, total)));
+
+  /* ---------- 问题清单 ---------- */
+  const issues = [];
+  tokens.forEach(function(tk, i){
+    if(status[i] === 'missing'){
+      issues.push({ i:i, type:'missing', title:'漏读', word:tk.display,
+        tip:'这个词没有读出来。先单独读它，再放回句子里连着读一遍。' });
+    }else if(status[i] === 'wrong'){
+      issues.push({ i:i, type:'wrong', title:'发音错误', word:tk.display,
+        tip:'识别到的发音和这个词不一致。点“听标准发音”，跟读时注意每个音节都说清楚。' });
+    }
+  });
+
+  if(prosody.stress){
+    prosody.stress.items.forEach(function(it){
+      if(it.pass || it.skipped) return;
+      issues.push({ i:it.i, type:'stress', title:'重读不足', word:it.word,
+        tip:'这个词是句子的信息重点，试着读得更响、更长一些，前后的虚词轻一点。' });
+    });
+  }
+  if(wordStress && !wordStress.pass){
+    issues.push({ i:0, type:'stress', title:'词重音位置不对',
+      word:(tokens[0] && tokens[0].display) || q.text,
+      tip:'这个多音节词的重音在第 ' + (wordStress.at + 1) + ' 个音节，把那一拍读得更响、更长，其他音节轻一点。' });
+  }
+  if(prosody.weak){
+    prosody.weak.items.forEach(function(it){
+      if(it.pass || it.skipped) return;
+      issues.push({ i:it.i, type:'weak', title:'弱读未完成', word:it.word,
+        tip:'这类功能词应该又轻又快，元音弱化，不要和实词读得一样重。' });
+    });
+  }
+  if(prosody.link){
+    prosody.link.items.forEach(function(it){
+      if(it.pass || it.skipped) return;
+      issues.push({ i:it.i, type:'link', title:'连读未完成', word:it.word,
+        tip:'这里检测到明显停顿。前一个词结尾的辅音可以直接滑到下一个词开头，中间不要停。' });
+    });
+  }
+
+  /* ---------- 建议 ---------- */
+  const advice = [];
+  if(issues.some(function(x){ return x.type === 'missing'; }))
+    advice.push('有几处没有读完整，先跟着慢速标准发音读两遍，把每个词都读出来。');
+  if(issues.some(function(x){ return x.type === 'wrong'; }))
+    advice.push('标红的词和标准发音不一致，可以逐个点开听，再跟读三遍。');
+  if(extra.length)
+    advice.push('多读了原文里没有的词，朗读时尽量贴着原文，不要自己加词。');
+  if(issues.some(function(x){ return x.type === 'stress'; }))
+    advice.push('重读的词可以再“突出”一点：音量大一些、时值长一些。');
+  if(issues.some(function(x){ return x.type === 'weak'; }))
+    advice.push('弱读词（a、of、to、the 等）读得再轻快一点，句子的节奏会更自然。');
+  if(issues.some(function(x){ return x.type === 'link'; }))
+    advice.push('连读位置中间别停，把前一个词尾的辅音和后一个词的开头“粘”在一起。');
+  if(!advice.length)
+    advice.push('整体读得很顺，可以试试稍微提高语速，同时注意句尾语调自然收住。');
+
+  return {
+    ok: true,
+    total: total,
+    dims: dims,
+    tokens: tokens,
+    status: status,
+    issues: issues,
+    extra: extra,
+    transcript: transcript,
+    advice: advice,
+    prosody: prosody,
+    wordStress: wordStress,
+    prosodyRef: !isWord,
+    duration: (timing && timing.duration) || 0,
+    speechDur: audio ? audio.speechDur : 0,
+    isWord: isWord
+  };
+}
+
+/* ============================================================
+   11. 提交评分
+   ============================================================ */
+async function submitScore(){
+  const q = currentQuestion();
+  if(!q) return;
+  const lr = state.lastRecord;
+  if(!lr){ setRecStatus('还没有录音，先点麦克风读一遍吧。', 'warn'); return; }
+
+  if(!STT.supported){
+    toast('这个浏览器不支持语音识别，无法评分');
+    return;
+  }
+
+  let transcript = lr.transcript;
+  if(!transcript){
+    setRecStatus('没有识别到内容。请靠近麦克风，清晰完整地再读一遍。', 'warn');
+    return;
+  }
+
+  if(lr.sttError === 'network'){
+    setRecStatus('语音识别需要联网，网络不太稳定，请检查网络后重录一次。', 'warn');
+    return;
+  }
+
+  const audio = analyzeAudio(lr.pcm, lr.sr);
+  const result = evaluate(q, transcript, audio, { duration: lr.duration });
+
+  if(!result.ok && result.reason === 'empty'){
+    setRecStatus('识别结果是空的，请清晰、完整地再读一遍。', 'warn');
+    return;
+  }
+
+  state.result = result;
+  state.lastQuestionId = q.id;
+
+  renderResult(q, result);
+  saveRecord(q, result, lr);
+  setPage('result');
+}
+
+/* ============================================================
+   12. 结果页渲染
+   ============================================================ */
+function scoreClass(v){
+  if(v >= 85) return 'good';
+  if(v >= 60) return 'mid';
+  return 'low';
+}
+
+function scoreMessage(v){
+  if(v >= 90) return '读得非常棒！发音清楚，节奏也很自然，继续保持。';
+  if(v >= 80) return '很不错了，只有几个小地方可以再打磨一下。';
+  if(v >= 60) return '基础完成得不错，跟着标准发音再读两遍会更稳。';
+  return '别灰心，先放慢速度把每个词读准，再来一次一定会更好。';
+}
+
+function renderResult(q, r){
+  // 分数环
+  const C = 2 * Math.PI * 64;
+  const ring = $('#ringFg');
+  ring.setAttribute('stroke-dasharray', C.toFixed(1));
+  ring.setAttribute('stroke-dashoffset', C.toFixed(1));
+  ring.style.stroke = r.total >= 85 ? 'var(--green)' : (r.total >= 60 ? 'var(--primary)' : 'var(--red)');
+
+  const numEl = $('#scoreNum');
+  numEl.innerHTML = '0<small>分</small>';
+  requestAnimationFrame(function(){
+    setTimeout(function(){
+      ring.setAttribute('stroke-dashoffset', (C * (1 - r.total / 100)).toFixed(1));
+    }, 60);
+  });
+
+  // 数字滚动
+  let cur = 0;
+  const step = Math.max(1, Math.round(r.total / 22));
+  const tId = setInterval(function(){
+    cur += step;
+    if(cur >= r.total){ cur = r.total; clearInterval(tId); }
+    numEl.innerHTML = cur + '<small>分</small>';
+  }, 34);
+
+  $('#resultTitle').textContent =
+    (q.kind === 'word' ? '单词' : '句子') + ' · ' + LEVEL_NAME[q.level] + ' · ' + q.text;
+  $('#scoreMsg').textContent = scoreMessage(r.total) +
+    (r.total < 60 ? '（低于 60 分，建议再练一次）' : '');
+
+  // 维度
+  const list = $('#dimList');
+  list.innerHTML = '';
+  r.dims.forEach(function(d){
+    const row = document.createElement('div');
+    row.className = 'dim' + (d.na || d.max === 0 ? ' na' : '');
+    const name = document.createElement('div');
+    name.className = 'dim-name';
+    name.textContent = d.name;
+    if(d.ref){
+      const tag = document.createElement('span');
+      tag.className = 'ref-tag';
+      tag.textContent = '参考';
+      name.appendChild(tag);
+    }
+    const bar = document.createElement('div');
+    bar.className = 'dim-bar';
+    const fill = document.createElement('div');
+    fill.className = 'dim-fill';
+    fill.style.background = d.max === 0 ? 'var(--card-soft)' :
+      (d.score / d.max >= 0.85 ? 'var(--green)' : (d.score / d.max >= 0.6 ? 'var(--primary)' : 'var(--orange)'));
+    bar.appendChild(fill);
+    const val = document.createElement('div');
+    val.className = 'dim-val';
+
+    if(d.max === 0){
+      val.textContent = '不适用';
+    }else{
+      val.textContent = Math.round(d.score) + ' / ' + d.max;
+      requestAnimationFrame(function(){
+        setTimeout(function(){ fill.style.width = Math.round(d.score / d.max * 100) + '%'; }, 120);
+      });
+    }
+    row.appendChild(name);
+    row.appendChild(bar);
+    row.appendChild(val);
+    list.appendChild(row);
+  });
+
+  $('#dimNote').textContent = r.isWord
+    ? '单词练习会检查发音准确性和多音节词的词重音；弱读、连读属于词与词之间的现象，在句子练习里检测。'
+    : '重读、弱读、连读三项由音量包络与停顿近似判断，标注“参考”，请以老师或标准音频为准。';
+
+  // 问题标注
+  const box = $('#annotated');
+  box.innerHTML = '';
+  const byIndex = {};
+  r.issues.forEach(function(it){
+    if(!byIndex[it.i]) byIndex[it.i] = [];
+    byIndex[it.i].push(it);
+  });
+
+  const priority = ['missing', 'wrong', 'link', 'weak', 'stress'];
+  r.tokens.forEach(function(tk, i){
+    const span = document.createElement('span');
+    let cls = 'tk tk-ok';
+    const list2 = byIndex[i] || [];
+    for(let k = 0; k < priority.length; k++){
+      if(list2.some(function(x){ return x.type === priority[k]; })){
+        cls = 'tk tk-' + priority[k];
+        break;
+      }
+    }
+    span.className = cls;
+    span.textContent = tk.display;
+    if(list2.length){
+      span.addEventListener('click', function(){
+        $$('.tk-active').forEach(function(x){ x.classList.remove('tk-active'); });
+        span.classList.add('tk-active');
+        showIssueDetail(tk, list2);
+      });
+    }
+    box.appendChild(span);
+    if(tk.punc){
+      const p = document.createElement('span');
+      p.className = 'punc';
+      p.textContent = tk.punc;
+      box.appendChild(p);
+    }
+    box.appendChild(document.createTextNode(' '));
+  });
+
+  // 多读
+  const extraBox = $('#extraWords');
+  extraBox.innerHTML = '';
+  if(r.extra.length){
+    const d = document.createElement('div');
+    d.className = 'tiny';
+    d.style.marginTop = '8px';
+    d.innerHTML = '多读的单词：<strong style="color:var(--red)">' + r.extra.join(', ') + '</strong>';
+    extraBox.appendChild(d);
+  }
+
+  // 详情面板默认提示
+  const det = $('#issueDetail');
+  det.className = 'issue-detail';
+  det.innerHTML = r.issues.length
+    ? '<div class="d">点击上面有颜色的单词，可以查看问题说明和标准发音。</div>'
+    : '<div class="d">没有发现明显的读音问题，读得很稳。</div>';
+
+  // 建议
+  const ul = $('#adviceList');
+  ul.innerHTML = '';
+  r.advice.forEach(function(t){
+    const li = document.createElement('li');
+    li.textContent = t;
+    ul.appendChild(li);
+  });
+}
+
+function showIssueDetail(tk, items){
+  const det = $('#issueDetail');
+  det.className = 'issue-detail';
+  det.innerHTML = '';
+
+  const t = document.createElement('div');
+  t.className = 't';
+  t.textContent = items.map(function(x){ return x.title; }).join(' · ') + ' · ' + tk.display;
+  det.appendChild(t);
+
+  // 标准读法（单词题额外显示音标）
+  const q = allQuestions().filter(function(x){ return x.id === state.lastQuestionId; })[0];
+  const stdText = items[0].type === 'link'
+    ? '连读位置：' + items[0].word
+    : '标准读法：' + tk.display + (q && q.kind === 'word' && q.ipa ? '  ' + q.ipa : '');
+  const std = document.createElement('div');
+  std.className = 'd';
+  std.textContent = stdText;
+  det.appendChild(std);
+
+  // 错误原因
+  const reason = document.createElement('div');
+  reason.className = 'd';
+  reason.style.marginTop = '6px';
+  reason.textContent = '错误原因：' + (ISSUE_REASON[items[0].type] || '这次的读音和标准读法有一些差别。');
+  det.appendChild(reason);
+
+  // 改正建议
+  const tip = document.createElement('div');
+  tip.className = 'd';
+  tip.style.marginTop = '6px';
+  tip.textContent = '改正建议：' + items[0].tip;
+  det.appendChild(tip);
+
+  const act = document.createElement('div');
+  act.className = 'act';
+  const b = document.createElement('button');
+  b.className = 'btn ghost small';
+  b.textContent = '🔊 听标准发音';
+  b.addEventListener('click', function(){
+    speak(items[0].type === 'link' ? items[0].word : tk.display);
+  });
+  act.appendChild(b);
+  det.appendChild(act);
+}
+
+/* 各类问题的原因说明（与提示语分开显示） */
+const ISSUE_REASON = {
+  missing: '这个词没有被识别出来，可能是漏读、声音太轻，或者读得和标准发音差别较大。',
+  wrong:   '识别到的读音和原文这个词不一致，可能是元音、辅音或重音位置读错了。',
+  stress:  '这个词是句子的信息重点，但音量和时长没有明显高于周围的词，听感上不够突出。',
+  weak:    '这是功能词，应该读得又轻又快，但这次读得和实词差不多重，节奏会显得生硬。',
+  link:    '这两个词之间出现了明显停顿，连读被切断了。'
+};
+
+/* ============================================================
+   13. 练习记录
+   ============================================================ */
+const TYPE_META = {
+  wrong:   { name:'发音错误',   color:'var(--red)' },
+  stress:  { name:'重读错误',   color:'var(--orange)' },
+  weak:    { name:'弱读未完成', color:'var(--blue)' },
+  link:    { name:'连读未完成', color:'var(--purple)' },
+  missing: { name:'漏读',       color:'var(--gray)' }
+};
+
+function saveRecord(q, r, lr){
+  const list = loadRecords();
+  const rec1 = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ts: Date.now(),
+    kind: q.kind,
+    level: q.level,
+    text: q.text,
+    cn: q.cn,
+    total: r.total,
+    dims: r.dims.map(function(d){ return { key:d.key, name:d.name, score:Math.round(d.score), max:d.max }; }),
+    transcript: r.transcript,
+    duration: Math.round((lr.duration || 0) * 10) / 10,
+    extra: r.extra,
+    issues: r.issues.map(function(it){ return { type:it.type, word:it.word }; })
+  };
+  list.unshift(rec1);
+  saveRecords(list);
+}
+
+function renderRecordsPage(){
+  const list = loadRecords();
+
+  // 统计卡
+  const stats = $('#statCards');
+  const avg = list.length ? Math.round(list.reduce(function(a, b){ return a + b.total; }, 0) / list.length) : 0;
+  const best = list.length ? Math.max.apply(null, list.map(function(x){ return x.total; })) : 0;
+  stats.innerHTML =
+    '<div class="stat"><div class="n">' + list.length + '</div><div class="l">练习次数</div></div>' +
+    '<div class="stat"><div class="n">' + avg + '</div><div class="l">平均分</div></div>' +
+    '<div class="stat"><div class="n">' + best + '</div><div class="l">最高分</div></div>';
+
+  renderTrend(list);
+  renderCommonErrors(list);
+  renderRecordList(list);
+}
+
+function renderTrend(list){
+  const box = $('#trend');
+  const data = list.slice(0, 20).reverse();
+  if(data.length < 1){
+    box.innerHTML = '<div class="trend-empty">还没有练习记录，先去读一读吧。</div>';
+    return;
+  }
+  const W = 640, H = 130, pad = 16;
+  const n = data.length;
+  const xStep = n > 1 ? (W - pad * 2) / (n - 1) : 0;
+  const y = function(v){ return H - pad - (v / 100) * (H - pad * 2); };
+  const pts = data.map(function(d, i){
+    const x = n === 1 ? W / 2 : pad + i * xStep;
+    return x.toFixed(1) + ',' + y(d.total).toFixed(1);
+  }).join(' ');
+
+  let dots = '';
+  data.forEach(function(d, i){
+    const x = n === 1 ? W / 2 : pad + i * xStep;
+    dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y(d.total).toFixed(1) +
+            '" r="3.2" fill="var(--primary)"></circle>';
+  });
+
+  box.innerHTML =
+    '<svg class="trend-box" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<line x1="' + pad + '" y1="' + y(60) + '" x2="' + (W - pad) + '" y2="' + y(60) + '" ' +
+        'stroke="var(--border)" stroke-width="1" stroke-dasharray="5 5"></line>' +
+      '<polyline points="' + pts + '" fill="none" stroke="var(--primary)" stroke-width="2.4" ' +
+        'stroke-linejoin="round" stroke-linecap="round"></polyline>' +
+      dots +
+    '</svg>' +
+    '<div class="tiny" style="text-align:center;">最近 ' + n + ' 次得分（虚线为 60 分）</div>';
+}
+
+function renderCommonErrors(list){
+  const box = $('#commonErrors');
+  if(!list.length){
+    box.innerHTML = '<div class="trend-empty">练习几次之后，这里会总结你最常出现的问题。</div>';
+    return;
+  }
+  const counts = { wrong:0, stress:0, weak:0, link:0, missing:0 };
+  const wordCount = {};
+  list.forEach(function(r){
+    (r.issues || []).forEach(function(it){
+      if(counts[it.type] !== undefined) counts[it.type]++;
+      const k = it.type + '|' + it.word;
+      wordCount[k] = (wordCount[k] || 0) + 1;
+    });
+  });
+
+  const max = Math.max.apply(null, Object.keys(counts).map(function(k){ return counts[k]; }).concat([1]));
+  let html = '';
+  Object.keys(TYPE_META).forEach(function(k){
+    const v = counts[k];
+    if(!v) return;
+    html += '<div class="err-row">' +
+      '<div class="err-name">' + TYPE_META[k].name + '</div>' +
+      '<div class="err-bar"><div class="err-fill" style="width:' + Math.round(v / max * 100) + '%;background:' + TYPE_META[k].color + ';"></div></div>' +
+      '<div class="err-num">' + v + '</div>' +
+    '</div>';
+  });
+
+  const topWords = Object.keys(wordCount)
+    .sort(function(a, b){ return wordCount[b] - wordCount[a]; })
+    .slice(0, 5);
+
+  if(topWords.length){
+    html += '<div class="tiny" style="margin-top:12px;">最常出问题的词：' +
+      topWords.map(function(k){
+        const parts = k.split('|');
+        return '<strong>' + parts[1] + '</strong>（' + (TYPE_META[parts[0]] ? TYPE_META[parts[0]].name : parts[0]) + ' ' + wordCount[k] + ' 次）';
+      }).join('、') + '</div>';
+  }
+  box.innerHTML = html || '<div class="trend-empty">暂时没有统计到问题。</div>';
+}
+
+function renderRecordList(list){
+  const box = $('#recordList');
+  box.innerHTML = '';
+  if(!list.length){
+    box.innerHTML = '<div class="trend-empty">还没有记录。完成一次评分后会自动保存在这里。</div>';
+    return;
+  }
+
+  list.forEach(function(r){
+    const item = document.createElement('div');
+    item.className = 'rec-item';
+
+    const head = document.createElement('div');
+    head.className = 'rec-head';
+
+    const sc = document.createElement('div');
+    sc.className = 'rec-score ' + scoreClass(r.total);
+    sc.textContent = r.total;
+
+    const title = document.createElement('div');
+    title.className = 'rec-title';
+    title.textContent = (r.kind === 'word' ? '单词 · ' : '句子 · ') + r.text;
+
+    const del = document.createElement('button');
+    del.className = 'del-btn';
+    del.textContent = '删除';
+    del.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(!confirm('确定删除这条记录吗？')) return;
+      const now = loadRecords().filter(function(x){ return x.id !== r.id; });
+      saveRecords(now);
+      renderRecordsPage();
+      toast('已删除');
+    });
+
+    head.appendChild(sc);
+    head.appendChild(title);
+    head.appendChild(del);
+    item.appendChild(head);
+
+    const sub = document.createElement('div');
+    sub.className = 'rec-sub';
+    sub.textContent = fmtDate(r.ts) + ' · 识别：' + (r.transcript || '—') + ' · ' + (r.duration || 0) + 's';
+    item.appendChild(sub);
+
+    if(r.issues && r.issues.length){
+      const tags = document.createElement('div');
+      tags.className = 'rec-tags';
+      const countMap = {};
+      r.issues.forEach(function(it){ countMap[it.type] = (countMap[it.type] || 0) + 1; });
+      Object.keys(countMap).forEach(function(k){
+        const tg = document.createElement('span');
+        tg.className = 'tag';
+        tg.textContent = (TYPE_META[k] ? TYPE_META[k].name : k) + ' ' + countMap[k];
+        tags.appendChild(tg);
+      });
+      item.appendChild(tags);
+    }
+
+    // 点击展开详情
+    item.style.cursor = 'pointer';
+    item.addEventListener('click', function(){
+      const exist = item.querySelector('.rec-more');
+      if(exist){ exist.remove(); return; }
+      const more = document.createElement('div');
+      more.className = 'rec-more';
+      const dimStr = (r.dims || []).filter(function(d){ return d.max > 0; })
+        .map(function(d){ return d.name + ' ' + d.score + '/' + d.max; }).join(' · ');
+      const issueStr = (r.issues || []).length
+        ? r.issues.map(function(it){ return (TYPE_META[it.type] ? TYPE_META[it.type].name : it.type) + '：' + it.word; }).join('；')
+        : '没有发现明显问题';
+      more.innerHTML =
+        '<div class="line">各维度：' + dimStr + '</div>' +
+        '<div class="line">问题：' + issueStr + '</div>' +
+        (r.extra && r.extra.length ? '<div class="line">多读：' + r.extra.join(', ') + '</div>' : '');
+      item.appendChild(more);
+    });
+
+    box.appendChild(item);
+  });
+}
+
+/* 导出文本报告 */
+function exportReport(){
+  const list = loadRecords();
+  if(!list.length){ toast('还没有记录可以导出'); return; }
+
+  const lines = [];
+  lines.push('英语语音韵律练习报告');
+  lines.push('导出时间：' + fmtDate(Date.now()));
+  lines.push('共 ' + list.length + ' 条记录');
+  lines.push('说明：本报告由浏览器本地生成，重读、弱读、连读为近似判断，仅供参考。');
+  lines.push('');
+
+  list.forEach(function(r, i){
+    lines.push((i + 1) + '. [' + fmtDate(r.ts) + '] ' + (r.kind === 'word' ? '单词' : '句子') + ' · ' + LEVEL_NAME[r.level]);
+    lines.push('   原文：' + r.text);
+    lines.push('   得分：' + r.total + ' / 100');
+    if(r.dims && r.dims.length){
+      lines.push('   维度：' + r.dims.filter(function(d){ return d.max > 0; })
+        .map(function(d){ return d.name + ' ' + d.score + '/' + d.max; }).join('，'));
+    }
+    lines.push('   识别：' + (r.transcript || '—'));
+    lines.push('   用时：' + (r.duration || 0) + ' 秒');
+    if(r.issues && r.issues.length){
+      lines.push('   问题：' + r.issues.map(function(it){
+        return (TYPE_META[it.type] ? TYPE_META[it.type].name : it.type) + ' - ' + it.word;
+      }).join('；'));
+    }
+    if(r.extra && r.extra.length) lines.push('   多读：' + r.extra.join(', '));
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\r\n')], { type:'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '英语韵律练习报告_' + new Date().toISOString().slice(0, 10) + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  toast('报告已导出');
+}
+
+/* ============================================================
+   14. 设置页
+   ============================================================ */
+function renderSettings(){
+  // 主题
+  $$('#themeSeg button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.theme === state.settings.theme);
+  });
+  // 语速（练习页下拉与设置页滑块保持同步）
+  syncRateControls();
+  // 口音
+  $$('#accentSeg button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.accent === state.settings.accent);
+  });
+  // 音色信息
+  const vs = getVoices().filter(function(v){ return normLang(v.lang).indexOf('en') === 0; });
+  const us = vs.filter(function(v){ return normLang(v.lang).indexOf('en-us') === 0; }).length;
+  const gb = vs.filter(function(v){ return normLang(v.lang).indexOf('en-gb') === 0; }).length;
+  $('#voiceInfo').textContent = vs.length
+    ? '系统英文发音 ' + vs.length + ' 个（美式 ' + us + ' · 英式 ' + gb + '）'
+    : '系统还没有加载英文发音，可稍后再打开本页查看';
+  $('#accentNote').textContent = hasAccentVoice('en-GB')
+    ? '用于标准发音与语音识别'
+    : '当前设备可能没有英式发音，切换后会自动用美式代替';
+}
+
+/* 让练习页的速度下拉和设置页滑块保持一致 */
+function syncRateControls(){
+  const rate = Number(state.settings.rate) || 1;
+  const sel = $('#speakRate');
+  if(sel && sel.options.length){
+    let best = parseFloat(sel.options[0].value), diff = Infinity;
+    Array.prototype.forEach.call(sel.options, function(o){
+      const v = parseFloat(o.value);
+      const d = Math.abs(v - rate);
+      if(d < diff){ diff = d; best = v; }
+    });
+    sel.value = String(best);
+  }
+  const rng = $('#rateRange');
+  if(rng) rng.value = String(rate);
+  const lbl = $('#rateVal');
+  if(lbl) lbl.textContent = rate.toFixed(2).replace(/0$/, '') + '×';
+}
+
+/* ============================================================
+   14.5 我的题库（导入 / 导出 / 管理）
+   ------------------------------------------------------------
+   支持三种来源：
+   1) 文本行（单词 / 句子各一个标签页，用 | 分隔字段）
+   2) JSON（{"words":[...],"sentences":[...]} 或数组）
+   3) 本页导出的 JSON（可原样再导入）
+   ============================================================ */
+const libUI = { tab:'word' };
+
+const LIB_HINT = {
+  word: '每行一个单词：<code>单词 | 音标 | 中文 | 难度</code>。难度填 初级/中级/高级，省略默认中级；以 <code>#</code> 开头的行会被忽略。也可以用逗号分隔。',
+  sentence: '每行一个句子：<code>英文 | 中文 | 重读词 | 弱读词 | 连读对 | 难度 | 朗读提示</code>。重读/弱读词用空格或逗号隔开；多个连读对用分号隔开，例如 <code>get up; take it</code>；难度与朗读提示可省略。'
+};
+
+const LIB_PLACEHOLDER = {
+  word: '# 单词 | 音标 | 中文 | 难度\njourney | /ˈdʒɜːrni/ | 旅程 | 初级\npancake | /ˈpænkeɪk/ | 薄煎饼 | 初级\nschedule | /ˈskedʒuːl/ | 日程安排 | 中级',
+  sentence: '# 英文 | 中文 | 重读词 | 弱读词 | 连读对 | 难度 | 朗读提示\nI will call you when I get home. | 我到家给你打电话。 | call get home | will you when i | get home | 初级 | call、home 重读，when I 连读，get home 中间不停。\nLet me know if you need any help. | 需要帮忙就告诉我。 | know need help | me if you any | need any | 中级 | know、help 重读，need any 连起来，语气友好。'
+};
+
+let libSeq = 0;
+function makeCustomId(kind){
+  libSeq++;
+  return (kind === 'word' ? 'cw-' : 'cs-') + Date.now().toString(36) + '-' + libSeq;
+}
+
+/* 难度别名归一 */
+function normalizeLevel(v){
+  const s = String(v || '').trim().toLowerCase();
+  if(!s) return 'intermediate';
+  if(['初级','入门','基础','beginner','easy','a1','a2','1'].indexOf(s) >= 0) return 'beginner';
+  if(['中级','intermediate','medium','b1','b2','2'].indexOf(s) >= 0) return 'intermediate';
+  if(['高级','advanced','hard','c1','c2','3'].indexOf(s) >= 0) return 'advanced';
+  return 'intermediate';
+}
+
+function splitFields(line){
+  if(/[|｜\t]/.test(line)){
+    return line.split(/\s*[|｜\t]\s*/).map(function(x){ return x.trim(); });
+  }
+  return line.split(/\s*,\s*/).map(function(x){ return x.trim(); });
+}
+
+function splitWordList(s){
+  return String(s || '').split(/[\s,，、]+/).map(normWord).filter(Boolean);
+}
+
+/* 文本行 → 单词 */
+function parseWordText(text){
+  const items = [], problems = [];
+  text.split(/\r?\n/).forEach(function(raw, i){
+    const line = raw.trim();
+    if(!line || line.charAt(0) === '#') return;
+    const f = splitFields(line);
+    const en = (f[0] || '').trim();
+    if(!en || !/[A-Za-z]/.test(en)){ problems.push('第 ' + (i + 1) + ' 行：没有找到英文内容'); return; }
+    if(en.split(/\s+/).length > 6){
+      problems.push('第 ' + (i + 1) + ' 行：内容较长，像是句子，请切到「句子」标签导入');
+      return;
+    }
+    items.push({ kind:'word', text: en, ipa: f[1] || '', cn: f[2] || '', level: normalizeLevel(f[3]) });
+  });
+  return { items: items, problems: problems };
+}
+
+/* 文本行 → 句子 */
+function parseSentenceText(text){
+  const items = [], problems = [];
+  text.split(/\r?\n/).forEach(function(raw, i){
+    const line = raw.trim();
+    if(!line || line.charAt(0) === '#') return;
+    const f = splitFields(line);
+    const en = (f[0] || '').trim();
+    if(!en || !/[A-Za-z]/.test(en)){ problems.push('第 ' + (i + 1) + ' 行：没有找到英文内容'); return; }
+    if(en.split(/\s+/).length < 2){
+      problems.push('第 ' + (i + 1) + ' 行：这是单个单词，请切到「单词」标签导入');
+      return;
+    }
+    items.push({
+      kind:'sentence',
+      text: en,
+      cn: (f[1] || '').trim(),
+      stress: splitWordList(f[2]),
+      weak: splitWordList(f[3]),
+      link: String(f[4] || '').split(/[;；]/).map(function(x){ return x.trim(); }).filter(Boolean),
+      level: normalizeLevel(f[5]),
+      tip: (f[6] || '').trim()
+    });
+  });
+  return { items: items, problems: problems };
+}
+
+/* JSON → 题目 */
+function parseJSONLib(text){
+  const data = JSON.parse(text);
+  const items = [], problems = [];
+
+  function push(kind, o){
+    if(!o || !o.text){ problems.push('有一条内容缺少 text 字段，已跳过'); return; }
+    const k = o.kind || kind || (o.stress || o.weak || o.link ? 'sentence' : 'word');
+    items.push({
+      kind: k === 'sentence' ? 'sentence' : 'word',
+      text: String(o.text),
+      ipa: o.ipa || '',
+      cn: o.cn || '',
+      level: normalizeLevel(o.level),
+      stress: Array.isArray(o.stress) ? o.stress : [],
+      weak: Array.isArray(o.weak) ? o.weak : [],
+      link: Array.isArray(o.link) ? o.link : [],
+      tip: o.tip || ''
+    });
+  }
+
+  if(Array.isArray(data)){
+    data.forEach(function(o){ push(null, o); });
+  }else if(data && typeof data === 'object'){
+    (data.words || []).forEach(function(o){ push('word', o); });
+    (data.sentences || []).forEach(function(o){ push('sentence', o); });
+    if(!data.words && !data.sentences && data.text) push(null, data);
+  }else{
+    throw new Error('不是有效的 JSON 结构');
+  }
+  return { items: items, problems: problems };
+}
+
+/* 校验句子的重读/弱读/连读标注，返回可用部分 */
+function validateSentenceLabels(it, tokens){
+  let fixed = 0;
+  const uniq = function(arr){
+    const seen = {};
+    const out = [];
+    arr.forEach(function(w){
+      const n = normWord(w);
+      if(!n) return;
+      if(tokens.indexOf(n) < 0){ fixed++; return; }
+      if(seen[n]) return;
+      seen[n] = 1;
+      out.push(n);
+    });
+    return out;
+  };
+  const stress = uniq(it.stress || []);
+  const weak = uniq(it.weak || []);
+  const link = [];
+  (it.link || []).forEach(function(p){
+    const ps = String(p).split(/\s+/).map(normWord).filter(Boolean);
+    if(ps.length < 2){ fixed++; return; }
+    let ok = false;
+    for(let k = 0; k < tokens.length - 1; k++){
+      if(tokens[k] === ps[0] && tokens[k + 1] === ps[1]){ ok = true; break; }
+    }
+    if(!ok){ fixed++; return; }
+    link.push(ps.join(' '));
+  });
+  return { stress: stress, weak: weak, link: link, fixed: fixed };
+}
+
+function setLibResult(html, cls){
+  const el = $('#libResult');
+  el.className = 'lib-result' + (cls ? ' ' + cls : '');
+  el.innerHTML = html;
+}
+
+function doImport(){
+  const raw = $('#libInput').value.trim();
+  if(!raw){ setLibResult('还没有内容，先粘贴文本或选择一个文件吧。', 'err'); return; }
+
+  let parsed;
+  try{
+    if(raw.charAt(0) === '{' || raw.charAt(0) === '[') parsed = parseJSONLib(raw);
+    else if(libUI.tab === 'word') parsed = parseWordText(raw);
+    else parsed = parseSentenceText(raw);
+  }catch(e){
+    setLibResult('解析失败：' + (e && e.message ? e.message : '格式不正确'), 'err');
+    return;
+  }
+
+  if($('#libReplace').checked) state.imported = [];
+
+  // 去重表：内置题 + 已有自定义题
+  const seen = {};
+  allQuestions().forEach(function(q){
+    seen[q.kind + '|' + String(q.text).toLowerCase().replace(/\s+/g, ' ').trim()] = 1;
+  });
+
+  let addedW = 0, addedS = 0, dup = 0, fixed = 0;
+  (parsed.items || []).forEach(function(it){
+    const kind = it.kind === 'sentence' ? 'sentence' : 'word';
+    const text = String(it.text || '').replace(/\s+/g, ' ').trim();
+    if(!text) return;
+    const key = kind + '|' + text.toLowerCase();
+    if(seen[key]){ dup++; return; }
+    seen[key] = 1;
+
+    if(kind === 'word'){
+      state.imported.push({
+        id: makeCustomId('word'), kind:'word', text: text,
+        ipa: it.ipa || '', cn: it.cn || '',
+        level: normalizeLevel(it.level),
+        stress: [], weak: [], link: [], custom: true
+      });
+      addedW++;
+    }else{
+      const tokens = buildTokens(text).map(function(t){ return t.norm; }).filter(Boolean);
+      const v = validateSentenceLabels(it, tokens);
+      fixed += v.fixed;
+      state.imported.push({
+        id: makeCustomId('sentence'), kind:'sentence', text: text,
+        cn: it.cn || '', level: normalizeLevel(it.level),
+        stress: v.stress, weak: v.weak, link: v.link,
+        tip: it.tip || '', custom: true
+      });
+      addedS++;
+    }
+  });
+
+  if(!addedW && !addedS){
+    let msg = '没有新增内容。';
+    if(dup) msg += '这 ' + dup + ' 条和已有题目重复（同一单词或同一句子只能导入一次）。';
+    setLibResult(msg, 'err');
+    return;
+  }
+
+  saveLibrary();
+  buildQueue(state.settings.level || 'all');
+  renderLibrary();
+
+  let msg = '导入成功：单词 ' + addedW + ' 个，句子 ' + addedS + ' 个。';
+  if(dup) msg += ' 跳过重复 ' + dup + ' 条。';
+  if(fixed) msg += ' 自动修正 ' + fixed + ' 处无法匹配的重读/弱读/连读标注。';
+  const problems = (parsed.problems || []).slice(0, 6);
+  if(problems.length){
+    msg += '<ul>' + problems.map(function(p){ return '<li>' + escapeHtml(p) + '</li>'; }).join('') + '</ul>';
+    if((parsed.problems || []).length > 6) msg += '<div class="tiny">…还有 ' + (parsed.problems.length - 6) + ' 条未显示</div>';
+  }
+  msg += '<div class="tiny" style="margin-top:6px;">现在可以在练习页用「自定义」筛选，只练自己导入的内容。</div>';
+  setLibResult(msg, 'ok');
+  $('#libInput').value = '';
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+
+function downloadText(filename, content, mime){
+  const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+}
+
+function downloadTemplate(){
+  const isWord = libUI.tab === 'word';
+  const content = isWord
+    ? ['# 单词 | 音标 | 中文 | 难度',
+       '# 难度可填 初级 / 中级 / 高级，省略则为中级',
+       'journey | /ˈdʒɜːrni/ | 旅程 | 初级',
+       'pancake | /ˈpænkeɪk/ | 薄煎饼 | 初级',
+       'schedule | /ˈskedʒuːl/ | 日程安排 | 中级',
+       ''].join('\r\n')
+    : ['# 英文 | 中文 | 重读词 | 弱读词 | 连读对 | 难度 | 朗读提示',
+       '# 重读/弱读词用空格隔开；多个连读对用分号隔开；难度可省略；最后一项写朗读提示',
+       'I will call you when I get home. | 我到家给你打电话。 | call get home | will you when i | get home | 初级 | call、home 重读，get home 连起来，中间不停。',
+       'Let me know if you need any help. | 需要帮忙就告诉我。 | know need help | me if you any | need any | 中级 | know、help 重读，need any 连读，语气友好。',
+       ''].join('\r\n');
+  downloadText(isWord ? '单词导入模板.txt' : '句子导入模板.txt', '\ufeff' + content, 'text/plain;charset=utf-8');
+  toast('模板已下载');
+}
+
+function exportAllQuestions(){
+  const all = allQuestions();
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    words: all.filter(function(q){ return q.kind === 'word'; })
+      .map(function(q){ return { text:q.text, ipa:q.ipa || '', cn:q.cn || '', level:q.level }; }),
+    sentences: all.filter(function(q){ return q.kind === 'sentence'; })
+      .map(function(q){ return { text:q.text, cn:q.cn || '', level:q.level, stress:q.stress || [], weak:q.weak || [], link:q.link || [], tip:q.tip || '' }; })
+  };
+  downloadText('英语韵律题库_' + new Date().toISOString().slice(0, 10) + '.json',
+    JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+  toast('题库已导出');
+}
+
+function renderLibrary(){
+  const words = state.imported.filter(function(q){ return q.kind === 'word'; }).length;
+  const sents = state.imported.length - words;
+  $('#libStats').innerHTML =
+    '<div class="stat"><div class="n">' + words + '</div><div class="l">自定义单词</div></div>' +
+    '<div class="stat"><div class="n">' + sents + '</div><div class="l">自定义句子</div></div>' +
+    '<div class="stat"><div class="n">' + allQuestions().length + '</div><div class="l">可练题目总数</div></div>';
+
+  $('#libFormat').innerHTML = LIB_HINT[libUI.tab];
+  $('#libInput').placeholder = LIB_PLACEHOLDER[libUI.tab];
+  $$('#libTab button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.tab === libUI.tab);
+  });
+  renderLibList();
+}
+
+function renderLibList(){
+  const box = $('#libList');
+  box.innerHTML = '';
+  if(!state.imported.length){
+    box.innerHTML = '<div class="trend-empty">还没有导入内容。上面粘贴几行，或者直接选一个 .txt / .json 文件。</div>';
+    return;
+  }
+  state.imported.forEach(function(q){
+    const row = document.createElement('div');
+    row.className = 'lib-item';
+
+    const txt = document.createElement('div');
+    txt.className = 'txt';
+    const t1 = document.createElement('div');
+    t1.className = 't1';
+    t1.textContent = (q.kind === 'word' ? '单词 · ' : '句子 · ') + q.text;
+    const t2 = document.createElement('div');
+    t2.className = 't2';
+    t2.textContent = (q.ipa ? q.ipa + ' · ' : '') + (q.cn || '未填中文') + ' · ' + LEVEL_NAME[q.level];
+    txt.appendChild(t1);
+    txt.appendChild(t2);
+
+    const del = document.createElement('button');
+    del.className = 'del-btn';
+    del.textContent = '删除';
+    del.addEventListener('click', function(){
+      state.imported = state.imported.filter(function(x){ return x.id !== q.id; });
+      saveLibrary();
+      buildQueue(state.settings.level || 'all');
+      renderLibrary();
+      toast('已删除');
+    });
+
+    row.appendChild(txt);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+/* ============================================================
+   15. 事件绑定
+   ============================================================ */
+function bindEvents(){
+  // 导航
+  $('#brandHome').addEventListener('click', function(){ setPage('home'); });
+  $$('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ setPage(b.dataset.go); });
+  });
+  $('#btnStart').addEventListener('click', startPractice);
+
+  // 主题
+  $('#themeBtn').addEventListener('click', function(){
+    const dark = document.documentElement.dataset.theme === 'dark';
+    state.settings.theme = dark ? 'light' : 'dark';
+    saveSettings();
+    applyTheme();
+    if(state.page === 'settings') renderSettings();
+  });
+
+  // 难度筛选
+  $$('#levelChips .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      const level = c.dataset.level;
+      const prev = state.settings.level || 'all';
+      buildQueue(level);
+      // 该分类没有题目时保持原选择，避免队列变空后页面卡住
+      if(!state.queue.length){
+        buildQueue(prev);
+        toast(level === 'custom' ? '还没有导入自定义题目，可以先去「我的题库」添加' : '这个难度还没有题目');
+        return;
+      }
+      $$('#levelChips .chip').forEach(function(x){ x.classList.remove('active'); });
+      c.classList.add('active');
+      state.settings.level = level;
+      saveSettings();
+      renderQuestion();
+    });
+  });
+
+  // 题目操作
+  $('#btnPrev').addEventListener('click', prevQuestion);
+  $('#btnNext').addEventListener('click', nextQuestion);
+  $('#btnRandom').addEventListener('click', randomQuestion);
+  $('#btnSpeak').addEventListener('click', function(){
+    const q = currentQuestion();
+    if(!q) return;
+    const rate = parseFloat($('#speakRate').value) || state.settings.rate;
+    speak(q.text, { rate: rate });
+  });
+  $('#speakRate').addEventListener('change', function(){
+    state.settings.rate = parseFloat(this.value) || 1;
+    saveSettings();
+    syncRateControls();
+  });
+
+  // 录音
+  $('#micBtn').addEventListener('click', toggleRecord);
+  $('#btnRedo').addEventListener('click', function(){
+    resetRecordUI();
+    setRecStatus('点击麦克风开始朗读', '');
+  });
+  $('#btnPlayback').addEventListener('click', function(){
+    if(!state.lastRecord || !state.lastRecord.url){ toast('还没有录音'); return; }
+    const p = $('#audioPlayer');
+    p.src = state.lastRecord.url;
+    p.play().catch(function(){ toast('播放失败，请再试一次'); });
+  });
+  $('#btnSubmit').addEventListener('click', submitScore);
+
+  // 结果页
+  $('#btnRetry').addEventListener('click', function(){
+    if(state.lastQuestionId){
+      const idx = state.queue.indexOf(state.lastQuestionId);
+      if(idx >= 0) state.index = idx;
+    }
+    setPage('practice');
+    renderQuestion();
+  });
+  $('#btnNextQ').addEventListener('click', function(){
+    nextQuestion();
+    setPage('practice');
+  });
+  $('#btnHomeResult').addEventListener('click', function(){ setPage('home'); });
+
+  // 我的题库：切换单词 / 句子标签
+  $$('#libTab button').forEach(function(b){
+    b.addEventListener('click', function(){
+      libUI.tab = b.dataset.tab === 'sentence' ? 'sentence' : 'word';
+      renderLibrary();
+    });
+  });
+  // 校验并导入
+  $('#libImport').addEventListener('click', doImport);
+  // 选择文件：读文本后自动填入并导入
+  $('#libFile').addEventListener('change', function(){
+    const file = this.files && this.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(){
+      $('#libInput').value = String(reader.result || '').replace(/^\ufeff/, '');
+      // 按扩展名切到对应标签，避免单词/句子解析错位
+      if(/\.json$/i.test(file.name)){ /* JSON 自带 kind，保持当前标签即可 */ }
+      doImport();
+      toast('已读取 ' + file.name);
+    };
+    reader.onerror = function(){ setLibResult('读取文件失败，请确认文件没有损坏。', 'err'); };
+    reader.readAsText(file, 'utf-8');
+    this.value = '';
+  });
+  // 下载导入模板
+  $('#libTemplate').addEventListener('click', downloadTemplate);
+  // 导出全部题库（内置 + 自定义）
+  $('#libExport').addEventListener('click', exportAllQuestions);
+  // 清空自定义题库
+  $('#libClear').addEventListener('click', function(){
+    if(!state.imported.length){ toast('还没有导入内容'); return; }
+    if(!confirm('将删除全部自定义题目（内置题库不受影响），确定继续吗？')) return;
+    state.imported = [];
+    saveLibrary();
+    buildQueue(state.settings.level || 'all');
+    renderLibrary();
+    if(state.settings.level === 'custom' && !state.queue.length){
+      state.settings.level = 'all';
+      saveSettings();
+      buildQueue('all');
+      $$('#levelChips .chip').forEach(function(c){
+        c.classList.toggle('active', c.dataset.level === 'all');
+      });
+    }
+    renderQuestion();
+    toast('已清空自定义题库');
+  });
+
+  // 记录页
+  $('#btnExport').addEventListener('click', exportReport);
+  $('#btnClearAll').addEventListener('click', function(){
+    if(!loadRecords().length){ toast('还没有记录'); return; }
+    if(!confirm('确定清空全部练习记录吗？此操作无法恢复。')) return;
+    saveRecords([]);
+    renderRecordsPage();
+    toast('已清空全部记录');
+  });
+
+  // 设置页
+  $$('#themeSeg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.settings.theme = b.dataset.theme;
+      saveSettings();
+      applyTheme();
+      renderSettings();
+    });
+  });
+  $('#rateRange').addEventListener('input', function(){
+    state.settings.rate = parseFloat(this.value);
+    saveSettings();
+    syncRateControls();
+  });
+  $$('#accentSeg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.settings.accent = b.dataset.accent;
+      saveSettings();
+      renderSettings();
+      if(b.dataset.accent === 'en-GB' && !hasAccentVoice('en-GB')){
+        toast('当前设备没有英式发音，将用美式发音代替');
+      }
+    });
+  });
+  $('#btnTestSpeak').addEventListener('click', function(){
+    if(!hasAccentVoice(state.settings.accent)){
+      toast('当前设备没有安装这个口音，会使用系统默认英文发音');
+    }
+    speak('This is a short test sentence.');
+  });
+  $('#btnClearData').addEventListener('click', function(){
+    if(!confirm('将删除全部练习记录、自定义题库和设置，确定继续吗？')) return;
+    try{
+      localStorage.removeItem(LS_REC);
+      localStorage.removeItem(LS_SET);
+      localStorage.removeItem(LS_LIB);
+    }catch(e){}
+    state.imported = [];
+    state.settings = Object.assign({}, DEFAULT_SETTINGS);
+    applyTheme();
+    renderSettings();
+    renderRecordsPage();
+    buildQueue(state.settings.level || 'all');
+    renderQuestion();
+    toast('已清除本地数据');
+  });
+
+  // 窗口尺寸变化时重绘波形
+  let rzTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function(){
+      fitCanvas();
+      drawBars(rec.active ? rec.levels.slice(-160) : []);
+    }, 160);
+  });
+
+  // 系统主题变化
+  if(window.matchMedia){
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = function(){ if(state.settings.theme === 'auto') applyTheme(); };
+    if(mq.addEventListener) mq.addEventListener('change', onChange);
+    else if(mq.addListener) mq.addListener(onChange);
+  }
+}
+
+/* ============================================================
+   16. 初始化
+   ============================================================ */
+function init(){
+  loadSettings();
+  loadLibrary();
+  applyTheme();
+  sttInit();
+  bindEvents();
+  fitCanvas();
+  drawBars([]);
+
+  // 题量按实际题库显示，避免写死数字
+  const badge = $('#homeBadge');
+  if(badge) badge.textContent = WORDS.length + ' 个单词 · ' + SENTENCES.length + ' 个句子 · 三个难度';
+  const builtinCount = $('#libBuiltinCount');
+  if(builtinCount) builtinCount.textContent = String(WORDS.length + SENTENCES.length);
+
+  buildQueue(state.settings.level || 'all');
+  // 上次选中的是「自定义」但导入内容已被删除时，回退到全部
+  if(!state.queue.length){
+    state.settings.level = 'all';
+    saveSettings();
+    buildQueue('all');
+  }
+  $$('#levelChips .chip').forEach(function(c){
+    c.classList.toggle('active', c.dataset.level === state.settings.level);
+  });
+  renderQuestion();
+  renderSettings();
+  renderRecordsPage();
+
+  // 语音列表异步加载
+  if('speechSynthesis' in window){
+    window.speechSynthesis.onvoiceschanged = function(){
+      if(state.page === 'settings') renderSettings();
+    };
+  }
+
+  // 从地址栏 #practice 之类可直接进入（方便演示）
+  const hash = (location.hash || '').replace('#', '');
+  if(['home', 'practice', 'records', 'help', 'settings', 'library'].indexOf(hash) >= 0 && hash !== 'home'){
+    setPage(hash);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->

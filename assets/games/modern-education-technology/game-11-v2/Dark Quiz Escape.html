@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dark Quiz Escape</title>
+<style>
+:root{
+  --wood:#8b5a2b; --wood2:#a06a35; --wood-dark:#5c3a1a; --panel:#c98f4f;
+  --ink:#2b1a0c; --gold:#e8c15a;
+}
+*{box-sizing:border-box; margin:0; padding:0; user-select:none;}
+html,body{width:100%;height:100%;background:#0a0a0f;overflow:hidden;
+  font-family:"Courier New",monospace;}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:1280px;height:720px;}
+canvas#game{width:1280px;height:720px;image-rendering:pixelated;display:block;
+  background:#000;cursor:default;}
+canvas#game.clickable{cursor:pointer;}
+
+/* ---------- generic pixel panel ---------- */
+.ppanel{
+  background:linear-gradient(180deg,#a06a35,#8b5a2b);
+  border:4px solid #3d2410;
+  box-shadow:0 0 0 4px #c98f4f inset, 0 8px 24px rgba(0,0,0,.7);
+  color:#fff4dc;
+  image-rendering:pixelated;
+}
+.hidden{display:none !important;}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:10px;top:10px;padding:8px 14px;min-width:230px;
+  pointer-events:none;font-size:18px;line-height:1.55;}
+#hud .frag{color:#ffd76a;letter-spacing:2px;font-size:20px;}
+#hud .warn{color:#ff9d9d;}
+
+/* ---------- top-right buttons ---------- */
+#topBtns{position:absolute;right:10px;top:10px;display:flex;gap:8px;}
+.pbtn{
+  font-family:inherit;font-size:15px;color:#fff4dc;
+  background:linear-gradient(180deg,#a06a35,#7a4c22);
+  border:3px solid #3d2410; box-shadow:0 0 0 3px #c98f4f inset;
+  padding:6px 14px;cursor:pointer;
+}
+.pbtn:hover{filter:brightness(1.15);}
+.pbtn:active{transform:translateY(2px);}
+.pbtn.small{font-size:13px;padding:4px 10px;}
+
+/* ---------- toast ---------- */
+#toast{position:absolute;left:50%;bottom:210px;transform:translateX(-50%);
+  padding:12px 24px;font-size:20px;color:#fff;background:rgba(20,10,4,.92);
+  border:3px solid #8b5a2b;opacity:0;transition:opacity .25s;pointer-events:none;
+  max-width:760px;text-align:center;z-index:65;}
+#itemCard{z-index:62;}
+#dialog{z-index:58;}
+
+/* ---------- dialog (NPC / notes) ---------- */
+#dialog{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+  width:900px;min-height:150px;display:flex;padding:12px;gap:12px;}
+#dialog .portrait{width:110px;height:110px;flex:none;background:#2b1a0c;
+  border:3px solid #3d2410;display:flex;align-items:center;justify-content:center;}
+#dialog .dtext{flex:1;font-size:23px;line-height:1.55;padding-top:6px;}
+#dialog .dname{color:#ffd76a;font-size:18px;margin-bottom:6px;}
+
+/* ---------- quiz panel ---------- */
+#quizWrap{position:absolute;inset:0;background:rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;z-index:30;}
+#quiz{width:780px;max-width:92%;padding:18px 22px;}
+#quiz .qhead{display:flex;justify-content:space-between;align-items:center;
+  border-bottom:3px solid #5c3a1a;padding-bottom:8px;margin-bottom:12px;}
+#quiz .qtag{font-size:18px;color:#ffd76a;}
+#quiz .qclose{cursor:pointer;font-size:22px;color:#ffd76a;padding:0 6px;}
+#quiz .qstem{font-size:27px;line-height:1.8;margin-bottom:16px;color:#fff4dc;}
+#quiz .qstem input.blank{
+  font-family:inherit;font-size:25px;width:210px;padding:2px 8px;
+  background:#3d2410;color:#ffe9b8;border:2px solid #8b5a2b;outline:none;
+  text-align:center;}
+#quiz .qopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+#quiz .opt{
+  font-family:inherit;font-size:24px;padding:14px 16px;cursor:pointer;
+  background:#6e4420;color:#fff4dc;border:3px solid #3d2410;
+  box-shadow:0 0 0 3px #a06a35 inset;text-align:left;}
+#quiz .opt:hover{filter:brightness(1.2);}
+#quiz .opt.right{background:#2e7d32;border-color:#143c16;box-shadow:0 0 0 3px #66bb6a inset;}
+#quiz .opt.wrong{background:#8e2c2c;border-color:#3d0c0c;animation:shake .3s;}
+#quiz .opt:disabled{cursor:default;}
+#quiz .qbtns{margin-top:16px;display:flex;gap:10px;justify-content:flex-end;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* dirty ink overlay */
+#inkLayer{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:31;
+  display:flex;align-items:center;justify-content:center;}
+#inkBox{position:relative;width:640px;height:260px;padding:20px;
+  overflow:hidden;}
+#inkBox .ink{position:absolute;inset:0;background:
+  radial-gradient(circle at 30% 40%, #10102a 0 26%, transparent 60%),
+  radial-gradient(circle at 62% 55%, #171740 0 30%, transparent 65%),
+  radial-gradient(circle at 46% 72%, #0c0c22 0 22%, transparent 55%),
+  rgba(8,8,20,.94);}
+#inkBox .inkmsg{position:absolute;left:0;right:0;top:44%;text-align:center;
+  font-size:20px;color:#cfd2ff;z-index:2;text-shadow:0 2px 0 #000;}
+#inkBox .wipe{position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,transparent 45%,rgba(255,255,255,.14) 50%,transparent 55%);
+  transform:translateX(-100%);}
+#inkBox.wiping .ink{animation:inkfade .9s .4s forwards;}
+#inkBox.wiping .wipe{animation:wipe .9s linear .1s forwards;}
+@keyframes wipe{to{transform:translateX(100%);}}
+@keyframes inkfade{to{opacity:0;visibility:hidden;}}
+
+/* match quiz */
+#matchArea{display:flex;gap:20px;justify-content:center;position:relative;}
+#matchArea .col{display:flex;flex-direction:column;gap:10px;min-width:300px;}
+.mitem{font-family:inherit;font-size:22px;padding:12px 14px;cursor:pointer;
+  background:#6e4420;border:3px solid #3d2410;box-shadow:0 0 0 3px #a06a35 inset;
+  color:#fff4dc;text-align:left;}
+.mitem:hover{filter:brightness(1.2);}
+.mitem.sel{background:#35589c;box-shadow:0 0 0 3px #7fa8ff inset;}
+.mitem.done{background:#2e7d32;box-shadow:0 0 0 3px #66bb6a inset;cursor:default;opacity:.85;}
+.mitem.err{animation:shake .3s;background:#8e2c2c;}
+#matchSvg{position:absolute;inset:0;pointer-events:none;}
+#matchSvg line{stroke:#ffd76a;stroke-width:4;stroke-linecap:round;}
+
+/* ---------- inventory ---------- */
+#invBar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  display:flex;gap:6px;padding:8px 10px;z-index:20;}
+.slot{width:58px;height:58px;background:#5c3a1a;border:3px solid #3d2410;
+  box-shadow:0 0 0 3px #a06a35 inset;position:relative;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;}
+.slot:hover{filter:brightness(1.25);}
+.slot.sel{box-shadow:0 0 0 3px #ffd76a inset;background:#7a5228;}
+.slot canvas{width:44px;height:44px;image-rendering:pixelated;}
+.slot .cnt{position:absolute;right:2px;bottom:0;font-size:13px;color:#ffd76a;
+  text-shadow:1px 1px 0 #000;}
+.slot .key{position:absolute;left:2px;top:0;font-size:11px;color:#cfe8ff;opacity:.8;}
+
+/* ---------- overlays: menu / level intro / end ---------- */
+.fullOv{position:absolute;inset:0;background:rgba(2,2,8,.88);z-index:40;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff4dc;text-align:center;}
+#menu h1{font-size:64px;letter-spacing:6px;color:#ffd76a;
+  text-shadow:4px 4px 0 #3d2410, 0 0 30px rgba(255,215,106,.25);margin-bottom:6px;}
+#menu .sub{font-size:20px;color:#c98f4f;margin-bottom:34px;letter-spacing:3px;}
+#menu .ctrls{margin-top:30px;font-size:16px;line-height:2;color:#b9a58a;}
+.ovTitle{font-size:40px;color:#ffd76a;text-shadow:3px 3px 0 #3d2410;margin-bottom:14px;letter-spacing:3px;}
+.ovBody{font-size:23px;line-height:1.8;max-width:860px;color:#fff4dc;}
+.notebook{margin-top:14px;max-height:230px;overflow:auto;text-align:left;
+  background:#241305;border:3px solid #5c3a1a;padding:12px 16px;max-width:880px;}
+.notebook div{font-size:18px;color:#e8d7b8;line-height:1.7;}
+.notebook b{color:#ffb0b0;}
+#menu .ctrls{margin-top:26px;font-size:18px;line-height:2;color:#b9a58a;}
+#lvSel{display:flex;gap:10px;margin-top:22px;}
+.lvBtn{
+  font-family:inherit;font-size:19px;padding:10px 16px;cursor:pointer;
+  background:#6e4420;color:#fff4dc;border:3px solid #3d2410;
+  box-shadow:0 0 0 3px #a06a35 inset;}
+.lvBtn:hover{filter:brightness(1.2);}
+.lvBtn.locked{opacity:.45;cursor:not-allowed;box-shadow:0 0 0 3px #555 inset;}
+#menuBtns{display:flex;gap:14px;margin-top:22px;align-items:center;}
+.pbtn.wide{font-size:22px;padding:12px 34px;}
+.ovBtns{margin-top:26px;display:flex;gap:16px;}
+
+/* settings */
+#settings{position:absolute;right:10px;top:56px;width:280px;padding:14px;z-index:50;}
+#settings h3{font-size:16px;color:#ffd76a;margin-bottom:10px;}
+#settings label{display:block;font-size:14px;margin:10px 0 4px;}
+#settings input[type=range]{width:100%;}
+#mouseScare{position:absolute;inset:0;z-index:35;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;}
+#mouseScare canvas{width:220px;height:220px;image-rendering:pixelated;
+  animation:mousePop .25s ease-out;}
+@keyframes mousePop{0%{transform:scale(.2) rotate(-20deg);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+
+/* crafting puzzle */
+#puzzleWrap{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:45;
+  display:flex;align-items:center;justify-content:center;}
+#puzzle{width:760px;padding:20px 24px;text-align:center;}
+#puzzle h2{color:#ffd76a;font-size:24px;margin-bottom:8px;letter-spacing:2px;}
+#puzzle .psub{font-size:15px;color:#e8d7b8;margin-bottom:16px;}
+#pSlots,#pPool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;min-height:56px;}
+.ptile{font-family:inherit;font-size:20px;font-weight:bold;min-width:52px;height:52px;
+  padding:0 8px;background:#6e4420;color:#ffe9b8;border:3px solid #3d2410;
+  box-shadow:0 0 0 3px #a06a35 inset;cursor:pointer;}
+.ptile.slotT{background:#2b1a0c;border-color:#5c3a1a;color:#8a6b45;}
+.ptile.used{opacity:.25;pointer-events:none;}
+.ptile:hover{filter:brightness(1.2);}
+#puzzle.err .ptile{animation:shake .35s;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <div id="hud" class="ppanel hidden"></div>
+  <div id="topBtns">
+    <button id="btnSound" class="pbtn small hidden">SOUND</button>
+    <button id="btnMenu" class="pbtn small hidden">MENU</button>
+  </div>
+  <div id="toast"></div>
+
+  <div id="invBar" class="ppanel hidden"></div>
+
+  <div id="dialog" class="ppanel hidden">
+    <div class="portrait"><canvas id="pFace" width="32" height="32" style="width:88px;height:88px;image-rendering:pixelated;"></canvas></div>
+    <div class="dtext"><div class="dname"></div><div class="dmsg"></div></div>
+  </div>
+
+  <div id="inkLayer" class="hidden">
+    <div id="inkBox" class="ppanel">
+      <div class="ink"></div>
+      <div class="inkmsg">The quiz is dirty!<br>Find something to clean it.</div>
+      <div class="wipe"></div>
+    </div>
+  </div>
+
+  <div id="quizWrap" class="hidden">
+    <div id="quiz" class="ppanel">
+      <div class="qhead">
+        <span class="qtag"></span>
+        <span class="qclose" title="Close">&#10005;</span>
+      </div>
+      <div class="qstem"></div>
+      <div class="qbody"></div>
+      <div class="qbtns"></div>
+    </div>
+  </div>
+
+  <div id="puzzleWrap" class="hidden">
+    <div id="puzzle" class="ppanel">
+      <h2 id="pTitle"></h2>
+      <div class="psub" id="pSub"></div>
+      <div id="pSlots"></div>
+      <div id="pPool"></div>
+      <div class="qbtns">
+        <button class="pbtn small" id="pClear">CLEAR</button>
+        <button class="pbtn small" id="pClose">LEAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings" class="ppanel hidden">
+    <h3>SETTINGS</h3>
+    <label>Music volume</label>
+    <input type="range" id="volBgm" min="0" max="100" value="40">
+    <label>Sound effects volume</label>
+    <input type="range" id="volSfx" min="0" max="100" value="70">
+  </div>
+
+  <div id="mouseScare" class="hidden"></div>
+
+  <div id="menu" class="fullOv">
+    <h1>DARK QUIZ ESCAPE</h1>
+    <div class="sub">EXPLORE &middot; SOLVE &middot; ESCAPE</div>
+    <div id="lvSel"></div>
+    <div id="menuBtns">
+      <button class="pbtn wide" id="btnStart">START</button>
+      <button class="pbtn" id="btnWrongBook">&#128221; WRONG ANSWER BOOK</button>
+    </div>
+    <div class="ctrls">
+      WASD / Arrow keys to move, OR click the floor to walk<br>
+      Mouse click to interact with objects in your light<br>
+      Answer English quizzes to get key fragments &amp; items<br>
+      Wrong answers lock the box &mdash; only a Master Key reopens it<br>
+      Collect all fragments, craft the Escape Key, open the door
+    </div>
+  </div>
+
+  <div id="itemCard" class="fullOv hidden" style="background:rgba(10,5,2,.72);">
+    <div style="background:#5c3a1a;border:5px solid #a06a35;box-shadow:0 0 0 4px #3d2410;
+      max-width:640px;padding:26px 34px;text-align:center;">
+      <div id="icIcon" style="font-size:64px;line-height:1.2;"></div>
+      <div id="icName" style="font-size:26px;color:#ffd76a;margin:10px 0;"></div>
+      <div id="icDesc" style="font-size:21px;line-height:1.7;color:#fff4dc;"></div>
+      <button class="pbtn wide" id="icOk" style="margin-top:20px;">I KNOW</button>
+    </div>
+  </div>
+
+  <div id="wrongBookOv" class="fullOv hidden">
+    <div class="ovTitle">&#128221; WRONG ANSWER BOOK</div>
+    <div class="notebook" id="wbList" style="max-height:420px;"></div>
+    <div class="ovBtns">
+      <button class="pbtn" id="wbClear">CLEAR ALL</button>
+      <button class="pbtn" id="wbBack">BACK</button>
+    </div>
+  </div>
+
+  <div id="levelIntro" class="fullOv hidden">
+    <div class="ovTitle" id="liTitle"></div>
+    <div class="ovBody" id="liBody"></div>
+    <div class="ovBtns"><button class="pbtn" id="liGo">ENTER THE ROOM</button></div>
+  </div>
+
+  <div id="levelEnd" class="fullOv hidden">
+    <div class="ovTitle" id="leTitle"></div>
+    <div class="ovBody" id="leBody"></div>
+    <div class="notebook hidden" id="leNote"></div>
+    <div class="ovBtns"><button class="pbtn" id="leNext">NEXT LEVEL</button></div>
+  </div>
+
+  <div id="gameOver" class="fullOv hidden">
+    <div class="ovTitle" style="color:#ff9d9d;">YOU ARE TRAPPED IN THE ROOM FOREVER</div>
+    <div class="ovBody" id="goBody"></div>
+    <div class="ovBtns"><button class="pbtn" id="goRetry">RETRY LEVEL 5</button></div>
+  </div>
+
+  <div id="ending" class="fullOv hidden">
+    <div class="ovTitle" id="endTitle"></div>
+    <div class="ovBody" id="endBody"></div>
+    <div class="notebook hidden" id="endNote"></div>
+    <div class="ovBtns">
+      <button class="pbtn hidden" id="endContinue">KEEP EXPLORING</button>
+      <button class="pbtn" id="endMenu">BACK TO TITLE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   DARK QUIZ ESCAPE - single page canvas game
+   All graphics are procedurally drawn pixel art.
+   All sounds are 8-bit synthesized (sfxr-style) in code.
+   ========================================================= */
+
+/* ---------------- utils ---------------- */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(x1,y1,x2,y2)=>Math.hypot(x1-x2,y1-y2);
+
+/* =========================================================
+   AUDIO MODULE  (sfxr-style synth + chiptune BGM)
+   ========================================================= */
+const AudioSys=(()=>{
+  let ctx=null,masterSfx=null,masterBgm=null;
+  let sfxVol=0.7,bgmVol=0.4;
+  const buffers={};
+  function ensure(){
+    if(ctx)return;
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    masterSfx=ctx.createGain();masterSfx.gain.value=sfxVol;masterSfx.connect(ctx.destination);
+    masterBgm=ctx.createGain();masterBgm.gain.value=bgmVol;masterBgm.connect(ctx.destination);
+  }
+  /* --- sfxr parameter synth (subset: square/saw/sin/noise) --- */
+  function synth(p){
+    ensure();
+    const sr=ctx.sampleRate;
+    const dur=p.p_env_attack+p.p_env_sustain+p.p_env_decay+0.06;
+    const n=Math.floor(sr*dur);
+    const buf=ctx.createBuffer(1,n,sr);
+    const d=buf.getChannelData(0);
+    const f0=150*Math.pow(2,p.p_freq_start*2.6);
+    const ramp=Math.pow(2,p.p_freq_ramp*3.2);
+    let phase=0,lpc=0;
+    const aT=p.p_env_attack*sr,sT=p.p_env_sustain*sr,dT=p.p_env_decay*sr;
+    for(let i=0;i<n;i++){
+      const t=i/sr;
+      const fr=f0*Math.pow(2,p.p_freq_ramp*3.2*(t/dur));
+      let env;
+      if(i<aT)env=i/aT;
+      else if(i<aT+sT)env=1;
+      else{const k=(i-aT-sT)/dT;env=Math.max(0,1-k);}
+      let v=0;
+      if(p.wave_type===3){ // noise with light lowpass
+        lpc=lpc*0.6+(Math.random()*2-1)*0.4;
+        v=lpc*2.2;
+      }else{
+        phase+=fr/sr;
+        if(p.wave_type===0)v=(phase%1<0.5?1:-1)*0.7;
+        else if(p.wave_type===1)v=(phase%1*2-1)*0.6;
+        else v=Math.sin(phase*Math.PI*2)*0.7;
+      }
+      d[i]=v*env*p.sound_vol;
+    }
+    return buf;
+  }
+  const SFX_DEFS={
+    footstep:{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.03,"p_env_decay":0.12,"p_freq_start":0.2,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.4},
+    blip:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.04,"p_env_decay":0.15,"p_freq_start":0.65,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5},
+    correct:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.12,"p_env_decay":0.35,"p_freq_start":0.45,"p_freq_ramp":0.2,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5},
+    wrong:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.08,"p_env_decay":0.25,"p_freq_start":0.5,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5},
+    wipe:{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.18,"p_env_decay":0.22,"p_freq_start":0.3,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.7,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.35},
+    pickup:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.08,"p_env_decay":0.3,"p_freq_start":0.55,"p_freq_ramp":0.1,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5},
+    craft:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.22,"p_env_decay":0.45,"p_freq_start":0.4,"p_freq_ramp":0.25,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5},
+    mouse_scare:{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.06,"p_env_decay":0.15,"p_freq_start":0.6,"p_freq_ramp":-0.3,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.6},
+    boss_step:{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.05,"p_env_decay":0.2,"p_freq_start":0.15,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.35},
+    boss_alert:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.07,"p_env_decay":0.1,"p_freq_start":0.7,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5},
+    caught:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.1,"p_env_decay":0.4,"p_freq_start":0.25,"p_freq_ramp":-0.15,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.55},
+    victory:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.25,"p_env_decay":0.5,"p_freq_start":0.4,"p_freq_ramp":0.3,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5}
+  };
+  function buildAll(){for(const k in SFX_DEFS)buffers[k]=synth(SFX_DEFS[k]);}
+  function play(name,pitchMul=1,delay=0){
+    ensure();buildAllIfNeeded();
+    const b=buffers[name];if(!b)return;
+    const s=ctx.createBufferSource();s.buffer=b;
+    s.playbackRate.value=pitchMul;
+    const g=ctx.createGain();g.gain.value=1;
+    s.connect(g);g.connect(masterSfx);
+    if(delay>0)s.start(ctx.currentTime+delay);else s.start();
+  }
+  let built=false;
+  function buildAllIfNeeded(){if(!built){buildAll();built=true;}}
+  /* multi-note melodies by re-playing pitched copies */
+  function melody(name,pitches,gap){
+    ensure();buildAllIfNeeded();
+    pitches.forEach((p,i)=>play(name,p,i*gap));
+  }
+  /* --- tiny chiptune sequencer: soft & cozy styles --- */
+  let bgmMode=null;
+  const N={C3:130.8,D3:146.8,E3:164.8,F3:174.6,G3:196,A3:220,B3:246.9,
+           C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,
+           C5:523.3,D5:587.3,E5:659.3,G5:784,R:0};
+  /* town: cozy chiptune, warm & gentle (levels 1-4 explore) */
+  const PATTERNS={
+    town:{tempo:400,bass:[N.C3,0,N.E3,0,N.G3,0,N.E3,0,N.F3,0,N.A3,0,N.G3,0,N.E3,0],
+          lead:[N.E4,0,N.G4,0,N.C5,0,0,0,N.G4,0,N.A4,0,N.G4,N.E4,N.D4,0]},
+    quiet:{tempo:520,bass:[N.C3,0,0,0,N.G3,0,0,0,N.A3,0,0,0,N.E3,0,0,0],
+          lead:[N.E4,0,0,0,N.G4,0,0,0,N.A4,0,0,0,N.G4,0,0,0]},
+    cave:{tempo:360,bass:[N.A3,0,N.E3,0,N.F3,0,N.C3,0,N.D3,0,N.A3,0,N.E3,0,N.E3,0],
+          lead:[N.C4,0,N.E4,0,N.D4,0,N.C4,0,N.B3,0,N.A3,0,N.B3,0,N.C4,0,0]},
+    chase:{tempo:150,bass:[N.C3,N.C3,N.C3,N.D3,N.C3,N.C3,N.E3,N.F3,N.C3,N.C3,N.C3,N.D3,N.A3,N.A3,N.G3,N.G3],
+          lead:[N.E5,N.C5,N.E5,N.C5,N.G5,0,N.E5,N.C5,N.F5,N.E5,N.D5,N.E5,N.C5,0,N.G4,N.B4]},
+    warm:{tempo:500,bass:[N.F3,0,N.C3,0,N.D3,0,N.A3,0,N.F3,0,N.C3,0,N.G3,0,N.C3,0],
+          lead:[N.A4,0,N.G4,0,N.F4,0,N.G4,0,N.A4,0,N.C5,0,N.A4,0,N.G4,0,N.F4,0]},
+    bright:{tempo:240,bass:[N.C3,N.C3,N.G3,N.G3,N.A3,N.A3,N.F3,N.F3,N.C3,N.C3,N.G3,N.G3,N.F3,N.G3,N.C3,0],
+          lead:[N.E5,0,N.D5,N.E5,N.G5,0,N.E5,N.D5,N.C5,0,N.D5,N.E5,N.C5,0,N.G4,0]},
+    cabin:{tempo:560,bass:[N.C3,0,0,0,N.F3,0,0,0,N.G3,0,0,0,N.C3,0,0,0],
+          lead:[N.E4,0,0,N.G4,0,0,N.F4,0,N.E4,0,N.D4,0,N.C4,0,0,0]}
+  };
+  function note(freq,t,dur,type,vol){
+    if(!freq)return;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g);g.connect(masterBgm);
+    o.start(t);o.stop(t+dur);
+  }
+  /* in-game background music: single looping track (bgm_menu.mp3 = 天鹅湖) */
+  let bgmAudio=null;
+  function startBgm(mode){
+    ensure();bgmMode=mode;
+    if(!bgmAudio){
+      bgmAudio=new Audio("bgm_menu.mp3"); /* in-game: 天鹅湖 */
+      bgmAudio.loop=true;
+      bgmAudio.volume=bgmVol;
+      bgmAudio.preload="auto";
+    }
+    bgmAudio.volume=bgmVol;
+    if(!bgmAudio.paused)return; /* same track keeps playing across scene changes */
+    const p=bgmAudio.play();
+    if(p&&p.catch)p.catch(()=>{});
+  }
+  function stopBgm(){if(bgmAudio&&!bgmAudio.paused)bgmAudio.pause();}
+  /* menu theme: separate looping track (bgm.mp3 = Cut In Love), only on the start screen */
+  let menuAudio=null;
+  function playMenu(){
+    ensure();
+    if(!menuAudio){
+      menuAudio=new Audio("bgm.mp3"); /* menu: Cut In Love */
+      menuAudio.loop=true;
+      menuAudio.preload="auto";
+    }
+    menuAudio.volume=bgmVol;
+    if(!menuAudio.paused)return;
+    const p=menuAudio.play();
+    if(p&&p.catch)p.catch(()=>{});
+  }
+  function pauseMenu(){if(menuAudio&&!menuAudio.paused)menuAudio.pause();}
+  function setSfxVol(v){sfxVol=v;if(masterSfx)masterSfx.gain.value=v;}
+  function setBgmVol(v){bgmVol=v;if(bgmAudio)bgmAudio.volume=v;if(menuAudio)menuAudio.volume=v;}
+  return {ensure,play,melody,startBgm,stopBgm,playMenu,pauseMenu,setSfxVol,setBgmVol};
+})();
+
+/* =========================================================
+   QUIZ BANK
+   Fields: id,type(choice|fill|match),level,tense,stem,
+   options/answer / pairs. Fill answers accept variants by "/".
+   Choice questions derived from the original bank are NEW.
+   ========================================================= */
+const QUIZ_BANK=[
+
+/* ------- Level 1 : present simple / present continuous ------- */
+{id:"l1f01",type:"fill",level:1,tense:"present_simple",NEW:false,
+ stem:"Oliver usually ____ (leave) home at 7:20 and walks to school with his neighbor.",answer:["leaves"]},
+{id:"l1f02",type:"fill",level:1,tense:"present_simple",
+ stem:"Daily reading ____ (improve) a student's vocabulary and writing skills.",answer:["improves"]},
+{id:"l1f03",type:"fill",level:1,tense:"present_continuous",
+ stem:"Please speak quietly. I ____ (record) a message for the class right now.",answer:["am recording"]},
+{id:"l1f04",type:"fill",level:1,tense:"present_continuous",
+ stem:"Look! The science club members ____ (build) a small model bridge.",answer:["are building"]},
+{id:"l1f05",type:"fill",level:1,tense:"present_simple",
+ stem:"My grandfather usually ____ (choose) the same walking route after dinner.",answer:["chooses"]},
+{id:"l1f06",type:"fill",level:1,tense:"present_simple",
+ stem:"Everyone except the two captains ____ (be) ready to join the game.",answer:["is"]},
+{id:"l1f07",type:"fill",level:1,tense:"present_continuous",
+ stem:"Look! A cat ____ (hide) under the garden bench.",answer:["is hiding"]},
+{id:"l1f08",type:"fill",level:1,tense:"present_simple",
+ stem:"The school music festival ____ (take) place every May.",answer:["takes"]},
+{id:"l1f09",type:"fill",level:1,tense:"present_continuous",
+ stem:"These days, more families ____ (spend) their weekends outdoors.",answer:["are spending"]},
+{id:"l1f10",type:"fill",level:1,tense:"present_continuous",
+ stem:"Where is Emma? She ____ (practice) in the music room now.",answer:["is practicing"]},
+{id:"l1f11",type:"fill",level:1,tense:"present_simple",
+ stem:"The Earth ____ (move) around the Sun.",answer:["moves"]},
+{id:"l1f12",type:"fill",level:1,tense:"present_simple",
+ stem:"My parents rarely ____ (watch) television during dinner.",answer:["watch"]},
+{id:"l1f13",type:"fill",level:1,tense:"present_continuous",
+ stem:"At the moment, the two teams ____ (warm) up on the field.",answer:["are warming"]},
+{id:"l1f14",type:"fill",level:1,tense:"present_simple",
+ stem:"Water ____ (turn) into ice when the temperature falls below zero degrees Celsius.",answer:["turns"]},
+{id:"l1c01",type:"choice",level:1,tense:"present_simple",NEW:true,
+ stem:"He ____ to school every day.",
+ options:["go","goes","going","gone"],answer:"goes"},
+{id:"l1c02",type:"choice",level:1,tense:"present_continuous",NEW:true,
+ stem:"Look! The children ____ in the playground.",
+ options:["play","plays","are playing","played"],answer:"are playing"},
+{id:"l1c03",type:"choice",level:1,tense:"present_simple",NEW:true,
+ stem:"My sister ____ her homework every evening.",
+ options:["do","does","doing","did"],answer:"does"},
+{id:"l1c04",type:"choice",level:1,tense:"present_continuous",NEW:true,
+ stem:"Listen! Someone ____ the piano.",
+ options:["play","plays","is playing","played"],answer:"is playing"},
+{id:"l1c05",type:"choice",level:1,tense:"present_simple",NEW:true,
+ stem:"The sun ____ in the east.",
+ options:["rise","rises","rose","is rising"],answer:"rises"},
+{id:"l1c06",type:"choice",level:1,tense:"present_continuous",NEW:true,
+ stem:"We ____ reading books in the library now.",
+ options:["enjoy","enjoys","are enjoying","enjoyed"],answer:"are enjoying"},
+{id:"l1c07",type:"choice",level:1,tense:"present_simple",NEW:true,
+ stem:"One of the classroom windows ____ the sports field.",
+ options:["face","faces","facing","is facing"],answer:"faces"},
+
+/* ------- Level 2 : past simple / future ------- */
+{id:"l2f01",type:"fill",level:2,tense:"past_simple",
+ stem:"Our school ____ (hold) a sports festival last October, and every class took part in it.",answer:["held"]},
+{id:"l2f02",type:"fill",level:2,tense:"past_simple",
+ stem:"The town's first electric bus service ____ (begin) in 2023.",answer:["began"]},
+{id:"l2f03",type:"fill",level:2,tense:"past_simple",
+ stem:"Our class ____ (visit) a local history museum last Saturday.",answer:["visited"]},
+{id:"l2f04",type:"fill",level:2,tense:"past_simple",
+ stem:"The city team ____ (win) the regional final on June 18, 2024.",answer:["won"]},
+{id:"l2f05",type:"fill",level:2,tense:"future",
+ stem:"Experts believe that smart buses ____ (make) city travel safer in the future.",answer:["will make"]},
+{id:"l2f06",type:"fill",level:2,tense:"future",
+ stem:"There ____ (be) a new sports center in our district in three years.",answer:["will be"]},
+{id:"l2f07",type:"fill",level:2,tense:"past_simple",
+ stem:"Lucy ____ (miss) the bus yesterday because she left home too late.",answer:["missed"]},
+{id:"l2f08",type:"fill",level:2,tense:"future",
+ stem:"The school team ____ (travel) to Suzhou for a match in April 2025.",answer:["will travel"]},
+{id:"l2f09",type:"fill",level:2,tense:"past_simple",
+ stem:"My aunt ____ (work) in a bookshop in 2019.",answer:["worked"]},
+{id:"l2f10",type:"fill",level:2,tense:"past_simple",
+ stem:"The referee ____ (blow) the final whistle a minute ago.",answer:["blew"]},
+{id:"l2f11",type:"fill",level:2,tense:"past_simple",
+ stem:"The guide ____ (lead) us through the old part of the city yesterday.",answer:["led"]},
+{id:"l2f12",type:"fill",level:2,tense:"past_simple",
+ stem:"The heavy rain ____ (damage) several trees beside the road last night.",answer:["damaged"]},
+{id:"l2f13",type:"fill",level:2,tense:"past_simple",
+ stem:"I ____ (forget) to bring my notebook, so I borrowed a sheet of paper.",answer:["forgot"]},
+{id:"l2f14",type:"fill",level:2,tense:"future",
+ stem:"Don't worry about the boxes. I ____ (carry) them for you.",answer:["will carry"]},
+{id:"l2f15",type:"fill",level:2,tense:"future",
+ stem:"Look at those dark clouds! It ____ (rain) soon.",answer:["is going to rain","will rain"]},
+{id:"l2c01",type:"choice",level:2,tense:"past_simple",NEW:true,
+ stem:"We ____ three books from the library last Tuesday.",
+ options:["borrow","borrowed","will borrow","are borrowing"],answer:"borrowed"},
+{id:"l2c02",type:"choice",level:2,tense:"future",NEW:true,
+ stem:"I think online lessons ____ useful for students in the future.",
+ options:["are","were","will be","was"],answer:"will be"},
+{id:"l2c03",type:"choice",level:2,tense:"past_simple",NEW:true,
+ stem:"My uncle ____ science at a village school ten years ago.",
+ options:["teaches","taught","will teach","is teaching"],answer:"taught"},
+{id:"l2c04",type:"choice",level:2,tense:"past_simple",NEW:true,
+ stem:"Three days ago, we ____ our school's fiftieth anniversary.",
+ options:["celebrate","celebrated","will celebrate","are celebrating"],answer:"celebrated"},
+{id:"l2c05",type:"choice",level:2,tense:"future",NEW:true,
+ stem:"Our class ____ the local science center next Wednesday; the tickets have already been booked.",
+ options:["visits","visited","will visit","was visiting"],answer:"will visit"},
+{id:"l2c06",type:"choice",level:2,tense:"past_simple",NEW:true,
+ stem:"The old bridge ____ unsafe after the storm.",
+ options:["becomes","became","will become","is becoming"],answer:"became"},
+{id:"l2c07",type:"choice",level:2,tense:"future",NEW:true,
+ stem:"Perhaps our team ____ the final if everyone works together.",
+ options:["wins","won","will win","was winning"],answer:"will win"},
+
+/* ------- Level 3 : present perfect / past continuous ------- */
+{id:"l3f01",type:"fill",level:3,tense:"present_perfect",
+ stem:"The town ____ (plant) more than 2,000 trees so far this year.",answer:["has planted"]},
+{id:"l3f02",type:"fill",level:3,tense:"present_perfect",
+ stem:"The volunteers ____ (work) at the animal shelter since last March, and they still go there every weekend.",answer:["have worked","have been working"]},
+{id:"l3f03",type:"fill",level:3,tense:"present_perfect",
+ stem:"Have you ever ____ (take) part in a science fair?",answer:["taken"]},
+{id:"l3f04",type:"fill",level:3,tense:"present_perfect",
+ stem:"The researchers ____ (not discover) a simple answer yet, so they need to continue their work.",answer:["haven't discovered","have not discovered"]},
+{id:"l3f05",type:"fill",level:3,tense:"present_perfect",
+ stem:"Ms. Chen ____ (be) a teacher at this school for twenty-five years, and she still works here.",answer:["has been"]},
+{id:"l3f06",type:"fill",level:3,tense:"present_perfect",
+ stem:"I ____ (learn) more than 300 French words since September.",answer:["have learned","have learnt"]},
+{id:"l3f07",type:"fill",level:3,tense:"present_perfect",
+ stem:"So far, the students ____ (raise) enough money to buy new books for the reading room.",answer:["have raised"]},
+{id:"l3f08",type:"fill",level:3,tense:"present_perfect",
+ stem:"Our coach ____ (teach) the team three important skills over the past two seasons.",answer:["has taught"]},
+{id:"l3f09",type:"fill",level:3,tense:"past_continuous",
+ stem:"Maya ____ (set) the table when the lights suddenly went out.",answer:["was setting"]},
+{id:"l3f10",type:"fill",level:3,tense:"past_continuous",
+ stem:"The children ____ (draw) posters when their teacher came into the classroom.",answer:["were drawing"]},
+{id:"l3f11",type:"fill",level:3,tense:"past_continuous",
+ stem:"The players ____ (discuss) their game plan when the coach arrived.",answer:["were discussing"]},
+{id:"l3f12",type:"fill",level:3,tense:"past_continuous",
+ stem:"At this time yesterday, our class ____ (prepare) for the English show.",answer:["was preparing"]},
+{id:"l3f13",type:"fill",level:3,tense:"past_continuous",
+ stem:"At eight yesterday evening, we ____ (wait) outside the cinema for our friends.",answer:["were waiting"]},
+{id:"l3f14",type:"fill",level:3,tense:"past_continuous",
+ stem:"When Dad returned, I ____ (practice) the violin in my room.",answer:["was practicing"]},
+{id:"l3f15",type:"fill",level:3,tense:"past_continuous",
+ stem:"While we ____ (wait) for the bus yesterday, we saw a rainbow.",answer:["were waiting"]},
+{id:"l3c01",type:"choice",level:3,tense:"present_perfect",NEW:true,
+ stem:"The school library ____ many new English books recently.",
+ options:["adds","added","has added","will add"],answer:"has added"},
+{id:"l3c02",type:"choice",level:3,tense:"present_perfect",NEW:true,
+ stem:"My brother ____ a horse, but he would like to try it.",
+ options:["never rides","has never ridden","never rode","will never ride"],answer:"has never ridden"},
+{id:"l3c03",type:"choice",level:3,tense:"present_perfect",NEW:true,
+ stem:"We ____ each other since we joined the same football team.",
+ options:["know","knew","have known","will know"],answer:"have known"},
+{id:"l3c04",type:"choice",level:3,tense:"present_perfect",NEW:true,
+ stem:"My grandparents ____ in this village since 2008.",
+ options:["live","lived","have lived","are living"],answer:"have lived"},
+{id:"l3c05",type:"choice",level:3,tense:"past_continuous",NEW:true,
+ stem:"The phone rang while I ____ notes during the online lesson.",
+ options:["take","took","was taking","have taken"],answer:"was taking"},
+{id:"l3c06",type:"choice",level:3,tense:"past_continuous",NEW:true,
+ stem:"The lights went out while the students ____ a documentary.",
+ options:["watch","watched","were watching","have watched"],answer:"were watching"},
+{id:"l3m01",type:"match",level:3,tense:"tense_review",NEW:false,
+ stem:"Match each sentence with its tense.",
+ pairs:[
+  ["Look! They are running.","Present Continuous"],
+  ["He gets up at six daily.","Present Simple"],
+  ["We visited the museum yesterday.","Past Simple"],
+  ["I have finished my homework.","Present Perfect"],
+  ["They will have a test tomorrow.","Future Simple"]]},
+
+/* ------- Level 4 : past perfect / passive voice ------- */
+{id:"l4f01",type:"fill",level:4,tense:"past_perfect",
+ stem:"By the time we reached the station, the train ____ (leave), so we had to wait for the next one.",answer:["had left"]},
+{id:"l4f02",type:"fill",level:4,tense:"passive",
+ stem:"The poem ____ (write) by a young student in 2018.",answer:["was written"]},
+{id:"l4f03",type:"fill",level:4,tense:"passive",
+ stem:"The sports meeting ____ (cancel) yesterday because of heavy rain.",answer:["was cancelled","was canceled"]},
+{id:"l4f04",type:"fill",level:4,tense:"passive",
+ stem:"The library books ____ (return) by students every Friday.",answer:["are returned"]},
+{id:"l4f05",type:"fill",level:4,tense:"passive",
+ stem:"The new sports center ____ (build) next year.",answer:["will be built"]},
+{id:"l4f06",type:"fill",level:4,tense:"passive",
+ stem:"The final results ____ (announce) two days ago.",answer:["were announced"]},
+{id:"l4f07",type:"fill",level:4,tense:"passive",
+ stem:"New flowers ____ (plant) in the school garden every spring.",answer:["are planted"]},
+{id:"l4f08",type:"fill",level:4,tense:"passive",
+ stem:"The missing bag ____ (find) by a cleaner yesterday morning.",answer:["was found"]},
+{id:"l4f09",type:"fill",level:4,tense:"passive",
+ stem:"The invitations ____ (send) to all the parents already.",answer:["have been sent","'ve been sent"]},
+{id:"l4f10",type:"fill",level:4,tense:"passive",
+ stem:"The old bridge ____ (repair) by workers when we passed it yesterday.",answer:["was being repaired"]},
+{id:"l4f11",type:"fill",level:4,tense:"passive",
+ stem:"English ____ (teach) in many schools around the world.",answer:["is taught"]},
+{id:"l4f12",type:"fill",level:4,tense:"passive",
+ stem:"The classroom ____ (clean) by the students every afternoon.",answer:["is cleaned"]},
+{id:"l4f13",type:"fill",level:4,tense:"passive",
+ stem:"The old computer ____ (repair) recently, so it works again.",answer:["has been repaired"]},
+{id:"l4f14",type:"fill",level:4,tense:"past_perfect_passive",
+ stem:"The school notice ____ (put) on the board before the students arrived.",answer:["had been put"]},
+{id:"l4f15",type:"fill",level:4,tense:"mixed",multi:true,
+ stem:"He told us that he ____ (visit) the science museum the next day if he ____ (have) free time.",
+ answer:[["would visit"],["had"]]},
+{id:"l4c01",type:"choice",level:4,tense:"passive",NEW:true,
+ stem:"The museum ____ in 1990.",
+ options:["builds","built","was built","has built"],answer:"was built"},
+{id:"l4c02",type:"choice",level:4,tense:"passive",NEW:true,
+ stem:"The letters ____ already.",
+ options:["send","sent","have been sent","has sent"],answer:"have been sent"},
+{id:"l4c03",type:"choice",level:4,tense:"past_perfect",NEW:true,
+ stem:"By nine o'clock, he ____ asleep.",
+ options:["fell","has fallen","had fallen","falls"],answer:"had fallen"},
+{id:"l4c04",type:"choice",level:4,tense:"passive",NEW:true,
+ stem:"The winning team ____ by a panel of judges last Friday.",
+ options:["chose","was chosen","has chosen","is chosen"],answer:"was chosen"},
+{id:"l4c05",type:"choice",level:4,tense:"passive",NEW:true,
+ stem:"More recycling bins ____ around the school next term.",
+ options:["place","placed","will be placed","are placed"],answer:"will be placed"},
+{id:"l4c06",type:"choice",level:4,tense:"past_simple",NEW:true,
+ stem:"I ____ the novel when I was in primary school.",
+ options:["don't read","didn't read","haven't read","won't read"],answer:"didn't read"},
+{id:"l4m01",type:"match",level:4,tense:"structure_review",NEW:false,
+ stem:"Match each sentence with its verb structure.",
+ pairs:[
+  ["The bridge was built last year.","was/were + done"],
+  ["Trees are planted every year.","am/is/are + done"],
+  ["A park will be built here soon.","will be + done"],
+  ["The room is being cleaned now.","am/is/are being done"],
+  ["The letters have been sent already.","have/has + been done"]]},
+{id:"l4m02",type:"match",level:4,tense:"structure_review",NEW:false,
+ stem:"Match each sentence with its verb structure.",
+ pairs:[
+  ["He had left before the bell rang.","had + done"],
+  ["Tom runs every afternoon.","do / does"],
+  ["They are playing badminton now.","am/is/are + doing"],
+  ["The flowers are watered every day.","am/is/are + done"],
+  ["More trees will be planted next spring.","will be + done"]]},
+
+/* ------- Level 5 : mixed tenses & passive (from the advanced bank, answers kept verbatim) ------- */
+{id:"l5f01",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"While our group ____ (discuss) the history project in the classroom yesterday afternoon, our teacher ____ (come) in and told us that the presentation ____ (have to) be ready by the following Friday.",
+ answer:[["were discussing"],["came"],["would have to"]]},
+{id:"l5f02",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"So far, the youth volunteer team ____ (pick) up waste along the lake and they ____ (keep) on with this activity unless a heavy storm ____ (arrive) this weekend.",
+ answer:[["has picked"],["will keep"],["arrives"]]},
+{id:"l5f03",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"-Why didn't you take part in the mountain climbing last Sunday? -I ____ (stay) at home to look after my sick mum. She ____ (not feel) well for nearly a week before that day.",
+ answer:[["was staying"],["hadn't felt","had not felt"]]},
+{id:"l5f04",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"Every time the boy ____ (look) at that old letter, he ____ (recall) the warm days he ____ (spend) with his grandpa in the small village years ago.",
+ answer:[["looks"],["recalls"],["spent"]]},
+{id:"l5f05",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"When the fire bell ____ (ring) suddenly last night, most people ____ (sleep) soundly and only a few ____ (know) what was happening at first.",
+ answer:[["rang"],["were sleeping"],["knew"]]},
+{id:"l5f06",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"The popular novelist ____ (publish) more than 20 storybooks since he left university, but many of his works ____ (not turn) into films so far.",
+ answer:[["has published"],["haven't been turned","have not been turned"]]},
+{id:"l5f07",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"At this time last summer, we ____ (travel) around the ancient city. We ____ (visit) many old houses and ____ (take) hundreds of photos of local culture.",
+ answer:[["were travelling","were traveling"],["visited"],["took"]]},
+{id:"l5f08",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"No one except the three guides ____ (understand) how this old machine ____ (run). It ____ (fix) four times since it was bought thirty years ago.",
+ answer:[["knows"],["runs"],["has been fixed"]]},
+{id:"l5f09",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"I ____ (not know) it was you at first because you ____ (change) your haircut and lost much weight over the past months.",
+ answer:[["didn't know","did not know"],["had changed"]]},
+{id:"l5f10",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"-What ____ you ____ (do) at 10 a.m. yesterday? -I ____ (talk) with a local painter for our school newspaper. He ____ (draw) traditional Chinese paintings for more than 25 years.",
+ answer:[["were"],["doing"],["was talking"],["has drawn"]]},
+{id:"l5f11",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"Once the new rule ____ (carry) out, it ____ (help) local farmers sell fresh fruit to cities far away.",
+ answer:[["is carried"],["will help"]]},
+{id:"l5f12",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"By the time we ____ (arrive) at the theatre last night, the show ____ (already start). We missed the first part.",
+ answer:[["arrived"],["had already started"]]},
+{id:"l5f13",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"The little girl ____ (cry) when her mother ____ (enter) the room, because she ____ (lose) her favourite toy rabbit.",
+ answer:[["was crying"],["entered"],["had lost"]]},
+{id:"l5f14",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"The earth ____ (go) around the sun, and this truth ____ (teach) to students at a very young age.",
+ answer:[["goes"],["is taught"]]},
+{id:"l5f15",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"The old bridge ____ (wash) away in the heavy rain last week. People ____ (build) a new one here next year.",
+ answer:[["was washed"],["will build"]]},
+{id:"l5f16",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"More than 300 people ____ (take) part in the running race last Saturday. Many runners ____ (train) for it for months before the race.",
+ answer:[["took"],["had trained"]]},
+{id:"l5f17",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"-____ you ____ (see) my dictionary? I can't find it anywhere. -Yes. It ____ (lie) on the desk in the reading room just now.",
+ answer:[["have"],["seen"],["lay"]]},
+{id:"l5f18",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"While the coach ____ (give) instructions, the players ____ (listen) carefully and took notes.",
+ answer:[["was giving"],["were listening"]]},
+{id:"l5f19",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"This kind of new robot ____ (help) people do simple housework soon. It ____ (show) to the public at the exhibition last month.",
+ answer:[["will help"],["was shown"]]},
+{id:"l5f20",type:"fill",level:5,tense:"mixed",multi:true,
+ stem:"The famous doctor ____ (save) hundreds of patients' lives since he ____ (come) to this hospital.",
+ answer:[["has saved"],["came"]]},
+{id:"l5c01",type:"choice",level:5,tense:"present_simple",NEW:true,
+ stem:"The earth ____ around the sun.",
+ options:["go","goes","went","is going"],answer:"goes"},
+{id:"l5c02",type:"choice",level:5,tense:"present_perfect",NEW:true,
+ stem:"The new museum ____ thousands of visitors since it opened in April.",
+ options:["attracts","attracted","has attracted","will attract"],answer:"has attracted"},
+{id:"l5c03",type:"choice",level:5,tense:"passive",NEW:true,
+ stem:"The sports meeting ____ in our school next week if the weather stays fine.",
+ options:["holds","held","will be held","was held"],answer:"will be held"},
+{id:"l5c04",type:"choice",level:5,tense:"present_perfect",NEW:true,
+ stem:"My dad ____ in this factory for 15 years.",
+ options:["works","worked","has worked","had worked"],answer:"has worked"},
+{id:"l5c05",type:"choice",level:5,tense:"past_continuous",NEW:true,
+ stem:"When you called me yesterday evening, I ____ my sister with her math homework.",
+ options:["help","helped","was helping","had helped"],answer:"was helping"},
+{id:"l5c06",type:"choice",level:5,tense:"passive",NEW:true,
+ stem:"The truth ____ to students at a very young age.",
+ options:["teaches","taught","is taught","has taught"],answer:"is taught"},
+{id:"l5m01",type:"match",level:5,tense:"tense_review",NEW:false,
+ stem:"Match each sentence with its tense or voice.",
+ pairs:[
+  ["He usually plays basketball.","Present Simple"],
+  ["Listen! They are singing.","Present Continuous"],
+  ["The house was built in 2010.","Past Simple Passive"],
+  ["The tasks have been completed already.","Present Perfect Passive"],
+  ["We will have a class meeting this Friday.","Future Simple"]]},
+{id:"l5m02",type:"match",level:5,tense:"structure_review",NEW:false,
+ stem:"Match each sentence with its verb structure.",
+ pairs:[
+  ["She had finished her homework before dinner.","had + done"],
+  ["My dad is repairing the bike now.","am/is/are + doing"],
+  ["Our classroom is cleaned every afternoon.","am/is/are + done"],
+  ["The phone was invented in 1876.","was/were + done"],
+  ["They were playing chess at eight last night.","was/were + doing"]]},
+{id:"l5m03",type:"match",level:5,tense:"structure_review",NEW:false,
+ stem:"Match each sentence with its tense or voice.",
+ pairs:[
+  ["I was doing my homework when he called.","Past Continuous"],
+  ["The window was broken by Tom yesterday.","Past Simple Passive"],
+  ["We have lived here since 2020.","Present Perfect"],
+  ["English is spoken all over the world.","Present Simple Passive"],
+  ["Look out! A car is coming.","Present Continuous"]]}
+];
+
+/* normalize fill answers: lowercase, trim, unify apostrophes/spaces */
+function normAns(s){
+  return s.toLowerCase().trim()
+    .replace(/[\u2018\u2019']/g,"'")
+    .replace(/[.!?]+$/,"")
+    .replace(/\s+/g," ");
+}
+function checkFill(input,accepted){
+  const v=normAns(input);
+  if(!v)return false;
+  return accepted.some(a=>normAns(a)===v);
+}
+
+/* pick an unused quiz for a level+tense (quiz.level is 1-5, G.level is 0-4) */
+function pickQuiz(level,tense,usedSet,excludeId){
+  const lv=level+1;
+  let pool=QUIZ_BANK.filter(q=>q.level===lv&&q.tense===tense&&!usedSet.has(q.id)&&q.id!==excludeId);
+  if(!pool.length)pool=QUIZ_BANK.filter(q=>q.level===lv&&!usedSet.has(q.id)&&q.id!==excludeId);
+  if(!pool.length)pool=QUIZ_BANK.filter(q=>q.level===lv&&q.id!==excludeId);
+  if(!pool.length)pool=QUIZ_BANK.filter(q=>q.id!==excludeId);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+/* =========================================================
+   LEVEL DATA (fixed, no random generation)
+   Map legend: '#' wall  '.' wood floor  'r' rug  'h' dark floor
+               'D' inner doorway(walkable)  'E' exit door tile
+   Object fields:
+     quizId        quiz id in bank
+     state         normal | dirty | locked | opened
+     reward        fragment | tissue | masterKey | torch | hook |
+                   noiseToy | flashPowder | photo | mbpart | flower |
+                   randKeyTrap | none
+     fi            fragment index
+     hidden        needs torch to reveal
+     sealed        needs button pressed (chain)
+     needHook      needs grappling hook (or chair if access set)
+     access        [x,y] tile where chair must be pushed
+     trap          correct answer triggers mouse scare
+     text          note text shown instead of quiz
+   ========================================================= */
+const LEVELS=[
+/* ---------------- LEVEL 1 : The Old Bedroom ---------------- */
+{
+ name:"LEVEL 1 - THE OLD BEDROOM",
+ word:"KEY",fragments:2,bgm:"town",
+ intro:"A dusty bedroom. Some quizzes are stained with ink - you will need a TISSUE. Wrong answers lock a box; only a MASTER KEY reopens it. Find 2 key fragments and craft the word KEY.",
+ start:[3,11],boss:null,
+ map:[
+ "######################",
+ "#....................#",
+ "#....................#",
+ "#....................#",
+ "#....................#",
+ "#........rr..........#",
+ "#........rr..........#",
+ "#....................#",
+ "#....................#",
+ "#....................#",
+ "#...................E#",
+ "#....................#",
+ "#....................#",
+ "######################"],
+ objects:[
+  {id:"bed",x:2,y:2,w:1,h:2,type:"bed",reward:"none"},
+  {id:"desk",x:6,y:3,w:2,h:1,type:"desk",quizId:"l1f01",state:"dirty",reward:"fragment",fi:0},
+  {id:"stand1",x:16,y:3,type:"nightstand",quizId:"l1c01",state:"normal",reward:"tissue"},
+  {id:"ward1",x:18,y:7,w:1,h:2,type:"wardrobe",quizId:"l1c02",state:"normal",reward:"randKeyTrap"},
+  {id:"paint1",x:10,y:0,type:"painting",quizId:"l1c03",state:"normal",reward:"fragment",fi:1},
+  {id:"stand1b",x:12,y:7,type:"nightstand",quizId:"l1f02",state:"normal",reward:"masterKey"},
+  {id:"cab1",x:4,y:8,type:"cabinet",quizId:"l1f05",state:"normal",reward:"masterKey"},
+  {id:"exit",x:20,y:10,type:"exitDoor",reward:"none"}
+ ]
+},
+/* ---------------- LEVEL 2 : The Locked Study ---------------- */
+{
+ name:"LEVEL 2 - THE LOCKED STUDY",
+ word:"DOOR",fragments:3,bgm:"town",
+ intro:"More mouse traps now. A NOTE may hold hints. Find 3 fragments and craft DOOR.",
+ start:[2,12],boss:null,
+ map:[
+ "########################",
+ "#..........#...........#",
+ "#..........#...........#",
+ "#..........#...........#",
+ "#..........D...........#",
+ "#..........#...........#",
+ "#####D#######..........#",
+ "#......................#",
+ "#......................#",
+ "#..........#############",
+ "#......................#",
+ "#......................#",
+ "#......................#",
+ "#.....................E#",
+ "########################"],
+ objects:[
+  {id:"desk2",x:4,y:3,w:2,h:1,type:"desk",quizId:"l2f01",state:"dirty",reward:"fragment",fi:0},
+  {id:"stand2",x:18,y:2,type:"nightstand",quizId:"l2c01",state:"normal",reward:"tissue"},
+  {id:"chest2",x:19,y:7,type:"chest",quizId:"l2c02",state:"normal",reward:"masterKey"},
+  {id:"ward2",x:3,y:8,w:1,h:2,type:"wardrobe",quizId:"l2f05",state:"normal",reward:"fragment",fi:1},
+  {id:"crate2a",x:9,y:11,type:"crate",quizId:"l2c03",state:"normal",reward:"randKeyTrap"},
+  {id:"shelf2",x:15,y:11,w:1,h:2,type:"bookshelf",quizId:"l2c04",state:"normal",reward:"tissue"},
+  {id:"crate2b",x:3,y:4,type:"crate",quizId:"l2f03",state:"normal",reward:"fragment",fi:2},
+  {id:"cab2",x:6,y:10,type:"cabinet",quizId:"l2f06",state:"normal",reward:"masterKey"},
+  {id:"stand2b",x:20,y:3,type:"nightstand",quizId:"l2f09",state:"normal",reward:"masterKey"},
+  {id:"paint2",x:7,y:0,type:"painting",text:"Some drawers hide paper. Clean words shine in the dark."},
+  {id:"exit2",x:22,y:13,type:"exitDoor",reward:"none"}
+ ]
+},
+/* ---------------- LEVEL 3 : The Sealed Hall ---------------- */
+{
+ name:"LEVEL 3 - THE SEALED HALL",
+ word:"LIGHT",fragments:4,bgm:"town",
+ intro:"Push the BOX onto the floor BUTTON to break the seal. Matching pairs now appear. A CHAIR pushed to the right spot reaches high places.",
+ start:[2,12],boss:null,
+ map:[
+ "##########################",
+ "#........#......#........#",
+ "#........#......#........#",
+ "#........D......D........#",
+ "#........#......#........#",
+ "####D#####......#........#",
+ "#........#......#........#",
+ "#........########........#",
+ "#........................#",
+ "#........................#",
+ "#........................#",
+ "#.......................E#",
+ "#........................#",
+ "#........................#",
+ "##########################"],
+ objects:[
+  {id:"cabA",x:6,y:3,type:"cabinet",quizId:"l3f01",state:"dirty",sealed:true,reward:"fragment",fi:0},
+  {id:"btnA",x:6,y:9,type:"button",chain:"cabA",reward:"none"},
+  {id:"boxA",x:6,y:11,type:"box",reward:"none"},
+  {id:"crate3a",x:14,y:2,type:"crate",quizId:"l3m01",state:"normal",reward:"tissue"},
+  {id:"ward3",x:21,y:3,w:1,h:2,type:"wardrobe",quizId:"l3f09",state:"normal",reward:"fragment",fi:1},
+  {id:"desk3",x:19,y:9,w:2,h:1,type:"desk",quizId:"l3c01",state:"normal",reward:"fragment",fi:2},
+  {id:"chairA",x:11,y:9,type:"chair",reward:"none"},
+  {id:"hshelfA",x:12,y:7,type:"highShelf",needChair:true,access:[12,8],reward:"masterKey"},
+  {id:"crate3b",x:22,y:12,type:"crate",quizId:"l3f10",state:"normal",reward:"randKeyTrap"},
+  {id:"cabB",x:1,y:3,type:"cabinet",quizId:"l3f02",state:"normal",reward:"masterKey"},
+  {id:"crate3c",x:18,y:1,type:"crate",quizId:"l3f03",state:"normal",reward:"masterKey"},
+  {id:"stand3",x:2,y:10,type:"nightstand",quizId:"l3f04",state:"normal",reward:"masterKey"},
+  {id:"chest3",x:20,y:13,type:"chest",quizId:"l3f06",state:"normal",reward:"fragment",fi:3},
+  {id:"exit3",x:24,y:11,type:"exitDoor",reward:"none"}
+ ]
+},
+/* ---------------- LEVEL 4 : The Hidden Vault ---------------- */
+{
+ name:"LEVEL 4 - THE HIDDEN VAULT",
+ word:"MAGIC",fragments:5,bgm:"town",
+ intro:"A TORCH enlarges your light and reveals dark compartments. A GRAPPLING HOOK takes items from high shelves. Locks are chained - think twice.",
+ start:[5,2],
+ boss:{waypoints:[[2,1],[9,1],[9,5],[2,5],[2,9],[9,9],[9,13],[16,13],[16,9],[23,9],[23,5],[16,5],[16,1],[23,1]],
+       speed:50,chaseSpeed:400,visionDist:230,visionAngle:75,label:"THE VAULT GUARD"},
+ map:[
+ "##########################",
+ "#........................#",
+ "#..##..............##....#",
+ "#..##..............##....#",
+ "#........................#",
+ "#........................#",
+ "#...........##...........#",
+ "#...........##...........#",
+ "#........................#",
+ "#........................#",
+ "#..##..............##....#",
+ "#..##..............##....#",
+ "#.hh.....................#",
+ "#.......................E#",
+ "##########################"],
+ objects:[
+  {id:"chest4",x:8,y:4,type:"chest",quizId:"l4f02",state:"normal",reward:"torch"},
+  {id:"comp4a",x:2,y:12,type:"compartment",hidden:true,quizId:"l4f08",state:"normal",reward:"fragment",fi:0},
+  {id:"comp4b",x:3,y:12,type:"compartment",hidden:true,quizId:"l4m01",state:"normal",reward:"tissue"},
+  {id:"shelf4",x:22,y:3,w:1,h:2,type:"bookshelf",quizId:"l4f01",state:"normal",reward:"hook"},
+  {id:"hshelf4",x:24,y:0,type:"highShelf",needHook:true,reward:"fragment",fi:1},
+  {id:"stand4",x:10,y:9,type:"nightstand",quizId:"l4f15",state:"normal",reward:"tissue"},
+  {id:"desk4",x:13,y:10,w:2,h:1,type:"desk",quizId:"l4f12",state:"dirty",reward:"fragment",fi:2},
+  {id:"cab4",x:16,y:4,type:"cabinet",quizId:"l4m02",state:"normal",reward:"masterKey"},
+  {id:"crate4a",x:6,y:8,type:"crate",quizId:"l4c06",state:"normal",reward:"randKeyTrap"},
+  {id:"stand4b",x:7,y:6,type:"nightstand",quizId:"l4f03",state:"normal",reward:"masterKey"},
+  {id:"cab4b",x:20,y:4,type:"cabinet",quizId:"l4f04",state:"normal",reward:"masterKey"},
+  {id:"crate4b",x:5,y:10,type:"crate",quizId:"l4f06",state:"normal",reward:"masterKey"},
+  {id:"chest4b",x:19,y:12,type:"chest",quizId:"l4f07",state:"normal",reward:"masterKey"},
+  {id:"comp4c",x:21,y:12,type:"compartment",hidden:true,quizId:"l4f13",state:"normal",reward:"fragment",fi:3},
+  {id:"stand4c",x:12,y:4,type:"nightstand",quizId:"l4c05",state:"normal",reward:"fragment",fi:4},
+  {id:"exit4",x:24,y:13,type:"exitDoor",reward:"none"}
+ ]
+},
+/* ---------------- LEVEL 5 : The Watched Room (BOSS) ---------------- */
+{
+ name:"LEVEL 5 - THE WATCHED ROOM",
+ word:"OPEN THE DOOR",fragments:5,bgm:"cave",
+ intro:"TWO BOSSES patrol this room. Stay out of their cones of sight - hide behind boxes and cabinets. If caught, they steal from you and hide the loot near their nest. 5 fragments, then craft the sentence OPEN THE DOOR. PS: three keepsakes in this room may melt the Boss's heart...",
+ start:[2,15],
+ boss:[
+  {waypoints:[[6,6],[22,6],[22,10],[6,10]],
+   speed:52,chaseSpeed:430,visionDist:240,visionAngle:80,label:"THE WATCHER"},
+  {waypoints:[[1,1],[13,1],[23,2],[23,6],[23,12],[14,12],[14,15],[1,15],[1,11],[1,6]],
+   speed:46,chaseSpeed:390,visionDist:220,visionAngle:70,label:"THE ROAMER"}
+ ],
+ map:[
+ "##############################",
+ "#..........................h#",
+ "#............................#",
+ "#..##.....##.....##......##..#",
+ "#..##.....##.....##......##..#",
+ "#............................#",
+ "#............................#",
+ "#............................#",
+ "#............####............#",
+ "#............####...........E#",
+ "#............................#",
+ "#............................#",
+ "#..##.....##.....##......##..#",
+ "#..##.....##.....##......##..#",
+ "#............................#",
+ "#............................#",
+ "#.h..........................#",
+ "##############################"],
+ objects:[
+  {id:"desk5",x:4,y:2,w:2,h:1,type:"desk",quizId:"l5f01",state:"dirty",reward:"fragment",fi:0},
+  {id:"stand5",x:2,y:10,type:"nightstand",quizId:"l5f02",state:"normal",reward:"tissue"},
+  {id:"cab5",x:10,y:2,type:"cabinet",quizId:"l5f03",state:"normal",reward:"fragment",fi:1},
+  {id:"crate5a",x:17,y:2,type:"crate",quizId:"l5m01",state:"normal",reward:"fragment",fi:2},
+  {id:"chest5",x:24,y:1,type:"chest",quizId:"l5f04",state:"normal",reward:"torch"},
+  {id:"comp5a",x:27,y:1,type:"compartment",hidden:true,quizId:"l5f14",state:"normal",reward:"fragment",fi:3},
+  {id:"drawer5",x:8,y:8,type:"nightstand",quizId:"l5m02",state:"normal",reward:"hook"},
+  {id:"hshelf5",x:29,y:3,type:"highShelf",needHook:true,reward:"fragment",fi:4},
+  {id:"drawer5b",x:21,y:10,type:"nightstand",quizId:"l5m03",state:"normal",reward:"noiseToy"},
+  {id:"crate5b",x:10,y:13,type:"crate",quizId:"l5f05",state:"normal",reward:"flashPowder"},
+  {id:"crate5c",x:5,y:4,type:"crate",quizId:"l5f06",state:"normal",reward:"masterKey"},
+  {id:"cab5b",x:7,y:14,type:"cabinet",quizId:"l5f08",state:"normal",reward:"masterKey"},
+  {id:"stand5b",x:4,y:6,type:"nightstand",quizId:"l5f09",state:"normal",reward:"masterKey"},
+  {id:"chest5b",x:25,y:15,type:"chest",quizId:"l5f10",state:"normal",reward:"masterKey"},
+  {id:"comp5c",x:26,y:15,type:"compartment",hidden:true,quizId:"l5f11",state:"normal",reward:"masterKey"},
+  {id:"crate5d",x:16,y:5,type:"crate",quizId:"l5f12",state:"normal",reward:"mbpart"},
+  {id:"comp5b",x:2,y:16,type:"compartment",hidden:true,quizId:"l5f17",state:"normal",reward:"photo"},
+  {id:"flowerA",x:14,y:16,type:"flowerSpot",reward:"none"},
+  {id:"box5a",x:12,y:16,type:"box",reward:"none"},
+  {id:"box5b",x:18,y:8,type:"box",reward:"none"},
+  {id:"nest5",x:27,y:13,type:"nest",reward:"none"},
+  {id:"note5",x:24,y:13,type:"note",text:"It hides stolen things near its nest. Watch where it walks..."},
+  {id:"exit5",x:28,y:9,type:"exitDoor",reward:"none"}
+ ]
+}
+];
+
+/* item catalog: display name + max stack behavior */
+const ITEMS={
+ fragment:{name:"Key Fragment"},
+ tissue:{name:"Tissue"},
+ masterKey:{name:"Master Key"},
+ torch:{name:"Torch"},
+ hook:{name:"Grappling Hook"},
+ escapeKey:{name:"Escape Key"},
+ noiseToy:{name:"Noise Toy"},
+ flashPowder:{name:"Flash Powder"},
+ musicBox:{name:"Music Box"},
+ photo:{name:"Old Photo"},
+ mbpart:{name:"Music Box Part"},
+ flower:{name:"Dry Flower"},
+ mem2:{name:"Memory Bundle"}
+};
+
+/* =========================================================
+   SPRITES - all pixel art drawn procedurally (16px art, x4)
+   ========================================================= */
+const TILE=64;                 // screen pixels per tile (16*4)
+const cvs=$("game"),ctx=cvs.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+
+function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+
+/* --- environment tiles (16px art space, caller scales via translate) --- */
+function drawFloor(sx,sy,v){ // v: brightness 0..1
+  const b=Math.round(46+170*v);
+  px(sx,sy,TILE,TILE,`rgb(${Math.round(b*0.86)},${Math.round(b*0.66)},${Math.round(b*0.45)})`);
+  if(v>0.08){ // wood grain
+    px(sx+8,sy+12,48,3,`rgba(90,55,25,${0.25*v})`);
+    px(sx+20,sy+40,36,3,`rgba(90,55,25,${0.2*v})`);
+    px(sx,sy+30,TILE,2,`rgba(60,35,15,${0.3*v})`);
+  }
+}
+function drawWallTile(sx,sy,v){
+  const b=Math.round(60+150*v);
+  px(sx,sy,TILE,TILE,`rgb(${Math.round(b*0.72)},${Math.round(b*0.55)},${Math.round(b*0.42)})`);
+  if(v>0.08){
+    ctx.fillStyle=`rgba(50,30,15,${0.5*v})`;
+    for(let r=0;r<4;r++){
+      const off=(r%2)*24;
+      ctx.fillRect(sx,sy+r*16,TILE,2);
+      for(let cxi=0;cxi<3;cxi++)ctx.fillRect(sx+off+cxi*24,sy+r*16,2,16);
+    }
+    px(sx,sy,TILE,4,`rgba(0,0,0,${0.35*v})`);
+  }
+}
+function drawRug(sx,sy,v){
+  drawFloor(sx,sy,v);
+  if(v>0.1){
+    px(sx+2,sy+2,TILE-4,TILE-4,`rgba(150,40,40,${0.75*v})`);
+    px(sx+10,sy+10,TILE-20,TILE-20,`rgba(200,150,60,${0.7*v})`);
+    px(sx+2,sy+2,TILE-4,3,`rgba(90,20,20,${0.8*v})`);
+    px(sx+2,sy+TILE-5,TILE-4,3,`rgba(90,20,20,${0.8*v})`);
+  }
+}
+
+/* --- furniture sprites: 64x64 (or x2 tall) screen px at sx,sy --- */
+function drawBed(sx,sy,v){
+  if(v<0.06)return;
+  const a=v;
+  px(sx,sy+8,TILE,TILE-16,`rgba(120,80,45,${a})`);          // frame
+  px(sx+4,sy+12,TILE-8,TILE-24,`rgba(220,215,200,${a})`);   // mattress
+  px(sx+4,sy+12,TILE-8,14,`rgba(150,60,60,${a})`);          // pillow area
+  px(sx+8,sy+14,20,10,`rgba(240,235,225,${a})`);            // pillow
+  px(sx+4,sy+34,TILE-8,4,`rgba(120,40,40,${0.8*a})`);       // blanket stripe
+}
+function drawDesk(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx,sy+10,TILE,TILE-14,`rgba(96,60,30,${a})`);          // body
+  px(sx+2,sy+8,TILE-4,12,`rgba(140,90,45,${a})`);           // top
+  if(opened){px(sx+10,sy+26,44,26,`rgba(30,18,8,${a})`);}
+  else{px(sx+10,sy+26,44,10,`rgba(70,42,20,${a})`);px(sx+28,sy+29,8,4,`rgba(230,190,110,${a})`);}
+  px(sx+4,sy+50,6,10,`rgba(60,35,16,${a})`);px(sx+TILE-10,sy+50,6,10,`rgba(60,35,16,${a})`);
+}
+function drawNightstand(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx+4,sy+14,TILE-8,TILE-20,`rgba(110,70,36,${a})`);
+  px(sx+4,sy+12,TILE-8,8,`rgba(150,100,52,${a})`);
+  if(opened)px(sx+12,sy+28,40,20,`rgba(28,16,7,${a})`);
+  else{px(sx+12,sy+28,40,18,`rgba(80,48,22,${a})`);px(sx+28,sy+34,8,5,`rgba(230,190,110,${a})`);}
+}
+function drawWardrobe(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx+2,sy,TILE-4,TILE*2,`rgba(88,54,26,${a})`);
+  px(sx+4,sy+4,TILE-8,10,`rgba(140,90,45,${a})`);
+  if(opened){px(sx+8,sy+22,20,TILE*2-40,`rgba(25,14,6,${a})`);px(sx+TILE-28,sy+22,20,TILE*2-40,`rgba(25,14,6,${a})`);}
+  else{
+    px(sx+6,sy+20,22,TILE*2-36,`rgba(120,76,38,${a})`);
+    px(sx+TILE-28,sy+20,22,TILE*2-36,`rgba(120,76,38,${a})`);
+    px(sx+24,sy+60,6,8,`rgba(230,190,110,${a})`);px(sx+TILE-30,sy+60,6,8,`rgba(230,190,110,${a})`);
+  }
+}
+function drawChest(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx+4,sy+18,TILE-8,TILE-26,`rgba(130,86,40,${a})`);
+  if(opened){px(sx+4,sy+2,TILE-8,18,`rgba(100,64,30,${a})`);px(sx+8,sy+24,TILE-16,20,`rgba(30,18,8,${a})`);}
+  else{px(sx+4,sy+14,TILE-8,14,`rgba(160,108,52,${a})`);px(sx+28,sy+34,8,10,`rgba(230,190,110,${a})`);}
+  px(sx+4,sy+30,TILE-8,3,`rgba(80,50,22,${0.9*a})`);
+}
+function drawCrate(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx+6,sy+10,TILE-12,TILE-16,`rgba(146,96,44,${a})`);
+  ctx.strokeStyle=`rgba(90,56,24,${a})`;ctx.lineWidth=4;
+  ctx.strokeRect(sx+8,sy+12,TILE-16,TILE-20);
+  if(!opened){ctx.beginPath();ctx.moveTo(sx+10,sy+14);ctx.lineTo(sx+TILE-10,sy+TILE-10);ctx.stroke();}
+  if(opened)px(sx+12,sy+14,TILE-24,10,`rgba(28,16,7,${a})`);
+}
+function drawCabinet(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx+2,sy+6,TILE-4,TILE-10,`rgba(90,90,110,${a})`);
+  if(opened){px(sx+8,sy+14,TILE-16,TILE-26,`rgba(20,20,30,${a})`);}
+  else{px(sx+6,sy+12,TILE-12,18,`rgba(120,120,145,${a})`);px(sx+6,sy+36,TILE-12,16,`rgba(120,120,145,${a})`);
+       px(sx+28,sy+19,8,4,`rgba(220,220,240,${a})`);px(sx+28,sy+42,8,4,`rgba(220,220,240,${a})`);}
+  if(sealGlow>0)px(sx,sy,TILE,TILE,`rgba(120,80,255,${0.35*Math.min(sealGlow,1)})`);
+}
+function drawBookshelf(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx+4,sy,TILE-8,TILE*2,`rgba(96,58,28,${a})`);
+  const cols=["#a04030","#3a6b44","#40518f","#a08030","#7a3a6b"];
+  for(let s2=0;s2<3;s2++){
+    const yy=sy+10+s2*36;
+    px(sx+8,yy+28,TILE-16,6,`rgba(60,36,16,${a})`);
+    for(let bk=0;bk<4;bk++){
+      if(opened&&s2===1)continue;
+      px(sx+10+bk*11,yy+4,9,24,hexA(cols[(bk+s2)%5],a));
+    }
+  }
+}
+function drawPainting(sx,sy,v){
+  if(v<0.06)return;const a=v;
+  px(sx+6,sy+6,TILE-12,44,`rgba(120,80,40,${a})`);
+  px(sx+12,sy+12,TILE-24,32,`rgba(60,90,140,${a})`);
+  px(sx+16,sy+30,16,14,`rgba(80,140,70,${a})`);
+  px(sx+34,sy+20,10,24,`rgba(200,200,210,${a})`);
+}
+function drawBox(sx,sy,v){
+  if(v<0.06)return;const a=v;
+  px(sx+6,sy+8,TILE-12,TILE-12,`rgba(158,104,48,${a})`);
+  px(sx+10,sy+12,TILE-20,6,`rgba(120,76,32,${a})`);
+  ctx.strokeStyle=`rgba(80,48,20,${a})`;ctx.lineWidth=4;
+  ctx.strokeRect(sx+8,sy+10,TILE-16,TILE-16);
+  px(sx+26,sy+10,12,TILE-12,`rgba(120,76,32,${0.6*a})`);
+}
+function drawChair(sx,sy,v){
+  if(v<0.06)return;const a=v;
+  px(sx+12,sy+6,8,20,`rgba(110,70,34,${a})`);
+  px(sx+10,sy+26,44,26,`rgba(146,96,44,${a})`);
+  px(sx+12,sy+50,6,10,`rgba(90,56,24,${a})`);px(sx+46,sy+50,6,10,`rgba(90,56,24,${a})`);
+}
+function drawButton(sx,sy,v,pressed){
+  if(v<0.06)return;const a=v;
+  px(sx+14,sy+14,TILE-28,TILE-28,`rgba(70,44,20,${a})`);
+  px(sx+18,sy+18,TILE-36,TILE-36,pressed?`rgba(120,200,90,${a})`:`rgba(180,60,50,${a})`);
+}
+function drawHighShelf(sx,sy,v){
+  if(v<0.06)return;const a=v;
+  px(sx+8,sy-14,TILE-16,54,`rgba(100,62,30,${a})`);
+  px(sx+12,sy-10,TILE-24,14,`rgba(70,42,20,${a})`);
+  px(sx+12,sy+10,TILE-24,14,`rgba(70,42,20,${a})`);
+  px(sx+16,sy-8,10,10,`rgba(220,190,110,${a})`);
+  px(sx+34,sy+12,12,10,`rgba(150,60,60,${a})`);
+}
+function drawDrawerN(sx,sy,v,opened){drawNightstand(sx,sy,v,opened);}
+function drawCompartment(sx,sy,v,opened){
+  if(v<0.06)return;const a=v;
+  px(sx+6,sy+14,TILE-12,TILE-24,`rgba(35,28,48,${a})`);
+  px(sx+10,sy+18,TILE-20,TILE-32,`rgba(20,16,32,${a})`);
+  if(!opened)px(sx+26,sy+26,12,12,`rgba(120,100,220,${0.5+0.5*Math.sin(Date.now()/180)})`);
+}
+function drawNest(sx,sy,v){
+  if(v<0.06)return;const a=v;
+  px(sx+4,sy+20,TILE-8,36,`rgba(70,50,30,${a})`);
+  px(sx+10,sy+14,TILE-20,26,`rgba(110,80,45,${a})`);
+  px(sx+14,sy+10,TILE-28,20,`rgba(140,105,60,${a})`);
+  px(sx+22,sy+18,8,8,`rgba(255,215,106,${a})`);
+}
+function drawNoteObj(sx,sy,v){
+  if(v<0.06)return;const a=v;
+  px(sx+14,sy+18,36,30,`rgba(230,215,180,${a})`);
+  px(sx+18,sy+24,28,3,`rgba(120,100,70,${a})`);
+  px(sx+18,sy+32,20,3,`rgba(120,100,70,${a})`);
+}
+function drawFlowerSpot(sx,sy,v){
+  if(v<0.06)return;const a=v;
+  ctx.strokeStyle=`rgba(230,200,120,${0.4+0.4*Math.sin(Date.now()/300)})`;
+  ctx.lineWidth=3;ctx.setLineDash([6,5]);
+  ctx.strokeRect(sx+6,sy+6,TILE-12,TILE-12);ctx.setLineDash([]);
+}
+function drawExitDoor(sx,sy,v,opened){
+  const a=Math.max(v,0.12);
+  px(sx,sy,TILE,TILE,`rgba(70,44,20,${a})`);
+  px(sx+6,sy+4,TILE-12,TILE-6,opened?`rgba(90,220,140,${a})`:`rgba(120,76,38,${a})`);
+  if(!opened){
+    px(sx+24,sy+26,16,16,`rgba(230,190,110,${a})`);
+    px(sx+29,sy+30,6,10,`rgba(60,35,15,${a})`);
+  }else{
+    px(sx+14,sy+8,36,50,`rgba(20,40,30,${0.9*a})`);
+  }
+}
+function hexA(hex,a){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/* --- player sprite (16x32 art, x4 = 64x128) --- */
+function drawPlayer(sx,sy,dir,frame){
+  const S=4;
+  const skin="#f0c8a0",hair="#4a2f18",shirt="#3a6b44",pants="#4a4a6a",boot="#2b1a0c";
+  const legOff=frame===1?4:0;
+  // legs
+  px(sx+4*S,sy+22*S,3*S,6*S,pants);
+  px(sx+9*S-legOff,sy+22*S,3*S,6*S,pants);
+  px(sx+4*S,sy+28*S,3*S,2*S,boot);
+  px(sx+9*S-legOff,sy+28*S,3*S,2*S,boot);
+  // body
+  px(sx+3*S,sy+14*S,10*S,8*S,shirt);
+  // head
+  px(sx+4*S,sy+4*S,8*S,9*S,skin);
+  px(sx+4*S,sy+2*S,8*S,3*S,hair);
+  if(dir==="up"){px(sx+4*S,sy+2*S,8*S,8*S,hair);}
+  else{
+    // eyes
+    const ex=dir==="left"?sx+5*S:dir==="right"?sx+8*S:sx+5*S;
+    px(ex,sy+7*S,S,2*S,"#1a1a1a");
+    if(dir!=="left"&&dir!=="right")px(sx+9*S,sy+7*S,S,2*S,"#1a1a1a");
+  }
+  // arms swing
+  px(sx+1*S,sy+15*S+ (frame? S:0),2*S,5*S,shirt);
+  px(sx+13*S,sy+15*S+(frame?0:S),2*S,5*S,shirt);
+}
+/* --- boss sprite (bigger, dark blob with eyes) --- */
+function drawBoss(sx,sy,mood){
+  const S=4;
+  const body=mood==="charmed"?"#5a7a9a":"#2a2338";
+  const eye=mood==="charmed"?"#aee8ff":"#ffe14a";
+  px(sx+2*S,sy+8*S,12*S,14*S,body);
+  px(sx+3*S,sy+4*S,10*S,6*S,body);
+  px(sx+4*S,sy+6*S,2*S,2*S,eye);
+  px(sx+9*S,sy+6*S,2*S,2*S,eye);
+  px(sx+2*S,sy+22*S,12*S,6*S,`rgba(0,0,0,0.45)`);
+  if(mood==="angry"){px(sx+3*S,sy+5*S,3*S,S,"#ff6a6a");px(sx+9*S,sy+5*S,3*S,S,"#ff6a6a");}
+}
+/* --- item icons on 20x20 canvases --- */
+function paintIcon(cv,type,n){
+  const c2=cv.getContext("2d");c2.imageSmoothingEnabled=false;
+  c2.clearRect(0,0,20,20);if(!type)return;
+  const p=(x,y,w,h,col)=>{c2.fillStyle=col;c2.fillRect(x,y,w,h);};
+  switch(type){
+    case "fragment":
+      p(6,3,8,14,"#e8c15a");p(8,5,4,10,"#c79a2e");p(9,2,2,3,"#e8c15a");break;
+    case "escapeKey":
+      p(4,8,10,4,"#e8c15a");p(14,6,3,8,"#e8c15a");p(4,5,4,4,"#e8c15a");break;
+    case "masterKey":
+      p(4,8,10,4,"#d05050");p(14,6,3,8,"#d05050");p(4,5,4,4,"#d05050");p(9,3,2,2,"#fff");break;
+    case "tissue":
+      p(4,6,12,10,"#f2f2f2");p(6,4,8,4,"#dcdcdc");p(7,2,6,3,"#fff");break;
+    case "torch":
+      p(8,8,4,10,"#8b5a2b");p(7,3,6,6,"#ff9d3a");p(8,1,4,4,"#ffd76a");break;
+    case "hook":
+      p(9,2,2,10,"#8a8f9a");c2.strokeStyle="#d0d6e0";c2.lineWidth=2;
+      c2.beginPath();c2.arc(10,14,4,Math.PI,0,true);c2.stroke();break;
+    case "noiseToy":
+      p(6,8,8,8,"#e06060");p(8,5,4,4,"#ffd76a");p(7,16,6,2,"#a04040");break;
+    case "flashPowder":
+      p(6,7,8,9,"#c0c8ff");p(9,3,2,4,"#fff");p(4,4,2,2,"#fff");p(14,5,2,2,"#fff");break;
+    case "musicBox":
+      p(4,8,12,8,"#8b5a2b");p(4,6,12,3,"#a06a35");p(9,2,2,5,"#e8c15a");break;
+    case "photo":
+      p(4,4,12,12,"#e8e0d0");p(6,6,8,6,"#90b8d0");p(7,13,6,2,"#5a8a4a");break;
+    case "mbpart":
+      p(7,6,6,10,"#c0c8d8");p(9,4,2,3,"#e8c15a");break;
+    case "flower":
+      p(9,10,2,7,"#5a8a4a");p(6,5,8,6,"#c06080");p(8,7,4,3,"#e8c15a");break;
+    case "mem2":
+      p(4,6,6,8,"#e8e0d0");p(10,6,6,8,"#c0c8d8");break;
+  }
+  if(n&&n>1){c2.fillStyle="#ffd76a";c2.font="bold 9px monospace";c2.fillText("x"+n,13,19);}
+}
+
+/* fit stage to window */
+function fitStage(){
+  const k=Math.min(window.innerWidth/1280,window.innerHeight/720);
+  const st=document.getElementById("stage");
+  st.style.transform=`translate(-50%,-50%) scale(${k})`;
+}
+window.addEventListener("resize",fitStage);fitStage();
+
+/* =========================================================
+   GAME STATE
+   ========================================================= */
+const G={
+  mode:"menu",            // menu | play | end
+  level:0,
+  map:null,W:0,H:0,
+  objs:[],boxes:[],
+  player:{x:0,y:0,px:0,py:0,dir:"down",frame:0,anim:0,coolUntil:0},
+  lightR:240,torchTime:0,
+  footprints:[],
+  inv:[],                 // [{type,n}]
+  selItem:null,
+  fragGot:0,
+  score:0,combo:0,totalScore:0,totalTime:0,
+  time:0,levelTimeStart:0,
+  wrongBook:[],
+  usedQuiz:new Set(),
+  caught:0,
+  paused:false,
+  hoverObj:null,
+  boss:null,
+  sealGlow:0,
+  keepsakes:0,charmed:false,
+  scoreAtLevelStart:0
+};
+let sealGlow=0; // used inside cabinet draw
+const KEY2TENSE={};
+
+function tileAt(x,y){
+  if(x<0||y<0||x>=G.W||y>=H())return "#";
+  return G.map[y][x];
+}
+function H(){return G.map.length;}
+function walkableTile(c){return c==="."||c==="r"||c==="D"||c==="h";}
+
+/* build solid grid: walls + solid objects */
+function rebuildSolids(){
+  G.solid=[];
+  for(let y=0;y<H();y++){
+    const row=[];
+    for(let x=0;x<G.W;x++)row.push(!walkableTile(G.map[y][x]));
+    G.solid.push(row);
+  }
+  for(const o of G.objs){
+    if(o.type==="exitDoor"||o.type==="button"||o.type==="note"||o.type==="flowerSpot")continue;
+    if(o.type==="painting"||o.type==="highShelf")continue;
+    if(o.hidden&&!o.revealed)continue;
+    if(o.type==="box"||o.type==="chair")continue; // dynamic
+    for(let dy=0;dy<(o.h||1);dy++)for(let dx=0;dx<(o.w||1);dx++){
+      const tx=o.x+dx,ty=o.y+dy;
+      if(tx>=0&&ty>=0&&tx<G.W&&ty<H())G.solid[ty][tx]=true;
+    }
+  }
+  for(const b of G.boxes)G.solid[b.y][b.x]=true;
+}
+function isSolid(x,y){
+  if(x<0||y<0||x>=G.W||y>=H())return true;
+  return G.solid[y][x];
+}
+function objAt(x,y){
+  return G.objs.find(o=>!o.dead&&x>=o.x&&x<o.x+(o.w||1)&&y>=o.y&&y<o.y+(o.h||1));
+}
+function boxAt(x,y){return G.boxes.find(b=>b.x===x&&b.y===y&&!b.dead);}
+
+/* ---------------- level load ---------------- */
+function loadLevel(idx){
+  const L=LEVELS[idx];
+  G.paused=false;
+  ["itemCard","quizWrap","puzzleWrap","dialog","inkLayer","settings"].forEach(id=>$(id).classList.add("hidden"));
+  visited.clear();G.auto=null;
+  G.level=idx;G.map=L.map;G.W=L.map[0].length;
+  G.objs=L.objects.map(o=>Object.assign({state:o.state||"normal",revealed:false,
+    unlocked:false,dead:false,w:o.w||1,h:o.h||1},o));
+  G.boxes=G.objs.filter(o=>o.type==="box"||o.type==="chair")
+    .map(o=>({id:o.id,x:o.x,y:o.y,kind:o.type}));
+  rebuildSolids();
+  G.player.x=L.start[0];G.player.y=L.start[1];
+  G.player.px=G.player.x*TILE;G.player.py=G.player.y*TILE;
+  G.player.dir="down";
+  G.footprints=[];G.inv=[];G.selItem=null;G.fragGot=0;
+  G.time=0;G.usedQuiz=new Set();G.wrongBook=[];
+  G.caught=0;G.torchTime=0;G.charmed=false;G.keepsakes=0;G.torchActive=false;
+  G.scoreAtLevelStart=G.totalScore;
+  G.bosses=[];
+  if(L.boss){
+    G.objs.forEach(o=>{if(o.type==="nest")o.stash=[];});
+    const cfgs=Array.isArray(L.boss)?L.boss:[L.boss];
+    G.bosses=cfgs.map(c=>({wp:c.waypoints,wi:0,
+      x:c.waypoints[0][0]*TILE+TILE/2,y:c.waypoints[0][1]*TILE+TILE/2,
+      mode:"patrol",stun:0,visionDist:c.visionDist,visionAngle:c.visionAngle,
+      speed:c.speed,chaseSpeed:c.chaseSpeed,facing:0,stash:[],alertT:0,
+      target:null,waitT:0,label:c.label||"THE BOSS"}));
+  }
+  G.lightR=240;
+  updateHUD();renderInv();
+  startBgmFor();
+}
+function startBgmFor(){
+  const L=LEVELS[G.level];
+  AudioSys.startBgm(G.bosses&&G.bosses.some(b=>b.mode==="chase")?"chase":L.bgm);
+}
+/* temporarily play the healing track (keepsake moments), then resume */
+let warmT=null;
+function tempWarm(){
+  AudioSys.startBgm("warm");
+  clearTimeout(warmT);
+  warmT=setTimeout(()=>{if(G.mode==="play"&&!G.charmed)startBgmFor();},10000);
+}
+
+/* ---------------- movement ---------------- */
+const MOVE_CD=150; // ms per grid step (timestamp-based, rAF independent)
+let keys={};
+function tryMove(dx,dy){
+  const p=G.player;
+  if(performance.now()<p.coolUntil||G.paused)return;
+  if(dx>0)p.dir="right";else if(dx<0)p.dir="left";
+  else if(dy>0)p.dir="down";else if(dy<0)p.dir="up";
+  const nx=p.x+dx,ny=p.y+dy;
+  const b=boxAt(nx,ny);
+  if(!b&&isSolid(nx,ny)){p.coolUntil=performance.now()+MOVE_CD;return;}
+  if(b){
+    const bx=nx+dx,by=ny+dy;
+    const oo=objAt(bx,by);
+    const ooSolid=oo&&oo.type!=="button"&&oo.type!=="note"&&oo.type!=="flowerSpot";
+    if(isSolid(bx,by)||boxAt(bx,by)||ooSolid){
+      p.coolUntil=performance.now()+MOVE_CD;
+      if(performance.now()-(G.lastPushFailT||0)>900){
+        G.lastPushFailT=performance.now();
+        toast("Can't push it that way - try another side.");
+      }
+      return;
+    }
+    b.x=bx;b.y=by;
+    rebuildSolids();
+    AudioSys.play("footstep",0.55);
+    onBoxMoved(b);
+  }
+  p.x=nx;p.y=ny;p.px=nx*TILE;p.py=ny*TILE;
+  p.coolUntil=performance.now()+MOVE_CD;p.anim=1-p.anim;
+  visited.add(nx+","+ny);
+  AudioSys.play("footstep",rnd(0.85,1.15));
+  if(!G.footprints.some(f=>f.x===nx&&f.y===ny)){
+    G.footprints.push({x:nx,y:ny,t:Date.now()});
+    if(G.footprints.length>60)G.footprints.shift();
+  }
+  checkFlowerSpot();
+}
+function onBoxMoved(b){
+  // button check
+  const btn=G.objs.find(o=>o.type==="button"&&!o.dead);
+  if(btn&&b.x===btn.x&&b.y===btn.y){
+    btn.pressed=true;
+    const target=G.objs.find(o=>o.id===btn.chain);
+    if(target){target.sealed=false;toast("The seal is broken!");AudioSys.play("craft",1.3);}
+    updateHUD();
+  }
+}
+function checkFlowerSpot(){
+  const spot=G.objs.find(o=>o.type==="flowerSpot"&&!o.dead);
+  if(spot&&G.boxes.some(b=>b.kind==="box"&&b.x===spot.x&&b.y===spot.y)&&!spot.done){
+    spot.done=true;
+    addItem("flower");
+    showItemCard("flower","A dry flower was hidden under the box!");
+    AudioSys.play("pickup",1.2);
+  }
+}
+
+/* ---------------- items / inventory ---------------- */
+function addItem(type){
+  const ex=G.inv.find(i=>i.type===type);
+  if(ex)ex.n++;else G.inv.push({type,n:1});
+  renderInv();updateHUD();
+}
+function hasItem(type){return G.inv.some(i=>i.type===type&&i.n>0);}
+function consumeItem(type){
+  const ex=G.inv.find(i=>i.type===type);
+  if(!ex)return;
+  ex.n--;if(ex.n<=0)G.inv=G.inv.filter(i=>i!==ex);
+  if(G.selItem&&(!G.inv.find(i=>i.type===G.selItem)))G.selItem=null;
+  renderInv();updateHUD();
+}
+function fragCount(){return G.inv.filter(i=>i.type==="fragment").reduce((s,i)=>s+i.n,0);}
+
+function renderInv(){
+  const bar=$("invBar");bar.innerHTML="";
+  for(let i=0;i<10;i++){
+    const s=document.createElement("div");s.className="slot";
+    const it=G.inv[i];
+    if(it){
+      const cv=document.createElement("canvas");cv.width=20;cv.height=20;
+      paintIcon(cv,it.type,it.n);
+      s.appendChild(cv);
+      s.title=ITEMS[it.type]?ITEMS[it.type].name:it.type;
+      if(it.type==="fragment")s.dataset.frag="1";
+      if(it.type==="masterKey")s.dataset.master="1";
+      if(it.type==="tissue")s.dataset.tissue="1";
+      if(it.type==="torch")s.dataset.torch="1";
+      if(it.type==="hook")s.dataset.hook="1";
+      if(it.type==="noiseToy")s.dataset.noise="1";
+      if(it.type==="flashPowder")s.dataset.flash="1";
+      if(it.type==="musicBox")s.dataset.music="1";
+      if(it.type==="escapeKey")s.dataset.escape="1";
+      if(G.selItem===it.type)s.classList.add("sel");
+    }
+    bar.appendChild(s);
+  }
+}
+$("invBar").addEventListener("click",e=>{
+  const slot=e.target.closest(".slot");if(!slot)return;
+  const idx=[...$("invBar").children].indexOf(slot);
+  const it=G.inv[idx];if(!it)return;
+  const t=it.type;
+  /* fragment + fragment => craft puzzle (fragments stack in one slot) */
+  if(t==="fragment"&&G.selItem==="fragment"){
+    G.selItem=null;
+    tryCraftKey();
+    return;
+  }
+  /* second click on same item = use/activate */
+  if(G.selItem===t){
+    G.selItem=null;renderInv();
+    useActiveItem(t);
+    return;
+  }
+  /* item+item combos (keepsakes) */
+  if(G.selItem&&(G.selItem==="photo"||G.selItem==="mbpart"||G.selItem==="flower"||G.selItem==="mem2")
+     &&(t==="photo"||t==="mbpart"||t==="flower"||t==="mem2")&&t!==G.selItem){
+    craftKeepsake(G.selItem,t);G.selItem=null;renderInv();return;
+  }
+  G.selItem=t;renderInv();
+  if(t==="fragment"){
+    if(fragCount()>=LEVELS[G.level].fragments)
+      toast("Click another fragment to start crafting the Escape Key.");
+    else toast(`Fragments: ${fragCount()}/${LEVELS[G.level].fragments}`);
+  }else if(t==="tissue")toast("Selected Tissue - click an ink-stained quiz to clean it.");
+  else if(t==="masterKey")toast("Selected Master Key - click a LOCKED object.");
+  else if(t==="hook")toast("Selected Grappling Hook - click a high shelf.");
+  else if(t==="torch")toast("Click the Torch again to light it.");
+  else if(t==="noiseToy")toast("Click again to throw - the Boss will walk to your spot.");
+  else if(t==="flashPowder")toast("Click again to blind the Boss for 6 seconds.");
+  else if(t==="musicBox")toast("Click again to play the Music Box...");
+  else if(t==="escapeKey")toast("The Escape Key - click the exit door!");
+});
+
+function useActiveItem(t){
+  if(t==="torch"){
+    if(hasItem("torch")&&!G.torchActive){
+      consumeItem("torch");G.torchActive=true;G.torchTime=25000;
+      G.objs.forEach(o=>{if(o.hidden){o.revealed=true;}});
+      toast("The torch flares! Hidden compartments are revealed.");
+      AudioSys.play("craft",1.1);rebuildSolids();
+    }
+  }else if(t==="noiseToy"&&hasItem("noiseToy")&&G.bosses.length){
+    consumeItem("noiseToy");
+    const pl=G.player;
+    let best=null,bd=1e9;
+    G.bosses.forEach(b=>{const d=dist(b.x,b.y,pl.px,pl.py);if(d<bd){bd=d;best=b;}});
+    best.mode="investigate";
+    best.target={x:G.player.px+TILE/2,y:G.player.py+TILE/2};
+    toast("The toy squeaks! The nearest Boss turns toward the noise.");
+  }else if(t==="flashPowder"&&hasItem("flashPowder")&&G.bosses.length){
+    consumeItem("flashPowder");
+    G.bosses.forEach(b=>{b.mode="stunned";b.stun=6000;});
+    toast("FLASH! The Boss is stunned.");
+    AudioSys.play("boss_alert",0.7);
+  }else if(t==="musicBox"&&hasItem("musicBox")){
+    consumeItem("musicBox");
+    charmBoss();
+  }else if(t==="escapeKey"){
+    toast("Click the exit DOOR to escape.");
+  }
+}
+function tryCraftKey(){
+  const need=LEVELS[G.level].fragments;
+  if(fragCount()<need){toast(`Not enough fragments (${fragCount()}/${need}).`);return;}
+  openPuzzle(LEVELS[G.level].word);
+}
+function craftKeepsake(a,b){
+  const originals=["photo","mbpart","flower"];
+  const other=a==="mem2"?b:(b==="mem2"?a:null);
+  if(other&&originals.includes(other)){
+    consumeItem("mem2");consumeItem(other);addItem("musicBox");
+    showItemCard("musicBox","Now the Boss can hear its old friend again...");
+    AudioSys.play("craft");
+  }else if(originals.includes(a)&&originals.includes(b)&&a!==b){
+    consumeItem(a);consumeItem(b);addItem("mem2");
+    showItemCard("mem2","You bind the keepsakes together... (2/3) One more pair and the music box can be repaired!");
+    AudioSys.play("pickup",0.9);
+  }else{toast("They don't work together.");}
+}
+
+/* ---------------- crafting puzzle (word / sentence) ---------------- */
+let pz={target:"",slots:[],pool:[],mode:""};
+function openPuzzle(target){
+  pz.target=target;pz.mode=target.includes(" ")?"sentence":"word";
+  pz.slots=target.split(" ").map(w=>w.split("")).flat()
+    .map(()=>null);
+  pz.pool=shuffle(target.replace(/ /g,"").split("").map((ch,i)=>({ch,id:i})));
+  $("pTitle").textContent=pz.mode==="sentence"?"CRAFT THE ESCAPE KEY":"SPELL THE WORD";
+  $("pSub").textContent=pz.mode==="sentence"
+    ?"Click the word blocks in the right order to build the sentence."
+    :"Click the letter blocks to spell the word.";
+  $("puzzleWrap").classList.remove("hidden");
+  G.paused=true;
+  renderPuzzle();
+}
+function renderPuzzle(){
+  const slotEl=$("pSlots");slotEl.innerHTML="";
+  pz.slots.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="ptile"+(c?"":" slotT");b.textContent=c||"_";b.disabled=!c;
+    slotEl.appendChild(b);
+  });
+  const poolEl=$("pPool");poolEl.innerHTML="";
+  pz.pool.forEach((t,i)=>{
+    if(t.used)return;
+    const b=document.createElement("button");
+    b.className="ptile";b.textContent=t.ch;
+    b.onclick=()=>{
+      const si=pz.slots.findIndex(s=>!s);
+      if(si<0)return;
+      pz.slots[si]=t.ch;t.used=true;
+      renderPuzzle();
+      if(pz.slots.every(s=>s)){
+        const built=pz.slots.join("");
+        if(built===pz.target.replace(/ /g,"")){
+          setTimeout(()=>{
+            $("puzzleWrap").classList.add("hidden");G.paused=false;
+            onPuzzleSolved();
+          },350);
+        }else{
+          $("puzzle").classList.add("err");
+          AudioSys.play("wrong");
+          setTimeout(()=>{
+            $("puzzle").classList.remove("err");
+            pz.slots=pz.slots.map(()=>null);
+            pz.pool.forEach(t=>t.used=false);
+            renderPuzzle();
+          },650);
+        }
+      }
+    };
+    poolEl.appendChild(b);
+  });
+}
+$("pClear").onclick=()=>{pz.slots=pz.slots.map(()=>null);pz.pool.forEach(t=>t.used=false);renderPuzzle();};
+$("pClose").onclick=()=>{$("puzzleWrap").classList.add("hidden");G.paused=false;};
+function onPuzzleSolved(){
+  const L=LEVELS[G.level];
+  while(hasItem("fragment"))consumeItem("fragment");
+  addItem("escapeKey");
+  AudioSys.melody("correct",[1,1.25],0.13);
+  showItemCard("escapeKey",`Find the exit door of this level and click it!`);
+  updateHUD();
+}
+
+/* =========================================================
+   QUIZ PANEL
+   ========================================================= */
+let quizCtx=null; // current open quiz {obj,quiz}
+function openQuizFor(obj){
+  let q=QUIZ_BANK.find(x=>x.id===obj.quizId)||pickQuiz(G.level,null,G.usedQuiz,obj.quizId);
+  if(!G.usedQuiz.has(q.id))G.usedQuiz.add(q.id);
+  quizCtx={obj,quiz:q};
+  showQuiz(q);
+}
+function tenseName(t){
+  const m={present_simple:"Present Simple",present_continuous:"Present Continuous",
+    past_simple:"Past Simple",future:"Future",present_perfect:"Present Perfect",
+    past_continuous:"Past Continuous",past_perfect:"Past Perfect",
+    passive:"Passive Voice",past_perfect_passive:"Past Perfect Passive",
+    mixed:"Mixed Tenses",tense_review:"Review",structure_review:"Review"};
+  return m[t]||t;
+}
+/* quiz panel or item card open: everything pauses (boss frozen too) */
+function updateBossActive(){
+  G.bossActive=false;
+}
+function showQuiz(q){
+  $("quizWrap").classList.remove("hidden");
+  G.paused=true;
+  updateBossActive();
+  AudioSys.startBgm("quiet"); /* quiet reading room while quizzing */
+  document.querySelector("#quiz .qtag").textContent=
+    (q.NEW?"[NEW] ":"")+tenseName(q.tense)+(quizCtx.obj.trap?" ?":"");
+  document.querySelector("#quiz .qstem").innerHTML="";
+  const body=document.querySelector("#quiz .qbody");
+  body.innerHTML="";
+  const btns=document.querySelector("#quiz .qbtns");
+  btns.innerHTML="";
+  if(q.type==="choice")buildChoice(q,body,btns);
+  else if(q.type==="fill")buildFill(q,body,btns);
+  else buildMatch(q,body,btns);
+}
+function closeQuiz(){
+  $("quizWrap").classList.add("hidden");
+  quizCtx=null;
+  updateBossActive();
+  G.paused=!$("itemCard").classList.contains("hidden"); /* stay paused if item card open */
+  if(G.mode==="play")startBgmFor();
+}
+document.querySelector("#quiz .qclose").onclick=()=>{if(quizCtx&&!quizCtx.locking)closeQuiz();};
+
+function registerWrong(q){
+  G.combo=0;
+  if(q.type==="fill"&&q.multi){
+    G.wrongBook.push({stem:q.stem,ans:q.answer.map(a=>a[0]).join(" / ")});
+  }else{
+    G.wrongBook.push({stem:q.stem,ans:Array.isArray(q.answer)?q.answer[0]:q.answer});
+  }
+  updateHUD();
+}
+function awardCorrect(){
+  G.combo++;
+  const gain=10+2*Math.min(G.combo-1,6);
+  G.score+=gain;G.totalScore=G.score;
+  AudioSys.melody("correct",[1,1.25],0.13);
+  updateHUD();
+}
+/* ---------- item info card: pause-free popup with I KNOW button ---------- */
+const ITEM_DESC={
+  fragment:{icon:"&#128273;",name:"KEY FRAGMENT",desc:"A piece of the escape key. Collect all fragments of this level, then click TWO fragments in your bag to craft the real key!"},
+  tissue:{icon:"&#129531;",name:"TISSUE",desc:"Some quizzes are written in dirty ink. Select the tissue in your bag, then click the dirty quiz to wipe it clean."},
+  masterKey:{icon:"&#128473;",name:"MASTER KEY",desc:"Opens ONE locked box. Select it in your bag, then click a LOCKED object - it will open with a fresh question instead."},
+  torch:{icon:"&#128293;",name:"TORCH",desc:"Select it in your bag and click it again to light it. The flame makes your light much bigger AND reveals all hidden compartments for a while."},
+  hook:{icon:"&#129725;",name:"GRAPPLING HOOK",desc:"Some shelves are too high to reach. Select the hook in your bag, then click the high shelf to pull the item down."},
+  noiseToy:{icon:"&#129351;",name:"NOISE TOY",desc:"The Boss is coming and you cannot hide? Select the noise toy and click it - the nearest Boss walks away to investigate the sound."},
+  flashPowder:{icon:"&#10024;",name:"FLASH POWDER",desc:"Select it in your bag and click it - a bright flash stuns ALL bosses for 6 seconds. Run while they cannot see!"},
+  escapeKey:{icon:"&#128272;",name:"ESCAPE KEY",desc:"The real escape key! Click the exit door with it selected - freedom is one click away."},
+  photo:{icon:"&#128444;",name:"OLD PHOTO",desc:"A photo of the Boss when it was small... hugging a music box. KEEP IT! Combine it in your bag with the MUSIC BOX PART or the DRY FLOWER to bind old memories."},
+  mbpart:{icon:"&#127925;",name:"MUSIC BOX PART",desc:"A part of a broken music box. KEEP IT! Combine it in your bag with the OLD PHOTO or the DRY FLOWER to bind old memories."},
+  flower:{icon:"&#127804;",name:"DRY FLOWER",desc:"A dried flower, carefully pressed. KEEP IT! Combine it in your bag with the OLD PHOTO or the MUSIC BOX PART to bind old memories."},
+  musicBox:{icon:"&#128250;",name:"MUSIC BOX",desc:"The repaired music box! Select it in your bag, then click the BOSS to play a gentle song... it may change everything."},
+  mem2:{icon:"&#128096;",name:"MEMORY BUNDLE",desc:"Two keepsakes bound together. Combine it in your bag with the LAST remaining keepsake - that repairs the MUSIC BOX!"},
+  randKeyTrap:{icon:"&#128056;",name:"MYSTERY BOX",desc:"Something is inside... a master key? Or a mouse? Open it and find out!"}
+};
+function showItemCard(type,extra){
+  const info=ITEM_DESC[type];
+  if(!info){return;}
+  $("icIcon").innerHTML=info.icon;
+  $("icName").textContent=info.name;
+  $("icDesc").innerHTML=info.desc+(extra?("<br><br>"+extra):"");
+  $("itemCard").classList.remove("hidden");
+  G.paused=true;
+  updateBossActive();
+}
+$("icOk").onclick=()=>{
+  $("itemCard").classList.add("hidden");
+  updateBossActive();
+  const quizOpen=!$("quizWrap").classList.contains("hidden");
+  const pzOpen=!$("puzzleWrap").classList.contains("hidden");
+  G.paused=quizOpen||pzOpen;
+};
+function grantReward(obj){
+  const r=obj.reward;
+  if(r==="fragment"){
+    addItem("fragment");G.fragGot++;
+    showItemCard("fragment",`You now have <b>${fragCount()}/${LEVELS[G.level].fragments}</b> fragments of this level.`);
+  }else if(r==="tissue"){addItem("tissue");showItemCard("tissue");}
+  else if(r==="masterKey"){addItem("masterKey");showItemCard("masterKey");}
+  else if(r==="torch"){addItem("torch");showItemCard("torch");}
+  else if(r==="hook"){addItem("hook");showItemCard("hook");}
+  else if(r==="noiseToy"){addItem("noiseToy");showItemCard("noiseToy");}
+  else if(r==="flashPowder"){addItem("flashPowder");showItemCard("flashPowder");}
+  else if(r==="photo"){addItem("photo");showItemCard("photo");tempWarm();}
+  else if(r==="mbpart"){addItem("mbpart");showItemCard("mbpart");tempWarm();}
+  else if(r==="flower"){addItem("flower");showItemCard("flower");tempWarm();}
+  else if(r==="randKeyTrap"){
+    if(Math.random()<0.5){
+      addItem("masterKey");showItemCard("masterKey","Lucky! It was not a trap after all.");
+    }else{
+      mouseScare();toast("A mouse jumps out! Just a trap - nothing gained.");
+    }
+  }else{toast("...nothing useful inside.");}
+  updateHUD();
+}
+
+/* ---------- choice ---------- */
+function buildChoice(q,body,btns){
+  document.querySelector("#quiz .qstem").innerHTML=(q.stem||"Choose the right word:").replace(/____/g,'<span style="border-bottom:3px solid #ffd76a;padding:0 26px;">&nbsp;</span>');
+  const opts=shuffle(q.options.map(o=>({o,ok:o===q.answer})));
+  opts.forEach(({o,ok})=>{
+    const b=document.createElement("button");
+    b.className="opt";b.textContent=o;
+    b.onclick=()=>{
+      if(b.disabled)return;
+      if(ok){
+        b.classList.add("right");
+        [...body.children].forEach(x=>x.disabled=true);
+        awardCorrect();
+        setTimeout(()=>finishQuiz(true),600);
+      }else{
+        b.classList.add("wrong");b.disabled=true;
+        AudioSys.play("wrong");
+        registerWrong(q);
+      }
+    };
+    body.appendChild(b);
+  });
+}
+/* ---------- fill (single & multi blank) ---------- */
+function buildFill(q,body,btns){
+  const parts=q.stem.split("____");
+  const wrap=document.createElement("div");
+  wrap.style.cssText="line-height:2.4;font-size:20px;color:#fff4dc;";
+  const inputs=[];
+  const blanks=q.multi?q.answer.length:1;
+  for(let i=0;i<parts.length;i++){
+    const span=document.createElement("span");span.textContent=parts[i];
+    wrap.appendChild(span);
+    if(i<blanks){
+      const inp=document.createElement("input");
+      inp.className="blank";inp.autocomplete="off";inp.spellcheck=false;
+      wrap.appendChild(inp);inputs.push(inp);
+    }
+  }
+  body.appendChild(wrap);
+  const sub=document.createElement("button");
+  sub.className="pbtn";sub.textContent="SUBMIT";
+  sub.onclick=()=>{
+    let ok=true;
+    if(q.multi){
+      q.answer.forEach((acc,i)=>{
+        const v=inputs[i]?inputs[i].value:"";
+        if(!checkFill(v,acc))ok=false;
+      });
+    }else{
+      ok=checkFill(inputs[0].value,q.answer);
+    }
+    if(ok){
+      inputs.forEach(inp=>{inp.style.borderColor="#66bb6a";inp.style.background="#1d4a20";inp.disabled=true;});
+      awardCorrect();
+      setTimeout(()=>finishQuiz(true),500);
+    }else{
+      inputs.forEach(inp=>{if(inp.value.trim()!=="")inp.style.borderColor="#ff6a6a";});
+      AudioSys.play("wrong");
+      registerWrong(q);
+      lockCurrent();
+    }
+  };
+  btns.appendChild(sub);
+  setTimeout(()=>inputs[0]&&inputs[0].focus(),50);
+}
+function lockCurrent(){
+  if(!quizCtx)return;
+  quizCtx.locking=true;
+  quizCtx.obj.state="locked";
+  setTimeout(()=>{
+    closeQuiz();
+    toast("Wrong! The object is LOCKED. Find a Master Key.");
+    AudioSys.play("wrong",0.8,0.15);
+    quizCtx=null;
+  },450);
+}
+/* ---------- match ---------- */
+let matchState=null;
+function buildMatch(q,body,btns){
+  const right=shuffle(q.pairs.map(p=>p[1]));
+  matchState={q,selL:null,doneL:new Set(),doneR:new Set(),pairs:[]};
+  const area=document.createElement("div");area.id="matchArea";
+  const colL=document.createElement("div");colL.className="col";
+  const colR=document.createElement("div");colR.className="col";
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.id="matchSvg";
+  area.appendChild(colL);area.appendChild(colR);area.appendChild(svg);
+  body.appendChild(area);
+  q.pairs.forEach((p,i)=>{
+    const b=document.createElement("button");
+    b.className="mitem";b.textContent=p[0];b.dataset.i=i;b.dataset.side="L";
+    b.onclick=()=>matchClick(b,"L",i);
+    colL.appendChild(b);
+  });
+  right.forEach((txt,j)=>{
+    const b=document.createElement("button");
+    b.className="mitem";b.textContent=txt;b.dataset.j=j;b.dataset.side="R";
+    b.onclick=()=>matchClick(b,"R",j,txt);
+    colR.appendChild(b);
+  });
+}
+function matchClick(btn,side,idx,txt){
+  const st=matchState;if(!st)return;
+  if(side==="L"){
+    if(st.doneL.has(idx))return;
+    [...btn.parentElement.children].forEach(b=>b.classList.remove("sel"));
+    btn.classList.add("sel");st.selL={idx,btn};
+  }else{
+    if(st.doneR.has(idx)||!st.selL)return;
+    const q=st.q;
+    const correct=q.pairs[st.selL.idx][1]===txt;
+    if(correct){
+      st.doneL.add(st.selL.idx);st.doneR.add(idx);
+      st.selL.btn.classList.remove("sel");st.selL.btn.classList.add("done");
+      btn.classList.add("done");
+      drawMatchLine(st.selL.btn,btn);
+      st.pairs.push([st.selL.idx,idx]);
+      AudioSys.play("blip",1.3);
+      st.selL=null;
+      if(st.doneL.size===q.pairs.length){
+        awardCorrect();
+        setTimeout(()=>finishQuiz(true),500);
+      }
+    }else{
+      btn.classList.add("err");
+      AudioSys.play("wrong");
+      registerWrong(q);
+      setTimeout(()=>btn.classList.remove("err"),350);
+    }
+  }
+}
+function drawMatchLine(l,r){
+  const area=document.getElementById("matchArea");
+  const svg=area.querySelector("svg");
+  const ar=area.getBoundingClientRect();
+  const a=l.getBoundingClientRect(),b=r.getBoundingClientRect();
+  const ln=document.createElementNS("http://www.w3.org/2000/svg","line");
+  ln.setAttribute("x1",a.right-ar.left);ln.setAttribute("y1",a.top+a.height/2-ar.top);
+  ln.setAttribute("x2",b.left-ar.left);ln.setAttribute("y2",b.top+b.height/2-ar.top);
+  svg.appendChild(ln);
+}
+/* ---------- finish ---------- */
+function finishQuiz(success){
+  const obj=quizCtx?quizCtx.obj:null;
+  closeQuiz();
+  if(!success||!obj)return;
+  /* nest stash retrieval */
+  if(obj.type==="nest"){
+    const nest=obj.stashObj;
+    const item=nest.stash&&nest.stash.shift();
+    if(item){
+      if(item.kind==="fragment"){addItem("fragment");showItemCard("fragment","You WON it back from the Boss's nest!");}
+      else{addItem(item.kind);showItemCard(item.kind,`You took it back from the Boss's nest!`);}
+      AudioSys.play("pickup",1.1);
+    }
+    return;
+  }
+  if(success&&obj.type==="highShelf"&&obj.needHook&&hasItem("hook"))consumeItem("hook");
+  obj.state="opened";
+  if(obj.trap){
+    mouseScare();
+    toast("...a mouse! It was a trap. Nothing gained.");
+    return;
+  }
+  AudioSys.play("pickup");
+  grantReward(obj);
+}
+
+/* ---------- mouse scare ---------- */
+let scareT=null;
+function mouseScare(){
+  AudioSys.play("mouse_scare");
+  const ms=$("mouseScare");
+  ms.innerHTML="";
+  const cv=document.createElement("canvas");cv.width=24;cv.height=24;
+  const c2=cv.getContext("2d");c2.imageSmoothingEnabled=false;
+  const p=(x,y,w,h,col)=>{c2.fillStyle=col;c2.fillRect(x,y,w,h);};
+  p(6,10,12,9,"#8a8f98");p(8,6,8,5,"#9aa0a8");p(9,7,2,2,"#000");p(13,7,2,2,"#000");
+  p(4,8,2,4,"#e0a0a0");p(18,8,2,4,"#e0a0a0");p(10,4,4,2,"#c07070");
+  p(16,14,6,3,"#8a8f98");p(7,19,2,3,"#6a6f78");p(12,19,2,3,"#6a6f78");
+  ms.appendChild(cv);ms.classList.remove("hidden");
+  if(scareT)clearTimeout(scareT);
+  scareT=setTimeout(()=>ms.classList.add("hidden"),1100);
+}
+
+/* =========================================================
+   INTERACTION
+   ========================================================= */
+function objCenter(o){
+  return {x:o.x*TILE+(o.w||1)*TILE/2,y:(o.type==="painting"||o.type==="highShelf")?
+    o.y*TILE+TILE/2:o.y*TILE+(o.h||1)*TILE/2};
+}
+function inLight(o){
+  const c=objCenter(o),p=G.player;
+  const r=G.torchActive?G.lightR*1.8:G.lightR;
+  return dist(p.px+TILE/2,p.py+TILE/2,c.x,c.y)<r+TILE*0.6;
+}
+function clickable(o){
+  if(o.dead)return false;
+  if(o.hidden&&!o.revealed)return false;
+  if(o.type==="button"||o.type==="flowerSpot"||o.type==="note")return true;
+  if(o.type==="exitDoor")return true;
+  return o.state!=="opened";
+}
+function interact(o){
+  AudioSys.play("blip");
+  /* pushable things */
+  if(o.type==="box"||o.type==="chair"){
+    toast("Walk INTO it to push it. Push it onto the marked spot.");
+    return;
+  }
+  /* floor button */
+  if(o.type==="button"){onBoxMovedAt(o);return;}
+  /* notes */
+  if(o.type==="note"){showDialog("A torn note",o.text);return;}
+  /* exit door */
+  if(o.type==="exitDoor"){
+    if(hasItem("escapeKey")){
+      openExitDoor(o);
+    }else{
+      toast("The door is sealed. Craft the ESCAPE KEY first.");
+    }
+    return;
+  }
+  /* high shelf */
+  if(o.type==="highShelf"){
+    let reach=false;
+    if(o.needHook&&hasItem("hook"))reach=true;
+    if(o.access&&G.boxes.some(b=>b.kind==="chair"&&b.x===o.access[0]&&b.y===o.access[1]))reach=true;
+    if(!reach){
+      toast(o.needHook?"Too high! You need a GRAPPLING HOOK.":"Too high! Push the CHAIR under it first.");
+      return;
+    }
+    if(o.state==="opened"){toast("Already opened.");return;}
+    if(o.needHook&&hasItem("hook")&&!o.quizId){consumeItem("hook");}
+    if(o.quizId){openQuizFor(o);return;}
+    o.state="opened";
+    AudioSys.play("pickup");grantReward(o);
+    return;
+  }
+  /* hidden compartments */
+  if(o.hidden&&!o.revealed){toast("Something dark hides here... (a torch might help)");return;}
+  /* boss nest */
+  if(o.type==="nest"){interactNest(o);return;}
+  /* dirty */
+  if(o.state==="dirty"){
+    if(o.sealed){toast("This furniture is SEALED by dark magic. Find the floor button.");return;}
+    if(hasItem("tissue")){
+      consumeItem("tissue");
+      wipeInk(()=>{o.state="normal";openQuizFor(o);});
+    }else{
+      toast("The quiz is dirty! Find something to clean it.");
+      AudioSys.play("wrong",1.4);
+    }
+    return;
+  }
+  if(o.state==="locked"){toast("Locked! Find a master key.");return;}
+  if(o.state==="opened"){toast("Already opened.");return;}
+  if(o.sealed){toast("This furniture is SEALED by dark magic. Find the floor button.");return;}
+  /* sealed objects with reward hook handled; now normal quiz */
+  if(o.quizId){openQuizFor(o);return;}
+  toast("Nothing here.");
+}
+/* master key & tissue via selected item on locked object */
+function interactWithSelection(o){
+  if(!G.selItem)return false;
+  if(G.selItem==="masterKey"&&o.state==="locked"&&hasItem("masterKey")){
+    consumeItem("masterKey");
+    AudioSys.play("craft",0.9);
+    toast("The lock clicks open! A NEW question appears.");
+    o.state="normal";
+    const old=QUIZ_BANK.find(q=>q.id===o.quizId);
+    const q=pickQuiz(G.level,old?old.tense:null,G.usedQuiz,o.quizId);
+    o.quizId=q.id;
+    if(!G.usedQuiz.has(q.id))G.usedQuiz.add(q.id);
+    openQuizFor(o);
+    return true;
+  }
+  return false;
+}
+function wipeInk(cb){
+  const box=$("inkBox");
+  box.classList.remove("wiping");
+  $("inkLayer").classList.remove("hidden");
+  G.paused=true;
+  AudioSys.play("wipe");
+  void box.offsetWidth;
+  box.classList.add("wiping");
+  setTimeout(()=>{
+    $("inkLayer").classList.add("hidden");
+    box.classList.remove("wiping");
+    G.paused=false;
+    cb();
+  },1500);
+}
+function interactNest(nest){
+  if(G.charmed){toast("The Boss naps peacefully. Nothing here.");return;}
+  if(!nest.stash||!nest.stash.length){toast("The nest is empty. Its stolen loot may be elsewhere...");return;}
+  const q=pickQuiz(G.level,"mixed",G.usedQuiz,null);
+  if(!G.usedQuiz.has(q.id))G.usedQuiz.add(q.id);
+  quizCtx={obj:{id:"nest",type:"nest",reward:"stash",stashObj:nest},quiz:q};
+  showQuiz(q);
+}
+function finishStashQuiz(){
+  const nest=quizCtx.obj.stashObj;
+  closeQuiz();
+  const item=nest.stash.shift();
+  if(!item)return;
+  if(item.kind==="fragment"){addItem("fragment");toast("You took back a KEY FRAGMENT!");}
+  else{addItem(item.kind);toast(`You took back your ${ITEMS[item.kind].name}!`);}
+  AudioSys.play("pickup",1.1);
+  updateHUD();
+}
+function openExitDoor(o){
+  o.opened=true;
+  AudioSys.melody("victory",[1,1.2,1.5],0.16);
+  G.paused=true;
+  if(G.level===4){showEndingEscape();}
+  else{showLevelEnd();}
+}
+function showDialog(name,msg){
+  $("dialog").classList.remove("hidden");
+  document.querySelector("#dialog .dname").textContent=name;
+  document.querySelector("#dialog .dmsg").textContent=msg;
+  clearTimeout(showDialog._t);
+  showDialog._t=setTimeout(()=>$("dialog").classList.add("hidden"),4200);
+}
+let toastT=null;
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.style.opacity=1;
+  clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2600);
+}
+function updateHUD(){
+  const L=LEVELS[G.level];
+  const mm=String(Math.floor(G.time/60000)).padStart(2,"0");
+  const ss=String(Math.floor(G.time/1000)%60).padStart(2,"0");
+  const frags=[];for(let i=0;i<L.fragments;i++)frags.push(i<fragCount()?"\u25C9":"\u25CB");
+  let boss="";
+  if(G.bosses.length){
+    boss=`<span class="warn">CAUGHT: ${G.caught}/3 &middot; BOSSES: ${G.bosses.length}</span><br>`;
+    if(G.bosses.some(b=>b.mode==="chase"))boss+=`<span class="warn">!! A BOSS SEES YOU !!</span><br>`;
+  }
+  $("hud").innerHTML=
+    `<b>${L.name}</b><br>`+
+    `<span class="frag">${frags.join(" ")}</span> &nbsp; SCORE ${G.score} &nbsp; COMBO x${G.combo}<br>`+
+    `TIME ${mm}:${ss}${boss}`+
+    (G.torchActive?`&#128366; TORCH LIT<br>`:"")+
+    (hasItem("tissue")?"TISSUE x"+G.inv.find(i=>i.type==="tissue").n+"<br>":"")+
+    (hasItem("masterKey")?"MASTER KEY READY<br>":"");
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function worldToScreen(){
+  const p=G.player;
+  const vw=cvs.width,vh=cvs.height;
+  let camX=p.px+TILE/2-vw/2,camY=p.py+TILE/2-vh/2;
+  camX=clamp(camX,0,Math.max(0,G.W*TILE-vw));
+  camY=clamp(camY,0,Math.max(0,H()*TILE-vh));
+  if(G.W*TILE<vw)camX=-(vw-G.W*TILE)/2;
+  if(H()*TILE<vh)camY=-(vh-H()*TILE)/2;
+  return {camX,camY};
+}
+function lightRadius(){return G.torchActive?G.lightR*1.8:G.lightR;}
+
+function render(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  ctx.fillStyle="#000";ctx.fillRect(0,0,cvs.width,cvs.height);
+  if(G.mode!=="play"||!G.map)return;
+  const {camX,camY}=worldToScreen();
+
+  const x0=Math.max(0,Math.floor(camX/TILE)),x1=Math.min(G.W-1,Math.ceil((camX+cvs.width)/TILE));
+  const y0=Math.max(0,Math.floor(camY/TILE)),y1=Math.min(H()-1,Math.ceil((camY+cvs.height)/TILE));
+  const p=G.player;
+  const L=Math.hypot(p.px+TILE/2-camX-TILE/2,p.py+TILE/2-camY-TILE/2); // not used
+
+  /* pass 1: tiles & objects, each computed with own brightness */
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const sx=Math.round(x*TILE-camX),sy=Math.round(y*TILE-camY);
+    const cx=x*TILE+TILE/2,cy=y*TILE+TILE/2;
+    const d=dist(p.px+TILE/2,p.py+TILE/2,cx,cy);
+    const r=lightRadius();
+    const v=Math.sqrt(clamp(1-d/r,0,1));
+    if(v<=0.03&&tileAt(x,y)!=="#")continue;
+    const ch=tileAt(x,y);
+    if(ch==="#")drawWallTile(sx,sy,v*1.1);
+    else if(ch==="r")drawRug(sx,sy,v);
+    else drawFloor(sx,sy,v);
+    /* footprints */
+    if(v<0.35&&G.footprints.some(f=>f.x===x&&f.y===y)){
+      px(sx+TILE/2-6,sy+TILE/2-6,12,12,"rgba(255,240,200,0.10)");
+    }
+  }
+  /* objects */
+  for(const o of G.objs){
+    if(o.dead)continue;
+    if(o.hidden&&!o.revealed)continue;
+    if(o.type==="box"||o.type==="chair")continue;
+    const sx=Math.round(o.x*TILE-camX),sy=Math.round(o.y*TILE-camY);
+    const c=objCenter(o);
+    const d=dist(p.px+TILE/2,p.py+TILE/2,c.x,c.y);
+    const v=Math.sqrt(clamp(1-d/lightRadius(),0,1));
+    if(v<=0.04&&o.type!=="exitDoor")continue;
+    drawObject(o,sx,sy,v);
+  }
+  /* boxes/chairs */
+  for(const b of G.boxes){
+    const sx=Math.round(b.x*TILE-camX),sy=Math.round(b.y*TILE-camY);
+    const d=dist(p.px+TILE/2,p.py+TILE/2,b.x*TILE+TILE/2,b.y*TILE+TILE/2);
+    const v=clamp(1-d/lightRadius(),0,1);
+    if(v<=0.04)continue;
+    if(b.kind==="box")drawBox(sx,sy,v);else drawChair(sx,sy,v);
+  }
+  /* high-shelf chair target markers */
+  for(const o of G.objs){
+    if(o.type!=="highShelf"||!o.access||o.state==="opened")continue;
+    const ax=o.access[0],ay=o.access[1];
+    const sx=Math.round(ax*TILE-camX),sy=Math.round(ay*TILE-camY);
+    const d=dist(p.px+TILE/2,p.py+TILE/2,ax*TILE+TILE/2,ay*TILE+TILE/2);
+    const v=clamp(1-d/lightRadius(),0,1);
+    if(v<=0.06)continue;
+    ctx.strokeStyle=`rgba(150,220,255,${(0.4+0.4*Math.sin(Date.now()/300))*v})`;
+    ctx.lineWidth=3;ctx.setLineDash([6,5]);
+    ctx.strokeRect(sx+6,sy+6,TILE-12,TILE-12);ctx.setLineDash([]);
+  }
+  /* hover highlight */
+  if(G.hoverObj&&clickable(G.hoverObj)&&inLight(G.hoverObj)){
+    const o=G.hoverObj;
+    const sx=Math.round(o.x*TILE-camX),sy=Math.round(o.y*TILE-camY);
+    ctx.strokeStyle="rgba(255,215,106,0.85)";ctx.lineWidth=3;
+    ctx.strokeRect(sx+2,sy+2,(o.w||1)*TILE-4,(o.h||1)*TILE-4);
+    cvs.classList.add("clickable");
+  }else cvs.classList.remove("clickable");
+  /* status icons above objects */
+  for(const o of G.objs){
+    if(o.dead||o.hidden&&!o.revealed)continue;
+    let icon=null;
+    if(o.state==="dirty")icon="ink";
+    else if(o.state==="locked")icon="lock";
+    if(icon){
+      const sx=Math.round(o.x*TILE-camX+TILE/2),sy=Math.round(o.y*TILE-camY-14);
+      const c=objCenter(o);
+      const v=clamp(1-dist(p.px+TILE/2,p.py+TILE/2,c.x,c.y)/lightRadius(),0,1);
+      if(v>0.1){
+        if(icon==="ink"){px(sx-6,sy-6,12,12,"rgba(25,25,60,0.85)");px(sx-3,sy-3,6,6,"rgba(60,60,120,0.9)");}
+        else{px(sx-7,sy-7,14,12,"rgba(230,190,110,0.9)");px(sx-3,sy-2,8,8,"rgba(60,35,15,0.95)");px(sx-4,sy-10,10,8,"rgba(230,190,110,0.2)");}
+      }
+    }
+  }
+  /* boss */
+  if(G.bosses.length)G.bosses.forEach(b=>renderBoss(b,camX,camY));
+  /* player */
+  drawPlayer(Math.round(p.px-camX),Math.round(p.py-camY-64),p.dir,p.anim);
+
+  /* pass 2: darkness mask with radial hole */
+  const mctx=maskCvs.getContext("2d");
+  mctx.setTransform(1,0,0,1,0,0);
+  mctx.clearRect(0,0,maskCvs.width,maskCvs.height);
+  mctx.fillStyle="rgba(0,0,0,0.985)";
+  mctx.fillRect(0,0,maskCvs.width,maskCvs.height);
+  const lx=p.px+TILE/2-camX,ly=p.py+TILE/2-camY-32;
+  const r=lightRadius();
+  const grd=mctx.createRadialGradient(lx,ly,r*0.25,lx,ly,r);
+  grd.addColorStop(0,"rgba(0,0,0,1)");
+  grd.addColorStop(0.75,"rgba(0,0,0,0.75)");
+  grd.addColorStop(1,"rgba(0,0,0,0)");
+  mctx.globalCompositeOperation="destination-out";
+  mctx.fillStyle=grd;
+  mctx.beginPath();mctx.arc(lx,ly,r,0,Math.PI*2);mctx.fill();
+  if(G.torchActive){
+    const tr=r*1.5;
+    const g2=mctx.createRadialGradient(lx,ly,r*0.6,lx,ly,tr);
+    g2.addColorStop(0,"rgba(0,0,0,0.9)");
+    g2.addColorStop(1,"rgba(0,0,0,0)");
+    mctx.fillStyle=g2;mctx.beginPath();mctx.arc(lx,ly,tr,0,Math.PI*2);mctx.fill();
+  }
+  mctx.globalCompositeOperation="source-over";
+  ctx.drawImage(maskCvs,0,0);
+  /* warm light tint */
+  ctx.save();
+  ctx.globalCompositeOperation="overlay";
+  const wg=ctx.createRadialGradient(lx,ly,0,lx,ly,r);
+  wg.addColorStop(0,"rgba(255,190,90,0.16)");
+  wg.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=wg;ctx.beginPath();ctx.arc(lx,ly,r,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+const maskCvs=document.createElement("canvas");
+maskCvs.width=1280;maskCvs.height=720;
+
+function drawObject(o,sx,sy,v){
+  const opened=o.state==="opened";
+  switch(o.type){
+    case "bed":drawBed(sx,sy,v);break;
+    case "desk":drawDesk(sx,sy,v,opened);break;
+    case "nightstand":drawNightstand(sx,sy,v,opened);break;
+    case "wardrobe":drawWardrobe(sx,sy,v,opened);break;
+    case "chest":drawChest(sx,sy,v,opened);break;
+    case "crate":drawCrate(sx,sy,v,opened);break;
+    case "cabinet":drawCabinet(sx,sy,v,opened);break;
+    case "bookshelf":drawBookshelf(sx,sy,v,opened);break;
+    case "painting":drawPainting(sx,sy,v);break;
+    case "button":drawButton(sx,sy,v,o.pressed);break;
+    case "highShelf":drawHighShelf(sx,sy,v);break;
+    case "compartment":drawCompartment(sx,sy,v,opened);break;
+    case "nest":drawNest(sx,sy,v);break;
+    case "note":drawNoteObj(sx,sy,v);break;
+    case "flowerSpot":drawFlowerSpot(sx,sy,v);break;
+    case "exitDoor":drawExitDoor(sx,sy,v,o.opened);break;
+  }
+}
+
+/* ---------------- boss render ---------------- */
+function renderBoss(B,camX,camY){
+  if(G.charmed){
+    drawBoss(Math.round(B.x-camX-TILE/2),Math.round(B.y-camY-TILE),"charmed");
+    return;
+  }
+  /* vision cone */
+  if(B.mode!=="stunned"){
+    const grad=ctx.createRadialGradient(B.x-camX,B.y-camY,10,B.x-camX,B.y-camY,B.visionDist);
+    const col=B.mode==="chase"?"rgba(255,60,60,":"rgba(255,225,120,";
+    grad.addColorStop(0,col+"0.25)");
+    grad.addColorStop(1,col+"0)");
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    ctx.moveTo(B.x-camX,B.y-camY);
+    ctx.arc(B.x-camX,B.y-camY,B.visionDist,B.facing-B.visionAngle/2*Math.PI/180,
+      B.facing+B.visionAngle/2*Math.PI/180);
+    ctx.closePath();ctx.fill();
+  }
+  drawBoss(Math.round(B.x-camX-TILE/2),Math.round(B.y-camY-TILE),
+    B.mode==="chase"?"angry":"patrol");
+  if(B.stash&&B.stash.length){
+    const sx=Math.round(B.x-camX+TILE/2),sy=Math.round(B.y-camY-86);
+    px(sx-6,sy-6,12,12,"rgba(255,215,106,0.85)");
+  }
+}
+
+/* =========================================================
+   BOSS AI (level 5)
+   ========================================================= */
+/* BFS pathfinding for boss (tiles) */
+function bossPath(sx,sy,tx,ty){
+  sx=clamp(sx,0,G.W-1);sy=clamp(sy,0,H()-1);
+  tx=clamp(tx,0,G.W-1);ty=clamp(ty,0,H()-1);
+  if(isSolid(tx,ty)){/* find nearest open neighbor */
+    const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(const [dx,dy] of dirs){if(!isSolid(tx+dx,ty+dy)){tx+=dx;ty+=dy;break;}}
+  }
+  const key=(x,y)=>y*G.W+x;
+  const prev=new Map();prev.set(key(sx,sy),null);
+  const q=[[sx,sy]];
+  let found=false;
+  while(q.length){
+    const [cx,cy]=q.shift();
+    if(cx===tx&&cy===ty){found=true;break;}
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx2=cx+dx,ny2=cy+dy;
+      if(nx2<0||ny2<0||nx2>=G.W||ny2>=H())continue;
+      if(isSolid(nx2,ny2))continue;
+      const k=key(nx2,ny2);
+      if(prev.has(k))continue;
+      prev.set(k,[cx,cy]);
+      q.push([nx2,ny2]);
+    }
+  }
+  if(!found)return null;
+  const path=[];
+  let cur=[tx,ty];
+  while(cur&&!(cur[0]===sx&&cur[1]===sy)){
+    path.push({x:cur[0]*TILE+TILE/2,y:cur[1]*TILE+TILE/2});
+    cur=prev.get(key(cur[0],cur[1]));
+  }
+  path.reverse();
+  return path;
+}
+function bossStepTo(tx,ty,step,B){
+  const now=Date.now();
+  if(!B.path||B.pathT===undefined||now-B.pathT>400||!B.pathGoal||
+     Math.abs(B.pathGoal.x-tx)>TILE||Math.abs(B.pathGoal.y-ty)>TILE){
+    B.path=bossPath(Math.floor(B.x/TILE),Math.floor(B.y/TILE),Math.floor(tx/TILE),Math.floor(ty/TILE));
+    B.pathGoal={x:tx,y:ty};B.pathT=now;
+  }
+  let gx=tx,gy=ty;
+  if(B.path&&B.path.length){
+    while(B.path.length&&dist(B.x,B.y,B.path[0].x,B.path[0].y)<10)B.path.shift();
+    if(B.path.length){gx=B.path[0].x;gy=B.path[0].y;}
+  }
+  const d=dist(B.x,B.y,gx,gy);
+  if(d<2)return true;
+  const ang=Math.atan2(gy-B.y,gx-B.x);
+  B.facing=ang;
+  B.x+=Math.cos(ang)*step;
+  B.y+=Math.sin(ang)*step;
+  return d<step;
+}
+function bossUpdate(dt){
+  if(G.charmed)return;
+  for(const B of G.bosses)updateBossOne(B,dt);
+}
+function updateBossOne(B,dt){
+  const p=G.player;
+  const pcx=p.px+TILE/2,pcy=p.py+TILE/2;
+  if(B.mode==="stunned"){
+    B.stun-=dt;
+    if(B.stun<=0){B.mode="patrol";}
+    return;
+  }
+  if(B.mode==="patrol"){
+    const tgt=B.wp[B.wi];
+    const tx=tgt[0]*TILE+TILE/2,ty=tgt[1]*TILE+TILE/2;
+    const d=dist(B.x,B.y,tx,ty);
+    if(d<8){B.wi=(B.wi+1)%B.wp.length;}
+    else{
+      const ang=Math.atan2(ty-B.y,tx-B.x);
+      B.facing=ang;
+      B.x+=Math.cos(ang)*B.speed*dt/1000;
+      B.y+=Math.sin(ang)*B.speed*dt/1000;
+    }
+    if(bossSees(pcx,pcy,B)){
+      B.mode="chase";
+      AudioSys.play("boss_alert");
+      AudioSys.startBgm("chase");
+      toast("A BOSS SEES YOU! RUN!");
+    }
+  }else if(B.mode==="chase"){
+    bossStepTo(pcx,pcy,B.chaseSpeed*dt/1000,B);
+    B.alertT-=dt;
+    if(B.alertT<=0){AudioSys.play("boss_alert",1.15);B.alertT=0.6;}
+    if(dist(B.x,B.y,pcx,pcy)<46){bossCatch(B);return;}
+    if(!bossSees(pcx,pcy,B)){
+      B.loseT=(B.loseT||0)+dt;
+      if(B.loseT>1600){
+        B.mode="patrol";B.loseT=0;
+        AudioSys.startBgm(LEVELS[G.level].bgm);
+      }
+    }else B.loseT=0;
+  }else if(B.mode==="investigate"){
+    const t=B.target;
+    const d=dist(B.x,B.y,t.x,t.y);
+    if(d<10){B.mode="patrol";B.waitT=1200;}
+    else{
+      bossStepTo(t.x,t.y,B.chaseSpeed*0.7*dt/1000,B);
+    }
+  }else if(B.mode==="returning"){
+    const nest=G.objs.find(o=>o.type==="nest");
+    if(!nest){B.mode="patrol";return;}
+    const tx=nest.x*TILE+TILE/2,ty=nest.y*TILE+TILE/2;
+    const d=dist(B.x,B.y,tx,ty);
+    if(d<TILE*1.1){
+      if(B.carry){nest.stash.push(B.carry);B.carry=null;
+        toast("A Boss hid something in its nest...");
+        updateHUD();}
+      B.mode="patrol";B.waitT=900;
+    }else{
+      bossStepTo(tx,ty,B.speed*2.6*dt/1000,B);
+    }
+  }
+}
+function bossMove(ang,step,B){
+  const nx=B.x+Math.cos(ang)*step,ny=B.y+Math.sin(ang)*step;
+  /* axis-separated slide: boss blocked by solid tiles */
+  const bx=Math.floor(nx/TILE),by=Math.floor(ny/TILE);
+  if(!isSolid(bx,Math.floor(B.y/TILE)))B.x=nx;
+  if(!isSolid(Math.floor(B.x/TILE),by))B.y=ny;
+}
+function bossSees(pcx,pcy,B){
+  const d=dist(B.x,B.y,pcx,pcy);
+  if(d>B.visionDist)return false;
+  const ang=Math.atan2(pcy-B.y,pcx-B.x);
+  let diff=Math.abs(ang-B.facing);
+  while(diff>Math.PI)diff=Math.PI*2-diff;
+  if(diff>B.visionAngle/2*Math.PI/180)return false;
+  /* raycast occlusion */
+  const steps=Math.ceil(d/16);
+  for(let i=1;i<steps;i++){
+    const t=i/steps;
+    const x=Math.floor((B.x+(pcx-B.x)*t)/TILE);
+    const y=Math.floor((B.y+(pcy-B.y)*t)/TILE);
+    if(isSolid(x,y))return false;
+  }
+  return true;
+}
+function bossCatch(B){
+  const p=G.player;
+  G.caught++;
+  AudioSys.play("caught");
+  B.carry=null;
+  if(G.caught>=3){
+    G.paused=true;G.bossActive=false;
+    $("quizWrap").classList.add("hidden");$("itemCard").classList.add("hidden");
+    saveWrongBook(G.wrongBook,LEVELS[G.level].name.replace(/^LEVEL \d+ - /,""));
+    G.bosses.forEach(b=>{b.mode="patrol";b.carry=null;});
+    $("gameOver").classList.remove("hidden");
+    $("goBody").innerHTML=
+      `The Boss caught you three times.<br>Score: ${G.score} &middot; Time: ${Math.floor(G.time/1000)}s`;
+    return;
+  }
+  let stolen=null;
+  if(G.caught===1){
+    let it=G.inv.find(i=>i.type!=="fragment"&&i.type!=="escapeKey");
+    if(!it)it=G.inv.find(i=>i.type==="fragment"&&i.n>0);
+    if(it){it.n--;if(it.n<=0)G.inv=G.inv.filter(x=>x!==it);
+      B.carry={kind:it.type};stolen=ITEMS[it.type].name;}
+  }else if(G.caught===2){
+    const fr=G.inv.find(i=>i.type==="fragment"&&i.n>0);
+    if(fr){fr.n--;if(fr.n<=0)G.inv=G.inv.filter(x=>x!==fr);
+      B.carry={kind:"fragment"};stolen="KEY FRAGMENT";}
+  }
+  G.selItem=null;renderInv();
+  /* send boss back to nest with loot (only if this level has a nest) */
+  if(B.carry&&G.objs.some(o=>o.type==="nest"))B.mode="returning";
+  else{B.carry=null;B.mode="patrol";}
+  /* player back to entrance */
+  const L=LEVELS[G.level];
+  p.x=L.start[0];p.y=L.start[1];
+  p.px=p.x*TILE;p.py=p.y*TILE;
+  updateHUD();
+  if(stolen){
+    showDialog("THE BOSS GOT YOU!",
+      `It took your <b style="color:#ffd76a">${stolen}</b>! `+
+      (B.mode==="returning"
+        ?"It is carrying the loot back to its nest - follow it, find the hiding spot and win it back with a quiz."
+        :"It walked away with your stuff. Careful - it strikes again next time!"));
+  }else{
+    showDialog("THE BOSS GOT YOU!",
+      "Your bag was empty this time, but it will not hesitate next time. Watch its cone of sight and hide behind furniture!");
+  }
+}
+
+/* =========================================================
+   ENDINGS & OVERLAYS
+   ========================================================= */
+function notebookHTML(list){
+  if(!list.length)return "<div>No wrong answers - perfect run!</div>";
+  return list.map((w,i)=>`<div>${i+1}. ${w.stem}<br>&nbsp;&nbsp;&nbsp;Answer: <b>${w.ans}</b></div>`).join("");
+}
+function showLevelEnd(){
+  const mm=String(Math.floor(G.time/60000)).padStart(2,"0");
+  const ss=String(Math.floor(G.time/1000)%60).padStart(2,"0");
+  $("leTitle").textContent=LEVELS[G.level].name+" CLEARED!";
+  $("leBody").innerHTML=`Score: <b style="color:#ffd76a">${G.score}</b> &nbsp; Time: <b style="color:#ffd76a">${mm}:${ss}</b> &nbsp; Wrong: ${G.wrongBook.length}`;
+  $("leNote").classList.toggle("hidden",!G.wrongBook.length);
+  $("leNote").innerHTML=notebookHTML(G.wrongBook);
+  saveWrongBook(G.wrongBook,LEVELS[G.level].name.replace(/^LEVEL \d+ - /,""));
+  unlockLevel(G.level+1);
+  $("levelEnd").classList.remove("hidden");
+}
+$("leNext").onclick=()=>{
+  $("levelEnd").classList.add("hidden");
+  showIntro(G.level+1);
+};
+function showEndingEscape(){
+  G.mode="end";
+  AudioSys.stopBgm();
+  AudioSys.startBgm("bright"); /* bright & sunny victory loop */
+  AudioSys.melody("victory",[1,1.25,1.5,2],0.16);
+  const mm=String(Math.floor(G.time/60000)).padStart(2,"0");
+  const ss=String(Math.floor(G.time/1000)%60).padStart(2,"0");
+  $("endTitle").textContent="YOU ESCAPED!";
+  $("endBody").innerHTML=
+    `Final score: <b style="color:#ffd76a">${G.score}</b><br>`+
+    `Level time: ${mm}:${ss} &middot; Total wrong answers: ${G.wrongBook.length}`+
+    (G.charmed?`<br><br>The Boss waves goodbye at the door. You are not alone anymore.`:
+     `<br><br>...but somewhere in the dark, something small is still waiting.`);
+  $("endNote").classList.toggle("hidden",!G.wrongBook.length);
+  $("endNote").innerHTML=notebookHTML(G.wrongBook);
+  saveWrongBook(G.wrongBook,LEVELS[G.level].name.replace(/^LEVEL \d+ - /,""));
+  unlockLevel(4);
+  $("endContinue").classList.add("hidden");
+  $("ending").classList.remove("hidden");
+}
+function charmBoss(){
+  G.charmed=true;
+  if(G.bosses.length)G.bosses.forEach(b=>{b.mode="charmed";b.carry=null;});
+  AudioSys.stopBgm();AudioSys.startBgm("warm");
+  G.paused=true;
+  AudioSys.startBgm("cabin"); /* warm cabin evening for the gentle ending */
+  $("endTitle").textContent="THE MUSIC BOX...";
+  $("endBody").innerHTML=
+    `A soft melody fills the room. The Boss stops, listens... and its eyes turn gentle.<br><br>`+
+    `It walks to the door and opens it for you - then follows quietly behind.<br><br>`+
+    `<span style="color:#ffd76a">Hidden ending reached: You are not alone anymore.</span><br><br>`+
+    `You may still collect fragments and leave by the door.`;
+  $("endNote").classList.add("hidden");
+  $("ending").classList.remove("hidden");
+  $("endContinue").classList.remove("hidden");
+}
+$("endMenu").onclick=()=>{
+  $("ending").classList.add("hidden");
+  $("endContinue").classList.add("hidden");
+  backToMenu();
+};
+$("endContinue").onclick=()=>{
+  $("ending").classList.add("hidden");
+  $("endContinue").classList.add("hidden");
+  G.paused=false;
+  AudioSys.startBgm("warm");
+};
+$("goRetry").onclick=()=>{
+  $("gameOver").classList.add("hidden");
+  G.paused=false;
+  G.score=G.scoreAtLevelStart;
+  loadLevel(4);
+  G.mode="play";
+};
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+/* keyboard: use e.code (IME / layout independent) + hold-to-move */
+const keysHeld={};
+function dirFromCode(code){
+  if(code==="KeyW"||code==="ArrowUp")return [0,-1];
+  if(code==="KeyS"||code==="ArrowDown")return [0,1];
+  if(code==="KeyA"||code==="ArrowLeft")return [-1,0];
+  if(code==="KeyD"||code==="ArrowRight")return [1,0];
+  return null;
+}
+window.addEventListener("keydown",e=>{
+  const code=e.code||e.key;
+  /* typing in quiz inputs: let every key through (incl. SPACE) */
+  if(e.target&&e.target.tagName==="INPUT"){
+    if(code==="Enter"&&G.mode==="play"){
+      const sub=document.querySelector("#quiz .qbtns .pbtn");
+      if(sub)sub.click();
+    }
+    return;
+  }
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(code))e.preventDefault();
+  const d=dirFromCode(code);
+  if(d){
+    keysHeld[code]=true;
+    if(G.mode==="play")tryMove(d[0],d[1]);
+    return;
+  }
+  if(code==="Enter"&&G.mode==="play"){
+    const sub=document.querySelector("#quiz .qbtns .pbtn");
+    if(sub&&!$("quizWrap").classList.contains("hidden"))sub.click();
+  }
+});
+window.addEventListener("keyup",e=>{
+  const code=e.code||e.key;
+  delete keysHeld[code];
+});
+window.addEventListener("blur",()=>{for(const k in keysHeld)delete keysHeld[k];});
+cvs.addEventListener("mousemove",e=>{
+  if(G.mode!=="play"){G.hoverObj=null;return;}
+  const o=pickObject(e);
+  G.hoverObj=o;
+});
+cvs.addEventListener("mousedown",e=>{
+  if(G.mode!=="play"||G.paused)return;
+  const {camX,camY}=worldToScreen();
+  const m=canvasXY(e);
+  const wx=m.x+camX,wy=m.y+camY;
+  const tx=Math.floor(wx/TILE),ty=Math.floor(wy/TILE);
+  const o=pickObject(e);
+  if(o&&!o.dead){
+    if(o.hidden&&!o.revealed){ /* dark spot: walk near it */
+      startAutoWalk(tx,ty,o);
+      return;
+    }
+    const c=objCenter(o);
+    const near=dist(G.player.px+TILE/2,G.player.py+TILE/2,c.x,c.y)<TILE*1.9;
+    if(near){doInteract(o);}
+    else{startAutoWalk(tx,ty,o);}
+    return;
+  }
+  /* plain floor: click to walk */
+  if(tx<0||ty<0||tx>=G.W||ty>=H())return;
+  if(!walkableTile(tileAt(tx,ty)))return;
+  startAutoWalk(tx,ty,null);
+});
+const visited=new Set(); /* explored tiles this level */
+function tileInLight(tx,ty){
+  const p=G.player;
+  return dist(p.px+TILE/2,p.py+TILE/2,tx*TILE+TILE/2,ty*TILE+TILE/2)<lightRadius()+TILE*0.5;
+}
+function doInteract(o){
+  if(o.dead)return;
+  if(o.hidden&&!o.revealed){interact(o);return;}
+  if(interactWithSelection(o))return;
+  interact(o);
+}
+/* click-to-move auto walking */
+G.auto=null;
+function startAutoWalk(tx,ty,obj){
+  const path=bossPath(G.player.x,G.player.y,tx,ty);
+  if(!path||!path.length){toast("No way through.");return;}
+  G.auto={path,obj,tx,ty,tries:0};
+}
+function stopAuto(){G.auto=null;}
+function processAuto(){
+  if(!G.auto||G.paused)return;
+  const p=G.player;
+  if(performance.now()<p.coolUntil)return;
+  const a=G.auto;
+  if(!a.path.length){
+    const obj=a.obj;
+    stopAuto();
+    if(obj){
+      const c=objCenter(obj);
+      if(dist(p.px+TILE/2,p.py+TILE/2,c.x,c.y)<TILE*1.9)doInteract(obj);
+      else toast("Can't reach that from here.");
+    }
+    return;
+  }
+  const nxt=a.path[0];
+  const ntx=Math.floor(nxt.x/TILE),nty=Math.floor(nxt.y/TILE);
+  const dx=ntx-p.x,dy=nty-p.y;
+  if(dx===0&&dy===0){a.path.shift();return;}
+  if((dx!==0&&dy!==0)){ /* diagonal: split into two steps */
+    a.path.unshift({x:(p.x+dx)*TILE+TILE/2,y:p.y*TILE+TILE/2});
+    return;
+  }
+  const before={x:p.x,y:p.y};
+  tryMove(dx,dy);
+  if(p.x!==before.x||p.y!==before.y){
+    a.path.shift();a.tries=0;
+  }else{
+    a.tries++;
+    if(a.tries>3){ /* blocked (box moved?) - recompute */
+      const rep=bossPath(p.x,p.y,a.tx,a.ty);
+      if(rep&&rep.length){a.path=rep;a.tries=0;}
+      else stopAuto();
+    }
+  }
+}
+function canvasXY(e){
+  const rect=cvs.getBoundingClientRect();
+  return {x:(e.clientX-rect.left)*(cvs.width/rect.width),
+          y:(e.clientY-rect.top)*(cvs.height/rect.height)};
+}
+function pickObject(e){
+  const {camX,camY}=worldToScreen();
+  const m=canvasXY(e);
+  const wx=m.x+camX,wy=m.y+camY;
+  const tx=Math.floor(wx/TILE),ty=Math.floor(wy/TILE);
+  /* boxes/chairs first */
+  const b=boxAt(tx,ty);
+  if(b)return G.objs.find(o=>o.id===b.id);
+  return G.objs.find(o=>!o.dead&&tx>=o.x&&tx<o.x+(o.w||1)&&ty>=o.y&&ty<o.y+(o.h||1));
+}
+function onBoxMovedAt(btn){
+  if(btn.pressed){toast("The button is already pressed.");return;}
+  if(G.boxes.some(b=>b.kind==="box"&&b.x===btn.x&&b.y===btn.y)){
+    onBoxMoved(G.boxes.find(b=>b.kind==="box"&&b.x===btn.x&&b.y===btn.y));
+  }else toast("A heavy BOX must be pushed onto this button.");
+}
+
+/* =========================================================
+   SETTINGS / MENU WIRING
+   ========================================================= */
+$("btnSound").onclick=()=>$("settings").classList.toggle("hidden");
+$("btnMenu").onclick=()=>backToMenu();
+$("volBgm").oninput=e=>AudioSys.setBgmVol(e.target.value/100);
+$("volSfx").oninput=e=>AudioSys.setSfxVol(e.target.value/100);
+function backToMenu(){
+  G.mode="menu";G.paused=false;
+  AudioSys.stopBgm();
+  ["hud","invBar","btnSound","btnMenu"].forEach(id=>$(id).classList.add("hidden"));
+  ["quizWrap","levelIntro","levelEnd","gameOver","ending","puzzleWrap","settings","dialog","itemCard"].forEach(id=>$(id).classList.add("hidden"));
+  $("menu").classList.remove("hidden");
+  renderLevelSelect();
+  AudioSys.playMenu();
+}
+$("btnStart").onclick=()=>{
+  AudioSys.ensure();
+  AudioSys.pauseMenu();
+  G.score=0;G.totalScore=0;G.totalTime=0;
+  $("menu").classList.add("hidden");
+  showIntro(SAVE.unlocked); /* enter the highest unlocked level */
+};
+/* ------- progress & wrong-book persistence ------- */
+const SAVE={
+  get unlocked(){try{return clamp(parseInt(localStorage.getItem("dq_unlocked")||"0"),0,4);}catch(e){return 0;}},
+  set unlocked(v){try{localStorage.setItem("dq_unlocked",String(v));}catch(e){}},
+  get wrong(){try{return JSON.parse(localStorage.getItem("dq_wrongbook")||"[]");}catch(e){return [];}},
+  set wrong(v){try{localStorage.setItem("dq_wrongbook",JSON.stringify(v));}catch(e){}}
+};
+function unlockLevel(i){
+  if(i>SAVE.unlocked){SAVE.unlocked=Math.min(i,4);}
+}
+function saveWrongBook(entries,levelName){
+  if(!entries.length)return;
+  const arr=SAVE.wrong;
+  entries.forEach(e=>arr.push({stem:e.stem,ans:e.ans,level:levelName}));
+  SAVE.wrong=arr;
+}
+function renderLevelSelect(){
+  const box=$("lvSel");box.innerHTML="";
+  const unlocked=SAVE.unlocked;
+  for(let i=0;i<LEVELS.length;i++){
+    const b=document.createElement("button");
+    b.className="lvBtn"+(i>unlocked?" locked":"");
+    const short=LEVELS[i].name.replace(/^LEVEL \d+ - /,"");
+    b.textContent=`L${i+1} ${short}`+(i>unlocked?" \uD83D\uDD12":"");
+    if(i<=unlocked)b.onclick=()=>{
+      AudioSys.ensure();
+      AudioSys.pauseMenu();
+      G.score=0;G.totalScore=0;G.totalTime=0;
+      $("menu").classList.add("hidden");
+      showIntro(i);
+    };
+    box.appendChild(b);
+  }
+}
+/* ------- wrong answer book (menu) ------- */
+$("btnWrongBook").onclick=()=>{
+  const list=SAVE.wrong;
+  $("wbList").innerHTML=list.length?
+    list.map((w,i)=>`<div>${i+1}. <b>[${w.level}]</b> ${w.stem}<br>&nbsp;&nbsp;&nbsp;Answer: <b>${w.ans}</b></div>`).join("")
+    :"<div>No wrong answers yet. Great job!</div>";
+  $("wrongBookOv").classList.remove("hidden");
+};
+$("wbBack").onclick=()=>$("wrongBookOv").classList.add("hidden");
+$("wbClear").onclick=()=>{SAVE.wrong=[];$("btnWrongBook").onclick();};
+function showIntro(idx,quick){
+  if(idx>=LEVELS.length){return;}
+  const L=LEVELS[idx];
+  $("liTitle").textContent=L.name;
+  $("liBody").textContent=L.intro;
+  $("levelIntro").classList.remove("hidden");
+  $("liGo").onclick=()=>{
+    $("levelIntro").classList.add("hidden");
+    ["hud","invBar","btnSound","btnMenu"].forEach(id=>$(id).classList.remove("hidden"));
+    loadLevel(idx);
+    G.mode="play";
+    AudioSys.ensure();startBgmFor();
+  };
+  if(quick){/* called after retry: same flow */}
+}
+
+/* =========================================================
+   MAIN LOOP
+   ========================================================= */
+let lastT=0,hudT=0;
+function loop(t){
+  const dt=Math.min(50,t-lastT);lastT=t;
+  if(G.mode==="play"&&!G.paused){
+    G.time+=dt;
+    const p=G.player;
+    {
+      /* hold-to-move (timestamp cooldown throttles inside tryMove) */
+      for(const code in keysHeld){
+        if(!keysHeld[code])continue;
+        const d=dirFromCode(code);
+        if(d)tryMove(d[0],d[1]);
+      }
+    }
+    if(G.torchActive){
+      G.torchTime-=dt;
+      if(G.torchTime<=0){G.torchActive=false;toast("The torch burns out.");updateHUD();}
+    }
+    sealGlow=0.6+0.4*Math.sin(Date.now()/220);
+    processAuto();
+    bossUpdate(dt);
+    hudT+=dt;
+    if(hudT>500){hudT=0;updateHUD();}
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+renderLevelSelect();
+/* menu theme: try immediately, retry on first interaction (autoplay policies) */
+AudioSys.playMenu();
+window.addEventListener("pointerdown",()=>AudioSys.playMenu(),{once:true});
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

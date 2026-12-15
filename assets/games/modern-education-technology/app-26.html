@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>词汇闯关学习台 · 六年级上册</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1e293b; --muted: #64748b; --line: #e7e9f2;
+    --brand: #5457d6; --brand2: #8b5cf6; --ok: #16a34a; --bad: #e11d48; --warn: #f59e0b;
+    --bg: #f5f6fb; --card: #ffffff;
+  }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+    background: linear-gradient(165deg, #eef1ff, #fdf3f8 55%, #eef8ff);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  body::before {
+    content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 15% 12%, rgba(84,87,214,.16), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(236,72,153,.12), transparent 45%),
+      radial-gradient(circle at 50% 92%, rgba(56,189,248,.14), transparent 45%);
+    animation: drift 28s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: translate3d(-2%,-1%,0) scale(1); } to { transform: translate3d(2%,2%,0) scale(1.08); } }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 14px 14px 60px; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #fff; border-radius: 18px; padding: 12px 16px;
+    box-shadow: 0 8px 24px rgba(30,41,59,.07);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 21px;
+    background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff;
+  }
+  h1 { font-size: 18px; letter-spacing: .5px; }
+  .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .user { display: flex; align-items: center; gap: 8px; }
+  .user input {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px;
+    width: 110px; outline: none; background: #fbfbfe; color: var(--ink);
+  }
+  .user input:focus { border-color: var(--brand); }
+  .icon-btn {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 10px; width: 38px; height: 38px;
+    cursor: pointer; font-size: 16px; line-height: 1;
+  }
+  .icon-btn.on { background: #fff7ed; border-color: #fdba74; }
+
+  nav.tabs { display: flex; gap: 8px; margin: 14px 0; overflow-x: auto; padding-bottom: 2px; }
+  nav.tabs button {
+    border: none; background: #fff; color: var(--muted); font-weight: 700; font-size: 14px;
+    padding: 10px 16px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(30,41,59,.05);
+  }
+  nav.tabs button.active { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; }
+  .badge {
+    display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px;
+    background: #ef4444; color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+
+  .card {
+    background: var(--card); border-radius: 18px; padding: 16px;
+    box-shadow: 0 8px 24px rgba(30,41,59,.06); margin-bottom: 14px;
+  }
+  .card h2 { font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .card .hint { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+  /* 场景卡片 */
+  .scene { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .scene div { background: #f8f9ff; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: #475569; line-height: 1.65; }
+  .scene b { display: block; color: var(--brand); font-size: 13px; margin-bottom: 2px; }
+
+  /* 今日目标 / 建议 */
+  .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 12px; }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+  .goal-num { font-size: 30px; font-weight: 800; letter-spacing: -1px; }
+  .goal-num small { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .bar { height: 9px; border-radius: 999px; background: #eef0f8; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--brand2)); transition: width .4s; }
+  .advice { background: linear-gradient(135deg, #eef2ff, #faf0ff); border-radius: 14px; padding: 12px 14px; }
+  .advice b { font-size: 14px; display: block; margin-bottom: 4px; }
+  .advice p { font-size: 12.5px; color: #475569; line-height: 1.65; }
+  .advice button { margin-top: 8px; }
+
+  /* 学习路径 */
+  .step { position: relative; padding-left: 60px; margin-bottom: 12px; }
+  .step::before {
+    content: ''; position: absolute; left: 24px; top: 50px; bottom: -14px; width: 2px;
+    background: linear-gradient(#c7cbf0, #e9ebf7);
+  }
+  .step:last-child::before { display: none; }
+  .step .no {
+    position: absolute; left: 0; top: 14px; width: 50px; height: 50px; border-radius: 15px;
+    display: grid; place-items: center; font-weight: 800; font-size: 19px; color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand2));
+    box-shadow: 0 6px 16px rgba(84,87,214,.28);
+  }
+  .step.locked .no { background: #cbd5e1; box-shadow: none; }
+  .step.done .no { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 6px 16px rgba(22,163,74,.25); }
+  .tc { background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(30,41,59,.06); }
+  .step.locked .tc { background: #fbfcfe; box-shadow: none; border: 1.5px dashed #e2e8f0; }
+  .tc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .tc-head b { font-size: 15px; }
+  .tc-head .en { color: var(--muted); font-size: 12.5px; }
+  .tc-head .right { margin-left: auto; font-size: 12.5px; color: var(--brand); font-weight: 700; }
+  .tc-sub { font-size: 12px; color: var(--muted); margin: 3px 0 8px; }
+  .stages { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .stage-btn {
+    border: 1.5px solid var(--line); background: #fbfbfe; border-radius: 11px; padding: 8px 12px;
+    font-size: 13px; font-weight: 700; color: #334155; cursor: pointer; transition: .15s;
+  }
+  .stage-btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); transform: translateY(-1px); }
+  .stage-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .stage-btn .ck { color: var(--ok); }
+  .lock-tip { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* 通用按钮 */
+  .btn {
+    border: none; border-radius: 11px; padding: 10px 16px; font-size: 14px; font-weight: 700;
+    cursor: pointer; background: #eef0f8; color: #334155; transition: .15s;
+  }
+  .btn.primary { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ok { background: #dcfce7; color: #15803d; }
+  .btn.bad { background: #ffe4e6; color: #be123c; }
+  .btn.ghost { background: #fff; border: 1.5px solid var(--line); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* 数据看板 */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: #f8f9ff; border-radius: 13px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 22px; letter-spacing: -.5px; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .tbar { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 13px; }
+  .tbar .nm { width: 118px; flex: none; font-weight: 600; }
+  .tbar .bar { flex: 1; }
+  .tbar .pc { width: 46px; text-align: right; color: var(--muted); font-size: 12px; }
+  .rowlist { display: flex; flex-direction: column; gap: 6px; }
+  .row {
+    display: flex; align-items: center; gap: 8px; background: #f8f9ff; border-radius: 10px;
+    padding: 8px 10px; font-size: 13px;
+  }
+  .row .w { font-weight: 700; }
+  .row .zh { color: var(--muted); font-size: 12px; }
+  .row .tag { margin-left: auto; font-size: 11.5px; color: var(--bad); font-weight: 700; }
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; line-height: 1.8; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #f1f2f8; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+  /* 表单 */
+  .stars { display: flex; gap: 4px; }
+  .stars button {
+    border: none; background: none; font-size: 22px; cursor: pointer; color: #d7dbe8; padding: 0 1px; line-height: 1;
+  }
+  .stars button.on { color: #f59e0b; }
+  .frow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 13.5px; }
+  textarea, select {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 11px; padding: 10px;
+    font-family: inherit; font-size: 13.5px; color: var(--ink); outline: none; background: #fbfbfe;
+  }
+  textarea:focus, select:focus { border-color: var(--brand); }
+
+  /* 弹层 */
+  .modal {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal.hidden { display: none; }
+  .modal-box {
+    background: #fff; border-radius: 20px; padding: 18px; width: 100%; max-width: 620px;
+    max-height: 90vh; overflow: auto; box-shadow: 0 24px 70px rgba(0,0,0,.3); animation: pop .22s;
+  }
+  @keyframes pop { from { transform: scale(.94); opacity: 0; } }
+  .mhead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .mhead b { font-size: 16px; }
+  .mhead .sub { font-size: 12px; color: var(--muted); }
+  .mhead .x { margin-left: auto; border: none; background: #f1f3fa; width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 15px; }
+
+  /* 词卡 */
+  .flip {
+    height: 210px; border-radius: 18px; background: linear-gradient(135deg, #eef2ff, #faf0ff);
+    display: grid; place-items: center; text-align: center; cursor: pointer; padding: 16px;
+    border: 1.5px solid #e2e5f7; user-select: none;
+  }
+  .flip .en { font-size: clamp(24px, 6vw, 38px); font-weight: 800; letter-spacing: .5px; }
+  .flip .zh2 { font-size: 16px; color: #475569; margin-top: 8px; }
+  .flip .tip { font-size: 12px; color: #94a3b8; margin-top: 10px; }
+  .progress-line { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .progress-line .bar { flex: 1; }
+  .mtools { display: flex; gap: 8px; margin-top: 12px; }
+  .mtools .btn { flex: 1; }
+
+  /* 选择题 */
+  .q { font-size: 21px; font-weight: 800; text-align: center; padding: 16px 10px 6px; }
+  .q small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+  .opts { display: grid; gap: 9px; margin-top: 10px; }
+  .opt {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; transition: .12s;
+  }
+  .opt:hover:not(.done) { border-color: var(--brand); color: var(--brand); }
+  .opt.right { background: #ecfdf5; border-color: #34d399; color: #047857; }
+  .opt.wrong { background: #fff1f2; border-color: #fb7185; color: #be123c; }
+  .opt.done { cursor: default; }
+  .explain { margin-top: 10px; font-size: 13px; background: #f8f9ff; border-radius: 11px; padding: 10px 12px; color: #475569; display: none; }
+  .explain.show { display: block; }
+
+  /* 扫雷 */
+  .board { display: grid; gap: 3px; margin: 4px auto 0; }
+  .bcell {
+    aspect-ratio: 1; border-radius: 8px; background: #fff; border: 1.5px solid #e6e8f3;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-weight: 700; color: #334155; cursor: pointer; padding: 1px; line-height: 1.05;
+    word-break: break-word; overflow: hidden; transition: .1s; position: relative;
+  }
+  .bcell:hover { transform: translateY(-1px); border-color: #c7cbf0; }
+  .bcell.open { background: #f2f4fb; border-color: #dde1f0; cursor: default; transform: none; color: #94a3b8; }
+  .bcell.boom { background: #ef4444; border-color: #ef4444; color: #fff; animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .bcell .n { position: absolute; top: 1px; left: 3px; font-size: 10px; font-weight: 800; color: #94a3b8; }
+  .result { text-align: center; padding: 6px 0 2px; }
+  .result h3 { font-size: 20px; margin-bottom: 6px; }
+  .result p { font-size: 13.5px; color: #475569; line-height: 1.7; margin-bottom: 10px; }
+  .kpis { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+  .kpi { background: #f8f9ff; border-radius: 11px; padding: 8px 14px; font-size: 12px; color: var(--muted); }
+  .kpi b { display: block; font-size: 18px; color: var(--ink); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 11px; font-size: 13px;
+    opacity: 0; transition: .25s; pointer-events: none; z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">📚</div>
+      <div>
+        <h1>词汇闯关学习台</h1>
+        <p>六年级上册 · 广东教育出版社 · 5 个主题 150 词 · 免安装，数据存在本机</p>
+      </div>
+    </div>
+    <div class="user">
+      <input id="studentName" maxlength="12" placeholder="输入姓名" title="换人使用：改名字即可切换档案">
+      <button id="musicBtn" class="icon-btn" title="背景音乐">🎵</button>
+      <button id="helpBtn" class="icon-btn" title="使用说明">❔</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="path" class="active">🗺️ 学习地图</button>
+    <button data-tab="review">📕 错词本 <span class="badge" id="reviewBadge">0</span></button>
+    <button data-tab="data">📊 数据看板</button>
+    <button data-tab="class">🏫 课堂与反馈</button>
+  </nav>
+
+  <main>
+    <section id="view-path" class="view active"></section>
+    <section id="view-review" class="view"></section>
+    <section id="view-data" class="view"></section>
+    <section id="view-class" class="view"></section>
+  </main>
+</div>
+
+<div class="modal hidden" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*CORE-START*/
+const THEMES = [
+  { id: 'jobs', unit: 'Unit 1 · Growing up', name: '职业', en: 'Jobs', color: '#5457d6',
+    list: 'doctor|医生,teacher|老师,nurse|护士,driver|司机,cook|厨师,writer|作家,singer|歌手,dancer|舞蹈演员,engineer|工程师,pilot|飞行员,farmer|农民,policeman|警察,dentist|牙医,artist|画家,scientist|科学家,postman|邮递员,worker|工人,waiter|服务员,actor|男演员,actress|女演员,coach|教练,guard|保安,soldier|士兵,judge|法官,reporter|记者,guide|导游,baker|面包师,shopkeeper|店主,fireman|消防员,cleaner|清洁工' },
+  { id: 'feelings', unit: 'Unit 2 · Smiling at problems', name: '情绪与感受', en: 'Feelings', color: '#db2777',
+    list: 'worried|担心的,afraid|害怕的,angry|生气的,sad|难过的,nervous|紧张的,calm|冷静的,happy|快乐的,tired|疲倦的,excited|兴奋的,bored|无聊的,proud|自豪的,surprised|惊讶的,scared|害怕的,shy|害羞的,upset|难过的,glad|高兴的,lonely|孤独的,hungry|饥饿的,thirsty|口渴的,sleepy|困倦的,interested|感兴趣的,cheerful|愉快的,serious|严肃的,confident|自信的,sorry|抱歉的,thankful|感激的,relaxed|放松的,amazed|惊奇的,hopeful|充满希望的,pleased|满意的' },
+  { id: 'school', unit: 'Unit 3 · School: now, then and future', name: '学校物品与场所', en: 'School', color: '#0ea5e9',
+    list: 'school|学校,classroom|教室,blackboard|黑板,chalk|粉笔,desk|课桌,chair|椅子,whiteboard|白板,screen|屏幕,computer|电脑,library|图书馆,playground|操场,gym|体育馆,lab|实验室,building|教学楼,textbook|课本,pencil|铅笔,ruler|尺子,bag|书包,notebook|笔记本,eraser|橡皮,book|书,pen|钢笔,dictionary|词典,poster|海报,clock|钟,door|门,window|窗户,office|办公室,canteen|食堂,hall|礼堂' },
+  { id: 'people', unit: 'Unit 4 · Great people', name: '人物与品质', en: 'Great people', color: '#f59e0b',
+    list: 'brave|勇敢的,clever|聪明的,hard-working|勤奋的,honest|诚实的,kind|善良的,wise|明智的,famous|著名的,great|伟大的,courage|勇气,talent|天赋,effort|努力,respect|尊敬,example|榜样,success|成功,patient|有耐心的,polite|有礼貌的,friendly|友好的,helpful|乐于助人的,creative|有创造力的,careful|仔细的,generous|慷慨的,lazy|懒惰的,modest|谦虚的,responsible|有责任心的,hero|英雄,leader|领袖,king|国王,queen|女王,musician|音乐家,strict|严格的' },
+  { id: 'inventions', unit: 'Unit 5 · Inventions', name: '科技与发明', en: 'Inventions', color: '#16a34a',
+    list: 'invention|发明,invent|发明（动词）,inventor|发明家,technology|科技,telephone|电话,phone|电话,television|电视机,internet|互联网,robot|机器人,machine|机器,wheel|轮子,bulb|灯泡,printing|印刷,camera|照相机,electricity|电,energy|能源,design|设计,radio|收音机,fridge|冰箱,fan|风扇,light|电灯,rocket|火箭,spaceship|宇宙飞船,keyboard|键盘,mouse|鼠标,printer|打印机,battery|电池,engine|发动机,website|网站,app|应用程序' }
+];
+
+const WORDS = [];
+THEMES.forEach(t => {
+  t.words = t.list.split(',').map(s => {
+    const [en, zh] = s.split('|');
+    const w = { en, zh, theme: t.id };
+    WORDS.push(w);
+    return w;
+  });
+  delete t.list;
+});
+
+const RULES = {
+  quizPerStage: 10,       // 每次「练」的题量
+  board: { size: 8, mines: 10 }, // 扫雷棋盘
+  passRate: 0.7,          // 掌握判定：正确率
+  passTimes: 2,           // 掌握判定：至少答对次数
+  dailyGoal: 20           // 每日目标题量
+};
+
+/* ---------- 纯逻辑（可独立测试） ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function wordStat(store, en) {
+  return (store && store.words && store.words[en]) || { r: 0, w: 0, last: 0 };
+}
+
+function isMastered(store, en) {
+  const s = wordStat(store, en);
+  const n = s.r + s.w;
+  return n >= RULES.passTimes && s.r / n >= RULES.passRate;
+}
+
+function masteryPct(store, en) {
+  const s = wordStat(store, en);
+  const n = s.r + s.w;
+  return n ? Math.round(100 * s.r / n) : 0;
+}
+
+function themeProgress(store, themeId) {
+  const t = THEMES.find(x => x.id === themeId);
+  let learned = 0, mastered = 0;
+  t.words.forEach(w => {
+    const s = wordStat(store, w.en);
+    if (s.r + s.w > 0) learned++;
+    if (isMastered(store, w.en)) mastered++;
+  });
+  return { learned, mastered, total: t.words.length, pct: Math.round(100 * mastered / t.words.length) };
+}
+
+// 生成选择题：中文→英文为主，穿插英文→中文；仅有一个正确选项
+function buildQuiz(pool, n, all) {
+  const qs = [];
+  const used = new Set();
+  for (const w of shuffle(pool.slice())) {
+    if (qs.length >= n) break;
+    if (used.has(w.en)) continue;
+    used.add(w.en);
+    const dir = Math.random() < 0.75 ? 'zh2en' : 'en2zh';
+    const picks = [];
+    const seenZh = new Set([w.zh]);
+    for (const x of shuffle(all)) {
+      if (picks.length === 3) break;
+      if (x.en === w.en || seenZh.has(x.zh)) continue;
+      seenZh.add(x.zh);
+      picks.push(x);
+    }
+    qs.push({ w, dir, opts: shuffle([w].concat(picks)) });
+  }
+  return qs;
+}
+
+// 生成扫雷盘：mine 主题的单词是雷，其余主题是安全词
+function buildBoard(themeId, size, mines) {
+  const theme = THEMES.find(t => t.id === themeId);
+  const pool = [];
+  const times = Math.ceil(mines / theme.words.length);
+  for (let i = 0; i < times; i++) pool.push(...theme.words);
+  const mineWords = shuffle(pool).slice(0, mines);
+  const mineEn = new Set(theme.words.map(w => w.en));
+  const safe = shuffle(WORDS.filter(w => w.theme !== themeId && !mineEn.has(w.en))).slice(0, size * size - mines);
+  const units = shuffle(
+    mineWords.map(w => ({ en: w.en, zh: w.zh, mine: true }))
+      .concat(safe.map(w => ({ en: w.en, zh: w.zh, mine: false })))
+  );
+  const cells = units.map(u => ({ w: u, open: false, n: 0 }));
+  cells.forEach((c, i) => {
+    if (c.w.mine) return;
+    const r = Math.floor(i / size), col = i % size;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const nr = r + dr, nc = col + dc;
+      if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+      if (cells[nr * size + nc].w.mine) c.n++;
+    }
+  });
+  return { cells, cols: size, total: cells.length, mines: mineWords.length, themeId };
+}
+
+function dayKey(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+
+function overallStats(store) {
+  const log = (store && store.log) || [];
+  const answered = log.length;
+  const correct = log.filter(e => e.ok).length;
+  const days = new Set(log.map(e => dayKey(e.t)));
+  const today = dayKey(Date.now());
+  const todayCount = log.filter(e => dayKey(e.t) === today).length;
+  // 连续天数（今天还没学时，从昨天往前算）
+  const todayK = dayKey(Date.now());
+  let streak = 0;
+  const startIdx = days.has(todayK) ? 0 : 1;
+  for (let i = startIdx; i < 400; i++) {
+    const d = new Date(Date.now() - i * 86400000);
+    if (days.has(dayKey(d.getTime()))) streak++;
+    else break;
+  }
+  let mastered = 0, touched = 0;
+  WORDS.forEach(w => {
+    const s = wordStat(store, w.en);
+    if (s.r + s.w > 0) touched++;
+    if (isMastered(store, w.en)) mastered++;
+  });
+  return {
+    answered, correct, rate: answered ? Math.round(100 * correct / answered) : 0,
+    days: days.size, streak, todayCount, mastered, touched,
+    minutes: Math.round(((store && store.seconds) || 0) / 60)
+  };
+}
+
+function wrongWords(store) {
+  return WORDS.filter(w => {
+    const s = wordStat(store, w.en);
+    return s.w > 0 && !isMastered(store, w.en);
+  }).sort((a, b) => {
+    const sa = wordStat(store, a.en), sb = wordStat(store, b.en);
+    return sb.w - sa.w || (sa.r - sb.r) || sb.last - sa.last;
+  });
+}
+
+// 依据真实数据给出下一步建议
+function nextAdvice(store) {
+  const st = overallStats(store);
+  const weak = wrongWords(store);
+  if (!st.answered) {
+    return { icon: '🚀', title: '先花 5 分钟摸摸底', text: '从「职业 Jobs」的词卡开始，30 个词里挑出你还不熟的，系统会自动收进错词本。', themeId: 'jobs', stage: 'learn' };
+  }
+  if (weak.length >= 3) {
+    const names = weak.slice(0, 3).map(w => w.en + '（' + w.zh + '）').join('、');
+    return { icon: '🧯', title: '先消灭 ' + weak.length + ' 个易错词', text: '最容易错的是 ' + names + '。错词本里连续答对 2 次就算掌握。', tab: 'review' };
+  }
+  let low = null;
+  THEMES.forEach(t => {
+    const p = themeProgress(store, t.id);
+    const score = p.mastered / p.total;
+    if (!low || score < low.score) low = { t, score, p };
+  });
+  if (low && low.score < 0.6) {
+    return { icon: '🎯', title: '「' + low.t.name + '」还差一口气', text: '已掌握 ' + low.p.mastered + '/' + low.p.total + ' 个词。再做一次选择题，错题会立刻变成复习任务。', themeId: low.t.id, stage: 'quiz' };
+  }
+  return { icon: '💣', title: '来一局扫雷验收', text: '在「' + low.t.name + '」主题里排雷：能连续排干净，说明这些词真的记住了。', themeId: low.t.id, stage: 'game' };
+}
+/*CORE-END*/
+
+/* ---------- 数据存储 ---------- */
+const DB_KEY = 'wordquest_v1';
+const NAME_KEY = 'wordquest_name';
+let DB = { version: 1, current: '', students: {}, feedback: [] };
+
+function save() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (e) {}
+}
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) DB = Object.assign(DB, JSON.parse(raw));
+  } catch (e) {}
+  DB.students = DB.students || {};
+  DB.feedback = DB.feedback || [];
+  DB.challenges = DB.challenges || [];
+}
+function stu() { return DB.students[DB.current]; }
+
+function blankStudent(name) {
+  return { name, words: {}, log: [], stages: {}, seconds: 0, created: Date.now() };
+}
+function ensureStudent(name) {
+  name = (name || '').trim().slice(0, 12) || '同学';
+  if (!DB.students[name]) DB.students[name] = blankStudent(name);
+  DB.current = name;
+  try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
+  save();
+  return DB.students[name];
+}
+function stageFlags(id) {
+  const s = stu();
+  s.stages = s.stages || {};
+  if (!s.stages[id]) s.stages[id] = { learn: 0, quiz: 0, game: 0 };
+  return s.stages[id];
+}
+
+/* ---------- 记录学习行为 ---------- */
+function record(en, mode, ok, ms) {
+  const s = stu();
+  if (!s.words[en]) s.words[en] = { r: 0, w: 0, last: 0 };
+  const w = s.words[en];
+  ok ? w.r++ : w.w++;
+  w.last = Date.now();
+  s.log.push({ t: Date.now(), en, mode, ok, ms: ms || 0 });
+  if (s.log.length > 3000) s.log = s.log.slice(-2000);
+  save();
+}
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.round(sec));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+function speak(text) {
+  try {
+    if (!window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- 页面：学习地图 ---------- */
+function renderPath() {
+  const s = stu();
+  const st = overallStats(s);
+  const adv = nextAdvice(s);
+  const goalPct = Math.min(100, Math.round(100 * st.todayCount / RULES.dailyGoal));
+
+  let steps = '';
+  THEMES.forEach((t, i) => {
+    const p = themeProgress(s, t.id);
+    const flags = (s.stages && s.stages[t.id]) || { learn: 0, quiz: 0, game: 0 };
+    const prev = i > 0 ? THEMES[i - 1] : null;
+    const prevF = prev ? ((s.stages && s.stages[prev.id]) || {}) : null;
+    const unlocked = !prev || (prevF.quiz > 0 || prevF.game > 0);
+    const done = p.mastered >= p.total * 0.8;
+    const cls = 'step' + (unlocked ? '' : ' locked') + (done ? ' done' : '');
+
+    let stages = `
+      <button class="stage-btn" data-act="learn" data-theme="${t.id}">📖 学词卡 ${flags.learn ? '<span class="ck">✓</span>' : ''}</button>
+      <button class="stage-btn" data-act="quiz" data-theme="${t.id}">✍️ 练选择 ${flags.quiz ? '<span class="ck">✓' + flags.quiz + '</span>' : ''}</button>
+      <button class="stage-btn" data-act="game" data-theme="${t.id}">💣 玩扫雷 ${flags.game ? '<span class="ck">✓' + flags.game + '</span>' : ''}</button>`;
+
+    steps += `
+      <div class="${cls}">
+        <div class="no">${i + 1}</div>
+        <div class="tc">
+          <div class="tc-head">
+            <b>${t.name}</b><span class="en">${t.en}</span>
+            <span class="right">掌握 ${p.mastered}/${p.total}</span>
+          </div>
+          <div class="tc-sub">${t.unit} · 已学 ${p.learned} 词</div>
+          <div class="bar"><i style="width:${p.pct}%;background:${t.color}"></i></div>
+          <div class="stages">${unlocked ? stages : '<span class="lock-tip">🔒 先完成上一主题的「练选择」或「玩扫雷」即可解锁</span>'}</div>
+          ${unlocked && p.mastered > 0 ? `<div class="lock-tip">掌握标准：每个词答对 ≥2 次且正确率 ≥70%</div>` : ''}
+        </div>
+      </div>`;
+  });
+
+  $('#view-path').innerHTML = `
+    <div class="card">
+      <h2>👋 谁在什么情况下用</h2>
+      <div class="scene">
+        <div><b>课前 5 分钟</b>在家或早读打开，用「学词卡」过一遍本单元的词，不熟的自动进错词本。</div>
+        <div><b>课中 8 分钟</b>老师投屏「课堂挑战」，全班抢答；或同学各自打开同一文件，比谁先闯关。</div>
+        <div><b>课后错词复习</b>只练错词本里的词，答对 2 次才算掌握，避免整册重复刷。</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="card" style="margin-bottom:0">
+        <h2>🎯 今日目标</h2>
+        <div class="goal-num">${st.todayCount}<small> / ${RULES.dailyGoal} 题</small></div>
+        <div class="bar" style="margin:10px 0 8px"><i style="width:${goalPct}%"></i></div>
+        <div class="hint">已掌握 ${st.mastered} / ${WORDS.length} 词 · 累计正确率 ${st.rate}% · 连续学习 ${st.streak} 天</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h2>${adv.icon} 下一步建议</h2>
+        <div class="advice">
+          <b>${adv.title}</b>
+          <p>${adv.text}</p>
+          ${adv.tab === 'review'
+            ? '<button class="btn primary" data-goto="review">去错词本</button>'
+            : `<button class="btn primary" data-jump="${adv.themeId}|${adv.stage}">开始这一步</button>`}
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>🗺️ 学习路径 · 5 个主题 150 词</h2>
+      <p class="hint" style="margin-bottom:14px">每个主题三步走：先认词 → 再辨析 → 再用扫雷验收。上一主题练过才会解锁下一主题。</p>
+      ${steps}
+    </div>`;
+}
+
+/* ---------- 页面：错词本 ---------- */
+function renderReview() {
+  const s = stu();
+  const list = wrongWords(s);
+  const st = overallStats(s);
+  let rows = '';
+  list.slice(0, 40).forEach(w => {
+    const ws = wordStat(s, w.en);
+    rows += `
+      <div class="row">
+        <span class="w">${esc(w.en)}</span>
+        <span class="zh">${esc(w.zh)}</span>
+        <span class="tag">错 ${ws.w} 次 / 对 ${ws.r} 次</span>
+      </div>`;
+  });
+  $('#view-review').innerHTML = `
+    <div class="card">
+      <h2>📕 错词本 · ${list.length} 个待消灭</h2>
+      <p class="hint" style="margin-bottom:12px">
+        只有「答错过、还没掌握」的词会出现在这里。规则：答对 ≥2 次且正确率 ≥70% 才算掌握，自动移出。
+        ${st.mastered ? '目前已掌握 ' + st.mastered + ' 词。' : ''}
+      </p>
+      <button class="btn primary" id="reviewStart" ${list.length ? '' : 'disabled'}>开始复习（最多 10 题）</button>
+      <div class="rowlist" style="margin-top:12px">${rows || '<div class="empty">🎉 错词本是空的。去学习地图做几道题，错的词会自动收集到这里。</div>'}</div>
+    </div>`;
+  const btn = $('#reviewStart');
+  if (btn) btn.onclick = () => startQuiz(list.slice(0, 10), 'review');
+}
+
+/* ---------- 页面：数据看板 ---------- */
+function renderData() {
+  const s = stu();
+  const st = overallStats(s);
+  const weak = wrongWords(s).slice(0, 6);
+  const log = (s.log || []).slice(-9).reverse();
+
+  let tbars = '';
+  THEMES.forEach(t => {
+    const p = themeProgress(s, t.id);
+    tbars += `<div class="tbar">
+      <span class="nm">${t.name}</span>
+      <span class="bar"><i style="width:${p.pct}%;background:${t.color}"></i></span>
+      <span class="pc">${p.mastered}/${p.total}</span>
+    </div>`;
+  });
+
+  let weakRows = weak.length ? weak.map(w => {
+    const ws = wordStat(s, w.en);
+    return `<div class="row"><span class="w">${esc(w.en)}</span><span class="zh">${esc(w.zh)}</span>
+      <span class="tag">错 ${ws.w} · 正确率 ${masteryPct(s, w.en)}%</span></div>`;
+  }).join('') : '<div class="empty">暂无错词，继续保持。</div>';
+
+  const modeName = { learn: '词卡', quiz: '练习', game: '扫雷', review: '复习' };
+  const logRows = log.length ? log.map(e => {
+    const w = WORDS.find(x => x.en === e.en) || { en: e.en, zh: '' };
+    const d = new Date(e.t);
+    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return `<div class="row"><span class="w">${esc(w.en)}</span><span class="zh">${esc(w.zh)}</span>
+      <span class="tag" style="color:${e.ok ? 'var(--ok)' : 'var(--bad)'}">${e.ok ? '✓' : '✗'} ${modeName[e.mode] || ''} ${hm}</span></div>`;
+  }).join('') : '<div class="empty">还没有学习记录，先去学习地图练几题。</div>';
+
+  const others = Object.values(DB.students);
+  const tableRows = others.map(o => {
+    const os = overallStats(o);
+    const last = o.log && o.log.length ? new Date(o.log[o.log.length - 1].t) : null;
+    const when = last ? (last.getMonth() + 1) + '/' + last.getDate() + ' ' + String(last.getHours()).padStart(2, '0') + ':' + String(last.getMinutes()).padStart(2, '0') : '—';
+    return `<tr><td>${esc(o.name)}${o.name === DB.current ? '（当前）' : ''}</td>
+      <td>${os.mastered}</td><td>${os.answered}</td><td>${os.rate}%</td><td>${when}</td></tr>`;
+  }).join('');
+
+  $('#view-data').innerHTML = `
+    <div class="card">
+      <h2>📊 ${esc(s.name)} 的学习数据</h2>
+      <div class="stats">
+        <div class="stat"><b>${st.mastered}</b><span>已掌握单词</span></div>
+        <div class="stat"><b>${st.rate}%</b><span>累计正确率</span></div>
+        <div class="stat"><b>${st.answered}</b><span>答题总数</span></div>
+        <div class="stat"><b>${st.minutes}</b><span>学习分钟</span></div>
+        <div class="stat"><b>${st.streak}</b><span>连续天数</span></div>
+      </div>
+      <p class="hint" style="margin-top:10px">今天已练 ${st.todayCount} 题，目标 ${RULES.dailyGoal} 题；已接触 ${st.touched}/${WORDS.length} 词。</p>
+    </div>
+
+    <div class="card">
+      <h2>🎚️ 各主题掌握度</h2>
+      ${tbars}
+      <p class="hint" style="margin-top:8px">条形越短的地方，说明越需要回到该主题再练一次。</p>
+    </div>
+
+    <div class="card">
+      <h2>🧯 薄弱词 Top 6</h2>
+      <div class="rowlist">${weakRows}</div>
+    </div>
+
+    <div class="card">
+      <h2>🕒 最近学习记录</h2>
+      <div class="rowlist">${logRows}</div>
+    </div>
+
+    <div class="card">
+      <h2>👩‍🏫 教师视角 · 本机所有学生</h2>
+      <p class="hint" style="margin-bottom:10px">课堂上多人共用一台电脑时，改右上角姓名即可切换档案，数据会分别统计。</p>
+      <table>
+        <thead><tr><th>学生</th><th>掌握词数</th><th>答题数</th><th>正确率</th><th>最近活动</th></tr></thead>
+        <tbody>${tableRows || '<tr><td colspan="5">暂无数据</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ---------- 页面：课堂与反馈 ---------- */
+function renderClass() {
+  const fb = DB.feedback || [];
+  const avg = k => {
+    const arr = fb.map(f => f.scores && f.scores[k]).filter(v => typeof v === 'number' && v > 0);
+    return arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : '—';
+  };
+  const fbRows = fb.slice(-6).reverse().map(f => {
+    const sc = f.scores ? Object.values(f.scores).filter(v => v > 0) : [];
+    const avgOne = sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '—';
+    return `<div class="row"><span class="w">${esc(f.name || '匿名')}</span>
+      <span class="zh">${esc(f.role || '学生')} · 综合 ${avgOne} 星</span>
+      <span class="tag" style="color:var(--muted)">${esc((f.comment || '').slice(0, 26))}</span></div>`;
+  }).join('');
+
+  $('#view-class').innerHTML = `
+    <div class="card">
+      <h2>🏫 课堂挑战（3 分钟）</h2>
+      <p class="hint" style="margin-bottom:10px">五个主题混合出 12 题，答对 +10 分。适合老师投屏全班抢答，或同学各自打开本文件比分数。</p>
+      <button class="btn primary" id="challengeBtn">开始课堂挑战</button>
+      <p class="hint" style="margin-top:10px">提示：把本文件发给同学，双击用浏览器打开即可，<b>不需要安装、不需要联网</b>；每个人的数据只存在自己的浏览器里。</p>
+    </div>
+
+    <div class="card">
+      <h2>📝 体验反馈（课后 1 分钟）</h2>
+      <p class="hint" style="margin-bottom:8px">请如实打分，老师能看到全部反馈，用来判断这个工具值不值得继续用。</p>
+      <div class="frow"><span>你的身份</span>
+        <select id="fbRole" style="width:130px"><option>学生</option><option>老师</option></select>
+      </div>
+      <div id="fbStars"></div>
+      <div style="margin-top:10px">
+        <textarea id="fbComment" rows="3" placeholder="哪里好用？哪里让你觉得难？想加什么功能？"></textarea>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="fbSubmit">提交反馈</button>
+        <button class="btn ghost" id="fbExport">导出反馈 CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 反馈汇总（教师视角）</h2>
+      <p class="hint" style="margin-bottom:10px">共 ${fb.length} 条 · 界面 ${avg('ui')} 星 · 难度 ${avg('level')} 星 · 有帮助 ${avg('help')} 星 · 愿再用 ${avg('again')} 星 · 推荐 ${avg('rec')} 星</p>
+      <div class="rowlist">${fbRows || '<div class="empty">还没有人提交反馈，翻转课堂后请同学在这里打分。</div>'}</div>
+    </div>
+
+    <div class="card">
+      <h2>💾 数据管理</h2>
+      <p class="hint" style="margin-bottom:10px">所有数据保存在浏览器本地（localStorage）。换设备或清理缓存前，建议先导出。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" id="exportJson">导出全部数据 JSON</button>
+        <button class="btn bad" id="resetAll">清空本机数据</button>
+      </div>
+    </div>`;
+
+  // 星级评分
+  const dims = [['ui', '界面好看'], ['level', '难度合适'], ['help', '对记单词有帮助'], ['again', '愿意继续用'], ['rec', '愿意推荐给同学']];
+  const scores = {};
+  $('#fbStars').innerHTML = dims.map(([k, label]) =>
+    `<div class="frow"><span>${label}</span><span class="stars" data-k="${k}">` +
+    [1, 2, 3, 4, 5].map(n => `<button data-v="${n}">★</button>`).join('') + `</span></div>`).join('');
+
+  $$('#fbStars .stars').forEach(box => {
+    const k = box.dataset.k;
+    box.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const v = +b.dataset.v;
+      scores[k] = v;
+      Array.from(box.children).forEach((x, i) => x.classList.toggle('on', i < v));
+    };
+  });
+
+  $('#fbSubmit').onclick = () => {
+    const filled = Object.keys(scores).length;
+    if (filled < dims.length) { toast('还有 ' + (dims.length - filled) + ' 项没打分'); return; }
+    DB.feedback.push({
+      name: stu().name, role: $('#fbRole').value,
+      scores: Object.assign({}, scores),
+      comment: ($('#fbComment').value || '').trim().slice(0, 200),
+      t: Date.now()
+    });
+    save();
+    renderClass();
+    toast('谢谢反馈，已记录');
+  };
+
+  $('#fbExport').onclick = exportFeedback;
+  $('#exportJson').onclick = () => {
+    download('wordquest-data.json', JSON.stringify(DB, null, 2), 'application/json');
+    toast('已导出 JSON');
+  };
+  $('#resetAll').onclick = () => {
+    if (!confirm('会清空本机所有学生数据与反馈，确定吗？建议先导出。')) return;
+    try { localStorage.removeItem(DB_KEY); localStorage.removeItem(NAME_KEY); } catch (e) {}
+    DB = { version: 1, current: '', students: {}, feedback: [] };
+    ensureStudent('同学');
+    $('#studentName').value = '同学';
+    refreshAll();
+    toast('已清空');
+  };
+  $('#challengeBtn').onclick = () => {
+    const pool = shuffle(WORDS.slice()).slice(0, 12);
+    startQuiz(pool, 'challenge', null, true);
+  };
+}
+
+/* ---------- 弹层与阶段引擎 ---------- */
+let stage = null;
+
+function openModal(html) {
+  $('#modalBox').innerHTML = html;
+  $('#modal').classList.remove('hidden');
+}
+function closeModal() {
+  $('#modal').classList.add('hidden');
+  stage = null;
+  refreshAll();
+}
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function mhead(title, sub) {
+  return `<div class="mhead"><div><b>${title}</b><div class="sub">${sub || ''}</div></div>
+    <button class="x" id="mClose">✕</button></div>`;
+}
+function bindClose() {
+  const b = $('#mClose');
+  if (b) b.onclick = closeModal;
+}
+
+/* 关卡一：学词卡 */
+function startLearn(themeId, onlyWrong) {
+  const t = THEMES.find(x => x.id === themeId);
+  const pool = onlyWrong ? wrongWords(stu()).filter(w => w.theme === themeId) : t.words.slice();
+  if (!pool.length) { toast('这个主题暂时没有需要复习的词'); return; }
+  stage = { type: 'learn', theme: t, pool, i: 0, flipped: false, known: 0, unknown: 0, t0: Date.now() };
+  renderLearnCard();
+}
+
+function renderLearnCard() {
+  const s = stage, w = s.pool[s.i];
+  const pct = Math.round(100 * s.i / s.pool.length);
+  openModal(
+    mhead('学词卡 · ' + s.theme.name, s.theme.unit) +
+    `<div class="progress-line"><span>${s.i + 1}/${s.pool.length}</span><span class="bar"><i style="width:${pct}%"></i></span></div>
+     <div class="flip" id="flip">
+       <div>
+         <div class="en">${esc(w.en)}</div>
+         ${s.flipped
+          ? `<div class="zh2">${esc(w.zh)}</div><div class="tip">点卡片翻回去</div>`
+          : `<div class="tip">先想一想意思，点卡片翻面</div>`}
+       </div>
+     </div>
+     <div class="mtools">
+       <button class="btn ghost" id="sayBtn">🔊 听发音</button>
+       <button class="btn bad" id="noBtn">不认识</button>
+       <button class="btn ok" id="yesBtn">认识</button>
+     </div>
+     <p class="hint" style="margin-top:10px">「不认识」会进入错词本；「认识」但没真正掌握的词，会在做选择题时被系统发现。</p>`
+  );
+  bindClose();
+  $('#flip').onclick = () => { s.flipped = !s.flipped; renderLearnCard(); };
+  $('#sayBtn').onclick = () => speak(w.en);
+  $('#noBtn').onclick = () => { record(w.en, 'learn', false); s.unknown++; nextLearn(); };
+  $('#yesBtn').onclick = () => { record(w.en, 'learn', true); s.known++; nextLearn(); };
+}
+
+function nextLearn() {
+  const s = stage;
+  s.i++;
+  s.flipped = false;
+  if (s.i >= s.pool.length) return finishLearn();
+  renderLearnCard();
+}
+
+function finishLearn() {
+  const s = stage;
+  const flags = stageFlags(s.theme.id);
+  flags.learn++;
+  save();
+  openModal(
+    mhead('学词卡完成', s.theme.name + ' · 共 ' + s.pool.length + ' 词') +
+    `<div class="result">
+      <h3>📖 这一遍认完了</h3>
+      <div class="kpis">
+        <div class="kpi"><b>${s.known}</b>认识</div>
+        <div class="kpi"><b>${s.unknown}</b>不认识</div>
+        <div class="kpi"><b>${fmtTime((Date.now() - s.t0) / 1000)}</b>用时</div>
+      </div>
+      <p>不认识的词已经放进错词本。接下来用「练选择」检验：看到中文能不能选出英文。</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn ghost" data-act="again">再认一遍</button>
+        <button class="btn primary" data-act="quiz">去练选择</button>
+        <button class="btn ghost" data-act="back">回到地图</button>
+      </div>
+    </div>`
+  );
+  bindClose();
+  const t = s.theme;
+  $('#modalBox').querySelectorAll('[data-act]').forEach(b => {
+    b.onclick = () => {
+      const a = b.dataset.act;
+      if (a === 'back') closeModal();
+      else if (a === 'again') startLearn(t.id);
+      else startQuiz(t.words, 'quiz', t);
+    };
+  });
+}
+
+/* 关卡二：选择题 / 复习 / 课堂挑战 */
+function startQuiz(pool, mode, theme, challenge) {
+  const qs = buildQuiz(pool, challenge ? 12 : RULES.quizPerStage, WORDS);
+  if (!qs.length) { toast('题目不够，先学几个新词'); return; }
+  stage = {
+    type: 'quiz', mode, theme, qs, i: 0, right: 0, wrong: 0,
+    wrongList: [], locked: false, t0: Date.now(), challenge: !!challenge
+  };
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const s = stage;
+  const q = s.qs[s.i];
+  const total = s.qs.length;
+  const title = s.mode === 'review' ? '错词复习' : s.challenge ? '课堂挑战' : '练选择 · ' + (s.theme ? s.theme.name : '');
+  const sub = s.mode === 'review' ? '只练错词本里的词' : s.challenge ? '五主题混合 · 答对 +10 分' : (s.theme ? s.theme.unit : '');
+  const stem = q.dir === 'zh2en' ? q.w.zh : q.w.en;
+  const label = q.dir === 'zh2en' ? '选出对应的英文' : '选出对应的中文';
+  openModal(
+    mhead(title, sub) +
+    `<div class="progress-line"><span>${s.i + 1}/${total}</span><span class="bar"><i style="width:${Math.round(100 * s.i / total)}%"></i></span>
+      <span>✓${s.right} ✗${s.wrong}</span></div>
+     <div class="q">${esc(stem)}<small>${label}</small></div>
+     <div class="opts" id="opts">
+       ${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(q.dir === 'zh2en' ? o.en : o.zh)}</button>`).join('')}
+     </div>
+     <div class="explain" id="exp"></div>
+     <div style="margin-top:12px;display:flex;gap:8px">
+       <button class="btn primary" id="nextBtn" style="flex:1" disabled>下一题</button>
+     </div>`
+  );
+  bindClose();
+  $('#opts').querySelectorAll('.opt').forEach(b => {
+    b.onclick = () => answerQuiz(+b.dataset.k);
+  });
+  $('#nextBtn').onclick = () => {
+    s.i++;
+    s.locked = false;
+    if (s.i >= s.qs.length) return finishQuiz();
+    renderQuiz();
+  };
+}
+
+function answerQuiz(k) {
+  const s = stage;
+  if (s.locked) return;
+  s.locked = true;
+  const q = s.qs[s.i];
+  const ok = q.opts[k] === q.w;
+  const btns = $('#opts').querySelectorAll('.opt');
+  btns.forEach((b, i) => {
+    b.classList.add('done');
+    if (q.opts[i] === q.w) b.classList.add('right');
+    else if (i === k) b.classList.add('wrong');
+  });
+  record(q.w.en, s.mode === 'review' ? 'review' : 'quiz', ok);
+  if (ok) s.right++;
+  else { s.wrong++; s.wrongList.push(q.w); }
+  const exp = $('#exp');
+  exp.innerHTML = `${ok ? '✅ 对了！' : '❌ 再记住一次：'} <b>${esc(q.w.en)}</b> = ${esc(q.w.zh)}` +
+    `　<span style="color:#94a3b8">（${esc(THEMES.find(t => t.id === q.w.theme).name)}）</span>`;
+  exp.classList.add('show');
+  $('#nextBtn').disabled = false;
+  $('#nextBtn').textContent = s.i + 1 >= s.qs.length ? '看结果' : '下一题';
+}
+
+function finishQuiz() {
+  const s = stage;
+  const total = s.right + s.wrong;
+  const score = s.right * 10;
+  if (s.theme && s.mode === 'quiz') { stageFlags(s.theme.id).quiz++; save(); }
+  if (s.challenge) {
+    DB.challenges = DB.challenges || [];
+    DB.challenges.push({ name: stu().name, score, t: Date.now() });
+    DB.challenges = DB.challenges.slice(-50);
+    save();
+  }
+  const wrongChips = s.wrongList.slice(0, 6).map(w =>
+    `<span class="row" style="display:inline-flex;margin:2px"><span class="w">${esc(w.en)}</span><span class="zh">${esc(w.zh)}</span></span>`).join('');
+  openModal(
+    mhead(s.challenge ? '课堂挑战结束' : s.mode === 'review' ? '复习完成' : '练习完成', '') +
+    `<div class="result">
+      <h3>${s.right === total ? '🏆 全对！' : s.right / total >= 0.7 ? '👍 不错，继续' : '💪 还需要再练'}</h3>
+      <div class="kpis">
+        <div class="kpi"><b>${s.right}/${total}</b>答对</div>
+        <div class="kpi"><b>${total ? Math.round(100 * s.right / total) : 0}%</b>正确率</div>
+        <div class="kpi"><b>${s.challenge ? score : fmtTime((Date.now() - s.t0) / 1000)}</b>${s.challenge ? '得分' : '用时'}</div>
+      </div>
+      ${s.wrongList.length ? `<p>这些词已经进入错词本：</p><div style="margin-bottom:8px">${wrongChips}</div>` : '<p>没有错词，可以直接挑战扫雷了。</p>'}
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn ghost" data-act="back">回到地图</button>
+        ${s.theme && s.mode === 'quiz' ? '<button class="btn primary" data-act="game">去玩扫雷</button>' : ''}
+        <button class="btn ghost" data-act="again">再练一次</button>
+      </div>
+    </div>`
+  );
+  bindClose();
+  const t = s.theme, pool = s.qs.map(q => q.w), mode = s.mode;
+  $('#modalBox').querySelectorAll('[data-act]').forEach(b => {
+    b.onclick = () => {
+      const a = b.dataset.act;
+      if (a === 'back') closeModal();
+      else if (a === 'game' && t) startGame(t.id);
+      else if (a === 'again') startQuiz(mode === 'review' ? wrongWords(stu()).slice(0, 10) : pool, mode, t);
+    };
+  });
+}
+
+/* 关卡三：单词扫雷 */
+function startGame(themeId) {
+  const b = buildBoard(themeId, RULES.board.size, RULES.board.mines);
+  stage = { type: 'game', theme: THEMES.find(t => t.id === themeId), board: b, over: false, safe: 0, boom: -1, t0: Date.now() };
+  renderGame();
+}
+
+function renderGame() {
+  const s = stage, b = s.board;
+  const cells = b.cells.map((c, i) => {
+    const cls = 'bcell' + (c.open ? ' open' : '') + (s.boom === i ? ' boom' : '');
+    const len = c.w.en.length;
+    const fs = Math.max(9, Math.min(14, 46 / Math.max(4, len)));
+    const label = (c.open || s.boom === i || s.over)
+      ? `<span style="font-size:${fs * 0.82}px">${esc(c.w.en)}</span><span style="display:block;font-size:${Math.max(7, fs * 0.55)}px;opacity:.7">${esc(c.w.zh)}</span>`
+      : `<span style="font-size:${fs}px">${esc(c.w.en)}</span>`;
+    return `<div class="${cls}" data-i="${i}">${c.open && c.n ? `<span class="n">${c.n}</span>` : ''}${label}</div>`;
+  }).join('');
+
+  openModal(
+    mhead('单词扫雷 · ' + s.theme.name, '属于「' + s.theme.name + '」的单词是地雷（共 ' + b.mines + ' 个）') +
+    `<div class="progress-line"><span>已排除 ${s.safe}/${b.total - b.mines}</span>
+      <span class="bar"><i style="width:${Math.round(100 * s.safe / Math.max(1, b.total - b.mines))}%"></i></span>
+      <span>${fmtTime((Date.now() - s.t0) / 1000)}</span></div>
+     <div class="board" id="board" style="grid-template-columns:repeat(${b.cols},1fr);max-width:${b.cols * 56}px">${cells}</div>
+     <p class="hint" style="margin-top:10px">数字 = 周围地雷数。点错就爆炸，但爆炸的词会进错词本，反而是复习机会。</p>`
+  );
+  bindClose();
+  $('#board').onclick = e => {
+    const d = e.target.closest('.bcell');
+    if (d) clickCell(+d.dataset.i);
+  };
+}
+
+function clickCell(i) {
+  const s = stage, b = s.board;
+  if (s.over) return;
+  const c = b.cells[i];
+  if (c.open) return;
+  if (c.w.mine) {
+    s.over = true;
+    s.boom = i;
+    c.open = true;
+    record(c.w.en, 'game', false);
+    b.cells.forEach(x => { if (x.w.mine) x.open = true; });
+    renderGame();
+    setTimeout(() => {
+      openModal(
+        mhead('踩到地雷了', '') +
+        `<div class="result">
+          <h3>💥 砰！</h3>
+          <p><b>${esc(c.w.en)}</b>（${esc(c.w.zh)}）属于「${s.theme.name}」，正是这一类词。</p>
+          <div class="kpis">
+            <div class="kpi"><b>${s.safe}</b>已排除</div>
+            <div class="kpi"><b>${fmtTime((Date.now() - s.t0) / 1000)}</b>用时</div>
+          </div>
+          <p>这个词已经进入错词本，下一局再遇到就能认出来了。</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn ghost" data-act="back">回到地图</button>
+            <button class="btn primary" data-act="again">再来一局</button>
+          </div>
+        </div>`
+      );
+      bindClose();
+      $('#modalBox').querySelectorAll('[data-act]').forEach(btn => {
+        btn.onclick = () => btn.dataset.act === 'back' ? closeModal() : startGame(s.theme.id);
+      });
+    }, 700);
+    return;
+  }
+  // 翻开安全区（0 自动扩散）
+  const stack = [i];
+  while (stack.length) {
+    const j = stack.pop(), cc = b.cells[j];
+    if (cc.open || cc.w.mine) continue;
+    cc.open = true;
+    s.safe++;
+    record(cc.w.en, 'game', true);
+    if (cc.n === 0) {
+      const r = Math.floor(j / b.cols), col = j % b.cols;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const nr = r + dr, nc = col + dc;
+        if (nr < 0 || nr >= b.cols || nc < 0 || nc >= b.cols) continue;
+        const k = nr * b.cols + nc;
+        if (!b.cells[k].open) stack.push(k);
+      }
+    }
+  }
+  renderGame();
+  if (s.safe >= b.total - b.mines) {
+    s.over = true;
+    stageFlags(s.theme.id).game++;
+    save();
+    setTimeout(() => {
+      openModal(
+        mhead('扫雷成功', s.theme.name) +
+        `<div class="result">
+          <h3>🏆 全部排除！</h3>
+          <p>你成功避开了 ${b.mines} 个「${s.theme.name}」单词，用时 ${fmtTime((Date.now() - s.t0) / 1000)}。</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn primary" data-act="back">回到地图</button>
+            <button class="btn ghost" data-act="again">再来一局</button>
+          </div>
+        </div>`
+      );
+      bindClose();
+      $('#modalBox').querySelectorAll('[data-act]').forEach(btn => {
+        btn.onclick = () => btn.dataset.act === 'back' ? closeModal() : startGame(s.theme.id);
+      });
+    }, 350);
+  }
+}
+
+/* ---------- 导出 ---------- */
+function download(filename, text, mime) {
+  try {
+    const blob = new Blob(['\ufeff' + text], { type: (mime || 'text/csv') + ';charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  } catch (e) { toast('导出失败，请换浏览器试试'); }
+}
+
+function exportFeedback() {
+  const fb = DB.feedback || [];
+  if (!fb.length) { toast('还没有反馈可导出'); return; }
+  const head = '姓名,身份,界面,难度,有帮助,愿再用,推荐,建议,时间\n';
+  const rows = fb.map(f => {
+    const s = f.scores || {};
+    return [f.name, f.role, s.ui || '', s.level || '', s.help || '', s.again || '', s.rec || '',
+      '"' + String(f.comment || '').replace(/"/g, '""') + '"',
+      new Date(f.t).toLocaleString('zh-CN')].join(',');
+  }).join('\n');
+  download('词汇闯关-体验反馈.csv', head + rows);
+  toast('已导出 CSV');
+}
+
+/* ---------- 页面切换 ---------- */
+function switchTab(name) {
+  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+}
+
+function refreshAll() {
+  const s = stu();
+  if (!s) return;
+  renderPath();
+  renderReview();
+  renderData();
+  renderClass();
+  const n = wrongWords(s).length;
+  const badge = $('#reviewBadge');
+  badge.textContent = n;
+  badge.style.display = n ? 'inline-block' : 'none';
+}
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) switchTab(b.dataset.tab);
+});
+
+// 学习地图上的按钮（事件委托）
+$('#view-path').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.goto) { switchTab(b.dataset.goto); return; }
+  if (b.dataset.jump) {
+    const [id, st] = b.dataset.jump.split('|');
+    openStage(id, st);
+    return;
+  }
+  const act = b.dataset.act, theme = b.dataset.theme;
+  if (act && theme) openStage(theme, act);
+});
+
+function openStage(themeId, act) {
+  if (act === 'learn') startLearn(themeId);
+  else if (act === 'quiz') startQuiz(THEMES.find(t => t.id === themeId).words, 'quiz', THEMES.find(t => t.id === themeId));
+  else if (act === 'game') startGame(themeId);
+}
+
+/* ---------- 姓名切换 ---------- */
+const nameInput = $('#studentName');
+nameInput.value = DB.current || '';
+nameInput.addEventListener('change', () => {
+  ensureStudent(nameInput.value);
+  nameInput.value = DB.current;
+  refreshAll();
+  toast('已切换到 ' + DB.current);
+});
+
+$('#helpBtn').onclick = () => {
+  openModal(
+    mhead('这个工具怎么用', '面向六年级英语词汇的复习困难') +
+    `<div style="font-size:13.5px;line-height:1.85;color:#475569">
+      <p><b>它解决什么问题：</b>单词背了就忘、不知道自己哪个词没掌握、老师看不到全班错在哪。</p>
+      <p style="margin-top:8px"><b>学习路径：</b>5 个主题，每个主题 30 词，三步走 —— 学词卡认词 → 练选择辨析 → 扫雷验收；上一主题练过才解锁下一主题。</p>
+      <p style="margin-top:8px"><b>数据怎么反馈：</b>每个词的答对 / 答错次数都在记，掌握标准是「答对 ≥2 次且正确率 ≥70%」；错词自动进错词本，数据看板会指出薄弱主题和下一步该干什么。</p>
+      <p style="margin-top:8px"><b>课堂上怎么试用：</b>老师投屏「课堂挑战」全班抢答；或把文件发给同学，各自用浏览器打开，改右上角姓名即可，数据互不干扰；课后填「体验反馈」五星表。</p>
+      <p style="margin-top:8px"><b>数据在哪：</b>只存在本机浏览器，不上传。换设备前用「导出」保存。</p>
+    </div>`
+  );
+  bindClose();
+};
+
+/* ---------- 背景音乐（Web Audio 实时合成） ---------- */
+const Music = (() => {
+  const BAR = 4.2;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const CHORDS = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 59, 64], [55, 59, 62, 64]];
+  const MELODY = [69, 72, 74, 76, 79, 81, 84, 86];
+  let ac = null, master = null, delay = null, timer = null;
+  let barT = 0, barIdx = 0, on = false;
+
+  function build() {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain();
+    master.gain.value = 0.0001;
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3000;
+    delay = ac.createDelay(1);
+    delay.delayTime.value = 0.42;
+    const fb = ac.createGain(); fb.gain.value = 0.28;
+    const wet = ac.createGain(); wet.gain.value = 0.32;
+    master.connect(lp); lp.connect(ac.destination);
+    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(lp);
+  }
+  function pad(t, midi, dur, vol) {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = hz(midi);
+    const g = ac.createGain();
+    o.connect(g); g.connect(master); g.connect(delay);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function pluck(t, midi, vol) {
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(midi);
+    const g = ac.createGain();
+    o.connect(g); g.connect(master); g.connect(delay);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    o.start(t); o.stop(t + 1.6);
+  }
+  function playBar(t, i) {
+    const ch = CHORDS[i % CHORDS.length];
+    ch.forEach((m, k) => pad(t + k * 0.03, m, BAR * 0.96, 0.03));
+    pad(t, ch[0] - 12, BAR * 0.9, 0.045);
+    const n = Math.random() < 0.4 ? 2 : 3;
+    for (let k = 0; k < n; k++) {
+      const at = t + (k + 0.3 + Math.random() * 0.5) * (BAR / n);
+      if (at > t + BAR * 0.94) continue;
+      pluck(at, MELODY[Math.floor(Math.random() * MELODY.length)], 0.04);
+    }
+  }
+  function schedule() {
+    if (!ac || !timer) return;
+    while (barT < ac.currentTime + 1.2) { playBar(barT, barIdx++); barT += BAR; }
+  }
+  function start() {
+    if (!ac) build();
+    if (ac.state === 'suspended') ac.resume();
+    if (timer) return;
+    on = true;
+    barIdx = 0;
+    barT = ac.currentTime + 0.2;
+    master.gain.cancelScheduledValues(ac.currentTime);
+    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ac.currentTime);
+    master.gain.linearRampToValueAtTime(0.7, ac.currentTime + 2.5);
+    timer = setInterval(schedule, 400);
+    schedule();
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    on = false;
+    if (ac && master) {
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.3);
+    }
+  }
+  return { start, stop, toggle: () => (on ? stop() : start()), get on() { return on; } };
+})();
+
+$('#musicBtn').onclick = () => {
+  Music.toggle();
+  $('#musicBtn').classList.toggle('on', Music.on);
+  toast(Music.on ? '背景音乐已开启' : '背景音乐已关闭');
+};
+
+/* ---------- 计时：累计学习时长 ---------- */
+let tick = 0;
+setInterval(() => {
+  const s = stu();
+  if (!s) return;
+  if (document.hidden) return;
+  s.seconds = (s.seconds || 0) + 1;
+  if (++tick % 10 === 0) save();
+}, 1000);
+
+/* ---------- 启动 ---------- */
+loadDB();
+ensureStudent(localStorage.getItem(NAME_KEY) || '同学');
+nameInput.value = DB.current;
+refreshAll();
+</script>
+</body>
+</html>

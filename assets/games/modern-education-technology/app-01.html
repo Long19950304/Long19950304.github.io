@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>GrammarPath · 初中时态学习</title>
+<style>
+:root{
+  --navy:#1d3557; --blue:#2f6f9f; --teal:#2a9d8f; --amber:#e9c46a;
+  --red:#d34e4e; --bg:#f6f4ef; --card:#ffffff; --line:#e4e0d4; --ink:#2b3648;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); min-height:100vh;}
+#app{max-width:820px; margin:0 auto; padding:14px 14px 92px;}
+header{display:flex; align-items:center; justify-content:space-between; padding:8px 2px 12px;}
+header h1{font-size:19px; color:var(--navy); letter-spacing:.5px;}
+.stbtn{background:var(--navy); color:#fff; border-radius:18px; padding:6px 14px; font-size:13px;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:13px; box-shadow:0 1px 4px rgba(29,53,87,.07);}
+h2{font-size:17.5px; color:var(--navy); margin-bottom:8px;}
+h3{font-size:15px; color:var(--blue); margin:12px 0 6px;}
+p{line-height:1.75; font-size:14.5px;}
+.muted{color:#7d8798; font-size:12.5px;}
+b.en{font-family:Georgia,serif;}
+.tag{display:inline-block; background:#eef3f8; color:var(--blue); font-size:12px; border-radius:10px; padding:3px 10px; margin:2px 6px 2px 0;}
+button{font-family:inherit; cursor:pointer; border:none; border-radius:11px; font-size:15px; font-weight:600;}
+button:active{transform:scale(.97);}
+.btn{background:var(--blue); color:#fff; padding:12px 18px; width:100%; margin-top:10px;}
+.btn.teal{background:var(--teal);}
+.btn.ghost{background:#eef3f8; color:var(--blue);}
+.btn.warn{background:#fbeaea; color:var(--red);}
+.btn.small{width:auto; padding:9px 15px; font-size:13.5px; margin-right:8px;}
+.btn:disabled{opacity:.45;}
+.tabbar{position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; max-width:820px; margin:0 auto; z-index:9;}
+.tabbar button{flex:1; background:none; padding:11px 0 13px; color:#8a93a3; font-size:11.5px; border-radius:0;}
+.tabbar button.on{color:var(--blue); font-weight:700;}
+.tabbar .ic{display:block; font-size:19px;}
+/* 路径步骤 */
+.step-row{display:flex; align-items:center; gap:10px; padding:12px 2px; border-bottom:1px dashed var(--line);}
+.step-row:last-of-type{border-bottom:none;}
+.step-row .n{width:34px; height:34px; border-radius:50%; background:#e9e5d9; color:#8a815f; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; flex-shrink:0;}
+.step-row.cur .n{background:var(--blue); color:#fff;}
+.step-row.done .n{background:var(--teal); color:#fff;}
+.step-row .info{flex:1;}
+.step-row .st{font-size:12px; color:#8a93a3;}
+.step-row .st b{color:var(--teal);}
+.level{display:inline-block; font-size:11px; border-radius:8px; padding:2px 8px; margin-left:6px;}
+.lv0{background:#eee9db; color:#8a815f;} .lv1{background:#fdf3d7; color:#9a7b16;} .lv2{background:#e2f1ea; color:#1f7a6d;}
+/* 讲解 */
+.rule{background:#eef5f3; border-left:3px solid var(--teal); padding:12px 14px; border-radius:8px; margin:10px 0; font-size:14.5px; line-height:1.8;}
+.rule b.en{color:var(--teal);}
+.warnbox{background:#fdf6ec; border-left:3px solid var(--amber); padding:12px 14px; border-radius:8px; margin:10px 0; font-size:14px; line-height:1.8;}
+.warnbox b{color:#9a7b16;}
+.ex{margin:6px 0 6px 4px; font-size:14px; line-height:1.7;}
+.ex b.en{color:var(--navy);}
+/* 答题 */
+.qmeta{display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#8a93a3; margin-bottom:8px;}
+.qtext{background:#f4f6f9; border:1px solid var(--line); border-radius:12px; padding:16px; font-size:16px; line-height:1.8; font-family:Georgia,"Times New Roman",serif;}
+.opt{display:block; width:100%; text-align:left; background:#f8f6f0; border:1px solid var(--line); padding:12px 14px; border-radius:11px; margin-top:9px; font-size:15px; line-height:1.55; color:var(--ink);}
+.opt b.en{font-family:Georgia,serif;}
+.opt.right{background:#e2f1ea; border-color:var(--teal); font-weight:700;}
+.opt.wrong{background:#fbe9e9; border-color:var(--red);}
+.opt:disabled{opacity:.9; cursor:default;}
+.explain{margin-top:12px; padding:12px 14px; border-radius:10px; font-size:13.5px; line-height:1.7; display:none;}
+.explain.show{display:block;}
+.explain.ok{background:#e2f1ea;} .explain.no{background:#fbe9e9;}
+.nextbar{margin-top:12px; display:none;}
+.nextbar.show{display:block;}
+/* 数据 */
+.bar{background:#e9e5d9; height:13px; border-radius:7px; overflow:hidden; flex:1;}
+.bar i{display:block; height:100%; background:var(--teal); border-radius:7px; transition:width .3s;}
+.row{display:flex; align-items:center; gap:10px; margin-top:10px; font-size:14px;}
+.row .lb{width:118px; flex-shrink:0; font-weight:600; color:var(--navy);}
+.mist{border-left:3px solid var(--red); background:#fdf7f7; padding:10px 12px; border-radius:8px; margin-top:10px; font-size:13.5px; line-height:1.7;}
+.mist b{color:var(--red);}
+table{width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;}
+th,td{border-bottom:1px solid var(--line); padding:7px 5px; text-align:left;}
+th{color:var(--navy); background:#f2efe6;}
+.badge{display:inline-block; background:var(--teal); color:#fff; font-weight:700; border-radius:10px; padding:5px 12px; margin:4px; font-size:12.5px;}
+textarea{width:100%; min-height:110px; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:12.5px; font-family:monospace;}
+.hide{display:none;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>📚 GrammarPath · 初中时态学习</h1>
+    <div class="stbtn" id="nameBox" onclick="editName()">同学</div>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabbar" id="tabbar">
+  <button data-v="home" class="on"><span class="ic">🏠</span>首页</button>
+  <button data-v="path"><span class="ic">🧭</span>学习路径</button>
+  <button data-v="mist"><span class="ic">📕</span>错题本</button>
+  <button data-v="stats"><span class="ic">📊</span>学习记录</button>
+  <button data-v="teacher"><span class="ic">👩‍🏫</span>教师端</button>
+</nav>
+
+<script>
+"use strict";
+/* =====================================================================
+   GrammarPath —— 初中语法学习 App
+   真实困难：初中生写作口语中"一般过去时 / 现在完成时"混用最严重
+   ===================================================================== */
+
+const KPS = {
+  past:{ name:"一般过去时", icon:"⏪",
+    rule:"过去发生的动作或状态，与现在脱钩。常见信号词：<b class=\"en\">yesterday, last week, two days ago, in 2019, just now</b>。",
+    key:"谓语动词用过去式（did / was / were）；否定和疑问要借助 did。",
+    ex:[
+      "I <b class=\"en\">visited</b> the museum last Sunday.",
+      "She <b class=\"en\">didn't go</b> to school yesterday.",
+      "<b class=\"en\">Did</b> you <b class=\"en\">watch</b> the game just now?"] },
+  perf:{ name:"现在完成时", icon:"🔗",
+    rule:"过去发生、但<b>影响现在</b>或<b>延续到现在</b>。常见信号词：<b class=\"en\">already, yet, ever, never, since, for, just, recently</b>。",
+    key:"结构 have/has + 过去分词。强调结果和影响，不提具体过去时间。",
+    ex:[
+      "I <b class=\"en\">have lost</b> my key. (So I can't get in now.)",
+      "He <b class=\"en\">has lived</b> here <b class=\"en\">for</b> ten years / <b class=\"en\">since</b> 2015.",
+      "Have you <b class=\"en\">finished</b> your homework <b class=\"en\">yet</b>?"] },
+  diff:{ name:"两者区别（对比专题）", icon:"⚖️",
+    rule:"区分口诀：<b>有具体过去时间点 → 过去时；影响现在 / since-for 延续 → 完成时</b>。",
+    key:"\"I lost my key yesterday.\" ✗ 时间点过去 → 过去时；\"I have lost my key.\" ✓ 结果影响现在 → 完成时。",
+    ex:[
+      "I <b class=\"en\">saw</b> this film last week. → 过去时（last week 是过去时间）",
+      "I <b class=\"en\">have seen</b> this film. → 完成时（强调已经看过，不用提时间）",
+      "✗ I have seen him yesterday. → 完成时不能带具体过去时间！"] }
+};
+
+/* 题库：说明 diag=诊断题, base=基础练, app=应用练（语篇/情景） */
+const BANK = {
+  past:{
+    diag:[
+      {q:"I ___ my homework an hour ago.",o:["finish","finished","have finished","will finish"],a:1,e:"an hour ago 是过去时间点 → 一般过去时 finished。"},
+      {q:"___ you ___ to the library last Friday?",o:["Did; go","Have; gone","Do; go","Were; go"],a:0,e:"last Friday → 过去时疑问句借 did，动词还原 go。"}],
+    base:[
+      {q:"She ___ to Beijing with her family in 2023.",o:["goes","went","has gone","will go"],a:1,e:"in 2023 过去时间 → went。"},
+      {q:"They ___ football yesterday afternoon.",o:["don't play","didn't play","haven't played","aren't playing"],a:1,e:"yesterday → 过去时否定 didn't play。"},
+      {q:"There ___ a lot of people at the party last night.",o:["are","were","have been","is"],a:1,e:"last night → 过去时，be 动词用 were。"},
+      {q:"— When ___ you ___ the photo? — Last summer.",o:["do; take","have; taken","did; take","will; take"],a:2,e:"答语 last summer 决定问句用过去时 did take。"},
+      {q:"We ___ a great time at the camping trip two days ago.",o:["have","had","have had","will have"],a:1,e:"two days ago → had。"},
+      {q:"He ___ up late this morning, so he missed the bus.",o:["gets","got","has got","is getting"],a:1,e:"this morning 今天上午已过去（missed 表明如此）→ got。"}],
+    app:[
+      {q:"补全对话：— Where did you go on National Day? — I ___ my grandparents in the countryside.",o:["visit","visited","have visited","am visiting"],a:1,e:"问句用过去时，答句描述已发生的旅行 → visited。"},
+      {q:"语篇填空：Last weekend, Li Ming ___ (ride) a bike to the old town and ___ many photos.",o:["rides; takes","rode; took","has ridden; taken","will ride; took"],a:1,e:"Last weekend 引领全段过去时：rode...took...。"},
+      {q:"改错：I didn't went to school because I was ill.",o:["didn't go","don't went","haven't gone","not went"],a:0,e:"did 后动词还原原形：didn't go。"},
+      {q:"按时间顺序填空：First we ___ the Great Wall, then we ___ lunch.",o:["visit; have","visited; had","have visited; had","visited; have had"],a:1,e:"记叙过去事件链 → 全句过去时 visited...had...。"},
+      {q:"— ___ was your trip to Xi'an? — Wonderful, but the train was crowded.",o:["How","When","What","Where"],a:0,e:"描述过去经历感受：How was your trip?（过去时）"}]
+  },
+  perf:{
+    diag:[
+      {q:"Look! Someone ___ the window.",o:["breaks","broke","has broken","is breaking"],a:2,e:"\"看！窗户碎了\"强调现在的结果 → has broken。"},
+      {q:"My uncle ___ in this city since 2010.",o:["lives","lived","has lived","will live"],a:2,e:"since 2010 从过去延续到现在 → has lived。"}],
+    base:[
+      {q:"I ___ already ___ the new movie twice.",o:["have; seen","has; seen","had; seen","have; saw"],a:0,e:"already + 次数经历 → have seen。"},
+      {q:"— Is Tom here? — No, he ___ to the playground.",o:["goes","went","has gone","was going"],a:2,e:"人不在场，去了还没回 → has gone to（结果影响现在）。"},
+      {q:"We ___ each other since primary school.",o:["know","knew","have known","will know"],a:2,e:"since... → have known。"},
+      {q:"___ you ever ___ a horse?",o:["Did; ride","Have; ridden","Do; ride","Are; riding"],a:1,e:"ever 经历 → Have ridden。"},
+      {q:"The film ___ for ten minutes. Let's sit down quickly.",o:["began","has begun","begins","will begin"],a:1,e:"已经开始且持续 → has begun。"},
+      {q:"She has ___ finished her project, so she is free now.",o:["yet","already","never","just now"],a:1,e:"肯定句 + 已完成 → already。"}],
+    app:[
+      {q:"补全对话：— ___ you ___ my pen? I can't find it. — Maybe it's in your bag.",o:["Did; see","Have; seen","Do; see","Will; see"],a:1,e:"现在找不到 = 过去丢失影响现在 → Have seen。"},
+      {q:"语篇填空：My home town ___ (change) a lot in the last ten years. New roads and parks ___ everywhere now.",o:["changed; are","has changed; are","have changed; is","is changing; was"],a:1,e:"in the last ten years 到现在 → has changed；现在状态 are。"},
+      {q:"改错：He has come back two days ago.",o:["has been back","came back two days ago","has came back","return two days ago"],a:1,e:"two days ago 过去时间，不能与完成时连用 → came back。"},
+      {q:"for / since 选择：I have studied English ___ I was seven.",o:["for","since","ago","when"],a:1,e:"since + 过去时间点（I was seven）。"},
+      {q:"— Hurry up! The bus is leaving. — Don't worry. I ___ my ticket.",o:["buy","bought","have bought","will buy"],a:2,e:"票已买好（现在有票）→ have bought。"}]
+  },
+  diff:{
+    diag:[
+      {q:"Which sentence is RIGHT?",o:["I have seen him yesterday.","I saw him yesterday.","I have seen him in 2020.","I saw him just now? seen"],a:1,e:"昨天=具体过去时间，只能用过去时 saw。"},
+      {q:"— ___ you ___ your dictionary? I need it now. — Sorry, I left it at home.",o:["Did; bring","Have; brought","Do; bring","Were; bringing"],a:1,e:"现在需要 = 过去动作影响现在 → Have brought。"}],
+    base:[
+      {q:"选择：A: I ___ my phone yesterday. B: Really? Where? I ___ mine three times this year.",o:["lost; have lost","have lost; lost","lose; lost","lost; lost"],a:0,e:"yesterday → lost；this year 含到现在 → have lost。"},
+      {q:"哪个信号词配现在完成时？",o:["last week","two days ago","since last month","in 2018"],a:2,e:"since... 与完成时搭配；其余配过去时。"},
+      {q:"选择正确句子：",o:["She has gone to Shanghai last Monday.","She went to Shanghai last Monday.","She has went to Shanghai last Monday.","She go to Shanghai last Monday."],a:1,e:"last Monday → 一般过去时 went。"},
+      {q:"— Where is Mr. Wang? — He ___ to the library, but he ___ there an hour ago, so he is back soon.",o:["has gone; went","went; has gone","has been; goes","went; goes"],a:0,e:"人不在 → has gone（影响现在）；一小时前的动作 → went。"},
+      {q:"填信号词：I have known her ___ we were children.",o:["for","since","ago","during"],a:1,e:"since + 从句（过去时间点起点）。"},
+      {q:"改错：Have you finished your homework yesterday evening?",o:["Did you finish your homework yesterday evening?","Have you finished your homework just now?","Do you finish...yesterday evening?","Have you finish...yesterday evening?"],a:0,e:"yesterday evening → 过去时疑问 Did you finish...。"}],
+    app:[
+      {q:"情景选择：向朋友介绍你读过的一本书（不说时间），你说：",o:["I read this book last month. It is great.","I have read this book. It is great.","I read this book tomorrow.","I have read this book in 2019."],a:1,e:"强调\"读过\"的经历与影响，不带过去时间 → 完成时。"},
+      {q:"语篇：My father ___ (be) a teacher for twenty years. He ___ (start) teaching when he was 24.",o:["was; started","has been; started","has been; has started","is; started"],a:1,e:"for twenty years 延续 → has been；when he was 24 过去点 → started。"},
+      {q:"对比填空：— ___ you ever ___ to Hainan? — Yes. I ___ there with my family in 2022.",o:["Did; go; went","Have; been; went","Have; gone; went","Did; go; have gone"],a:1,e:"问经历 Have been；答具体年份 → 过去时 went。"},
+      {q:"找出错误的一项：",o:["I have just cleaned my room.","Just now I cleaned my room.","I have cleaned my room just now.","Both B and C are wrong."],a:3,e:"just now 是过去时间点，两种写法都错 → 正确：Just now I cleaned...或 I have just cleaned（去 just now）。"},
+      {q:"写作升华：描述\"家乡的变化\"主题句，最合适的是：",o:["My home town changed a lot and it is beautiful now.","My home town has changed a lot in recent years.","My home town changes a lot ten years ago.","My home town will change a lot yesterday."],a:1,e:"过去到现在的变化结果，in recent years → 完成时。"}]
+  }
+};
+
+/* 挑战卷：过去时 vs 完成时 综合运用（解锁条件：三个模块基础+应用完成） */
+const FINAL = [
+  {q:"语篇选择：My best friend Li Lei ___ (move) to Chengdu in 2020. We ___ (keep) in touch ever since.",o:["moved; have kept","has moved; kept","moved; kept","has moved; have kept"],a:0,e:"in 2020 → moved；ever since 延续到现在 → have kept。"},
+  {q:"对话：— Where is the report I gave you last week? — Sorry, I ___ it to Mr. Li already.",o:["give","gave","have given","will give"],a:2,e:"already 强调完成结果 → have given。"},
+  {q:"语篇：— ___ you ___ the science museum? — Not yet. But I ___ there with my class last term.",o:["Have; visited; went","Did; visit; have gone","Have; visited; have been","Did; visit; went"],a:0,e:"Not yet 提示完成时问句；last term → 过去时 went。"},
+  {q:"改错：My sister has joined the singing club two years ago.",o:["joined the singing club two years ago","has joined the singing club since two years","join the club two years ago","has join... two years ago"],a:0,e:"two years ago → 一般过去时 joined。"},
+  {q:"语篇填空：Great changes ___ (take) place in my school since new teachers came.",o:["took","have taken","take","will take"],a:1,e:"since 从句 + 到现在的变化 → have taken。"},
+  {q:"— Why are you so happy? — I ___ first prize in the English contest!",o:["win","won","have won","was winning"],a:2,e:"强调现在的结果（所以开心）→ have won。"},
+  {q:"时空排序：When I was young, I ___ swim in the river; now the river ___ dirty and no one swims there.",o:["used to; has become","used to; became","was used to; has become","use to; has become"],a:0,e:"过去习惯 used to；对现在的影响 → has become。"},
+  {q:"应用写作：通知同学\"活动已取消\"（原因影响当下安排），最合适的句子：",o:["The activity canceled yesterday because it rained.","The activity has been canceled, so we will stay in class.","The activity has canceled tomorrow.","The activity cancel already."],a:1,e:"完成时表达已发生并影响现在的决定 → has been canceled。"}
+];
+
+/* ================= 存档 ================= */
+const KEY = "gp_tense_v1";
+let S = load();
+function fresh(){
+  return { name:"同学", modules:{past:{learned:0},perf:{learned:0},diff:{learned:0}},
+    stat:{past:{t:0,c:0,w:0},perf:{t:0,c:0,w:0},diff:{t:0,c:0,w:0}},
+    diagDone:0, diagMsg:"", finalDone:0, mistakes:[], log:[] };
+}
+function load(){ try{ return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY))||{}); }catch(e){ return fresh(); } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function logEvent(kind, detail){ S.log.push({t:new Date().toLocaleString("zh-CN"), kind, detail}); if(S.log.length>60) S.log=S.log.slice(-60); save(); }
+
+/* 掌握度：未开始 lv0 / 学习中 lv1 / 已掌握 lv2（正确率>=80% 且做满 8 题） */
+function level(id){
+  const st = S.stat[id];
+  if(!st.t) return 0;
+  if(st.t>=8 && st.c/st.t>=0.8) return 2;
+  return 1;
+}
+const LV = ["<span class='level lv0'>未开始</span>","<span class='level lv1'>学习中</span>","<span class='level lv2'>已掌握</span>"];
+
+/* ================= 路由 ================= */
+let cur = "home";
+const view = document.getElementById("view");
+const tabs = document.querySelectorAll("#tabbar button");
+tabs.forEach(b => b.onclick = () => go(b.dataset.v));
+function go(v, arg){
+  cur = v;
+  tabs.forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if(v==="home") renderHome();
+  else if(v==="path") renderPath();
+  else if(v==="learn") renderLearn(arg);
+  else if(v==="quiz") renderQuiz(arg);
+  else if(v==="diag") renderDiag();
+  else if(v==="final") renderFinal();
+  else if(v==="mist") renderMist();
+  else if(v==="mistQuiz") startMistQuiz();
+  else if(v==="stats") renderStats();
+  else if(v==="teacher") renderTeacher();
+  window.scrollTo(0,0);
+}
+function editName(){
+  const n = prompt("姓名 / 学号：", S.name);
+  if(n){ S.name = n.trim().slice(0,12); save(); document.getElementById("nameBox").textContent = S.name; }
+}
+
+/* ================= 首页：真实场景 ================= */
+function renderHome(){
+  view.innerHTML = `
+  <div class="card">
+    <h2>这个 App 解决什么困难？</h2>
+    <p>初中英语作文和口语里，同学最容易把<b>一般过去时</b>和<b>现在完成时</b>用混——写 <b class="en">I have seen him yesterday</b> 这样的病句。本 App 只聚焦这一个真实困难：先 2 分钟<b>诊断</b>定位你的问题，再按<b>路径</b>学两个时态和它们的区别，最后用<b>挑战卷</b>检验能不能在实际语篇里用对。</p>
+    <div><span class="tag">单元复习前：诊断定位</span><span class="tag">课后：按路径自学</span><span class="tag">考前：错题重练</span></div>
+    ${S.diagDone?`<p class="muted" style="margin-top:8px">上次诊断：${S.diagMsg}</p>`:""}
+  </div>
+  <div class="card">
+    <h2>今天从哪开始？</h2>
+    <div class="step-row ${S.diagDone?'done':'cur'}"><div class="n">1</div><div class="info"><b>2 分钟诊断</b><div class="st">6 道题定位你的混用类型</div></div></div>
+    <div class="step-row"><div class="n">2</div><div class="info"><b>按路径学两个时态 + 对比专题</b><div class="st">每模块：讲解 → 基础练 6 题 → 应用练 5 题</div></div></div>
+    <div class="step-row"><div class="n">3</div><div class="info"><b>挑战卷</b><div class="st">8 道语篇综合题，全部模块完成后解锁</div></div></div>
+    <button class="btn ${S.diagDone?'ghost':''}" onclick="go('diag')">🩺 ${S.diagDone?'再测一次诊断':'开始诊断'}</button>
+    <button class="btn teal" onclick="go('path')">🧭 进入学习路径</button>
+  </div>`;
+  document.getElementById("nameBox").textContent = S.name;
+}
+
+/* ================= 学习路径 ================= */
+function renderPath(){
+  let html = `<div class="card"><h2>🧭 学习路径</h2>
+  <p class="muted">建议顺序：一般过去时 → 现在完成时 → 两者区别。每个模块三步：📖 讲解 → ✏️ 基础练 → 📝 应用练。显示当前掌握度。</p>`;
+  for(const id of ["past","perf","diff"]){
+    const k = KPS[id], st = S.stat[id], lv = level(id);
+    html += `<div class="step-row"><div class="n">${k.icon}</div>
+    <div class="info"><b>${k.name}</b> ${LV[lv]}
+      <div class="st">已做 ${st.t} 题 · 对 ${st.c} · 错 ${st.w}</div></div></div>
+    <div style="display:flex; gap:8px; margin:0 0 6px; padding:0 2px;">
+      <button class="btn ghost small" style="flex:1" onclick="go('learn','${id}')">📖 讲解</button>
+      <button class="btn small" style="flex:1;background:var(--blue)" onclick="startQuiz('${id}','base')">✏️ 基础练</button>
+      <button class="btn teal small" style="flex:1" onclick="startQuiz('${id}','app')">📝 应用练</button>
+    </div>`;
+  }
+  const unlocked = ["past","perf","diff"].every(id=>S.stat[id].t>=10);
+  html += `<div class="step-row"><div class="n">🏁</div><div class="info"><b>挑战卷</b> ${S.finalDone?'<span class="level lv2">已通过</span>':'<span class="level lv0">未解锁</span>'}
+    <div class="st">${unlocked?"三个模块都练过 10 题以上，可以挑战综合语篇卷（8 题，对 6 题通过）":"完成三个模块各 10 题后解锁"}</div></div></div>
+  <button class="btn ${unlocked?'':'ghost'}" onclick="go('final')" ${unlocked?"":"disabled"}>🏁 进入挑战卷</button>
+  </div>`;
+  view.innerHTML = html;
+}
+
+/* ================= 讲解页 ================= */
+function renderLearn(id){
+  const k = KPS[id];
+  view.innerHTML = `<div class="card">
+    <h2>${k.icon} ${k.name}</h2>
+    <div class="rule">${k.rule}</div>
+    <div class="warnbox">💡 要点：${k.key}</div>
+    <h3>例句</h3>
+    ${k.ex.map(e=>`<p class="ex">• ${e}</p>`).join("")}
+    <button class="btn teal" onclick="learnDone('${id}')">✔ 我看懂了，去做基础练</button>
+  </div>`;
+}
+function learnDone(id){
+  if(!S.modules[id].learned){ S.modules[id].learned = 1; logEvent("学习", "完成《"+KPS[id].name+"》讲解"); }
+  startQuiz(id, "base");
+}
+
+/* ================= 练习引擎（诊断/基础/应用/挑战/错题重练 共用） ================= */
+let quiz = null;
+function startQuiz(id, kind){
+  const pool = BANK[id][kind].map((q,i)=>({...q, i})).sort(()=>Math.random()-.5);
+  quiz = {list:pool, idx:0, score:0, kind, id, label: kind==="base"?"基础练":"应用练"};
+  view.innerHTML = `<div class="card" id="qcard"></div>`;
+  draw();
+  window.scrollTo(0,0);
+}
+function draw(){
+  const c = document.getElementById("qcard");
+  if(quiz.idx >= quiz.list.length) return end();
+  const q = quiz.list[quiz.idx];
+  c.innerHTML = `<div class="qmeta"><span>${quiz.label} · 第 ${quiz.idx+1}/${quiz.list.length} 题</span><span>KPS：${KPS[quiz.id].icon} ${KPS[quiz.id].name}</span></div>
+  <div class="qtext">${q.q}</div>` +
+  q.o.map((o,j)=>`<button class="opt" id="o${j}" onclick="pick(${j})"><b class="en">${String.fromCharCode(65+j)}.</b> <b class="en">${o}</b></button>`).join("") +
+  `<div class="explain" id="exp"></div>
+  <div class="nextbar" id="nb"><button class="btn" onclick="nextQ()">下一题 →</button></div>`;
+}
+function pick(j){
+  const q = quiz.list[quiz.idx], right = j === q.a;
+  for(let x=0;x<q.o.length;x++){
+    const b = document.getElementById("o"+x);
+    b.disabled = true;
+    if(x===q.a) b.classList.add("right");
+    if(x===j && !right) b.classList.add("wrong");
+  }
+  if(right) quiz.score++;
+  else S.mistakes.push({kp:quiz.id, kind:quiz.kind, q:q.q, mine:q.o[j], ans:q.o[q.a], e:q.e, time:new Date().toLocaleString("zh-CN")});
+  if(quiz.kind === "final" && right){ /* 挑战卷不计入模块统计 */ }
+  if(quiz.kind !== "final" && quiz.kind !== "mist"){
+    const st = S.stat[quiz.id]; st.t++; right ? st.c++ : st.w++;
+  }
+  const exp = document.getElementById("exp");
+  exp.className = "explain show " + (right?"ok":"no");
+  exp.innerHTML = (right?"✅ 正确！":"❌ 正确答案是 ") + " " + q.e;
+  document.getElementById("nb").classList.add("show");
+  save();
+}
+function nextQ(){ quiz.idx++; draw(); }
+function end(){
+  const {list, score, kind, id} = quiz;
+  if(kind === "final") return endFinal();
+  const pass = score >= Math.ceil(list.length*0.8);
+  let title = pass ? "✅ 这个环节通过" : "💪 还差一点";
+  let msg = `答对 ${score}/${list.length}。${pass ? "可以做应用练/下一模块了" : "建议看错题解析，再练一轮。"}`;
+  logEvent(kind, KPS[id].name+" "+quiz.label+" "+score+"/"+list.length);
+  view.innerHTML = `<div class="card" style="text-align:center">
+    <h2>${title}</h2><p style="margin:8px 0">${msg}</p>
+    <div class="row"><span class="lb">${KPS[id].icon} ${KPS[id].name}</span>${LV[level(id)]}</div>
+    <button class="btn" onclick="startQuiz('${id}','app')">📝 继续：应用练</button>
+    <button class="btn ghost" onclick="go('path')">🧭 回路径</button>
+    <button class="btn ghost" onclick="go('mist')">📕 错题本</button>
+  </div>`;
+  quiz = null;
+}
+function endFinal(){
+  const {score} = quiz;
+  const pass = score >= 6;
+  if(pass && !S.finalDone){ S.finalDone = Date.now(); }
+  logEvent("挑战卷", "得分 "+score+"/8"+(pass?" 通过":""));
+  save();
+  view.innerHTML = `<div class="card" style="text-align:center">
+    <h2>${pass?"🏁 挑战卷通过！":"🏁 挑战卷未通过"}</h2>
+    <p style="margin:8px 0">答对 ${score}/8。${pass?"你已能在真实语篇中区分两个时态，去写作里用起来！":"对 6 题即可通过，去错题本复习后重试。"}</p>
+    ${pass?`<div><span class="badge">✔ 一般过去时</span><span class="badge">✔ 现在完成时</span><span class="badge">✔ 语篇综合运用</span></div>`:""}
+    <button class="btn" onclick="go('mist')">📕 复习错题</button>
+    <button class="btn ghost" onclick="go('stats')">📊 学习记录</button>
+  </div>`;
+  quiz = null;
+}
+
+/* ================= 诊断 ================= */
+function renderDiag(){
+  const pool = [...BANK.past.diag.map(q=>({...q,kp:"past"})), ...BANK.perf.diag.map(q=>({...q,kp:"perf"})), ...BANK.diff.diag.map(q=>({...q,kp:"diff"}))].sort(()=>Math.random()-.5);
+  quiz = {list:pool, idx:0, score:0, kind:"diag", id:"diff", label:"诊断"};
+  view.innerHTML = `<div class="card" id="qcard"></div>`;
+  drawDiag();
+  function drawDiag(){
+    const c = document.getElementById("qcard");
+    if(quiz.idx >= quiz.list.length) return endDiag();
+    const q = quiz.list[quiz.idx];
+    c.innerHTML = `<div class="qmeta"><span>诊断 · 第 ${quiz.idx+1}/${quiz.list.length} 题</span><span>测测你的混用类型</span></div>
+    <div class="qtext">${q.q}</div>` +
+    q.o.map((o,j)=>`<button class="opt" id="o${j}" onclick="pickDiag(${j})"><b class="en">${String.fromCharCode(65+j)}.</b> <b class="en">${o}</b></button>`).join("") +
+    `<div class="nextbar" id="nb"><button class="btn" onclick="diagNext()">下一题 →</button></div>`;
+  }
+  window._drawDiag = drawDiag;
+  window._pickDiag = function(j){
+    const q = quiz.list[quiz.idx], right = j === q.a;
+    for(let x=0;x<q.o.length;x++){
+      const b = document.getElementById("o"+x); b.disabled = true;
+      if(x===q.a) b.classList.add("right");
+      if(x===j && !right) b.classList.add("wrong");
+    }
+    if(right) quiz.score++;
+    else S.mistakes.push({kp:q.kp||"diff", kind:"diag", q:q.q, mine:q.o[j], ans:q.o[q.a], e:q.e, time:new Date().toLocaleString("zh-CN")});
+    document.getElementById("nb").classList.add("show");
+    save();
+  };
+  window._diagNext = function(){ quiz.idx++; window._drawDiag(); };
+}
+function pickDiag(j){ window._pickDiag(j); }
+function diagNext(){ window._diagNext(); }
+function endDiag(){
+  const {score} = quiz;
+  let msg;
+  if(score >= 5) msg = "基础不错！建议直接做各模块应用练，再挑战综合卷。";
+  else if(score >= 3) msg = "两种时态都有印象但会混。建议按路径：先一般过去时，再现在完成时，最后对比专题。";
+  else msg = "混用比较严重，别急——按路径一步步来，先看一般过去时的讲解。";
+  S.diagDone = Date.now(); S.diagMsg = `对 ${score}/6，${msg.slice(0,14)}...`;
+  logEvent("诊断", "得分 "+score+"/6");
+  save();
+  view.innerHTML = `<div class="card" style="text-align:center">
+    <h2>🩺 诊断结果：对 ${score}/6</h2>
+    <p style="margin:10px 0; text-align:left">${msg}</p>
+    <button class="btn teal" onclick="go('path')">🧭 按建议进入路径</button>
+  </div>`;
+  quiz = null;
+}
+
+/* ================= 挑战卷 ================= */
+function renderFinal(){
+  quiz = {list:FINAL.map((q,i)=>({...q,i})), idx:0, score:0, kind:"final", id:"diff", label:"挑战卷"};
+  view.innerHTML = `<div class="card" id="qcard"></div>`;
+  draw();
+}
+
+/* ================= 错题本 ================= */
+function renderMist(){
+  let html = `<div class="card"><h2>📕 错题本（${S.mistakes.length}）</h2>`;
+  if(!S.mistakes.length){
+    html += `<p class="muted">还没有错题。每次做错的题都会自动收进这里：题目、你的答案、正确答案、解析和时间。</p></div>`;
+  }else{
+    html += `<p class="muted">考前复习利器。重练只考你错过的题，全对可清空。</p></div><div class="card">`;
+    S.mistakes.slice().reverse().slice(0,15).forEach(m=>{
+      html += `<div class="mist"><b>[${KPS[m.kp].name}·${m.kind==="app"?"应用":m.kind==="diag"?"诊断":"基础"}]</b> <b class="en">${m.q}</b><br>
+      你的答案：<b class="en">${m.mine}</b> ✗ &nbsp; 正确：<b class="en">${m.ans}</b> ✓<br><span class="muted">${m.e} · ${m.time}</span></div>`;
+    });
+    html += `<button class="btn teal" onclick="go('mistQuiz')">🔁 错题重练（${Math.min(S.mistakes.length,8)} 题）</button>
+    <button class="btn warn small" onclick="clearMist()">🧹 全部掌握，清空</button></div>`;
+  }
+  view.innerHTML = html;
+}
+function startMistQuiz(){
+  const uniq = {};
+  const pool = [];
+  S.mistakes.slice().reverse().forEach(m=>{
+    const k = m.q; if(!uniq[k]){ uniq[k] = 1; pool.push(m); }
+  });
+  const list = pool.slice(0,8).map(m=>{
+    const orig = (BANK[m.kp] && (BANK[m.kp].base.concat(BANK[m.kp].app)).find(x=>x.q===m.q)) || null;
+    return orig ? {...orig} : null;
+  }).filter(Boolean);
+  if(!list.length){ alert("错题重练暂无可用题目"); return; }
+  quiz = {list, idx:0, score:0, kind:"mist", id:list[0].kp, label:"错题重练", rightIds:new Set()};
+  view.innerHTML = `<div class="card" id="qcard"></div>`;
+  drawMist();
+  function drawMist(){
+    const c = document.getElementById("qcard");
+    if(quiz.idx >= quiz.list.length) return endMist();
+    const q = quiz.list[quiz.idx];
+    c.innerHTML = `<div class="qmeta"><span>错题重练 · 第 ${quiz.idx+1}/${quiz.list.length} 题</span></div>
+    <div class="qtext">${q.q}</div>` +
+    q.o.map((o,j)=>`<button class="opt" id="o${j}" onclick="pickMist(${j})"><b class="en">${String.fromCharCode(65+j)}.</b> <b class="en">${o}</b></button>`).join("") +
+    `<div class="nextbar" id="nb"><button class="btn" onclick="mistNext()">下一题 →</button></div>`;
+  }
+  window._pickMist = function(j){
+    const q = quiz.list[quiz.idx], right = j === q.a;
+    for(let x=0;x<q.o.length;x++){
+      const b = document.getElementById("o"+x); b.disabled = true;
+      if(x===q.a) b.classList.add("right");
+      if(x===j && !right) b.classList.add("wrong");
+    }
+    if(right){ quiz.score++; quiz.rightIds.add(q.q); }
+    else S.mistakes.push({kp:q.kp||quiz.id, kind:"mist", q:q.q, mine:q.o[j], ans:q.o[q.a], e:q.e, time:new Date().toLocaleString("zh-CN")});
+    document.getElementById("nb").classList.add("show");
+    save();
+  };
+  window._mistNext = function(){ quiz.idx++; drawMist(); };
+}
+function pickMist(j){ window._pickMist(j); }
+function mistNext(){ window._mistNext(); }
+function endMist(){
+  const {score, list, rightIds} = quiz;
+  if(score === list.length){
+    S.mistakes = S.mistakes.filter(m => !rightIds.has(m.q));
+  }
+  logEvent("错题重练", "对 "+score+"/"+list.length);
+  save();
+  view.innerHTML = `<div class="card" style="text-align:center">
+    <h2>🔁 重练结果：对 ${score}/${list.length}</h2>
+    <p style="margin:8px 0">${score===list.length?"全对！这些题已从错题本移除。":"还有错题留在本子上，随时再来一轮。"}</p>
+    <button class="btn" onclick="go('mist')">📕 回错题本</button>
+  </div>`;
+  quiz = null;
+}
+function clearMist(){
+  if(confirm("确定全部掌握了吗？清空后不可恢复。")){ S.mistakes = []; save(); go("mist"); }
+}
+
+/* ================= 学习记录 ================= */
+function renderStats(){
+  const rows = ["past","perf","diff"].map(id=>{
+    const st = S.stat[id], acc = st.t ? Math.round(st.c/st.t*100) : 0;
+    return `<div class="row"><span class="lb">${KPS[id].icon} ${KPS[id].name}</span>
+    <div class="bar"><i style="width:${acc}%"></i></div><b style="width:50px;text-align:right">${acc}%</b></div>
+    <p class="muted" style="margin-left:128px">已做 ${st.t} · 对 ${st.c} · 错 ${st.w} · ${LV[level(id)]}</p>`;
+  }).join("");
+  const weak = ["past","perf","diff"].filter(id=>S.stat[id].t>0).sort((a,b)=>S.stat[a].c/S.stat[a].t - S.stat[b].c/S.stat[b].t)[0];
+  view.innerHTML = `<div class="card">
+    <h2>📊 学习记录</h2>
+    ${rows}
+    <p style="margin-top:12px">诊断：${S.diagDone?S.diagMsg:"未测"} · 挑战卷：${S.finalDone?"已通过 🏁":"未通过"}</p>
+    ${weak?`<p>🧭 系统建议：<b>${KPS[weak].name}</b> 正确率相对最低，回路径再练一轮应用题。</p>`:""}
+    <button class="btn ghost small" onclick="exportData()">⬇️ 导出学习报告（发给老师）</button>
+    <button class="btn warn small" onclick="resetAll()">🗑️ 清空记录</button>
+  </div>
+  <div class="card"><h2>时间线（最近 12 条）</h2>
+  ${S.log.slice(-12).reverse().map(l=>`<p class="muted">${l.t} · ${l.kind} · ${l.detail}</p>`).join("") || '<p class="muted">暂无</p>'}
+  </div>`;
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify({name:S.name, stat:S.stat, diagMsg:S.diagMsg, finalDone:!!S.finalDone, mistakes:S.mistakes, log:S.log}, null, 1)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "GrammarPath报告_" + S.name + "_" + Date.now() + ".json";
+  a.click();
+}
+function resetAll(){
+  if(confirm("清空所有学习记录？")){ S = fresh(); save(); go("home"); }
+}
+
+/* ================= 教师端 ================= */
+let classData = [];
+function renderTeacher(){
+  const rows = classData.map(d=>{
+    const acc = id => d.stat[id].t ? Math.round(d.stat[id].c/d.stat[id].t*100)+"%" : "—";
+    return `<tr><td>${d.name}</td><td>${acc("past")}</td><td>${acc("perf")}</td><td>${acc("diff")}</td><td>${d.finalDone?"🏁":""}</td><td>${(d.mistakes||[]).length}</td></tr>`;
+  }).join("");
+  const counter = {};
+  classData.forEach(d=>(d.mistakes||[]).forEach(m=>{
+    const k = m.q; counter[k] = counter[k]||{n:0, kp:m.kp||"diff"};
+    counter[k].n++;
+  }));
+  const top = Object.entries(counter).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
+  view.innerHTML = `<div class="card">
+    <h2>👩‍🏫 教师端 · 课堂汇总</h2>
+    <p class="muted">让每位同学在「学习记录」页点「导出学习报告」，把 json 文件发到班级群；在这里一次导入全部文件，即可看到全班正确率与共性错题。数据只在本机处理，不上传服务器。</p>
+    <input type="file" id="fIn" multiple accept=".json" style="margin-top:10px">
+    ${rows?`<table><tr><th>姓名</th><th>过去时</th><th>完成时</th><th>区别</th><th>挑战卷</th><th>错题</th></tr>${rows}</table>`:""}
+    ${top.length?`<h3>全班共性错题 TOP5</h3>` + top.map(([q,c])=>`<div class="mist"><b>[${KPS[c.kp].name} · 错 ${c.n} 人次]</b> <b class="en">${q}</b></div>`).join(""):""}
+  </div>`;
+  document.getElementById("fIn").onchange = function(){
+    const files = [...this.files];
+    let done = 0;
+    files.forEach(f=>{
+      const r = new FileReader();
+      r.onload = e=>{
+        try{ classData.push(JSON.parse(e.target.result)); }catch(err){}
+        if(++done === files.length) renderTeacher();
+      };
+      r.readAsText(f);
+    });
+  };
+}
+
+/* ================= 启动 ================= */
+go("home");
+</script>
+</body>
+</html>

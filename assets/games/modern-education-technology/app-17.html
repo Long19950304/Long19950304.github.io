@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>英拾学 · 单词记忆与单元音标（外研版七上）</title>
+<style>
+:root{
+  --bg:#eaf5ff;
+  --card:#ffffff;
+  --line:#e2effc;
+  --line-2:#cfe4f9;
+  --text:#22405f;
+  --sub:#7d9ab8;
+  --teal:#3ec3b1;
+  --teal-2:#22a191;
+  --teal-ink:#ffffff;
+  --gold:#ffc24b;
+  --gold-2:#f2a72e;
+  --gold-soft:#b0741a;
+  --gold-ink:#8a5a12;
+  --pink:#ffc2cc;
+  --danger:#e88170;
+  --danger-ink:#a4483a;
+  --exp-ink:#3b6f68;
+  --soft:#f4faff;
+  --navy:#5aa9ff;
+  --font-en:"Times New Roman", Times, serif;
+  --font-cn:"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-mono:"Consolas", "SFMono-Regular", monospace;
+  --font-title:"Times New Roman", "宋体", SimSun, serif;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; }
+body{
+  margin:0; overflow:hidden;
+  font-family:var(--font-cn); color:var(--text);
+  background:
+    radial-gradient(circle at 12% 2%, #c7e6ff 0%, rgba(199,230,255,0) 44%),
+    radial-gradient(circle at 92% 0%, #c8f2e9 0%, rgba(200,242,233,0) 40%),
+    radial-gradient(circle at 72% 100%, #ffe0e8 0%, rgba(255,224,232,0) 46%),
+    radial-gradient(circle at 4% 92%, #d9f0ff 0%, rgba(217,240,255,0) 42%),
+    linear-gradient(180deg,#e6f4ff 0%, #d9ecff 50%, #e3f8f3 100%);
+}
+.grid-bg{
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:radial-gradient(#b6d8f7 1.7px, transparent 1.7px);
+  background-size:26px 26px; opacity:.7;
+  mask-image:linear-gradient(180deg, #000 0%, #000 52%, transparent 94%);
+}
+.grid-bg::after{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(150px 64px at 12% 16%, rgba(255,255,255,.95), rgba(255,255,255,0) 72%),
+    radial-gradient(190px 78px at 26% 22%, rgba(255,255,255,.8), rgba(255,255,255,0) 74%),
+    radial-gradient(160px 70px at 88% 62%, rgba(255,255,255,.75), rgba(255,255,255,0) 74%),
+    radial-gradient(120px 54px at 62% 8%, rgba(255,255,255,.7), rgba(255,255,255,0) 72%);
+}
+
+/* ================= 布局 ================= */
+.app{ position:relative; z-index:1; display:flex; height:100vh; height:100dvh; }
+.rail{
+  width:232px; flex:0 0 232px; display:flex; flex-direction:column;
+  padding:22px 14px 18px; border-right:1px solid rgba(208,229,250,.9);
+  background:rgba(255,255,255,.74); backdrop-filter:blur(16px);
+  box-shadow:10px 0 30px rgba(120,170,230,.08);
+}
+.stage{ flex:1; display:flex; flex-direction:column; min-width:0; }
+
+/* 品牌 */
+.brand{ display:flex; align-items:center; gap:11px; padding:2px 6px 20px; }
+.emblem{
+  width:42px; height:42px; flex:0 0 42px; border-radius:15px; position:relative;
+  display:grid; place-items:center; color:#fff;
+  font-family:var(--font-title); font-size:19px;
+  background:linear-gradient(160deg,#9ad3ff,#5aa9ff);
+  box-shadow:0 6px 14px rgba(90,169,255,.35), inset 0 -2px 0 rgba(47,111,181,.35);
+}
+.emblem::after{
+  content:""; position:absolute; right:-3px; top:-3px; width:11px; height:11px;
+  border-radius:50%; background:var(--gold); border:2px solid #fff;
+}
+.bname{ font-family:var(--font-title); font-size:17px; letter-spacing:3px; color:#1e3f5f; line-height:1.15; }
+.bsub{ font-family:var(--font-mono); font-size:9px; color:#9ab4ce; letter-spacing:1.2px; margin-top:3px; }
+
+/* 侧栏导航 */
+.rnav{ display:flex; flex-direction:column; gap:4px; }
+.rnav button{
+  display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px;
+  border:0; border-radius:14px; background:none; cursor:pointer;
+  font-family:var(--font-cn); font-size:13.5px; color:#7a97b4; text-align:left;
+  transition:.16s;
+}
+.rnav button svg{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.6; }
+.rnav button:hover{ background:#f0f9ff; color:#3f6b96; }
+.rnav button.on{
+  color:#18887c; background:linear-gradient(90deg,#e2f8f3,#f2fdfa);
+  box-shadow:inset 3px 0 0 var(--teal); font-weight:700;
+}
+.railfoot{
+  margin-top:auto; padding:13px; border-radius:16px;
+  border:1px solid #e3f0fd; background:linear-gradient(160deg,#f6fcff,#eef9ff);
+}
+.railfoot .rf-top{ display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:#93aec9; letter-spacing:1px; }
+.railfoot .rf-lv{ color:var(--gold-soft); font-size:12px; }
+.railfoot .rf-xp{ font-size:11px; color:#93aec9; margin-top:8px; }
+.railfoot .rf-xp b{ color:var(--gold-2); font-family:var(--font-mono); }
+
+/* 顶栏 */
+.topbar{
+  display:flex; align-items:center; gap:14px; padding:13px 22px;
+  border-bottom:1px solid var(--line); background:rgba(255,255,255,.8); backdrop-filter:blur(12px);
+}
+.topbar .ttl{ font-family:var(--font-title); font-size:14.5px; letter-spacing:2px; color:#2d527a; }
+.topbar .ttl span{ color:#a4bdd6; font-family:var(--font-mono); font-size:10px; letter-spacing:1.4px; margin-left:8px; }
+.stats{ margin-left:auto; display:flex; gap:8px; align-items:center; }
+.stat{
+  display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:11.5px;
+  color:var(--gold-soft); border:1.5px solid #ffe1a8; background:#fff8e8;
+  padding:4px 10px; border-radius:999px;
+}
+.stat.mute{ color:#8ba6c2; border-color:#e4f0fb; background:#f7fbff; }
+.stat i{ font-style:normal; font-size:9px; letter-spacing:1px; opacity:.8; }
+
+.brand-mini{ display:none; align-items:center; gap:8px; margin-right:2px; }
+.brand-mini .emblem.sm{ width:30px; height:30px; flex:0 0 30px; border-radius:11px; font-size:14px; box-shadow:0 3px 8px rgba(90,169,255,.3); }
+.brand-mini .bname.sm{ font-size:14px; letter-spacing:2px; }
+
+/* 主内容 */
+main{ flex:1; overflow-y:auto; padding:26px 26px 34px; }
+main::-webkit-scrollbar{ width:8px; height:0; }
+main::-webkit-scrollbar-thumb{ background:#d6e9fb; border-radius:8px; }
+.wrap{ max-width:1120px; margin:0 auto; animation:fade .32s ease; }
+@keyframes fade{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+
+/* 底部导航 */
+.tabbar{ display:none; }
+@media (max-width:1000px){
+  .rail{ display:none; }
+  .brand-mini{ display:flex; }
+  .tabbar{
+    display:flex; border-top:1px solid var(--line); background:rgba(255,255,255,.96);
+    backdrop-filter:blur(14px); padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tab{
+    flex:1; border:0; background:none; color:#93aec9; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-family:var(--font-cn); font-size:10px; padding:5px 0;
+  }
+  .tab svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.6; }
+  .tab.on{ color:#1c9a8c; font-weight:700; }
+  .tab.on svg{ transform:translateY(-1px); }
+  main{ padding:18px 16px 26px; }
+  .topbar{ padding:12px 16px; }
+  .topbar .ttl span{ display:none; }
+  .stat.hide-sm{ display:none; }
+}
+@media (max-width:700px){
+  .hero{ padding:18px; gap:14px; }
+  .heroart{ width:104px; flex:0 0 104px; height:104px; }
+  .heroart .plushbig{ width:104px; height:104px; }
+  .hero h1, .h1{ font-size:20px; }
+}
+@media (max-width:520px){
+  .heroart{ display:none; }
+}
+@media (max-width:420px){
+  .stat{ padding:4px 8px; font-size:11px; }
+  .h1{ font-size:19px; }
+  .hero{ padding:16px; }
+}
+
+/* ================= 组件 ================= */
+.card{
+  border:1px solid var(--line); border-radius:22px; padding:18px;
+  background:var(--card); box-shadow:0 10px 26px rgba(96,160,235,.12);
+  position:relative;
+}
+.card.edge::before{
+  content:""; position:absolute; left:0; top:16px; width:4px; height:36px;
+  border-radius:0 4px 4px 0; background:linear-gradient(180deg,#7ee0d0,#3ec3b1);
+}
+.h1{ font-family:var(--font-title); font-size:23px; letter-spacing:1.5px; line-height:1.45; margin:6px 0 8px; color:#1e3f5f; }
+.h2{ font-family:var(--font-title); font-size:15px; letter-spacing:1.5px; color:#2d527a; }
+.kicker{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.2px; color:#25a695; }
+.sub{ font-size:12.5px; color:var(--sub); line-height:1.8; }
+.sec{ display:flex; align-items:center; justify-content:space-between; margin:26px 2px 12px; }
+.sec a{ font-size:11.5px; color:#25a695; cursor:pointer; font-family:var(--font-mono); letter-spacing:.6px; }
+.tiny{ font-size:11px; color:var(--sub); line-height:1.6; }
+.mono{ font-family:var(--font-mono); }
+.row{ display:flex; align-items:center; gap:10px; }
+
+.pill{
+  display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px;
+  font-family:var(--font-mono); font-size:10px; letter-spacing:.5px;
+  color:#1c8d80; border:1.5px solid #d3f1ea; background:#f0fbf8;
+}
+.pill.gold{ color:#a86b14; border-color:#ffe2ad; background:#fff8ea; }
+.pill.mute{ color:#8ba6c2; border-color:#e6f1fc; background:#f7fbff; }
+
+.btn{
+  border:0; border-radius:16px; padding:12px 20px; cursor:pointer;
+  font-family:var(--font-cn); font-size:13.5px; font-weight:700; color:#fff;
+  background:linear-gradient(180deg,#4fd3c0,#2eb3a2);
+  box-shadow:0 5px 0 #1d9184, 0 10px 20px rgba(46,179,162,.26);
+  transition:.14s;
+}
+.btn:hover{ transform:translateY(-1px); }
+.btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #1d9184; }
+.btn:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; transform:none; }
+.btn.ghost{ background:#fff; border:1.5px solid #d9ecfb; color:#3f6b96; box-shadow:0 3px 0 #e9f4fe; }
+.btn.ghost:hover{ border-color:#9ed6f7; }
+.btn.gold{ background:linear-gradient(180deg,#ffd06a,#f5b53a); color:#6b4403; box-shadow:0 5px 0 #d99a1f, 0 10px 20px rgba(245,181,58,.24); }
+.btn.sm{ padding:8px 14px; font-size:12px; border-radius:13px; }
+.btn.block{ width:100%; }
+
+/* 玩偶 */
+.floaters{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+.floaters .fl{ position:absolute; width:74px; height:74px; opacity:.8; animation:bob 7s ease-in-out infinite; filter:drop-shadow(0 8px 14px rgba(120,170,230,.22)); }
+.fl.f1{ left:1.6%; top:58%; }
+.fl.f2{ right:1.8%; top:22%; width:62px; animation-delay:-2s; }
+.fl.f3{ left:5%; top:6%; width:54px; animation-delay:-4s; }
+.fl.f4{ right:6%; bottom:5%; width:66px; animation-delay:-3s; }
+@media (max-width:1200px){ .floaters{ display:none; } }
+.plush{ line-height:0; }
+.plush svg{ width:100%; height:100%; display:block; }
+.stk{ display:block; width:100%; height:100%; line-height:0; border-radius:18px; background:#fff; box-shadow:0 4px 12px rgba(96,160,235,.14); }
+.stk img{ width:100%; height:100%; object-fit:contain; display:none; border-radius:18px; }
+.stk.on img{ display:block; }
+.stk.on .stkfb{ display:none; }
+.stkfb{ display:block; width:100%; height:100%; }
+@keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
+
+/* 首页 */
+.hero{ display:flex; gap:20px; align-items:center; padding:22px; overflow:hidden;
+  background:linear-gradient(140deg,#ffffff 0%,#f4fbff 55%,#eef8ff 100%); }
+.hero .htxt{ flex:1; min-width:0; }
+.hero .hrow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.heroart{ width:150px; flex:0 0 150px; height:150px; position:relative; display:grid; place-items:center; }
+.heroart .plushbig{ width:132px; height:132px; animation:bob 4s ease-in-out infinite; }
+.bubble{
+  position:absolute; width:34px; height:34px; border-radius:50%;
+  display:grid; place-items:center; color:#fff; font-family:var(--font-en);
+  font-weight:700; font-size:16px; box-shadow:0 5px 12px rgba(90,169,255,.32);
+}
+.bubble.b1{ left:0; top:12px; background:linear-gradient(180deg,#9ad3ff,#5aa9ff); animation:bob 3.4s ease-in-out infinite; }
+.bubble.b2{ right:0; bottom:16px; background:linear-gradient(180deg,#7fe0cf,#3ec3b1); animation:bob 4.4s ease-in-out infinite reverse; }
+
+/* 任务 */
+.task{
+  display:flex; align-items:center; gap:11px; padding:11px 2px; cursor:pointer;
+  border-bottom:1px dashed #eaf4ff; font-size:13px;
+}
+.task:last-child{ border-bottom:0; }
+.task .tk{
+  width:19px; height:19px; flex:0 0 19px; border-radius:7px;
+  border:1.5px solid #d3e8fb; display:grid; place-items:center;
+  font-size:11px; color:#fff;
+}
+.task.ok .tk{ background:var(--teal); border-color:var(--teal); }
+.task.ok{ color:#9db6cf; }
+.task .ar{ margin-left:auto; color:#c3d9ef; font-family:var(--font-mono); }
+
+/* 到期提醒 */
+.duebox{ display:flex; align-items:center; gap:14px; }
+.due-num{ font-family:var(--font-en); font-size:40px; line-height:1; color:var(--gold-2); }
+.due-num small{ font-size:12px; font-family:var(--font-mono); color:var(--sub); margin-left:3px; }
+.spark{ width:100%; height:36px; display:block; margin:12px 0 2px; }
+
+/* 单元网格 */
+.grid-units{ display:grid; grid-template-columns:repeat(auto-fill, minmax(214px, 1fr)); gap:12px; }
+.ucard, .chip, .wcard{ font-family:inherit; color:inherit; }
+.ucard{
+  text-align:left; padding:15px 16px; border-radius:20px; cursor:pointer;
+  border:1.5px solid #e4f1fd; background:linear-gradient(160deg,#ffffff,#f4fbff);
+  transition:.18s; position:relative; overflow:hidden;
+  box-shadow:0 6px 16px rgba(120,170,230,.11);
+}
+.ucard:hover{ transform:translateY(-3px); border-color:#b7e6dc; box-shadow:0 12px 24px rgba(120,170,230,.18); }
+.grid-units .ucard:nth-child(2){ background:linear-gradient(160deg,#fff,#f1fcf9); }
+.grid-units .ucard:nth-child(3){ background:linear-gradient(160deg,#fff,#fff6f8); }
+.grid-units .ucard:nth-child(4){ background:linear-gradient(160deg,#fff,#fffaf0); }
+.grid-units .ucard:nth-child(5){ background:linear-gradient(160deg,#fff,#f2f7ff); }
+.grid-units .ucard:nth-child(6){ background:linear-gradient(160deg,#fff,#f4fbf4); }
+.ucard .uid{ font-family:var(--font-mono); font-size:9.5px; color:#26a294; letter-spacing:1.6px; }
+.ucard .uen{ font-family:var(--font-en); font-size:18px; margin:5px 0 2px; color:#1f3f5e; padding-right:44px; }
+.ucard .ucn{ font-size:11.5px; color:var(--sub); padding-right:40px; }
+.ucard .pbar{ height:6px; border-radius:99px; background:#eef6fe; overflow:hidden; margin-top:12px; }
+.ucard .pbar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#7ee0d0,#3ec3b1); transition:width .4s; }
+.ucard .pnum{ font-family:var(--font-mono); font-size:9.5px; color:#9db8d2; margin-top:5px; letter-spacing:.3px; }
+.umascot{ position:absolute; right:10px; top:10px; width:42px; height:42px; transform:rotate(6deg); }
+
+/* 专项 chips */
+.chips{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px; }
+.chip{
+  text-align:left; padding:13px 15px; border-radius:16px; cursor:pointer;
+  border:1.5px solid #e6f2fd; background:#fff; transition:.16s;
+  display:flex; flex-direction:column; gap:3px; box-shadow:0 5px 14px rgba(120,170,230,.09);
+}
+.chip:hover{ border-color:#b7e6dc; transform:translateY(-2px); background:#f7fffd; }
+.chip b{ font-family:var(--font-en); font-size:15px; color:#1f3f5e; }
+.chip span{ font-size:10.5px; color:var(--sub); }
+
+/* 单词卡 */
+.grid-words{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:10px; }
+.wcard{
+  text-align:left; padding:14px 15px; border-radius:18px; cursor:pointer; position:relative;
+  border:1.5px solid #e6f2fd; background:#fff; transition:.16s;
+  display:flex; flex-direction:column; gap:2px;
+  box-shadow:0 5px 14px rgba(120,170,230,.09);
+}
+.wcard:hover{ transform:translateY(-3px); border-color:#b7e6dc; background:#f8fffd; }
+.wcard .w{ font-family:var(--font-en); font-size:20px; color:#1f3f5e; letter-spacing:.3px; }
+.wcard .ipa{ font-family:var(--font-mono); font-size:10.5px; color:#2aa696; }
+.wcard .cn{ font-size:12px; color:var(--sub); margin-top:2px; }
+.wcard .dot{
+  position:absolute; right:13px; top:15px; width:8px; height:8px; border-radius:50%;
+  border:1.5px solid #ffd88a; background:#fff;
+}
+.wcard.on .dot{ background:var(--gold); border-color:#fff; box-shadow:0 0 0 3px #fff3d6; }
+
+/* 单词详情 */
+.wdetail{ padding:24px; }
+.wdetail .bigw{ font-family:var(--font-en); font-size:46px; line-height:1.1; letter-spacing:.5px; color:#1f3f5e; }
+.wdetail .wp{ font-family:var(--font-mono); font-size:12.5px; color:#2aa696; margin-top:4px; }
+.wdetail .wm{ font-size:15px; margin-top:8px; color:#33587c; }
+.wdetail .peek{ position:absolute; right:16px; top:14px; width:58px; height:58px; transform:rotate(8deg); }
+.block{ border-left:3px solid #8ee0d2; border-radius:3px; padding:1px 0 1px 13px; margin-top:16px; }
+.block .lbl{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.6px; color:#2aa696; margin-bottom:4px; }
+.block p{ margin:0; font-size:12.5px; line-height:1.85; color:#4a6b8a; }
+.block.gold{ border-color:#ffcf72; }
+.block.gold .lbl{ color:var(--gold-soft); }
+.block.gold p{ color:#7a5516; }
+.exen{ font-family:var(--font-en); font-size:16px; line-height:1.7; color:#33587c; }
+.excn{ font-size:11.5px; color:var(--sub); margin-top:3px; }
+.colchip{
+  display:inline-block; margin-top:8px; padding:5px 11px; border-radius:999px;
+  font-family:var(--font-mono); font-size:11px; color:#1c8d80;
+  border:1.5px solid #d3f1ea; background:#f1fcf9;
+}
+.wnav{ display:flex; gap:8px; margin-top:18px; }
+.wnav .btn{ flex:1; }
+
+/* 答题 */
+.qmeta{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.qbar{ height:8px; border-radius:99px; background:#eaf4ff; overflow:hidden; margin-bottom:18px; }
+.qbar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#7ee0d0,#3ec3b1); transition:width .3s; }
+.qstem{ font-size:15.5px; line-height:1.85; margin-bottom:16px; color:#1f3f5e; }
+.qstem .en{ font-family:var(--font-en); font-size:17px; }
+.opt{
+  width:100%; display:flex; align-items:center; gap:12px; text-align:left;
+  border:1.5px solid #e6f2fd; background:#fff; border-radius:16px;
+  padding:14px 16px; margin-bottom:9px; cursor:pointer; transition:.14s;
+  font-family:var(--font-cn); font-size:14px; color:#22405f;
+  box-shadow:0 4px 10px rgba(120,170,230,.07);
+}
+.opt:hover{ border-color:#a9e5d8; background:#f8fffd; transform:translateY(-1px); }
+.opt .k{ font-family:var(--font-mono); font-size:10.5px; color:#9db8d2; width:18px; flex:0 0 18px; }
+.opt .ot{ flex:1; }
+.opt .ot .en{ font-family:var(--font-en); font-size:16.5px; }
+.opt.right{ border-color:var(--teal); background:#f0fcfa; }
+.opt.right .k{ color:#1c8d80; }
+.opt.wrong{ border-color:var(--danger); background:#fff5f3; }
+.opt.dim{ opacity:.5; }
+.exp{
+  display:none; margin-top:12px; padding:14px 16px; border-radius:16px; font-size:12.5px; line-height:1.85;
+  background:#f1fcfa; border:1.5px solid #cdf1e9; color:var(--exp-ink);
+}
+.exp.show{ display:block; animation:fade .25s ease; }
+.exp b{ display:block; font-size:12.5px; margin-bottom:4px; color:#158c7e; letter-spacing:.5px; }
+.exp .memo{ display:block; margin-top:6px; color:var(--gold-soft); font-size:12px; }
+.qfoot{ padding:12px 0 2px; }
+
+/* 结果 */
+.rbig{ font-family:var(--font-en); font-size:42px; color:#1f3f5e; line-height:1; }
+.rstars{ font-family:var(--font-en); font-size:28px; letter-spacing:6px; color:var(--gold-2); margin:6px 0 10px; }
+.result{ text-align:center; padding:6px 2px 4px; }
+.rlist{ margin-top:16px; text-align:left; }
+.ri{ display:flex; gap:9px; padding:9px 0; border-bottom:1px dashed #eaf4ff; font-size:12px; line-height:1.8; }
+.ri:last-child{ border-bottom:0; }
+.ri .bad{ color:var(--danger); font-family:var(--font-mono); }
+
+/* 复习 / 错题 */
+.item{ display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px dashed #eaf4ff; }
+.item:last-child{ border-bottom:0; }
+.item .ib{ flex:1; min-width:0; }
+.item .it{ font-size:13px; color:#2d527a; }
+.item .is{ font-family:var(--font-mono); font-size:10px; color:#9db8d2; margin-top:3px; letter-spacing:.3px; }
+.tag{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:.4px; padding:4px 9px; border-radius:999px; }
+.tag.due{ color:#fff; background:var(--teal); }
+.tag.wait{ color:#9db8d2; border:1px solid #e4f0fb; background:#f9fcff; }
+.empty{ text-align:center; padding:32px 12px; }
+.empty .ek{ font-family:var(--font-mono); font-size:10px; letter-spacing:2px; color:#9db8d2; }
+.empty .e2{ font-family:var(--font-title); font-size:17px; letter-spacing:1.5px; margin:10px 0 6px; color:#2d527a; }
+.wq{ padding:12px 0; border-bottom:1px dashed #eaf4ff; font-size:12.5px; line-height:1.8; }
+.wq:last-child{ border-bottom:0; }
+.wq .ws{ color:#33587c; margin:6px 0; }
+.wq .we{ color:#158c7e; }
+.rep{ margin-bottom:11px; }
+.rep .rl{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10.5px; color:#8ba6c2; margin-bottom:5px; }
+.rep .rb{ height:7px; border-radius:99px; background:#eef6fe; overflow:hidden; }
+.rep .rb i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#7ee0d0,#3ec3b1); }
+.rep.hot .rb i{ background:linear-gradient(90deg,#ffd06a,#f5b53a); }
+
+/* 徽章 */
+.badges{ display:grid; grid-template-columns:repeat(auto-fill, minmax(96px,1fr)); gap:10px; }
+.badge{
+  padding:14px 6px 11px; border-radius:18px; text-align:center;
+  border:1.5px dashed #ffe3b0; background:#fffcf5;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.badge .bi{
+  width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+  font-family:var(--font-en); font-size:13px; color:#d8bd84;
+  border:1.5px solid #ffe6bb; background:#fff;
+}
+.badge .bn{ font-size:10px; color:#a9bdd2; line-height:1.35; }
+.badge.on{ background:linear-gradient(160deg,#fffaea,#fff3d6); border-style:solid; border-color:#ffd98d; }
+.badge.on .bi{ color:#7a4d05; background:linear-gradient(160deg,#ffd873,#f7b733); border-color:#fff; box-shadow:0 4px 10px rgba(247,183,51,.4); }
+.badge.on .bn{ color:#a86b14; font-weight:700; }
+
+/* 提示 */
+.toast{
+  position:fixed; left:50%; bottom:88px; transform:translate(-50%, 8px);
+  padding:10px 17px; border-radius:999px; z-index:60; pointer-events:none;
+  font-size:12px; color:#21544d; background:rgba(255,255,255,.97);
+  border:1.5px solid #bfeee4; opacity:0; transition:.28s;
+  box-shadow:0 10px 26px rgba(84,150,200,.22); max-width:84vw; text-align:center;
+}
+.toast.on{ opacity:1; transform:translate(-50%, 0); }
+.fly{
+  position:fixed; z-index:70; font-family:var(--font-mono); font-size:13px; color:#d98c00;
+  pointer-events:none; animation:flyUp .9s ease-out forwards;
+}
+@keyframes flyUp{ to{ transform:translateY(-58px); opacity:0; } }
+.cf{ position:fixed; width:7px; height:7px; z-index:70; pointer-events:none; animation:cfDown 1.6s linear forwards; }
+@keyframes cfDown{ to{ transform:translateY(88vh) rotate(480deg); opacity:0; } }
+
+/* 两栏 */
+.two{ display:grid; grid-template-columns:1.35fr 1fr; gap:14px; }
+@media (max-width:860px){ .two{ grid-template-columns:1fr; } }
+
+/* ============ 可访问性 / 朗读 / 错题删除 ============ */
+:focus-visible{ outline:2px solid #22a191; outline-offset:2px; border-radius:8px; }
+.sr{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.spk{
+  width:36px; height:36px; flex:0 0 36px; border-radius:50%; border:1.5px solid #cdeee7;
+  background:#f2fdfa; color:#1c8d80; display:grid; place-items:center; cursor:pointer;
+  transition:.15s;
+}
+.spk:hover{ background:#e4fbf5; border-color:#8fdbc9; transform:translateY(-1px); }
+.spk svg{ width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.spk.on{ background:#d4f6ee; }
+.block .spk{ width:30px; height:30px; flex:0 0 30px; margin-top:2px; }
+/* 遮盖回忆 */
+.maskbox{ position:relative; border-radius:12px; }
+.maskbox.hid{ cursor:pointer; }
+.maskbox.hid .mkin{ filter:blur(7px); opacity:.62; user-select:none; pointer-events:none; }
+.maskbox.hid::after{
+  content:"点击显示"; position:absolute; inset:0; display:grid; place-items:center;
+  font-family:var(--font-mono); font-size:12px; letter-spacing:1px; color:#1c8d80;
+  background:rgba(255,255,255,.55); border:1.5px dashed #a9e5d8; border-radius:12px;
+}
+.maskbox.hid:hover .mkin{ filter:blur(9px); }
+.wq{ position:relative; padding-right:36px; }
+.del{
+  position:absolute; right:0; top:8px; width:27px; height:27px; border-radius:9px;
+  border:1px solid #ffe0da; background:#fff6f4; color:#cf6254; cursor:pointer;
+  font-size:15px; line-height:1; display:grid; place-items:center;
+}
+.del:hover{ background:#ffe9e4; }
+/* 最小字号兜底：正文不小于 12px，辅助标签不小于 11px */
+.tiny, .item .is, .wq, .sub, .task, .bn, .chip span, .ucard .pnum, .ucard .uid,
+.wcard .cn, .colchip, .exp, .ri, .rep .rl, .stkfb, .stat, .pill, .tag{ font-size:12px; }
+.kicker, .block .lbl, .bsub, .rf-top, .rf-xp{ font-size:11px; }
+.wcard .ipa, .wdetail .wp, .rep .rl{ font-size:11.5px; }
+.opt{ font-size:14px; }
+
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="emblem">拾</div>
+      <div>
+        <div class="bname">英拾学</div>
+        <div class="bsub">WORD LAB · 2026</div>
+      </div>
+    </div>
+    <nav class="rnav" id="railnav"></nav>
+    <div class="railfoot">
+      <div class="rf-top"><span>TRAINING</span><span class="rf-lv" id="rfLv">Lv.1</span></div>
+      <div class="rf-xp"><b id="rfXp">0</b> / 100 XP · 距下一级</div>
+      <div class="pbar" style="height:3px;background:#e6f2ff;border-radius:2px;overflow:hidden;margin-top:7px">
+        <i id="rfBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc24b,#f5b53a)"></i>
+      </div>
+    </div>
+  </aside>
+  <div class="stage">
+    <header class="topbar">
+      <div class="brand-mini">
+        <div class="emblem sm">拾</div>
+        <div class="bname sm">英拾学</div>
+      </div>
+      <div class="ttl" id="hTitle">学习台<span>MODULE / HOME</span></div>
+      <div class="stats">
+        <span class="stat"><i>★</i><b id="hStar">0</b></span>
+        <span class="stat"><i>STREAK</i><b id="hStreak">0</b></span>
+        <span class="stat mute hide-sm"><i>LV</i><b id="hLv">1</b></span>
+      </div>
+    </header>
+    <main id="main"></main>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+</div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" class="sr" accept="application/json,.json" aria-label="选择学习记录备份文件" />
+<script>
+'use strict';
+function Q(t, type, stem, opts, ans, exp, extra){
+  return Object.assign({ t:t, type:type, stem:stem, opts:opts, ans:ans, exp:exp }, extra || {});
+}
+
+const SPECIALS = [
+{
+  id:'ph1', title:'/ɑː/ /æ/ /e/', sub:'Unit 1 · A new start', icon:'ɑː',
+  hero:['ɑː','æ'], cap:['拖长、嘴张大','短促、嘴更扁'],
+  hook:'task 里的 a，为什么和 fact 不一样？',
+  facts:[
+    ['/ɑː/','嘴巴张大、舌头后缩、声音拖长：start /stɑːt/、task /tɑːsk/、class /klɑːs/。'],
+    ['/æ/','下巴放低、嘴角向两边：fact /fækt/、plan /plæn/、hat /hæt/、practice /ˈpræktɪs/。'],
+    ['/e/','嘴半开，上下齿之间约一根手指：text /tekst/、ready /ˈredi/、spell /spel/。']
+  ],
+  mantra:'/ɑː/ 拖长（<em>start</em>），/æ/ 张大（<em>fact</em>），/e/ 半开（<em>text</em>）。',
+  trap:'a 在 -sk、-st、-ss 前常读 /ɑː/（task、start、class），在闭音节多读 /æ/（plan、fact）。',
+  sounds:[['start','/stɑːt/ 开始'],['fact','/fækt/ 事实'],['text','/tekst/ 课文'],['task','/tɑːsk/ 任务']],
+  pairs:[['bad','/bæd/ 坏的','bed','/bed/ 床'],['man','/mæn/ 男人','men','/men/ 男人们'],['hat','/hæt/ 帽子','heart','/hɑːt/ 心']],
+  qs:[
+    Q(1,'choice','音标 /fækt/ 对应哪个单词？',['fact','fast','feet','fit'],0,'/fækt/ 是 fact；fast 读 /fɑːst/，feet 读 /fiːt/。'),
+    Q(1,'choice','音标 /stɑːt/ 对应哪个单词？',['start','state','street','stand'],0,'start /stɑːt/ 里的 ar 读长音 /ɑː/。'),
+    Q(1,'choice','音标 /tekst/ 对应哪个单词？',['text','test','taxi','tent'],0,'text /tekst/ 中 e 读 /e/，结尾是 -xt。'),
+    Q(2,'choice','task 中 a 的读音是：',['/ɑː/','/æ/'],0,'task /tɑːsk/，a 在 -sk 前读 /ɑː/。'),
+    Q(2,'choice','plan 中 a 的读音是：',['/ɑː/','/æ/'],1,'plan /plæn/ 是闭音节，a 读 /æ/。'),
+    Q(2,'choice','ready 中 ea 的读音是：',['/e/','/iː/'],0,'ready /ˈredi/，这里的 ea 读 /e/，不读 /iː/。'),
+    Q(3,'fill','Finish this ______ before Friday.（任务）',['task','tusk','taste','text'],0,'task /tɑːsk/ 任务；tusk 是象牙，只差一个元音。'),
+    Q(3,'fill','In ______, learning is a long journey.（事实上）',['fact','fast','face','fect'],0,'in fact 事实上，是固定短语，fact 中的 a 读 /æ/。'),
+    Q(3,'choice','选出与 text 中 e 发音相同的词：',['ready','start','task','plan'],0,'text、ready 都是 /e/；start、task 是 /ɑː/，plan 是 /æ/。')
+  ]
+},
+{
+  id:'ph2', title:'/iː/ /ɪ/ /e/', sub:'Unit 2 · More than fun', icon:'iː',
+  hero:['iː','ɪ'], cap:['拖长两拍','短促一拍'],
+  hook:'team 拖长，wind 短促，别都读成“衣”。',
+  facts:[
+    ['/iː/','嘴角拉开、声音拖长：team /tiːm/、need /niːd/、leaf /liːf/、repeat /rɪˈpiːt/。'],
+    ['/ɪ/','短促、肌肉放松：wind /wɪnd/、important /ɪmˈpɔːtnt/、guitar /ɡɪˈtɑː/。'],
+    ['/e/','嘴半开：ready /ˈredi/、healthy /ˈhelθi/、text /tekst/。']
+  ],
+  mantra:'长音 /iː/ 拖两拍（<em>team</em>），短音 /ɪ/ 打一拍（<em>wind</em>），/e/ 半张嘴（<em>text</em>）。',
+  trap:'ee、ea 多读 /iː/（team、leaf），但 ready、healthy 中的 ea 读 /e/，要单独记。',
+  sounds:[['team','/tiːm/ 队'],['wind','/wɪnd/ 风'],['leaf','/liːf/ 叶子'],['ready','/ˈredi/ 准备好的']],
+  pairs:[['fill','/fɪl/ 填满','feel','/fiːl/ 感觉'],['ship','/ʃɪp/ 船','sheep','/ʃiːp/ 羊'],['sit','/sɪt/ 坐','seat','/siːt/ 座位']],
+  qs:[
+    Q(1,'choice','音标 /tiːm/ 对应哪个单词？',['team','term','time','tent'],0,'team /tiːm/ 中 ea 读长音 /iː/。'),
+    Q(1,'choice','音标 /wɪnd/ 对应哪个单词？',['wind','wide','week','wine'],0,'wind /wɪnd/ 风，i 读短音 /ɪ/；wide 读 /waɪd/。'),
+    Q(1,'choice','音标 /ˈredi/ 对应哪个单词？',['ready','really','read','red'],0,'ready /ˈredi/ 两个音节，ea 读 /e/。'),
+    Q(2,'choice','leaf 中 ea 的读音是：',['/iː/','/ɪ/'],0,'leaf /liːf/ 是长音；和 live /lɪv/ 不同。'),
+    Q(2,'choice','important 开头 i 的读音是：',['/iː/','/ɪ/'],1,'important /ɪmˈpɔːtnt/ 开头是短音 /ɪ/。'),
+    Q(2,'choice','healthy 中 ea 的读音是：',['/e/','/iː/'],0,'healthy /ˈhelθi/ 中 ea 读 /e/，和 health 一致。'),
+    Q(3,'fill','Our ______ has five members.（队）',['team','term','teen','teem'],0,'team /tiːm/ 队；term 是学期，只差一个音。'),
+    Q(3,'fill','Fresh vegetables are good for our ______.（健康）',['health','help','heal','wealth'],0,'health /helθ/ 健康；healthy 是形容词。'),
+    Q(3,'choice','选出与 need 中 ee 发音相同的词：',['leaf','ready','wind','text'],0,'need、leaf 都是 /iː/；ready 是 /e/，wind 是 /ɪ/。')
+  ]
+},
+{
+  id:'ph3', title:'/uː/ /ʊ/ /ʌ/', sub:'Unit 3 · Family ties', icon:'uː',
+  hero:['uː','ʊ'], cap:['圆唇拖长','短促放松'],
+  hook:'school 拖长，book 短促，fun 又完全不同。',
+  facts:[
+    ['/uː/','双唇收圆、声音拖长：school /skuːl/、pool /puːl/、usually /ˈjuːʒuəli/。'],
+    ['/ʊ/','短促、嘴唇略松：book /bʊk/、full /fʊl/、sugar /ˈʃʊɡə/、wolf /wʊlf/。'],
+    ['/ʌ/','嘴自然张开、短促：fun /fʌn/、lucky /ˈlʌki/、hug /hʌɡ/、cucumber /ˈkjuːkʌmbə/。']
+  ],
+  mantra:'/uː/ 长（<em>school</em>），/ʊ/ 短（<em>book</em>），/ʌ/ 短而开（<em>fun</em>）。',
+  trap:'oo 多数读 /uː/（school、pool），但在 book、look、good 里读短音 /ʊ/。',
+  sounds:[['school','/skuːl/ 学校'],['book','/bʊk/ 书'],['fun','/fʌn/ 乐趣'],['full','/fʊl/ 满的']],
+  pairs:[['full','/fʊl/ 满的','fool','/fuːl/ 傻瓜'],['pull','/pʊl/ 拉','pool','/puːl/ 水池'],['hug','/hʌɡ/ 拥抱','hook','/hʊk/ 钩子']],
+  qs:[
+    Q(1,'choice','音标 /skuːl/ 对应哪个单词？',['school','skull','scale','skill'],0,'school /skuːl/ 中 oo 读长音 /uː/。'),
+    Q(1,'choice','音标 /bʊk/ 对应哪个单词？',['book','back','bike','box'],0,'book /bʊk/ 中 oo 读短音 /ʊ/。'),
+    Q(1,'choice','音标 /fʌn/ 对应哪个单词？',['fun','fan','fine','phone'],0,'fun /fʌn/ 中 u 读 /ʌ/。'),
+    Q(2,'choice','pool 中 oo 的读音是：',['/uː/','/ʊ/'],0,'pool /puːl/ 是长音，和 pull /pʊl/ 成对。'),
+    Q(2,'choice','book 中 oo 的读音是：',['/uː/','/ʊ/'],1,'book /bʊk/ 是短音 /ʊ/，同类还有 look、good。'),
+    Q(2,'choice','lucky 中 u 的读音是：',['/ʌ/','/ʊ/'],0,'lucky /ˈlʌki/，u 读 /ʌ/。'),
+    Q(3,'fill','We read a ______ every week.（书）',['book','back','bike','box'],0,'book /bʊk/ 书；oo 读短音 /ʊ/。'),
+    Q(3,'fill','School life is full of ______.（乐趣）',['fun','fan','fine','phone'],0,'fun 乐趣，have fun 玩得开心。'),
+    Q(3,'choice','选出与 school 中 oo 发音相同的词：',['pool','book','wolf','full'],0,'school、pool 是 /uː/；book、wolf、full 是 /ʊ/。')
+  ]
+},
+{
+  id:'ph4', title:'/ɔː/ /ɒ/', sub:'Unit 4 · Time to celebrate', icon:'ɔː',
+  hero:['ɔː','ɒ'], cap:['圆唇拖长','张口短促'],
+  hook:'law 拖长，coffee 短促，只差一口气。',
+  facts:[
+    ['/ɔː/','嘴唇收圆、声音拖长：law /lɔː/、hall /hɔːl/、storm /stɔːm/。'],
+    ['/ɒ/','嘴张开、短促有力：problem /ˈprɒbləm/、coffee /ˈkɒfi/、nod /nɒd/。'],
+    ['拼写提示','-aw、-all、-or 多读 /ɔː/；o 在闭音节常读 /ɒ/（nod、cotton）。']
+  ],
+  mantra:'/ɔː/ 拖长（<em>law</em>、<em>hall</em>），/ɒ/ 短而圆（<em>nod</em>、<em>coffee</em>）。',
+  trap:'coffee 读 /ˈkɒfi/，不是 /ˈkɔːfi/；short 是 /ɔː/，shot 是 /ɒ/。',
+  sounds:[['law','/lɔː/ 法律'],['hall','/hɔːl/ 大厅'],['coffee','/ˈkɒfi/ 咖啡'],['nod','/nɒd/ 点头']],
+  pairs:[['short','/ʃɔːt/ 短的','shot','/ʃɒt/ 射击'],['walk','/wɔːk/ 走路','work','/wɜːk/ 工作']],
+  qs:[
+    Q(1,'choice','音标 /lɔː/ 对应哪个单词？',['law','low','lay','lie'],0,'law /lɔː/ 法律；low 读 /ləʊ/。'),
+    Q(1,'choice','音标 /ˈkɒfi/ 对应哪个单词？',['coffee','copy','coach','colour'],0,'coffee /ˈkɒfi/，o 读短音 /ɒ/。'),
+    Q(1,'choice','音标 /nɒd/ 对应哪个单词？',['nod','need','net','note'],0,'nod /nɒd/ 点头，o 读 /ɒ/。'),
+    Q(2,'choice','hall 中 a 的读音是：',['/ɔː/','/ɒ/'],0,'hall /hɔːl/ 中 a 在 ll 前读 /ɔː/，同类还有 small、ball。'),
+    Q(2,'choice','problem 中 o 的读音是：',['/ɒ/','/əʊ/'],0,'problem /ˈprɒbləm/ 是短音 /ɒ/。'),
+    Q(2,'choice','coffee 中 o 的读音是：',['/ɔː/','/ɒ/'],1,'coffee /ˈkɒfi/ 是短音 /ɒ/，别读成 /ˈkɔːfi/。'),
+    Q(3,'fill','Everyone must obey the ______.（法律）',['law','low','lay','lie'],0,'obey the law 遵守法律，law 中 aw 读 /ɔː/。'),
+    Q(3,'fill','The ______ of dumplings filled the kitchen.（气味）',['smell','small','smile','spell'],0,'smell /smel/ 气味；small 读 /smɔːl/，别混。'),
+    Q(3,'choice','选出与 hall 中 a 发音相同的词：',['storm','nod','cotton','problem'],0,'hall、storm 都是 /ɔː/；nod、cotton、problem 是 /ɒ/。')
+  ]
+},
+{
+  id:'ph5', title:'/eɪ/ /aɪ/ /ɔɪ/', sub:'Unit 5 · The power of plants', icon:'eɪ',
+  hero:['eɪ','aɪ'], cap:['从 e 滑到 i','从 a 滑到 i'],
+  hook:'shape、life、joy：三个双元音，都要“滑”过去。',
+  facts:[
+    ['/eɪ/','由 /e/ 滑向 /ɪ/，口形由开到合：shape /ʃeɪp/、stage /steɪdʒ/、paper /ˈpeɪpə/。'],
+    ['/aɪ/','由 /a/ 滑向 /ɪ/：life /laɪf/、wide /waɪd/、mind /maɪnd/、knife /naɪf/。'],
+    ['/ɔɪ/','由 /ɔ/ 滑向 /ɪ/：point /pɔɪnt/、joy /dʒɔɪ/、enjoy /ɪnˈdʒɔɪ/。']
+  ],
+  mantra:'/eɪ/：e→i（<em>shape</em>）；/aɪ/：a→i（<em>life</em>）；/ɔɪ/：o→i（<em>joy</em>）。',
+  trap:'i + 不发音的 e 常读 /aɪ/（life、wide、knife），但 live 例外，读 /lɪv/。',
+  sounds:[['shape','/ʃeɪp/ 形状'],['life','/laɪf/ 生活'],['joy','/dʒɔɪ/ 喜悦'],['point','/pɔɪnt/ 指出']],
+  pairs:[['life','/laɪf/ 生活','live','/lɪv/ 居住'],['wide','/waɪd/ 宽的','wind','/wɪnd/ 风']],
+  qs:[
+    Q(1,'choice','音标 /ʃeɪp/ 对应哪个单词？',['shape','shop','sheep','ship'],0,'shape /ʃeɪp/ 中 a-e 读 /eɪ/。'),
+    Q(1,'choice','音标 /laɪf/ 对应哪个单词？',['life','leaf','live','lift'],0,'life /laɪf/ 中 i-e 读 /aɪ/；leaf 是 /iː/。'),
+    Q(1,'choice','音标 /dʒɔɪ/ 对应哪个单词？',['joy','job','joke','juice'],0,'joy /dʒɔɪ/，oy 读 /ɔɪ/。'),
+    Q(2,'choice','stage 中 a 的读音是：',['/eɪ/','/æ/'],0,'stage /steɪdʒ/，a + 辅音 + e 的结构读 /eɪ/。'),
+    Q(2,'choice','wide 中 i 的读音是：',['/aɪ/','/ɪ/'],0,'wide /waɪd/ 读 /aɪ/，和 wind /wɪnd/ 不同。'),
+    Q(2,'choice','point 中 oi 的读音是：',['/ɔɪ/','/əʊ/'],0,'point /pɔɪnt/，oi 读 /ɔɪ/，同 enjoy、joy。'),
+    Q(3,'fill','The mooncake is in the ______ of a full moon.（形状）',['shape','shop','sheep','ship'],0,'in the shape of 呈……形状，shape 读 /ʃeɪp/。'),
+    Q(3,'fill','Please ______ out the mistake.（指出）',['point','paint','print','plant'],0,'point out 指出，point 读 /pɔɪnt/。'),
+    Q(3,'choice','选出与 life 中 i 发音相同的词：',['wide','live','wind','sit'],0,'life、wide 都是 /aɪ/；live、wind、sit 是 /ɪ/。')
+  ]
+},
+{
+  id:'ph6', title:'/əʊ/ /aʊ/', sub:'Unit 6 · Fantastic friends', icon:'əʊ',
+  hero:['əʊ','aʊ'], cap:['先扁后圆','先开后圆'],
+  hook:'hope 往上收圆，sound 先张大再收圆。',
+  facts:[
+    ['/əʊ/','由 /ə/ 滑向 /ʊ/，嘴唇逐渐收圆：hope /həʊp/、note /nəʊt/、homework /ˈhəʊmwɜːk/。'],
+    ['/aʊ/','由 /a/ 滑向 /ʊ/，嘴先大后圆：sound /saʊnd/、ground /ɡraʊnd/、mountain /ˈmaʊntən/。'],
+    ['对比','coat /kəʊt/ 与 count /kaʊnt/；只差开头口型，别混。']
+  ],
+  mantra:'/əʊ/ 先扁后圆（<em>hope</em>），/aʊ/ 先开后圆（<em>sound</em>）。',
+  trap:'ow 有两种读法：know /nəʊ/、now /naʊ/；遇到 ow 先看音标再读。',
+  sounds:[['hope','/həʊp/ 希望'],['sound','/saʊnd/ 声音'],['note','/nəʊt/ 笔记'],['ground','/ɡraʊnd/ 地面']],
+  pairs:[['know','/nəʊ/ 知道','now','/naʊ/ 现在'],['low','/ləʊ/ 低的','loud','/laʊd/ 大声的']],
+  qs:[
+    Q(1,'choice','音标 /həʊp/ 对应哪个单词？',['hope','hop','heap','hip'],0,'hope /həʊp/ 中 o-e 读 /əʊ/。'),
+    Q(1,'choice','音标 /saʊnd/ 对应哪个单词？',['sound','sand','send','stand'],0,'sound /saʊnd/ 中 ou 读 /aʊ/。'),
+    Q(1,'choice','音标 /rəʊz/ 对应哪个单词？',['rose','rise','raise','rice'],0,'rose /rəʊz/ 玫瑰；rise 读 /raɪz/。'),
+    Q(2,'choice','note 中 o 的读音是：',['/əʊ/','/ɒ/'],0,'note /nəʊt/ 读 /əʊ/；not /nɒt/ 才是 /ɒ/。'),
+    Q(2,'choice','ground 中 ou 的读音是：',['/aʊ/','/əʊ/'],0,'ground /ɡraʊnd/ 读 /aʊ/，同 sound、mountain。'),
+    Q(2,'choice','homework 中 o 的读音是：',['/əʊ/','/ʌ/'],0,'homework /ˈhəʊmwɜːk/ 中 o 读 /əʊ/。'),
+    Q(3,'fill','You can’t pass the exam ______ hard work.（没有）',['without','wither','weather','with'],0,'without /wɪˈðaʊt/ 没有，ou 读 /aʊ/。'),
+    Q(3,'fill','The ball lay on the ______.（地面）',['ground','grand','grind','guard'],0,'ground /ɡraʊnd/ 地面；grand 是“宏伟的”。'),
+    Q(3,'choice','选出与 hope 中 o 发音相同的词：',['note','nod','not','box'],0,'hope、note 都是 /əʊ/；nod、not、box 是 /ɒ/。')
+  ]
+}
+];
+
+const UNITS = [
+{
+  id:'u0', en:'Welcome to junior high!', cn:'欢迎来到初中', theme:'开学准备 · 校园场所 · 自我介绍',
+  quiz:[]
+},
+{
+  id:'u1', en:'A new start', cn:'新的开始', theme:'音标 /ɑː/ /æ/ /e/ · be 动词 · 自我介绍',
+  quiz:[
+    Q(1,'choice','— What’s your name? — ______ name is Lily.',['My','I','Mine','Me'],0,'name 前要用形容词性物主代词 My。'),
+    Q(1,'choice','I am ______ Class Two, Grade Seven.',['in','on','at','to'],0,'“在几班”用 in：in Class Two。'),
+    Q(1,'choice','选出与 apple 中 a 发音相同的词：',['cat','bed','egg','men'],0,'apple、cat 都是 /æ/；bed、egg、men 是 /e/。'),
+    Q(1,'choice','My brother ______ nine years old.',['is','are','am','be'],0,'My brother 是单数第三人称，用 is。'),
+    Q(1,'choice','“Nice to meet you!”的正确回应是：',['Nice to meet you, too.','Nice to meet you, to.','Nice meet you, too.','Nice to meet you, two.'],0,'回答用 too（也），别写成 to 或 two。')
+  ]
+},
+{
+  id:'u2', en:'More than fun', cn:'趣味多多', theme:'音标 /iː/ /ɪ/ /e/ · 一般现在时 · 三单',
+  quiz:[
+    Q(1,'choice','She ______ reading books after school.',['likes','like','liking','is like'],0,'She 是第三人称单数，like 加 -s。'),
+    Q(1,'choice','Tom and Jack ______ playing basketball.',['like','likes','is like','liking'],0,'两个人是复数主语，动词用原形。'),
+    Q(1,'choice','— ______ he like music? — Yes, he does.',['Does','Do','Is','Are'],0,'实义动词 like 的疑问句用 Does 开头。'),
+    Q(1,'choice','选出与 team 中 ea 发音相同的词：',['leaf','ready','wind','text'],0,'team、leaf 都是长音 /iː/；ready 是 /e/。'),
+    Q(1,'choice','My hobby is ______ pictures.',['drawing','draw','draws','drew'],0,'is 后面接动词-ing 形式作表语。')
+  ]
+},
+{
+  id:'u3', en:'Family ties', cn:'亲情纽带', theme:'音标 /uː/ /ʊ/ /ʌ/ · 名词所有格 · There be',
+  quiz:[
+    Q(1,'choice','This is ______ bag.',['Lily’s','Lilys','Lilys’','Lily'],0,'人名所有格加 ’s。'),
+    Q(1,'choice','— How many people are there in your family? — ______ four.',['There are','There is','They are','It is'],0,'four 是复数，用 There are。'),
+    Q(1,'choice','______ are my parents. They are teachers.',['These','This','That','It'],0,'parents 是复数，用 These。'),
+    Q(1,'choice','The twins share one room. ______ room is small.',['Their','There','They','Theirs'],0,'room 前用形容词性物主代词 Their。'),
+    Q(1,'choice','My father ______ TV in the evening.',['watches','watch','watching','is watch'],0,'第三人称单数 + 以 ch 结尾，加 -es。')
+  ]
+},
+{
+  id:'u4', en:'Time to celebrate', cn:'庆祝时刻', theme:'音标 /ɔː/ /ɒ/ · 时间介词 · 日期',
+  quiz:[
+    Q(1,'choice','We have a party ______ December 25th.',['on','in','at','for'],0,'具体到某一天用 on。'),
+    Q(1,'choice','My birthday is ______ May.',['in','on','at','to'],0,'只到月份用 in。'),
+    Q(1,'choice','The film begins ______ seven o’clock.',['at','in','on','by'],0,'钟点前用 at。'),
+    Q(1,'choice','— What’s the date today? — ______',['It’s October 1st.','It’s the October 1st.','It’s October one.','It’s on October 1st.'],0,'日期用序数词，前面不加 the。'),
+    Q(1,'choice','I want to go to the party, ______ .',['too','to','two','tow'],0,'句末“也”用 too。')
+  ]
+},
+{
+  id:'u5', en:'The power of plants', cn:'植物的力量', theme:'音标 /eɪ/ /aɪ/ /ɔɪ/ · 一般现在时 · 植物主题词',
+  quiz:[
+    Q(1,'choice','Plants ______ water and sunlight.',['need','needs','needing','is need'],0,'Plants 是复数，动词用原形。'),
+    Q(1,'choice','The ______ of this tree are green.',['leaves','leafs','leafes','leaf'],0,'leaf 的复数是 leaves。'),
+    Q(1,'choice','My grandma ______ flowers every morning.',['waters','water','watering','is water'],0,'第三人称单数，water 作动词加 -s。'),
+    Q(1,'choice','选出与 shape 中 a 发音相同的词：',['stage','fact','plan','start'],0,'shape、stage 都是 /eɪ/；fact、plan 是 /æ/，start 是 /ɑː/。'),
+    Q(1,'choice','______ comes from the sun.',['Light','Lite','Lights','Lighting'],0,'不可数名词 Light 用单数，动词用 comes。')
+  ]
+},
+{
+  id:'u6', en:'Fantastic friends', cn:'神奇的动物朋友', theme:'音标 /əʊ/ /aʊ/ · There be 就近 · 动物复数',
+  quiz:[
+    Q(1,'choice','There ______ a panda and two monkeys in the zoo.',['is','are','be','have'],0,'就近原则：靠近 be 的是 a panda，用 is。'),
+    Q(1,'choice','The wolf ______ in the forest.',['lives','live','living','is live'],0,'The wolf 是单数，live 加 -s。'),
+    Q(1,'choice','Look! The ______ is eating leaves.',['giraffe','giraffes','giraffe’s','a giraffe'],0,'is 前面用单数名词。'),
+    Q(1,'choice','选出与 hope 中 o 发音相同的词：',['note','nod','not','box'],0,'hope、note 都是 /əʊ/；nod、not、box 是 /ɒ/。'),
+    Q(1,'choice','These ______ are from Africa.',['elephants','elephant','elephantes','an elephant'],0,'These 后面接复数 elephants。')
+  ]
+}
+];
+
+/* 题目标号与索引 */
+const QINDEX = {};
+SPECIALS.forEach(function(s){
+  s.qs.forEach(function(q, i){
+    q.id = s.id + '-t' + q.t + '-' + i;
+    q.owner = 'sp:' + s.id;
+    q.tag = s.title;
+    QINDEX[q.id] = q;
+  });
+});
+UNITS.forEach(function(u){
+  u.quiz.forEach(function(q, i){
+    q.id = u.id + '-q' + i;
+    q.owner = 'un:' + u.id;
+    q.tag = u.cn;
+    QINDEX[q.id] = q;
+  });
+});
+
+/* ================== 单元单词（外研版七上） ================== */
+const ALL_WORDS = [
+  // ========== u0 Starter Welcome to junior high!｜教材总 52 词条 ==========
+  // u0-batch1 Get ready【18条｜默认加载】
+  {unit:"u0",batch:1,w:"ready",ipa:"/ˈredi/",pos:"adj.",cn:"准备好（做某事）的",tier:"core",bold:true,lesson:"getready",note:"be ready for sth 为某事做好准备；be ready to do sth 准备好做某事。",mem:"read（读）+ y：课前把书读过，就是 ready 准备好了。",ex:"Are you ready for your first day of junior high?",exCn:"你准备好迎接初中第一天了吗？",col:"be ready to do sth 准备好做某事"},
+  {unit:"u0",batch:1,w:"textbook",ipa:"/ˈtekstbʊk/",pos:"n.",cn:"教科书，教材，课本",tier:"core",bold:true,lesson:"getready",note:"可数名词，复数 textbooks；比 book 更具体，专指课本。",mem:"text（文字）+ book（书）＝印着课文的书＝教科书。",ex:"Put your textbooks in your schoolbag.",exCn:"把课本放进书包里。",col:"an English textbook 一本英语课本"},
+  {unit:"u0",batch:1,w:"eraser",ipa:"/ɪˈreɪzə(r)/",pos:"n.",cn:"橡皮",tier:"core",bold:true,lesson:"getready",note:"美式说法；英式多说 rubber。动词 erase 是“擦掉”。",mem:"erase（擦掉）+ r ＝擦东西的那块＝橡皮。",ex:"I have two pencils and an eraser in my pencil case.",exCn:"我的铅笔盒里有两支铅笔和一块橡皮。",col:"a pencil and an eraser 铅笔和橡皮"},
+  {unit:"u0",batch:1,w:"junior high",ipa:"/ˈdʒuːniə haɪ/",pos:"n.",cn:"初级中学",tier:"read",bold:false,lesson:"getready"},
+  {unit:"u0",batch:1,w:"history",ipa:"/ˈhɪstri/",pos:"n.",cn:"历史",tier:"core",bold:true,lesson:"getready",note:"学科名作主语时谓语用单数：History is interesting.",mem:"hi + story：他的故事，就是历史。",ex:"We have history on Monday morning.",exCn:"我们周一上午有历史课。",col:"a history lesson 一节历史课"},
+  {unit:"u0",batch:1,w:"geography",ipa:"/dʒiˈɒɡrəfi/",pos:"n.",cn:"地理",tier:"core",bold:true,lesson:"getready",note:"不可数名词，不加 a；注意 geo- 的读音是 /dʒi/。",mem:"geo（地球）+ graphy（写）＝把地球画下来＝地理。",ex:"Geography is my favourite subject.",exCn:"地理是我最喜欢的科目。",col:"a geography teacher 一位地理老师"},
+  {unit:"u0",batch:1,w:"biology",ipa:"/baɪˈɒlədʒi/",pos:"n.",cn:"生物",tier:"core",bold:true,lesson:"getready",note:"不可数；词根 bio- 表示“生命”，见 biography（传记）。",mem:"bio（生命）+ logy（学科）＝研究生命的学科。",ex:"In biology class we look at plants under a microscope.",exCn:"生物课上我们用显微镜观察植物。",col:"a biology lab 生物实验室"},
+  {unit:"u0",batch:1,w:"physics",ipa:"/ˈfɪzɪks/",pos:"n.",cn:"物理",tier:"core",bold:true,lesson:"getready",note:"结尾的 s 是词的一部分，不是复数，谓语用单数。",mem:"phys（自然）+ ics（学科）＝研究自然规律的学科。",ex:"Physics is difficult but interesting.",exCn:"物理很难但很有趣。",col:"a physics problem 一道物理题"},
+  {unit:"u0",batch:1,w:"information technology",ipa:"/ˌɪnfəˈmeɪʃn tekˈnɒlədʒi/",pos:"n.",cn:"信息技术",tier:"read",bold:false,lesson:"getready"},
+  {unit:"u0",batch:1,w:"chemistry",ipa:"/ˈkemɪstri/",pos:"n.",cn:"化学",tier:"core",bold:true,lesson:"getready",note:"不可数；注意 ch 在这里读 /k/，不读 /tʃ/。",mem:"chemist（化学家）+ ry＝化学。",ex:"We do experiments in chemistry class.",exCn:"化学课上我们做实验。",col:"a chemistry experiment 化学实验"},
+  {unit:"u0",batch:1,w:"jacket",ipa:"/ˈdʒækɪt/",pos:"n.",cn:"夹克，短上衣",tier:"core",bold:true,lesson:"getready",note:"可数名词；注意是 -et 结尾，不是 -ke。",mem:"jac + ket：天凉了，套件 jacket 挡风。",ex:"I am going to wear a blue jacket tomorrow.",exCn:"明天我打算穿一件蓝色夹克。",col:"put on a jacket 穿上夹克"},
+  {unit:"u0",batch:1,w:"scarf",ipa:"/skɑːf/",pos:"n.",cn:"围巾；头巾",tier:"core",bold:true,lesson:"getready",note:"复数有两种：scarves 或 scarfs，前者更常见。",mem:"s + car + f：坐车（car）风大，要系围巾。",ex:"She wears a red scarf in winter.",exCn:"冬天她围一条红围巾。",col:"a red scarf 一条红围巾"},
+  {unit:"u0",batch:1,w:"hat",ipa:"/hæt/",pos:"n.",cn:"帽子",tier:"core",bold:true,lesson:"getready",note:"hat 多指有帽檐的帽子；cap 多指棒球帽。",mem:"hat 三个字母，最短的词配最常见的东西。",ex:"This is my new hat.",exCn:"这是我的新帽子。",col:"wear a hat 戴帽子"},
+  {unit:"u0",batch:1,w:"T-shirt",ipa:"/ˈtiː ʃɜːt/",pos:"n.",cn:"T 恤衫，短袖运动衫",tier:"core",bold:true,lesson:"getready",note:"由字母 T 加 shirt 组成，中间要有连字符。",mem:"形状像字母 T 的 shirt，就是 T-shirt。",ex:"He is wearing a white T-shirt today.",exCn:"他今天穿一件白 T 恤。",col:"a white T-shirt 一件白 T 恤"},
+  {unit:"u0",batch:1,w:"grey",ipa:"/ɡreɪ/",pos:"adj.",cn:"灰色的",tier:"core",bold:true,lesson:"getready",note:"英式拼写 grey，美式拼写 gray，读音相同。",mem:"g + rey：乌云压下来，天就 grey 灰了。",ex:"My schoolbag is grey.",exCn:"我的书包是灰色的。",col:"a grey coat 一件灰外套"},
+  {unit:"u0",batch:1,w:"uniform",ipa:"/ˈjuːnɪfɔːm/",pos:"n.",cn:"制服",tier:"core",bold:true,lesson:"getready",note:"可数名词；in uniform 表示“穿着制服”的状态。",mem:"uni（一个）+ form（形式）＝大家穿成一个样子＝制服。",ex:"We wear uniforms at school.",exCn:"我们在学校穿校服。",col:"in uniform 穿着制服"},
+  {unit:"u0",batch:1,w:"school uniform",ipa:"/skuːl ˈjuːnɪfɔːm/",pos:"n.",cn:"校服",tier:"read",bold:false,lesson:"getready"},
+  {unit:"u0",batch:1,w:"of course",ipa:"/əv kɔːs/",pos:"phr.",cn:"当然，自然",tier:"read",bold:false,lesson:"getready"},
+
+  // u0-batch2 Know your school【17条｜加载更多】
+  {unit:"u0",batch:2,w:"forget",ipa:"/fəˈɡet/",pos:"v.",cn:"忘记，遗忘",tier:"core",bold:true,lesson:"getready",note:"forget to do 忘记要去做（还没做）；forget doing 忘记做过（已做）。过去式 forgot，过去分词 forgotten。",mem:"for（离开）+ get（得到）＝该拿到的东西离开了＝忘记。",ex:"Don't forget to bring your textbook tomorrow.",exCn:"明天别忘了带课本。",col:"forget to do sth 忘记要做某事"},
+  {unit:"u0",batch:2,w:"teaching building",ipa:"/ˈtiːtʃɪŋ ˈbɪldɪŋ/",pos:"n.",cn:"教学楼",tier:"read",bold:false,lesson:"knowschool"},
+  {unit:"u0",batch:2,w:"dining hall",ipa:"/ˈdaɪnɪŋ hɔːl/",pos:"n.",cn:"食堂，餐厅",tier:"read",bold:false,lesson:"knowschool"},
+  {unit:"u0",batch:2,w:"together",ipa:"/təˈɡeðə(r)/",pos:"adv.",cn:"一起，共同",tier:"core",bold:true,lesson:"knowschool",note:"常与 with 连用：together with sb 和某人一起；不能写成 to get her。",mem:"to + get + her：去把她也叫上，大家在一起。",ex:"We have lunch together every day.",exCn:"我们每天一起吃午饭。",col:"together with sb 与某人一起"},
+  {unit:"u0",batch:2,w:"lab",ipa:"/læb/",pos:"n.",cn:"实验室",tier:"core",bold:true,lesson:"knowschool",note:"laboratory 的缩写，口语和书面都常用 lab。",mem:"labo（劳动）+ ratory：做实验劳动的地方，缩成 lab。",ex:"Our science lab is on the second floor.",exCn:"我们的科学实验室在二楼。",col:"in the lab 在实验室"},
+  {unit:"u0",batch:2,w:"start",ipa:"/stɑːt/",pos:"v.",cn:"开始",tier:"core",bold:true,lesson:"knowschool",note:"start to do 与 start doing 都可，意思基本相同。",mem:"st + art：开学第一课，艺术（art）先开始。",ex:"School starts at eight o'clock.",exCn:"学校八点开始上课。",col:"start to do sth 开始做某事"},
+  {unit:"u0",batch:2,w:"hold",ipa:"/həʊld/",pos:"v.",cn:"召开，举行；进行",tier:"core",bold:true,lesson:"knowschool",note:"hold a meeting 开会；过去式和过去分词都是 held。",mem:"hold 里有 old：老传统，一届一届地办下去。",ex:"They hold a sports meeting every autumn.",exCn:"他们每年秋天举行一次运动会。",col:"hold a meeting 召开会议"},
+  {unit:"u0",batch:2,w:"event",ipa:"/ɪˈvent/",pos:"n.",cn:"活动；事件",tier:"core",bold:true,lesson:"knowschool",note:"可数名词；school events 校园活动。",mem:"e（出）+ vent（来）＝发生出来的事＝事件。",ex:"We have many events this term.",exCn:"这学期我们有很多活动。",col:"school events 校园活动"},
+  {unit:"u0",batch:2,w:"club",ipa:"/klʌb/",pos:"n.",cn:"俱乐部；社团",tier:"core",bold:true,lesson:"knowschool",note:"join a club 加入社团；社团名前不加 the。",mem:"cl + ub：一群人凑成一团，就是一个 club。",ex:"I want to join the English club.",exCn:"我想加入英语社团。",col:"join a club 加入社团"},
+  {unit:"u0",batch:2,w:"each other",ipa:"/iːtʃ ˈʌðə(r)/",pos:"phr.",cn:"互相，彼此",tier:"read",bold:false,lesson:"knoweach"},
+  {unit:"u0",batch:2,w:"everyone",ipa:"/ˈevriwʌn/",pos:"pron.",cn:"每个人，人人",tier:"core",bold:true,lesson:"knoweach",note:"作主语时谓语用单数：Everyone is here. 等于 everybody。",mem:"every（每一个）+ one（人）＝每个人。",ex:"Everyone in my class is friendly.",exCn:"我们班每个人都很友好。",col:"everyone 作主语谓语用单数"},
+  {unit:"u0",batch:2,w:"explore",ipa:"/ɪkˈsplɔː(r)/",pos:"v.",cn:"探索；探讨，探究",tier:"core",bold:true,lesson:"knoweach",note:"explore the school 参观了解学校；名词 exploration。",mem:"ex（向外）+ plore（喊）＝走出去看看＝探索。",ex:"Let's explore our new school this afternoon.",exCn:"今天下午我们去看看新学校吧。",col:"explore the world 探索世界"},
+  {unit:"u0",batch:2,w:"fun",ipa:"/fʌn/",pos:"n.",cn:"乐趣",tier:"core",bold:true,lesson:"knoweach",note:"不可数名词，不说 a fun；have fun doing sth 做某事很开心。",mem:"fun 三个字母，玩起来最 fun。",ex:"We have a lot of fun at the party.",exCn:"我们在聚会上玩得很开心。",col:"have fun 玩得开心"},
+  {unit:"u0",batch:2,w:"introduce",ipa:"/ˌɪntrəˈdjuːs/",pos:"v.",cn:"介绍",tier:"core",bold:true,lesson:"knoweach",note:"introduce A to B 把 A 介绍给 B；introduce oneself 自我介绍。",mem:"intro（向内）+ duce（引导）＝把人引进来＝介绍。",ex:"Let me introduce my new classmate to you.",exCn:"让我把我的新同学介绍给你。",col:"introduce oneself 自我介绍"},
+  {unit:"u0",batch:2,w:"yourself",ipa:"/jɔːˈself/",pos:"pron.",cn:"你自己",tier:"core",bold:true,lesson:"knoweach",note:"反身代词；复数 yourselves。enjoy yourself 玩得开心。",mem:"your（你的）+ self（自身）＝你自己。",ex:"Please introduce yourself to the class.",exCn:"请向全班介绍你自己。",col:"enjoy yourself 玩得开心"},
+  {unit:"u0",batch:2,w:"hobby",ipa:"/ˈhɒbi/",pos:"n.",cn:"业余爱好，嗜好",tier:"core",bold:true,lesson:"knoweach",note:"复数 hobbies（y 变 i 加 es）；问爱好用 What's your hobby?",mem:"hobby 双写 b，和 happy 只差一个字母，别写混。",ex:"My hobby is playing the piano.",exCn:"我的爱好是弹钢琴。",col:"have a hobby 有爱好"},
+  {unit:"u0",batch:2,w:"a bit",ipa:"/ə bɪt/",pos:"phr.",cn:"有点儿，稍微",tier:"read",bold:false,lesson:"knoweach"},
+
+  // u0-batch3 Get to know each other【17条｜再次加载，u0 全部完成】
+  {unit:"u0",batch:3,w:"nervous",ipa:"/ˈnɜːvəs/",pos:"adj.",cn:"神经紧张的；焦虑不安的",tier:"core",bold:true,lesson:"knoweach",note:"只修饰人：I am nervous. 不说 The exam is nervous。",mem:"nerve（神经）+ ous（……的）＝神经绷紧的。",ex:"I feel a bit nervous on the first day.",exCn:"第一天我有点紧张。",col:"be nervous about 对……感到紧张"},
+  {unit:"u0",batch:3,w:"join",ipa:"/dʒɔɪn/",pos:"v.",cn:"加入；参加",tier:"core",bold:true,lesson:"knoweach",note:"join + 组织、团体；join in + 活动。",mem:"j + oin：把缺口接起来，就是 join 加入。",ex:"Would you like to join us?",exCn:"你想加入我们吗？",col:"join us 加入我们"},
+  {unit:"u0",batch:3,w:"team",ipa:"/tiːm/",pos:"n.",cn:"队，团队",tier:"core",bold:true,lesson:"knoweach",note:"作整体看时谓语用单数：Our team is strong.",mem:"t + eam：大家朝一个目标，就是 team。",ex:"Our team has five members.",exCn:"我们队有五名成员。",col:"team spirit 团队精神"},
+  {unit:"u0",batch:3,w:"take part in",ipa:"/teɪk pɑːt ɪn/",pos:"phr.",cn:"参加，参与",tier:"read",bold:false,lesson:"knoweach"},
+  {unit:"u0",batch:3,w:"holiday",ipa:"/ˈhɒlədeɪ/",pos:"n.",cn:"假期，休假日",tier:"core",bold:true,lesson:"knoweach",note:"英式 holiday = 美式 vacation；on holiday 在度假。",mem:"holi（神圣）+ day（日子）＝不用上学的神圣日子＝假日。",ex:"What did you do in the summer holiday?",exCn:"暑假你做了什么？",col:"on holiday 在度假"},
+  {unit:"u0",batch:3,w:"enjoy",ipa:"/ɪnˈdʒɔɪ/",pos:"v.",cn:"喜欢；享受……的乐趣",tier:"core",bold:true,lesson:"knoweach",note:"enjoy doing sth（不能接 to do）；enjoy oneself 玩得开心。",mem:"en（使）+ joy（快乐）＝使快乐＝享受。",ex:"I enjoy reading English stories.",exCn:"我喜欢读英语故事。",col:"enjoy doing sth 喜欢做某事"},
+  {unit:"u0",batch:3,w:"classmate",ipa:"/ˈklɑːsmeɪt/",pos:"n.",cn:"同班同学",tier:"core",bold:true,lesson:"knoweach",note:"class + mate；同类：teammate 队友，roommate 室友。",mem:"同一个 class 的 mate（伙伴）＝同班同学。",ex:"I am going to make new friends with my classmates.",exCn:"我打算和同学们交新朋友。",col:"new classmates 新同学"},
+  {unit:"u0",batch:3,w:"need",ipa:"/niːd/",pos:"v.",cn:"需要",tier:"core",bold:true,lesson:"knoweach",note:"need to do sth 需要做某事；作情态动词时后接动词原形。",mem:"n + eed：像种子需要水，人需要东西。",ex:"You need to get ready for the new term.",exCn:"你需要为新学期做好准备。",col:"need to do sth 需要做某事"},
+  {unit:"u0",batch:3,w:"activity",ipa:"/ækˈtɪvəti/",pos:"n.",cn:"活动",tier:"core",bold:true,lesson:"knoweach",note:"复数 activities（y 变 ies）；after-school activities 课外活动。",mem:"active（活跃的）+ ity（名词后缀）＝活动。",ex:"We have many after-school activities.",exCn:"我们有很多课外活动。",col:"after-school activities 课外活动"},
+  {unit:"u0",batch:3,w:"decoration",ipa:"/ˌdekəˈreɪʃn/",pos:"n.",cn:"装饰物",tier:"read",bold:false,lesson:"knoweach"},
+  {unit:"u0",batch:3,w:"balloon",ipa:"/bəˈluːn/",pos:"n.",cn:"气球",tier:"read",bold:false,lesson:"knoweach"},
+  {unit:"u0",batch:3,w:"delicious",ipa:"/dɪˈlɪʃəs/",pos:"adj.",cn:"美味的，可口的",tier:"core",bold:true,lesson:"knoweach",note:"修饰食物，不能修饰人；不说 I am delicious。",mem:"de + licious：吃到嘴里，嘴巴说 delicious。",ex:"The dumplings in the dining hall are delicious.",exCn:"食堂的饺子很好吃。",col:"delicious food 美味的食物"},
+  {unit:"u0",batch:3,w:"volunteer",ipa:"/ˌvɒlənˈtɪə(r)/",pos:"n.",cn:"志愿者",tier:"core",bold:true,lesson:"knoweach",note:"也可作动词“自愿做”：volunteer to do sth。",mem:"volunt（意愿）+ eer（人）＝出于自愿的人。",ex:"Some volunteers will show you around the school.",exCn:"一些志愿者会带你们参观学校。",col:"a school volunteer 学校志愿者"},
+  {unit:"u0",batch:3,w:"future",ipa:"/ˈfjuːtʃə(r)/",pos:"n. / adj.",cn:"未来；将来的",tier:"core",bold:true,lesson:"knoweach",note:"in the future 在将来；比较 in future 今后。",mem:"fu + ture：还没到来的那段时间，就是 future。",ex:"I want to be a teacher in the future.",exCn:"我将来想当一名老师。",col:"in the future 在将来"},
+  {unit:"u0",batch:3,w:"organise",ipa:"/ˈɔːɡənaɪz/",pos:"v.",cn:"组织",tier:"core",bold:true,lesson:"knoweach",note:"英式 organise，美式 organize；名词 organisation。",mem:"organ（器官）+ ise＝把各部分安排成有机整体＝组织。",ex:"Our teachers organise many activities for us.",exCn:"老师们为我们组织了很多活动。",col:"organise an activity 组织一项活动"},
+  {unit:"u0",batch:3,w:"snack",ipa:"/snæk/",pos:"n.",cn:"小吃，点心",tier:"read",bold:false,lesson:"knoweach"},
+  {unit:"u0",batch:3,w:"leaf",ipa:"/liːf/",pos:"n.",cn:"叶，叶子",tier:"core",bold:true,lesson:"knoweach",note:"复数 leaves（f 变 v 加 es），与 wolf→wolves 同理。",mem:"一片 leaf，落下来变 leaves：f 换 v 再加 es。",ex:"The leaves turn yellow in autumn.",exCn:"秋天叶子变黄。",col:"green leaves 绿叶"},
+  {unit:"u0",batch:3,w:"jeans",ipa:"/dʒiːnz/",pos:"n.",cn:"牛仔裤",tier:"read",bold:false,lesson:"knoweach"},
+  {unit:"u0",batch:3,w:"passage",ipa:"/ˈpæsɪdʒ/",pos:"n.",cn:"段落，文章",tier:"read",bold:false,lesson:"knoweach"},
+
+  // ========== u1 A new start｜教材 37 词条，分 2 批 ==========
+  // u1-batch1 课文 p16-17【16条｜默认加载】
+  {unit:"u1",batch:1,w:"without",ipa:"/wɪˈðaʊt/",pos:"prep.",cn:"缺乏，没有",tier:"core",bold:true,lesson:"understand",note:"with 有，without 没有；后接名词或 doing 动名词，不接句子。",mem:"with（带有）+ out（向外剥离）＝去掉、没有。",ex:"Learning without thinking is of no use.",exCn:"学而不思则罔。",col:"without doing sth. 没有做某事"},
+  {unit:"u1",batch:1,w:"sentence",ipa:"/ˈsentəns/",pos:"n.",cn:"句子",tier:"core",bold:true,lesson:"understand",note:"可数名词；write a sentence 写句子，say a sentence 造句。",mem:"sent（感觉）+ ence：一个句子传达一个完整意思。",ex:"Our teacher wrote the sentence on the blackboard.",exCn:"老师把句子写在了黑板上。",col:"write a sentence 写句子"},
+  {unit:"u1",batch:1,w:"point",ipa:"/pɔɪnt/",pos:"v.",cn:"（用手或细的物体）指",tier:"core",bold:true,lesson:"understand",note:"point at 指着（近处）；point to 指向（方向）；point out 指出。",mem:"point 中间是 oi，手指指出来给人看。",ex:"She pointed at the mistake in my homework.",exCn:"她指出了我作业里的错误。",col:"point at 指着"},
+  {unit:"u1",batch:1,w:"point out",ipa:"/pɔɪnt aʊt/",pos:"phr.",cn:"指出，指明",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u1",batch:1,w:"mistake",ipa:"/mɪˈsteɪk/",pos:"n.",cn:"错误",tier:"core",bold:true,lesson:"understand",note:"make a mistake 犯错误；过去式 mistook，过去分词 mistaken。",mem:"mis（错误）+ take（拿）＝拿错了＝错误。",ex:"It is OK to point out the mistake.",exCn:"指出错误是可以的。",col:"make a mistake 犯错误"},
+  {unit:"u1",batch:1,w:"polite",ipa:"/pəˈlaɪt/",pos:"adj.",cn:"有礼貌的，客气的",tier:"core",bold:true,lesson:"understand",note:"be polite to sb 对某人有礼貌；反义词 impolite；副词 politely。",mem:"po-lite，待人有礼，别写成 polight。",ex:"Is that polite in the first lesson?",exCn:"在第一课这样做有礼貌吗？",col:"be polite to sb 对某人有礼貌"},
+  {unit:"u1",batch:1,w:"mind",ipa:"/maɪnd/",pos:"n.",cn:"头脑；思想，思维",tier:"core",bold:true,lesson:"understand",note:"mind 作名词是头脑；作动词是介意（Would you mind...?）。",mem:"mind 里藏着 idea，想法都在头脑里。",ex:"Questions jumped into my mind.",exCn:"问题一下子涌上我的心头。",col:"jump into one's mind 涌上心头"},
+  {unit:"u1",batch:1,w:"hers",ipa:"/hɜːz/",pos:"pron.",cn:"她的（名词性物主代词）",tier:"core",bold:true,lesson:"understand",note:"hers ＝ her + 名词，后面不再接名词；对比 her book 与 the book is hers。",mem:"she → her → hers：她的 → 她的（东西）。",ex:"My eyes met hers.",exCn:"我的目光和她的目光相遇了。",col:"名词性物主代词，后不接名词"},
+  {unit:"u1",batch:1,w:"dry",ipa:"/draɪ/",pos:"adj.",cn:"干的，干燥的",tier:"core",bold:true,lesson:"understand",note:"反义词 wet 湿的；dry 也可作动词“弄干”。",mem:"dry 三个字母，口干了想喝水。",ex:"My mouth felt dry.",exCn:"我觉得口干舌燥。",col:"dry weather 干燥的天气"},
+  {unit:"u1",batch:1,w:"meaning",ipa:"/ˈmiːnɪŋ/",pos:"n.",cn:"意义，意思，含义",tier:"core",bold:true,lesson:"understand",note:"动词 mean 意思是；what's the meaning of...? ……是什么意思？",mem:"mean（意思）+ ing（名词后缀）＝含义。",ex:"I thought about the meaning of the sentence.",exCn:"我思考了这个句子的含义。",col:"the meaning of ... ……的含义"},
+  {unit:"u1",batch:1,w:"fact",ipa:"/fækt/",pos:"n.",cn:"事实；真相",tier:"core",bold:true,lesson:"understand",note:"in fact 事实上；fact 指客观事实，truth 指真相。",mem:"fact 里有 act：事实是已经发生、做成的事。",ex:"In fact, this is my first lesson.",exCn:"事实上，这是我给你们上的第一课。",col:"in fact 事实上"},
+  {unit:"u1",batch:1,w:"in fact",ipa:"/ɪn fækt/",pos:"phr.",cn:"事实上",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u1",batch:1,w:"need",ipa:"/niːd/",pos:"v.",cn:"需要",tier:"core",bold:true,lesson:"understand",note:"need to do sth 需要做某事；need 作情态动词时后接动词原形。",mem:"need 像种子需要水，人需要帮助。",ex:"We need to think more in our learning.",exCn:"学习中我们需要多思考。",col:"need to do sth 需要做某事"},
+  {unit:"u1",batch:1,w:"remember",ipa:"/rɪˈmembə(r)/",pos:"v.",cn:"记住，记得",tier:"core",bold:true,lesson:"understand",note:"remember to do 记得要做（未做）；remember doing 记得做过（已做）。",mem:"re（再次）+ member（成员）＝在脑海里再次想起。",ex:"We should always remember this first lesson.",exCn:"我们应当一直记住这第一课。",col:"remember to do sth 记得要做某事"},
+  {unit:"u1",batch:1,w:"really",ipa:"/ˈrɪəli/",pos:"adv.",cn:"确实地，的确",tier:"core",bold:true,lesson:"understand",note:"形容词 real 真实的；really 修饰动词或形容词。",mem:"real（真的）+ ly（副词后缀）＝确实地。",ex:"Learning will be really difficult.",exCn:"学习确实会更难。",col:"really difficult 确实很难"},
+  {unit:"u1",batch:1,w:"important",ipa:"/ɪmˈpɔːtnt/",pos:"adj.",cn:"重要的，重大的",tier:"core",bold:true,lesson:"understand",note:"It is important to do sth 做某事很重要；名词 importance。",mem:"im-port-ant：进口货受重视，引申为重要。",ex:"It is important to think more in your learning.",exCn:"在学习中多思考很重要。",col:"It is important to do sth. 做某事很重要"},
+
+  // u1-batch2 课文 p21-25【21条｜加载更多】
+  {unit:"u1",batch:2,w:"plan",ipa:"/plæn/",pos:"v.",cn:"计划",tier:"core",bold:true,lesson:"develop",note:"plan to do sth 计划做某事；名词 plan 计划，make a plan 制定计划。",mem:"plan 四个字母，先有计划再行动。",ex:"Students need to plan their time well.",exCn:"学生需要合理规划自己的时间。",col:"plan to do sth 计划做某事"},
+  {unit:"u1",batch:2,w:"problem",ipa:"/ˈprɒbləm/",pos:"n.",cn:"问题，难题；困难",tier:"core",bold:true,lesson:"develop",note:"solve a problem 解决问题；problem 指待解决的难题，question 指待回答的疑问。",mem:"prob-lem：遇到难题先别慌。",ex:"You will face new problems in junior high.",exCn:"上初中后你会面对新的难题。",col:"face a problem 面对难题"},
+  {unit:"u1",batch:2,w:"homework",ipa:"/ˈhəʊmwɜːk/",pos:"n.",cn:"家庭作业，功课",tier:"core",bold:true,lesson:"develop",note:"不可数名词，不说 a homework；do homework 做作业。",mem:"home（家）+ work（活儿）＝回家做的活儿＝作业。",ex:"It takes one month to finish the book report homework.",exCn:"完成读书报告作业要花一个月。",col:"do homework 做作业"},
+  {unit:"u1",batch:2,w:"task",ipa:"/tɑːsk/",pos:"n.",cn:"工作，任务",tier:"core",bold:true,lesson:"develop",note:"可数名词；turn a big task into small ones 把大任务拆成小任务。",mem:"task 就是书桌上等着完成的一件活儿。",ex:"Turn a big task into small ones.",exCn:"把大任务拆成一个个小任务。",col:"a hard task 一项艰巨的任务"},
+  {unit:"u1",batch:2,w:"project",ipa:"/ˈprɒdʒekt/",pos:"n.",cn:"（学校的）课题，研究项目",tier:"core",bold:true,lesson:"develop",note:"a school project 学校课题；do a project on... 做关于……的研究课题。",mem:"pro（向前）+ ject（扔）＝把想法向前抛出的研究。",ex:"It takes one month to finish the project.",exCn:"完成这个课题要花一个月时间。",col:"a research project 研究项目"},
+  {unit:"u1",batch:2,w:"advice",ipa:"/ədˈvaɪs/",pos:"n.",cn:"意见，建议；忠告，劝告",tier:"core",bold:true,lesson:"develop",note:"不可数名词：a piece of advice 一条建议；动词 advise。",mem:"动词 advise，去 e 变名词 advice，注意 c/s 拼写。",ex:"Can you give me some advice?",exCn:"你能给我一些建议吗？",col:"a piece of advice 一条建议"},
+  {unit:"u1",batch:2,w:"journey",ipa:"/ˈdʒɜːni/",pos:"n.",cn:"旅行，旅程；历程，过程",tier:"core",bold:true,lesson:"develop",note:"可数名词；这里指学习的成长历程，不只是外出旅游。",mem:"jour（一天）+ ney：一天一天走出来的行程。",ex:"Learning is a long journey.",exCn:"学习是一段漫长的旅程。",col:"a long journey 一段漫长的旅程"},
+  {unit:"u1",batch:2,w:"something",ipa:"/ˈsʌmθɪŋ/",pos:"pron.",cn:"某物；某事；某种东西",tier:"core",bold:true,lesson:"develop",note:"肯定句用 something，疑问句/否定句多用 anything；形容词后置：something new。",mem:"some（某）+ thing（事）＝某事。",ex:"I want to share some thoughts with you.",exCn:"我想和你们分享一些想法。",col:"something new 一些新事物"},
+  {unit:"u1",batch:2,w:"thought",ipa:"/θɔːt/",pos:"n.",cn:"意见，主意，观点",tier:"core",bold:true,lesson:"develop",note:"think 的过去式/过去分词；作名词是想法、观点。",mem:"thought 是 think 留下的结果：思考后的想法。",ex:"Dad and Mum share some thoughts with her.",exCn:"爸爸妈妈和她分享了一些想法。",col:"share one's thoughts 分享想法"},
+  {unit:"u1",batch:2,w:"life",ipa:"/laɪf/",pos:"n.",cn:"生活",tier:"core",bold:true,lesson:"develop",note:"复数 lives；school life 校园生活，junior high life 初中生活。",mem:"life 里有 f-e，生活要一步一步过。",ex:"Junior high school life will be like a wide river.",exCn:"初中生活就像一条宽阔的河。",col:"school life 校园生活"},
+  {unit:"u1",batch:2,w:"primary",ipa:"/ˈpraɪməri/",pos:"adj.",cn:"小学教育的，初级教育的",tier:"core",bold:true,lesson:"develop",note:"primary school 小学；primary 还可表示“主要的”。",mem:"prim（最初）+ ary＝最初阶段的＝初级的。",ex:"Primary school is like a small pool.",exCn:"小学就像一个小水塘。",col:"primary education 初等教育"},
+  {unit:"u1",batch:2,w:"primary school",ipa:"/ˈpraɪməri skuːl/",pos:"phr.",cn:"小学",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u1",batch:2,w:"pool",ipa:"/puːl/",pos:"n.",cn:"水塘，水洼",tier:"core",bold:true,lesson:"develop",note:"可数名词；课文把小学比作小水塘，初中比作大河。",mem:"pool 里有 oo，像水塘里两汪水。",ex:"Primary school is like a small pool.",exCn:"小学就像一个小水塘。",col:"a small pool 一个小水塘"},
+  {unit:"u1",batch:2,w:"protect",ipa:"/prəˈtekt/",pos:"v.",cn:"保护；防护",tier:"core",bold:true,lesson:"develop",note:"protect ... from ... 保护……免受……；名词 protection。",mem:"pro（向前）+ tect（遮盖）＝上前遮挡＝保护。",ex:"Dad and Mum can protect the boat from winds.",exCn:"爸爸妈妈可以保护小船免受风吹。",col:"protect ... from ... 保护……免受"},
+  {unit:"u1",batch:2,w:"wind",ipa:"/wɪnd/",pos:"n.",cn:"风",tier:"core",bold:true,lesson:"develop",note:"名词 wind 风；作动词读 /waɪnd/，意为“缠绕、蜿蜒”。",mem:"wind 名词风，形容词 windy 多风的。",ex:"The parents protect her boat from winds.",exCn:"父母保护她的小船不受风吹。",col:"strong wind 大风"},
+  {unit:"u1",batch:2,w:"wide",ipa:"/waɪd/",pos:"adj.",cn:"宽的，宽阔的",tier:"core",bold:true,lesson:"develop",note:"副词 widely 广泛地；反义词 narrow 狭窄的。",mem:"wide 中间 i 像一条长长的宽路。",ex:"The river is wide and the water moves fast.",exCn:"河水宽阔，水流很快。",col:"a wide river 一条宽阔的河"},
+  {unit:"u1",batch:2,w:"sail",ipa:"/seɪl/",pos:"v.",cn:"驾驶（船只）",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u1",batch:2,w:"through",ipa:"/θruː/",pos:"prep.",cn:"从一端至另一端，穿过，通过",tier:"core",bold:true,lesson:"develop",note:"through 指从内部穿过；across 指从表面横穿。",mem:"thr-ough：一直走到另一头＝通过。",ex:"You will go through storms towards the sea.",exCn:"你将穿过风暴，驶向大海。",col:"go through 穿过；经历"},
+  {unit:"u1",batch:2,w:"storm",ipa:"/stɔːm/",pos:"n.",cn:"暴风雨（雪）",tier:"core",bold:true,lesson:"develop",note:"可数名词；课文用 storm 比喻学习路上的困难。",mem:"s + torm：风暴来时呼啸而过。",ex:"You will go through storms on the way to the sea.",exCn:"驶向大海的路上，你将穿过风暴。",col:"a heavy storm 一场暴风雨"},
+  {unit:"u1",batch:2,w:"towards",ipa:"/təˈwɔːdz/",pos:"prep.",cn:"向着，朝着（某个方向）",tier:"core",bold:true,lesson:"develop",note:"后接方向或目标；英式 towards，美式也可写作 toward。",mem:"to（向）+ wards（方向）＝朝着。",ex:"The boat sails towards the sea.",exCn:"小船驶向大海。",col:"walk towards 朝……走去"},
+  {unit:"u1",batch:2,w:"hope",ipa:"/həʊp/",pos:"v.",cn:"希望，期望，指望",tier:"core",bold:true,lesson:"develop",note:"hope to do sth 希望做某事；hope + that 从句；不说 hope sb to do。",mem:"hope 三个字母，心里有盼望。",ex:"We hope you will try your best.",exCn:"我们希望你尽全力。",col:"hope to do sth 希望做某事"},
+  // ========== u2 More than fun｜教材 44 词条，分 2 批 ==========
+  // u2-batch1 课文 p32-35【23条｜默认加载】
+  {unit:"u2",batch:1,w:"rock music",ipa:"/rɒk ˈmjuːzɪk/",pos:"phr.",cn:"摇滚乐",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u2",batch:1,w:"electric",ipa:"/ɪˈlektrɪk/",pos:"adj.",cn:"用电的；电动的",tier:"core",bold:true,lesson:"understand",note:"electric guitar 电吉他；electrical 指“与电有关的”。",mem:"electr（电）+ ic 形容词后缀。",ex:"He plays an electric guitar in the band.",exCn:"他在乐队里弹电吉他。",col:"electric guitar 电吉他"},
+  {unit:"u2",batch:1,w:"guitar",ipa:"/ɡɪˈtɑː/",pos:"n.",cn:"吉他",tier:"core",bold:true,lesson:"understand",note:"play the guitar 弹吉他，乐器名词前加 the。",mem:"gui-tar，抱在怀里弹奏的乐器。",ex:"She practises the guitar every day.",exCn:"她每天练吉他。",col:"play the guitar 弹吉他"},
+  {unit:"u2",batch:1,w:"band",ipa:"/bænd/",pos:"n.",cn:"乐队，乐团",tier:"core",bold:true,lesson:"understand",note:"a rock band 摇滚乐队；band 还可指“带子、条纹”。",mem:"band 像一排人排在一起演奏。",ex:"The band played on the stage.",exCn:"乐队在舞台上演奏。",col:"form a band 组建乐队"},
+  {unit:"u2",batch:1,w:"sound",ipa:"/saʊnd/",pos:"n.",cn:"声音",tier:"core",bold:true,lesson:"understand",note:"sound 泛指听到的声音；noise 噪音；voice 人的嗓音；sound 还可作系动词“听起来”。",mem:"sound 也可译作“听起来”。",ex:"The sound of the music filled the hall.",exCn:"音乐声充满了大厅。",col:"the sound of ... ……的声音"},
+  {unit:"u2",batch:1,w:"different",ipa:"/ˈdɪfrənt/",pos:"adj.",cn:"不同的，不一样的",tier:"core",bold:true,lesson:"understand",note:"be different from 与……不同；名词 difference 区别。",mem:"differ（不同）+ ent 形容词后缀。",ex:"Clubs are different from classes.",exCn:"社团和课堂不一样。",col:"be different from 与……不同"},
+  {unit:"u2",batch:1,w:"suddenly",ipa:"/ˈsʌdənli/",pos:"adv.",cn:"突然，突如其来地",tier:"core",bold:true,lesson:"understand",note:"形容词 sudden；suddenly 常放句首或动词前。",mem:"sudden（突然）+ ly 副词后缀。",ex:"Suddenly, a good idea hit me.",exCn:"突然，我想到一个好主意。",col:"all of a sudden 突然"},
+  {unit:"u2",batch:1,w:"hit",ipa:"/hɪt/",pos:"v.",cn:"使（某人）突然意识到；打，击中",tier:"core",bold:true,lesson:"understand",note:"过去式、过去分词仍为 hit；hit sb 指念头突然击中某人。",mem:"hit 一击，点子像被击中脑袋。",ex:"It hit me that I could join the band.",exCn:"我突然想到可以加入乐队。",col:"hit sb 使某人突然意识到"},
+  {unit:"u2",batch:1,w:"rush",ipa:"/rʌʃ/",pos:"v.",cn:"冲，奔",tier:"core",bold:true,lesson:"understand",note:"rush to do 匆忙做；in a rush 匆忙地。",mem:"rush 三个字母，跑得快。",ex:"Don't rush; take your time.",exCn:"别急，慢慢来。",col:"rush out 冲出去"},
+  {unit:"u2",batch:1,w:"festival",ipa:"/ˈfestɪvl/",pos:"n.",cn:"（电影、戏剧、音乐等的）节，节庆，汇演",tier:"core",bold:true,lesson:"understand",note:"the school art festival 学校艺术节；Spring Festival 春节。",mem:"fest（节日）+ ival 名词后缀。",ex:"Our school held a music festival.",exCn:"我们学校举办了音乐节。",col:"art festival 艺术节"},
+  {unit:"u2",batch:1,w:"decide",ipa:"/dɪˈsaɪd/",pos:"v.",cn:"决定",tier:"core",bold:true,lesson:"understand",note:"decide to do sth 决定做某事；名词 decision 决定。",mem:"de-cide，把主意切下来、定下来。",ex:"She decided to join the volleyball club.",exCn:"她决定加入排球俱乐部。",col:"decide to do sth 决定做某事"},
+  {unit:"u2",batch:1,w:"practice",ipa:"/ˈpræktɪs/",pos:"n.",cn:"练习",tier:"core",bold:true,lesson:"understand",note:"practice 作名词；英式英语动词拼 practise；Practice makes perfect. 熟能生巧。",mem:"practice 是反复做直到熟练。",ex:"Practice helps you improve.",exCn:"练习帮助你进步。",col:"do practice 做练习"},
+  {unit:"u2",batch:1,w:"stage",ipa:"/steɪdʒ/",pos:"n.",cn:"舞台；阶段",tier:"core",bold:true,lesson:"understand",note:"on the stage 在舞台上；stage 还指发展“阶段”。",mem:"stage 是演员站立表演的地方。",ex:"The singers stood on the stage.",exCn:"歌手们站在舞台上。",col:"on the stage 在舞台上"},
+  {unit:"u2",batch:1,w:"nod",ipa:"/nɒd/",pos:"v.",cn:"点头",tier:"core",bold:true,lesson:"understand",note:"nod at/to sb 向某人点头；过去式 nodded（双写 d）。",mem:"nod 头上下轻轻一点。",ex:"She nodded with a smile.",exCn:"她微笑着点头。",col:"nod at sb 向某人点头"},
+  {unit:"u2",batch:1,w:"instrument",ipa:"/ˈɪnstrəmənt/",pos:"n.",cn:"乐器；仪器，器械",tier:"core",bold:true,lesson:"understand",note:"musical instrument 乐器；play an instrument 演奏乐器。",mem:"instru-ment，工具引申为乐器。",ex:"Guitar is my favourite instrument.",exCn:"吉他是我最喜欢的乐器。",col:"musical instrument 乐器"},
+  {unit:"u2",batch:1,w:"everybody",ipa:"/ˈevribɒdi/",pos:"pron.",cn:"每个人，人人",tier:"core",bold:true,lesson:"understand",note:"相当于 everyone，后接单数谓语；反义词 nobody。",mem:"every（每一）+ body（人）＝每个人。",ex:"Everybody enjoyed the show.",exCn:"每个人都喜欢这场演出。",col:"后接单数动词"},
+  {unit:"u2",batch:1,w:"smile",ipa:"/smaɪl/",pos:"n. & v.",cn:"笑容；微笑",tier:"core",bold:true,lesson:"understand",note:"smile at sb 对某人微笑；smile 微笑，laugh 大笑。",mem:"smile 是嘴角轻轻上扬。",ex:"She had a big smile on her face.",exCn:"她脸上挂着灿烂的笑容。",col:"smile at sb 对某人微笑"},
+  {unit:"u2",batch:1,w:"enjoy",ipa:"/ɪnˈdʒɔɪ/",pos:"v.",cn:"喜欢；享受……的乐趣",tier:"core",bold:true,lesson:"understand",note:"enjoy doing sth 喜欢做某事；enjoy oneself 玩得开心。",mem:"en + joy（快乐）＝享受快乐。",ex:"I enjoy playing volleyball with friends.",exCn:"我喜欢和朋友打排球。",col:"enjoy doing sth 喜欢做某事"},
+  {unit:"u2",batch:1,w:"skate",ipa:"/skeɪt/",pos:"v.",cn:"滑冰，溜冰",tier:"core",bold:true,lesson:"understand",note:"go skating 去滑冰；名词 skater 滑冰者。",mem:"skate 像冰刀划过冰面。",ex:"We learn to skate in winter.",exCn:"我们冬天学滑冰。",col:"go skating 去滑冰"},
+  {unit:"u2",batch:1,w:"club",ipa:"/klʌb/",pos:"n.",cn:"俱乐部；社团",tier:"core",bold:true,lesson:"understand",note:"join a club 加入社团；the chess club 象棋社。",mem:"club 是有共同爱好的人聚在一起的地方。",ex:"Which club do you want to join?",exCn:"你想加入哪个社团？",col:"join a club 加入俱乐部"},
+  {unit:"u2",batch:1,w:"volleyball",ipa:"/ˈvɒlibɔːl/",pos:"n.",cn:"排球（运动）",tier:"core",bold:true,lesson:"understand",note:"play volleyball 打排球，球类名词前不加 the。",mem:"volley（空中截击）+ ball（球）。",ex:"We play volleyball after class.",exCn:"我们课后打排球。",col:"play volleyball 打排球"},
+  {unit:"u2",batch:1,w:"traditional",ipa:"/trəˈdɪʃənəl/",pos:"adj.",cn:"传统的；习俗的；惯例的",tier:"core",bold:true,lesson:"understand",note:"traditional Chinese culture 中国传统文化；名词 tradition 传统。",mem:"tradition（传统）+ al 形容词后缀。",ex:"Paper-cutting is a traditional Chinese art.",exCn:"剪纸是中国传统艺术。",col:"traditional art 传统艺术"},
+  {unit:"u2",batch:1,w:"paper-cutting",ipa:"/ˈpeɪpə ˈkʌtɪŋ/",pos:"phr.",cn:"剪纸",tier:"read",bold:false,lesson:"understand"},
+
+  // u2-batch2 课文 p38-41【21条｜加载更多】
+  {unit:"u2",batch:2,w:"hold",ipa:"/həʊld/",pos:"v.",cn:"握住，抓住；抱住；举办",tier:"core",bold:true,lesson:"develop",note:"过去式、过去分词 held；hold a party 举办聚会。",mem:"hold 双手握住、托住。",ex:"Hold the book with both hands.",exCn:"双手握住书。",col:"hold on 坚持；稍等"},
+  {unit:"u2",batch:2,w:"ground",ipa:"/ɡraʊnd/",pos:"n.",cn:"地，地面",tier:"core",bold:true,lesson:"develop",note:"on the ground 在地上；ground 还指“场地、理由”。",mem:"ground 是脚踩的那层地面。",ex:"The ball lay on the ground.",exCn:"球躺在地上。",col:"on the ground 在地上"},
+  {unit:"u2",batch:2,w:"weak",ipa:"/wiːk/",pos:"adj.",cn:"虚弱的，不强壮的；（能力）弱的",tier:"core",bold:true,lesson:"develop",note:"be weak in 不擅长……；反义词 strong 强壮的。",mem:"weak 发音贴近“危克”，身体弱。",ex:"He is weak in maths but good at music.",exCn:"他数学弱但擅长音乐。",col:"be weak in 不擅长"},
+  {unit:"u2",batch:2,w:"high",ipa:"/haɪ/",pos:"adj.",cn:"高的",tier:"core",bold:true,lesson:"develop",note:"high 指高度、水平；tall 多指人或具体物的身高；反义词 low。",mem:"high 向上够得高。",ex:"The birds fly high in the sky.",exCn:"鸟儿在高空飞翔。",col:"high up 在高处"},
+  {unit:"u2",batch:2,w:"nature",ipa:"/ˈneɪtʃə/",pos:"n.",cn:"大自然，自然界",tier:"core",bold:true,lesson:"develop",note:"in nature 在自然界；形容词 natural 自然的。",mem:"nature 是山川草木、飞禽走兽的总称。",ex:"We learn about nature in the park.",exCn:"我们在公园里了解大自然。",col:"in nature 在自然界"},
+  {unit:"u2",batch:2,w:"notebook",ipa:"/ˈnəʊtbʊk/",pos:"n.",cn:"笔记本",tier:"core",bold:true,lesson:"develop",note:"note（笔记）+ book（本子）合成；write in a notebook 记在笔记本上。",mem:"note + book 两个词拼在一起。",ex:"She wrote the idea in her notebook.",exCn:"她把想法记在笔记本上。",col:"keep a notebook 记笔记"},
+  {unit:"u2",batch:2,w:"awake",ipa:"/əˈweɪk/",pos:"adj.",cn:"醒着的",tier:"core",bold:true,lesson:"develop",note:"be awake 醒着；反义词 asleep 睡着的；awake 通常不放在名词前。",mem:"a + wake（醒）＝醒着的。",ex:"I stayed awake, thinking about the show.",exCn:"我睡不着，想着那场演出。",col:"stay awake 醒着"},
+  {unit:"u2",batch:2,w:"midnight",ipa:"/ˈmɪdnaɪt/",pos:"n.",cn:"午夜",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u2",batch:2,w:"appear",ipa:"/əˈpɪə/",pos:"v.",cn:"（尤指突然）出现，呈现",tier:"core",bold:true,lesson:"develop",note:"appear 出现；反义词 disappear 消失；appear to do 似乎做某事。",mem:"ap + pear（显现）＝冒出来。",ex:"A smile appeared on her face.",exCn:"她脸上露出了笑容。",col:"appear on 出现在……上"},
+  {unit:"u2",batch:2,w:"heart",ipa:"/hɑːt/",pos:"n.",cn:"心（脏）；内心",tier:"core",bold:true,lesson:"develop",note:"by heart 凭记忆；lose heart 灰心；heart 心脏，mind 头脑。",mem:"heart 中间藏着 art，心里装着热爱。",ex:"The story touched my heart.",exCn:"这个故事触动了我的心。",col:"touch one's heart 触动人心"},
+  {unit:"u2",batch:2,w:"almost",ipa:"/ˈɔːlməʊst/",pos:"adv.",cn:"几乎，差不多",tier:"core",bold:true,lesson:"develop",note:"almost 修饰动词、形容词或副词，与 nearly 近义。",mem:"al + most（大部分）＝几乎。",ex:"It was almost midnight when we finished.",exCn:"我们忙完时快午夜了。",col:"almost every 几乎每个"},
+  {unit:"u2",batch:2,w:"tap",ipa:"/tæp/",pos:"v.",cn:"（用手指）轻拍，轻叩，轻敲",tier:"core",bold:true,lesson:"develop",note:"tap on the door 轻敲门；tap 也可作名词“轻叩”。",mem:"tap 手指轻轻一点的动作。",ex:"She tapped me on the shoulder.",exCn:"她轻拍我的肩膀。",col:"tap on 轻敲……"},
+  {unit:"u2",batch:2,w:"shake",ipa:"/ʃeɪk/",pos:"v.",cn:"摇动；抖动；握手",tier:"core",bold:true,lesson:"develop",note:"过去式 shook，过去分词 shaken；shake hands 握手。",mem:"shake 左右来回晃动。",ex:"Shake the bottle before opening.",exCn:"打开前摇晃瓶子。",col:"shake hands 握手"},
+  {unit:"u2",batch:2,w:"classmate",ipa:"/ˈklɑːsmeɪt/",pos:"n.",cn:"同班同学",tier:"core",bold:true,lesson:"develop",note:"class（班级）+ mate（伙伴）合成；同类 roommate 室友、teammate 队友。",mem:"class + mate 两个词拼在一起。",ex:"My classmate helped me with the project.",exCn:"我的同班同学帮我做课题。",col:"in the same class 同班"},
+  {unit:"u2",batch:2,w:"lonely",ipa:"/ˈləʊnli/",pos:"adj.",cn:"孤单的，寂寞的",tier:"core",bold:true,lesson:"develop",note:"lonely 强调情感上孤独；alone 强调独自一人的状态；名词 loneliness。",mem:"lone（独自）+ ly。",ex:"The new student felt lonely at first.",exCn:"新同学一开始觉得孤单。",col:"feel lonely 感到孤独"},
+  {unit:"u2",batch:2,w:"magic",ipa:"/ˈmædʒɪk/",pos:"adj.",cn:"有魔力的，神奇的；n. 魔法",tier:"core",bold:true,lesson:"develop",note:"magic 可作形容词或名词；magical 表示“魔法般的、奇妙的”。",mem:"magic 像魔术一样变出来。",ex:"The music had a magic power.",exCn:"音乐有一种神奇的力量。",col:"magic power 魔力"},
+  {unit:"u2",batch:2,w:"joy",ipa:"/dʒɔɪ/",pos:"n.",cn:"欢欣，愉快，喜悦",tier:"core",bold:true,lesson:"develop",note:"to one's joy 令某人高兴的是；与动词 enjoy 同源。",mem:"joy 是开心时松的那口气。",ex:"The show brought us great joy.",exCn:"演出给我们带来了很大的快乐。",col:"to one's joy 令某人高兴的是"},
+  {unit:"u2",batch:2,w:"shelf",ipa:"/ʃelf/",pos:"n.",cn:"搁板，架子",tier:"core",bold:true,lesson:"develop",note:"复数 shelves；on the shelf 在架子上。",mem:"shelf 是平放东西的板。",ex:"The book is on the top shelf.",exCn:"书在最上层架子上。",col:"on the shelf 在架子上"},
+  {unit:"u2",batch:2,w:"leave",ipa:"/liːv/",pos:"v.",cn:"离开；留下，落下",tier:"core",bold:true,lesson:"develop",note:"过去式 left；leave for 动身前往；leave sth + 地点 把某物落在某处。",mem:"leave 转身离开、留下东西。",ex:"Don't leave your notebook on the shelf.",exCn:"别把笔记本落在架子上。",col:"leave for 前往"},
+  {unit:"u2",batch:2,w:"page",ipa:"/peɪdʒ/",pos:"n.",cn:"（书、报纸、文件等的）页，面",tier:"core",bold:true,lesson:"develop",note:"turn to page 10 翻到第 10 页；page 也指网页。",mem:"page 是书翻开的一页。",ex:"Turn the page and read the story.",exCn:"翻页读这个故事。",col:"turn the page 翻页"},
+  {unit:"u2",batch:2,w:"ending",ipa:"/ˈendɪŋ/",pos:"n.",cn:"（故事、电影、活动等的）结局，结尾",tier:"core",bold:true,lesson:"develop",note:"end（结束）+ ing 名词后缀；a happy ending 圆满结局。",mem:"end + ing 表示事情的收尾。",ex:"The story has a warm ending.",exCn:"这个故事有一个温暖的结局。",col:"a happy ending 圆满结局"},
+
+  // ========== u3 Family ties｜教材 40 词条，分 2 批 ==========
+  // u3-batch1 课文 p48【15条｜默认加载】
+  {unit:"u3",batch:1,w:"silent",ipa:"/ˈsaɪlənt/",pos:"adj.",cn:"不作声的，沉默的",tier:"core",bold:true,lesson:"understand",note:"keep silent 保持沉默；名词 silence 沉默。",mem:"si-lent，一点声音都不出。",ex:"The room went silent before the show.",exCn:"演出前房间安静了下来。",col:"keep silent 保持沉默"},
+  {unit:"u3",batch:1,w:"along",ipa:"/əˈlɒŋ/",pos:"prep.",cn:"顺着，沿着",tier:"core",bold:true,lesson:"understand",note:"walk along the road 沿路走；along 还可作副词“一起”。",mem:"a + long（长）＝顺着长条方向走。",ex:"We walked along the mountain road.",exCn:"我们沿着山路走。",col:"walk along 沿着……走"},
+  {unit:"u3",batch:1,w:"mountain",ipa:"/ˈmaʊntən/",pos:"n.",cn:"高山，山岳",tier:"core",bold:true,lesson:"understand",note:"mountain 高山；hill 小山丘。",mem:"mount（山）+ ain 名词后缀。",ex:"The postman crossed the mountain.",exCn:"邮递员翻过了山。",col:"climb a mountain 爬山"},
+  {unit:"u3",batch:1,w:"road",ipa:"/rəʊd/",pos:"n.",cn:"路，道路，公路",tier:"core",bold:true,lesson:"understand",note:"road 公路；street 街道；way 路（也指方式）。",mem:"road 是供车辆行走的路。",ex:"There is a letter on the road to town.",exCn:"去镇上的路上有封信。",col:"on the road 在路上"},
+  {unit:"u3",batch:1,w:"handsome",ipa:"/ˈhænsəm/",pos:"adj.",cn:"（男子）英俊的，漂亮的",tier:"core",bold:true,lesson:"understand",note:"handsome 多形容男子英俊；pretty / beautiful 多形容女子美。",mem:"hand + some，长得让人想拍手称赞。",ex:"The handsome postman waved to us.",exCn:"那位英俊的邮递员向我们挥手。",col:"a handsome man 英俊的男子"},
+  {unit:"u3",batch:1,w:"strict",ipa:"/strɪkt/",pos:"adj.",cn:"严格的，严厉的",tier:"core",bold:true,lesson:"understand",note:"be strict with sb 对某人严格；be strict in sth 对某事严格。",mem:"strict 笔画紧、要求严。",ex:"My parents are strict with me, but they care.",exCn:"父母对我严格，但很关心我。",col:"be strict with sb 对某人严格"},
+  {unit:"u3",batch:1,w:"follow",ipa:"/ˈfɒləʊ/",pos:"v.",cn:"跟着，跟随；遵循",tier:"core",bold:true,lesson:"understand",note:"follow sb 跟随某人；follow the rules 遵守规则。",mem:"fol-low，跟在后面走。",ex:"The dog followed the postman down the road.",exCn:"狗跟着邮递员沿路走。",col:"follow sb 跟随某人"},
+  {unit:"u3",batch:1,w:"postman",ipa:"/ˈpəʊstmən/",pos:"n.",cn:"邮递员，邮差",tier:"core",bold:true,lesson:"understand",note:"post（邮政）+ man；复数 postmen。",mem:"post + man，送邮件的人。",ex:"The postman brings letters to our area.",exCn:"邮递员给我们这片地区送信。",col:"post office 邮局"},
+  {unit:"u3",batch:1,w:"touching",ipa:"/ˈtʌtʃɪŋ/",pos:"adj.",cn:"感人的，动人的",tier:"core",bold:true,lesson:"understand",note:"touch（触动）+ ing；a touching story 感人的故事。",mem:"touch 碰一下，心被触动。",ex:"The family story is really touching.",exCn:"这个家庭故事很感人。",col:"a touching story 感人的故事"},
+  {unit:"u3",batch:1,w:"son",ipa:"/sʌn/",pos:"n.",cn:"儿子",tier:"core",bold:true,lesson:"understand",note:"son 儿子；daughter 女儿；son 与 sun（太阳）同音。",mem:"son 与 sun 发音相同。",ex:"The son helped his father pull the trailer.",exCn:"儿子帮父亲拉拖车。",col:"the son of the family 家里的儿子"},
+  {unit:"u3",batch:1,w:"serve",ipa:"/sɜːv/",pos:"v.",cn:"为……工作；供职；服务",tier:"core",bold:true,lesson:"understand",note:"serve sb 为某人服务；名词 service 服务。",mem:"serve 伺候、为别人出力。",ex:"He served the village as a postman for years.",exCn:"他当邮递员为村子服务了多年。",col:"serve the people 为人民服务"},
+  {unit:"u3",batch:1,w:"area",ipa:"/ˈeəriə/",pos:"n.",cn:"（国家、市镇等的）地区，区域",tier:"core",bold:true,lesson:"understand",note:"area 地区；in the area 在该地区；area 还指面积。",mem:"a-rea，一片范围。",ex:"All the postmen in this area know him.",exCn:"这片地区的邮递员都认识他。",col:"in the area 在该地区"},
+  {unit:"u3",batch:1,w:"absent",ipa:"/ˈæbsənt/",pos:"adj.",cn:"不在的，缺席的",tier:"core",bold:true,lesson:"understand",note:"be absent from 缺席；反义词 present 在场的。",mem:"ab（离开）+ sent（在）＝不在场。",ex:"He was absent from work because of illness.",exCn:"他因病没来上班。",col:"be absent from 缺席"},
+  {unit:"u3",batch:1,w:"seldom",ipa:"/ˈseldəm/",pos:"adv.",cn:"很少，罕见，不常",tier:"core",bold:true,lesson:"understand",note:"seldom 是否定副词，置于实义动词前、be 动词后。",mem:"sel-dom，很少发生。",ex:"He seldom missed a day of work.",exCn:"他很少缺勤。",col:"seldom go out 很少出门"},
+  {unit:"u3",batch:1,w:"position",ipa:"/pəˈzɪʃən/",pos:"n.",cn:"职位，职务；位置",tier:"core",bold:true,lesson:"understand",note:"position 职位；job 工作；position 还指位置。",mem:"posit（放置）+ ion，被安放的岗位。",ex:"The postman's position is in this area.",exCn:"邮递员的岗位在这个片区。",col:"take a position 任职"},
+
+  // u3-batch2 课文 p49-57【25条｜加载更多】
+  {unit:"u3",batch:2,w:"carry",ipa:"/ˈkæri/",pos:"v.",cn:"把（某物或某人）带至（新地点或位置）；搬运",tier:"core",bold:true,lesson:"develop",note:"carry 搬运、携带；bring 带来；take 带走。",mem:"car-ry，用肩或手扛着走。",ex:"He carried the heavy letters up the mountain.",exCn:"他把沉甸甸的信件背上山。",col:"carry on 继续"},
+  {unit:"u3",batch:2,w:"across",ipa:"/əˈkrɒs/",pos:"prep.",cn:"从一边到另一边；穿过",tier:"core",bold:true,lesson:"develop",note:"across 从表面横穿；through 从内部穿过。",mem:"a + cross（横过）＝穿过。",ex:"The road runs across the valley.",exCn:"道路穿过山谷。",col:"walk across 走过"},
+  {unit:"u3",batch:2,w:"memory",ipa:"/ˈmeməri/",pos:"n.",cn:"记忆，回忆",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u3",batch:2,w:"tear",ipa:"/tɪə/",pos:"n.",cn:"眼泪，泪水",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u3",batch:2,w:"growth",ipa:"/ɡrəʊθ/",pos:"n.",cn:"（性格、智力或情感的）发展，成长",tier:"core",bold:true,lesson:"develop",note:"grow（成长）+ th 名词后缀；personal growth 个人成长。",mem:"grow + th，成长的过程。",ex:"Family love is part of our growth.",exCn:"家庭之爱是我们成长的一部分。",col:"personal growth 个人成长"},
+  {unit:"u3",batch:2,w:"hide",ipa:"/haɪd/",pos:"v.",cn:"把……藏起来，隐藏",tier:"core",bold:true,lesson:"develop",note:"过去式 hid，过去分词 hidden；hide from 躲避。",mem:"hide 藏到看不见的地方。",ex:"The boy hid his feelings from his parents.",exCn:"男孩对父母隐藏自己的情绪。",col:"hide away 藏起来"},
+  {unit:"u3",batch:2,w:"care",ipa:"/keə/",pos:"n. & v.",cn:"关心；在乎",tier:"core",bold:true,lesson:"develop",note:"care about 关心；take care of 照顾；care for 照料。",mem:"care 是心里一直牵挂。",ex:"The parents' care made him feel warm.",exCn:"父母的关心让他感到温暖。",col:"care about 关心"},
+  {unit:"u3",batch:2,w:"hug",ipa:"/hʌɡ/",pos:"n. & v.",cn:"拥抱",tier:"core",bold:true,lesson:"develop",note:"give sb a hug 拥抱某人。",mem:"hug 是双臂围住对方。",ex:"She gave her son a big hug.",exCn:"她紧紧拥抱了儿子。",col:"give sb a hug 拥抱某人"},
+  {unit:"u3",batch:2,w:"kiss",ipa:"/kɪs/",pos:"n. & v.",cn:"吻；亲吻",tier:"core",bold:true,lesson:"develop",note:"kiss sb 吻某人。",mem:"kiss 是嘴唇轻轻接触。",ex:"The kiss on the forehead showed love.",exCn:"额头上的亲吻表达了爱意。",col:"give sb a kiss 吻某人"},
+  {unit:"u3",batch:2,w:"marry",ipa:"/ˈmæri/",pos:"v.",cn:"结婚；娶；嫁",tier:"core",bold:true,lesson:"develop",note:"marry sb 与某人结婚；get married 结婚；名词 marriage。",mem:"ma-rry，两个人结成夫妻。",ex:"His parents married young and worked hard.",exCn:"他父母年轻时结婚，辛苦工作。",col:"get married 结婚"},
+  {unit:"u3",batch:2,w:"queen",ipa:"/kwiːn/",pos:"n.",cn:"女王；王后",tier:"core",bold:true,lesson:"develop",note:"king 国王；queen 女王或王后。",mem:"queen 像童话里的女王。",ex:"In the story, the kind queen helped the poor.",exCn:"故事里善良的女王帮助穷人。",col:"a beauty queen 选美皇后"},
+  {unit:"u3",batch:2,w:"pick",ipa:"/pɪk/",pos:"v.",cn:"挑选；选择；采摘",tier:"core",bold:true,lesson:"develop",note:"pick up 接载、捡起；pick out 挑出。",mem:"pick 用手指捡起、挑拣。",ex:"She picked a warm scarf for her father.",exCn:"她为父亲挑了一条暖和的围巾。",col:"pick up 接载；捡起"},
+  {unit:"u3",batch:2,w:"pick up",ipa:"/pɪk ʌp/",pos:"phr.",cn:"搭载，接载；捡起",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u3",batch:2,w:"actress",ipa:"/ˈæktrɪs/",pos:"n.",cn:"女演员",tier:"core",bold:true,lesson:"develop",note:"actor 男演员；actress 女演员，-ess 表女性。",mem:"act（表演）+ ress，女性表演者。",ex:"The actress played a postman's daughter.",exCn:"女演员演邮递员的女儿。",col:"a famous actress 著名女演员"},
+  {unit:"u3",batch:2,w:"change",ipa:"/tʃeɪndʒ/",pos:"v. & n.",cn:"换（衣服）；改变；变化",tier:"core",bold:true,lesson:"develop",note:"change clothes 换衣服；change one's mind 改变主意。",mem:"change 换成另一样。",ex:"He changed his clothes after work.",exCn:"他下班后换了衣服。",col:"change into 换上"},
+  {unit:"u3",batch:2,w:"race",ipa:"/reɪs/",pos:"v. & n.",cn:"比赛；赛跑；种族",tier:"core",bold:true,lesson:"develop",note:"race against time 与时间赛跑。",mem:"race 是大家同时起跑。",ex:"The two boys raced up the road.",exCn:"两个男孩沿路上赛跑。",col:"win a race 赢得比赛"},
+  {unit:"u3",batch:2,w:"serious",ipa:"/ˈsɪəriəs/",pos:"adj.",cn:"严重的；严肃的",tier:"core",bold:true,lesson:"develop",note:"serious problem 严重问题；反义词 light 轻松的。",mem:"se-ri-ous，表情不轻松。",ex:"The illness was not serious this time.",exCn:"这次病不重。",col:"serious illness 重病"},
+  {unit:"u3",batch:2,w:"disease",ipa:"/dɪˈziːz/",pos:"n.",cn:"疾病，病",tier:"core",bold:true,lesson:"develop",note:"disease 疾病（总称）；illness 生病状态；heart disease 心脏病。",mem:"dis（不）+ ease（安逸）＝身体不安康。",ex:"The doctor helped him fight the disease.",exCn:"医生帮他战胜疾病。",col:"heart disease 心脏病"},
+  {unit:"u3",batch:2,w:"stay",ipa:"/steɪ/",pos:"v.",cn:"停留，逗留，留下；保持",tier:"core",bold:true,lesson:"develop",note:"stay at home 待在家；stay healthy 保持健康。",mem:"stay 留在原地不动。",ex:"He stayed at home to look after his father.",exCn:"他留在家照顾父亲。",col:"stay up 熬夜"},
+  {unit:"u3",batch:2,w:"trailer",ipa:"/ˈtreɪlə/",pos:"n.",cn:"拖车，挂车",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u3",batch:2,w:"pull",ipa:"/pʊl/",pos:"v.",cn:"拉；扯；拖",tier:"core",bold:true,lesson:"develop",note:"pull 拉；push 推；pull together 齐心协力。",mem:"pull 朝自己这边拽。",ex:"Father and son pulled the heavy trailer together.",exCn:"父子俩一起拉沉重的拖车。",col:"pull together 齐心协力"},
+  {unit:"u3",batch:2,w:"bright",ipa:"/braɪt/",pos:"adj.",cn:"欢快的；充满生气的；明亮的",tier:"core",bold:true,lesson:"develop",note:"bright 明亮的、开朗的；a bright smile 灿烂的微笑。",mem:"bright 光线足、心情亮。",ex:"Her bright eyes told the story well.",exCn:"她明亮的眼神把故事讲得很生动。",col:"bright smile 灿烂的微笑"},
+  {unit:"u3",batch:2,w:"refuse",ipa:"/rɪˈfjuːz/",pos:"v.",cn:"拒绝，回绝",tier:"core",bold:true,lesson:"develop",note:"refuse to do sth 拒绝做某事；反义词 accept 接受。",mem:"re（回）+ fuse（流）＝回绝。",ex:"He refused to give up his dream.",exCn:"他拒绝放弃梦想。",col:"refuse to do sth 拒绝做某事"},
+  {unit:"u3",batch:2,w:"result",ipa:"/rɪˈzʌlt/",pos:"n.",cn:"结果，后果",tier:"core",bold:true,lesson:"develop",note:"as a result 结果；result in 导致。",mem:"re-sult，事情走到最后的结果。",ex:"As a result, their hard work paid off.",exCn:"结果他们的努力有了回报。",col:"as a result 结果"},
+  {unit:"u3",batch:2,w:"matter",ipa:"/ˈmætə/",pos:"v. & n.",cn:"重要，要紧，有关系；事情",tier:"core",bold:true,lesson:"develop",note:"It doesn't matter. 没关系；What's the matter? 怎么了？",mem:"matter 是值得在意的事。",ex:"What matters most is family love.",exCn:"最重要的是亲情。",col:"It doesn't matter. 没关系"},
+  {unit:"u3",batch:2,w:"power",ipa:"/ˈpaʊə/",pos:"v. & n.",cn:"给（车辆或机器）提供动力；力量，电力",tier:"core",bold:true,lesson:"develop",note:"power 作动词是提供动力；形容词 powerful 强大的。",mem:"pow-er，提供能量。",ex:"Love powered him through hard times.",exCn:"爱给了他度过艰难时期的动力。",col:"power the machine 给机器供能"},
+  // ========== u4 Time to celebrate｜教材 45 词条，分 2 批 ==========
+  // u4-batch1 课文 p64-65【21条｜默认加载】
+  {unit:"u4",batch:1,w:"unusual",ipa:"/ʌnˈjuːʒuəl/",pos:"adj.",cn:"不平常的，异常的",tier:"core",bold:true,lesson:"understand",note:"un（不）+ usual（平常的）；反义词 usual 平常的。",mem:"un 否定前缀 + usual。",ex:"It was an unusual Christmas dinner.",exCn:"那是一顿不寻常的圣诞晚餐。",col:"an unusual day 不平常的一天"},
+  {unit:"u4",batch:1,w:"university",ipa:"/ˌjuːnəˈvɜːsəti/",pos:"n.",cn:"大学",tier:"core",bold:true,lesson:"understand",note:"go to university 上大学；college 学院。",mem:"uni-ver-sity，综合大学。",ex:"She hopes to study medicine at university.",exCn:"她希望上大学学医。",col:"go to university 上大学"},
+  {unit:"u4",batch:1,w:"treat",ipa:"/triːt/",pos:"v.",cn:"请客，款待，招待；对待",tier:"core",bold:true,lesson:"understand",note:"treat sb to sth 请某人吃……；treat sb well 善待某人。",mem:"treat 把别人待成客人。",ex:"Grandpa treated us to a big meal.",exCn:"爷爷请我们吃了一顿大餐。",col:"treat sb to sth 请某人吃……"},
+  {unit:"u4",batch:1,w:"realise",ipa:"/ˈrɪəlaɪz/",pos:"v.",cn:"知道；明白；认识到",tier:"core",bold:true,lesson:"understand",note:"英式 realise，美式 realize；realisation 名词。",mem:"real（真的）+ ise，看清真相。",ex:"He realised how much his family cared.",exCn:"他意识到家人有多关心他。",col:"realise the importance 认识到重要性"},
+  {unit:"u4",batch:1,w:"dumpling",ipa:"/ˈdʌmplɪŋ/",pos:"n.",cn:"水饺；饺子",tier:"core",bold:true,lesson:"understand",note:"make dumplings 包饺子。",mem:"dump（团）+ ling，团成的小食。",ex:"We made dumplings for the reunion dinner.",exCn:"我们为团圆饭包了饺子。",col:"make dumplings 包饺子"},
+  {unit:"u4",batch:1,w:"whole",ipa:"/həʊl/",pos:"adj.",cn:"整个的，全部的",tier:"core",bold:true,lesson:"understand",note:"the whole + 单数名词；on the whole 总的来说。",mem:"whole 完整无缺、没缺一块。",ex:"The whole family sat around the table.",exCn:"全家人围坐在桌边。",col:"the whole family 全家"},
+  {unit:"u4",batch:1,w:"cucumber",ipa:"/ˈkjuːkʌmbə/",pos:"n.",cn:"黄瓜",tier:"core",bold:true,lesson:"understand",note:"cucumber 黄瓜，可数名词。",mem:"cu-cum-ber，长条绿蔬。",ex:"She cut the cucumber into round pieces.",exCn:"她把黄瓜切成圆片。",col:"a slice of cucumber 一片黄瓜"},
+  {unit:"u4",batch:1,w:"hang",ipa:"/hæŋ/",pos:"v.",cn:"悬挂；吊",tier:"core",bold:true,lesson:"understand",note:"过去式、过去分词 hung；hang up 挂断电话；hang lanterns 挂灯笼。",mem:"hang 东西被吊起来。",ex:"We hung red lanterns at the gate.",exCn:"我们在大门上挂了红灯笼。",col:"hang up 悬挂；挂断"},
+  {unit:"u4",batch:1,w:"balloon",ipa:"/bəˈluːn/",pos:"n.",cn:"气球",tier:"core",bold:true,lesson:"understand",note:"blow up a balloon 吹气球。",mem:"ball（球）+ oon，圆圆的气球。",ex:"Colourful balloons filled the room.",exCn:"彩色气球装满了房间。",col:"blow up a balloon 吹气球"},
+  {unit:"u4",batch:1,w:"lantern",ipa:"/ˈlæntən/",pos:"n.",cn:"灯笼；提灯",tier:"core",bold:true,lesson:"understand",note:"red lantern 红灯笼。",mem:"lantern 是里面点灯的罩子。",ex:"The lanterns hung along the street.",exCn:"灯笼沿街挂着。",col:"red lantern 红灯笼"},
+  {unit:"u4",batch:1,w:"dish",ipa:"/dɪʃ/",pos:"n.",cn:"（烹制好的）菜肴，一道菜；盘子",tier:"core",bold:true,lesson:"understand",note:"a traditional dish 一道传统菜；do the dishes 洗碗。",mem:"dish 盛菜的盘、盘中的菜。",ex:"Dumplings are my favourite dish.",exCn:"饺子是我最喜欢的菜。",col:"do the dishes 洗碗"},
+  {unit:"u4",batch:1,w:"joke",ipa:"/dʒəʊk/",pos:"v. & n.",cn:"说笑话；开玩笑；玩笑",tier:"core",bold:true,lesson:"understand",note:"play a joke on sb 开某人玩笑；joke with sb 与某人开玩笑。",mem:"joke 是逗人笑的话。",ex:"He joked about the round cucumber.",exCn:"他拿圆黄瓜开玩笑。",col:"play a joke on sb 开某人玩笑"},
+  {unit:"u4",batch:1,w:"law",ipa:"/lɔː/",pos:"n.",cn:"法则，法令；法律",tier:"core",bold:true,lesson:"understand",note:"against the law 违法；break the law 犯法；obey the law 守法。",mem:"law 是人人都要遵守的规则。",ex:"Everyone must obey the law.",exCn:"人人都要遵守法律。",col:"break the law 犯法"},
+  {unit:"u4",batch:1,w:"against the law",ipa:"/əˈɡenst ðə lɔː/",pos:"phr.",cn:"违法",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u4",batch:1,w:"shocked",ipa:"/ʃɒkt/",pos:"adj.",cn:"吃惊的，震惊的",tier:"core",bold:true,lesson:"understand",note:"be shocked at 对……震惊；动词 shock 使震惊。",mem:"shock（震动）+ ed，被惊到。",ex:"We were shocked by the bad news.",exCn:"我们被坏消息震惊了。",col:"be shocked at 对……震惊"},
+  {unit:"u4",batch:1,w:"laugh",ipa:"/lɑːf/",pos:"v. & n.",cn:"发出笑声，（大）笑；笑",tier:"core",bold:true,lesson:"understand",note:"laugh at 嘲笑；laugh 大笑，smile 微笑。",mem:"laugh 是张口出声地笑。",ex:"The funny story made everyone laugh.",exCn:"有趣的故事逗得大家大笑。",col:"laugh at 嘲笑"},
+  {unit:"u4",batch:1,w:"pork",ipa:"/pɔːk/",pos:"n.",cn:"猪肉",tier:"core",bold:true,lesson:"understand",note:"pork 猪肉；beef 牛肉；chicken 鸡肉；均为不可数。",mem:"pork 来自 pig（猪）。",ex:"The dish is made with pork and cabbage.",exCn:"这道菜用猪肉和白菜做的。",col:"pork dumplings 猪肉饺子"},
+  {unit:"u4",batch:1,w:"round",ipa:"/raʊnd/",pos:"adj. & prep.",cn:"圆形的，环形的；围绕",tier:"core",bold:true,lesson:"understand",note:"round face 圆脸；around 副词“周围”。",mem:"round 是圆圈闭合的形状。",ex:"The cucumber was cut into round slices.",exCn:"黄瓜被切成圆片。",col:"round shape 圆形"},
+  {unit:"u4",batch:1,w:"shape",ipa:"/ʃeɪp/",pos:"n. & v.",cn:"形，形状，外形；塑造",tier:"core",bold:true,lesson:"understand",note:"in the shape of 呈……形状；in good shape 状态好。",mem:"shape 是东西的轮廓。",ex:"The mooncake is in the shape of a full moon.",exCn:"月饼是满月形状的。",col:"in the shape of 呈……形状"},
+  {unit:"u4",batch:1,w:"reunion",ipa:"/ˌriːˈjuːniən/",pos:"n.",cn:"团圆，团聚",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u4",batch:1,w:"piece",ipa:"/piːs/",pos:"n.",cn:"块；片；段；截",tier:"core",bold:true,lesson:"understand",note:"a piece of 一块/片/段；pieces of 一片片。",mem:"piece 是从整体切下的一小块。",ex:"She gave each child a piece of cake.",exCn:"她给每个孩子一块蛋糕。",col:"a piece of 一块"},
+
+  // u4-batch2 课文 p65-73【24条｜加载更多】
+  {unit:"u4",batch:2,w:"knife",ipa:"/naɪf/",pos:"n.",cn:"刀",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u4",batch:2,w:"smell",ipa:"/smel/",pos:"n. & v.",cn:"气味；闻",tier:"core",bold:true,lesson:"develop",note:"the smell of ……的气味；smell 作系动词“闻起来”。",mem:"smell 是用鼻子感知。",ex:"The smell of dumplings filled the kitchen.",exCn:"饺子的香味充满厨房。",col:"the smell of ……的气味"},
+  {unit:"u4",batch:2,w:"fill",ipa:"/fɪl/",pos:"v.",cn:"弥漫，充满；装满",tier:"core",bold:true,lesson:"develop",note:"fill ... with ... 用……装满；be filled with 充满。",mem:"fill 是把空间填满。",ex:"Joy filled the whole house.",exCn:"欢乐充满了整座房子。",col:"be filled with 充满"},
+  {unit:"u4",batch:2,w:"Christmas",ipa:"/ˈkrɪsməs/",pos:"n.",cn:"圣诞节（期间）",tier:"core",bold:true,lesson:"develop",note:"at Christmas 在圣诞节；Merry Christmas 圣诞快乐。",mem:"Christ + mas，纪念基督的节日。",ex:"We celebrate Christmas with a big meal.",exCn:"我们吃大餐庆祝圣诞节。",col:"Merry Christmas 圣诞快乐"},
+  {unit:"u4",batch:2,w:"waste",ipa:"/weɪst/",pos:"n. & v.",cn:"废料，废弃物；浪费",tier:"core",bold:true,lesson:"develop",note:"waste 作名词废料；a waste of time 浪费时间；waste time 浪费时间。",mem:"waste 是没用处的东西。",ex:"We should sort the waste carefully.",exCn:"我们应该仔细分类垃圾。",col:"a waste of time 浪费时间"},
+  {unit:"u4",batch:2,w:"throw",ipa:"/θrəʊ/",pos:"v.",cn:"投，扔，抛，掷",tier:"core",bold:true,lesson:"develop",note:"throw away 扔掉；过去式 threw，过去分词 thrown。",mem:"throw 是手臂挥出去投。",ex:"Don't throw waste on the ground.",exCn:"别把垃圾扔在地上。",col:"throw away 扔掉"},
+  {unit:"u4",batch:2,w:"throw away",ipa:"/θrəʊ əˈweɪ/",pos:"phr.",cn:"扔掉，丢弃",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u4",batch:2,w:"pollution",ipa:"/pəˈluːʃən/",pos:"n.",cn:"污染",tier:"core",bold:true,lesson:"develop",note:"air pollution 空气污染；动词 pollute 污染。",mem:"pollute（污染）+ ion 名词后缀。",ex:"Plastic waste causes pollution.",exCn:"塑料垃圾造成污染。",col:"air pollution 空气污染"},
+  {unit:"u4",batch:2,w:"plastic",ipa:"/ˈplæstɪk/",pos:"adj. & n.",cn:"塑料制的；塑料",tier:"core",bold:true,lesson:"develop",note:"plastic bag 塑料袋；plastic 可作不可数名词。",mem:"plas-tic，一种合成材料。",ex:"We should use fewer plastic bags.",exCn:"我们应该少用塑料袋。",col:"plastic bag 塑料袋"},
+  {unit:"u4",batch:2,w:"celebrate",ipa:"/ˈseləbreɪt/",pos:"v.",cn:"庆祝",tier:"core",bold:true,lesson:"develop",note:"celebrate sth 庆祝某事；名词 celebration 庆祝活动。",mem:"celebr（荣誉）+ ate，举行庆典。",ex:"How do you celebrate the Spring Festival?",exCn:"你们怎么庆祝春节？",col:"celebrate a festival 庆祝节日"},
+  {unit:"u4",batch:2,w:"meal",ipa:"/miːl/",pos:"n.",cn:"一餐；饭",tier:"core",bold:true,lesson:"develop",note:"three meals a day 一日三餐；cook a meal 做饭。",mem:"meal 是一顿饭的分量。",ex:"The reunion meal lasted for hours.",exCn:"团圆饭吃了好几个小时。",col:"cook a meal 做饭"},
+  {unit:"u4",batch:2,w:"duty",ipa:"/ˈdjuːti/",pos:"n.",cn:"职责，义务",tier:"core",bold:true,lesson:"develop",note:"it's one's duty to do 做某事是某人的责任；on duty 值日。",mem:"du-ty，分内该做的事。",ex:"It is our duty to protect the environment.",exCn:"保护环境是我们的责任。",col:"on duty 值日；值班"},
+  {unit:"u4",batch:2,w:"shine",ipa:"/ʃaɪn/",pos:"v.",cn:"发光，发亮；照耀",tier:"core",bold:true,lesson:"develop",note:"过去式 shone；形容词 shiny 闪亮的。",mem:"shine 是光亮照出来。",ex:"The lanterns shone in the dark.",exCn:"灯笼在黑暗中发光。",col:"shine bright 闪闪发光"},
+  {unit:"u4",batch:2,w:"usually",ipa:"/ˈjuːʒuəli/",pos:"adv.",cn:"通常地；惯常地",tier:"core",bold:true,lesson:"develop",note:"形容词 usual；usually 置于实义动词前、be 动词后。",mem:"usual（平常）+ ly 副词后缀。",ex:"We usually have dumplings at Spring Festival.",exCn:"春节我们通常吃饺子。",col:"usually do 通常做"},
+  {unit:"u4",batch:2,w:"break",ipa:"/breɪk/",pos:"n. & v.",cn:"中断，暂停；休息；打破",tier:"core",bold:true,lesson:"develop",note:"take a break 休息一下；break 过去式 broke。",mem:"break 是原有的连续性断开。",ex:"We took a break after the long meal.",exCn:"大餐后我们休息了一会儿。",col:"take a break 休息一下"},
+  {unit:"u4",batch:2,w:"emergency",ipa:"/ɪˈmɜːdʒənsi/",pos:"n.",cn:"紧急情况，不测事件",tier:"core",bold:true,lesson:"develop",note:"in an emergency 在紧急情况下；emergency number 急救电话。",mem:"emerge（出现）+ ncy，突发状况。",ex:"In an emergency, stay calm and call for help.",exCn:"紧急情况下保持冷静并呼救。",col:"in an emergency 在紧急情况下"},
+  {unit:"u4",batch:2,w:"miss",ipa:"/mɪs/",pos:"v.",cn:"错过；想念",tier:"core",bold:true,lesson:"develop",note:"miss the bus 错过公交；miss sb 想念某人。",mem:"miss 是没赶上、放不下。",ex:"Hurry up, or we'll miss the dinner.",exCn:"快点，否则我们赶不上晚饭了。",col:"miss the chance 错过机会"},
+  {unit:"u4",batch:2,w:"thirsty",ipa:"/ˈθɜːsti/",pos:"adj.",cn:"渴的，口渴的；渴望的",tier:"core",bold:true,lesson:"develop",note:"be thirsty for 渴望；反义词 hungry 饿的。",mem:"thirst（口渴）+ y 形容词后缀。",ex:"The long walk made us thirsty.",exCn:"走了很久我们口渴了。",col:"be thirsty for 渴望"},
+  {unit:"u4",batch:2,w:"challenge",ipa:"/ˈtʃælɪndʒ/",pos:"n. & v.",cn:"挑战，具有挑战性的事物；向……挑战",tier:"core",bold:true,lesson:"develop",note:"face a challenge 面对挑战；take on a challenge 接受挑战。",mem:"chal-lenge，需要应对的难题。",ex:"Cleaning up waste is a big challenge.",exCn:"清理垃圾是一大挑战。",col:"face a challenge 面对挑战"},
+  {unit:"u4",batch:2,w:"patient",ipa:"/ˈpeɪʃənt/",pos:"n. & adj.",cn:"病人，患者；有耐心的",tier:"core",bold:true,lesson:"develop",note:"patient 作名词病人；be patient with 对……有耐心；名词 patience。",mem:"pa-tient，看病的人。",ex:"The doctor spoke kindly to each patient.",exCn:"医生对每位病人都很温和。",col:"be patient with 对……有耐心"},
+  {unit:"u4",batch:2,w:"situation",ipa:"/ˌsɪtʃuˈeɪʃən/",pos:"n.",cn:"形势，情况，状况，局面",tier:"core",bold:true,lesson:"develop",note:"in a ... situation 在……情况下。",mem:"situate（位于）+ ion，所处局面。",ex:"We discussed how to deal with the situation.",exCn:"我们讨论如何应对这个局面。",col:"in this situation 在这种情况下"},
+  {unit:"u4",batch:2,w:"regret",ipa:"/rɪˈɡret/",pos:"v. & n.",cn:"后悔（做了某事）；对……感到遗憾",tier:"core",bold:true,lesson:"develop",note:"regret doing 后悔做过；regret to do 遗憾要做。",mem:"re-gret，事后懊悔。",ex:"He regretted throwing away the old photo.",exCn:"他后悔扔掉了旧照片。",col:"regret doing sth 后悔做过某事"},
+  {unit:"u4",batch:2,w:"decision",ipa:"/dɪˈsɪʒən/",pos:"n.",cn:"决定，抉择",tier:"core",bold:true,lesson:"develop",note:"make a decision 做决定；动词 decide。",mem:"decide（决定）+ sion 名词后缀。",ex:"It was a hard decision, but he made it.",exCn:"这是个艰难的决定，但他做出了。",col:"make a decision 做决定"},
+  {unit:"u4",batch:2,w:"support",ipa:"/səˈpɔːt/",pos:"n. & v.",cn:"支持",tier:"core",bold:true,lesson:"develop",note:"support 作名词或动词；give support to 支持；support a family 养家。",mem:"sup（在下）+ port（搬）＝托住、支持。",ex:"His family's support gave him courage.",exCn:"家人的支持给了他勇气。",col:"give support to 支持"},
+  {unit:"u4",batch:2,w:"medical",ipa:"/ˈmedɪkəl/",pos:"adj.",cn:"医学的；医疗的",tier:"core",bold:true,lesson:"develop",note:"medical care 医疗；medicine 名词药；medical team 医疗队。",mem:"medic（医生）+ al，与医疗有关的。",ex:"The doctor gave the patient medical help.",exCn:"医生给了病人医疗帮助。",col:"medical care 医疗"},
+  {unit:"u4",batch:2,w:"firework",ipa:"/ˈfaɪəwɜːk/",pos:"n.",cn:"烟火，烟花",tier:"core",bold:true,lesson:"develop",note:"常用复数 fireworks；set off fireworks 放烟花。",mem:"fire（火）+ work（制品）＝烟火。",ex:"We watched fireworks on the festival night.",exCn:"节日夜晚我们看了烟花。",col:"set off fireworks 放烟花"},
+  // ========== u5 The power of plants｜教材 46 词条，分 2 批 ==========
+  // u5-batch1 课文 p80-81【20条｜默认加载】
+  {unit:"u5",batch:1,w:"within",ipa:"/wɪˈðɪn/",pos:"prep.",cn:"在（建筑或地区）里；在……之内",tier:"core",bold:true,lesson:"understand",note:"within the room 房间内；within 后接范围或时间。",mem:"with + in，在里面。",ex:"Most plants within the garden grow well.",exCn:"花园里大多数植物长得好。",col:"within reach 触手可及"},
+  {unit:"u5",batch:1,w:"quarter",ipa:"/ˈkwɔːtə/",pos:"n.",cn:"一刻钟，十五分钟；四分之一",tier:"core",bold:true,lesson:"understand",note:"a quarter past eight 八点一刻；quarter 也指四分之一。",mem:"quart（四分之一）+ er 名词后缀。",ex:"A quarter of the plants need more water.",exCn:"四分之一的植物需要更多水。",col:"a quarter past 几点一刻"},
+  {unit:"u5",batch:1,w:"workshop",ipa:"/ˈwɜːkʃɒp/",pos:"n.",cn:"车间，工场",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u5",batch:1,w:"leaf",ipa:"/liːf/",pos:"n.",cn:"叶，叶子",tier:"core",bold:true,lesson:"understand",note:"复数 leaves；turn over a new leaf 重新开始。",mem:"leaf 一片叶子，复数 f 变 v 再加 es。",ex:"The leaf turns green in spring.",exCn:"春天叶子变绿。",col:"tea leaf 茶叶"},
+  {unit:"u5",batch:1,w:"each",ipa:"/iːtʃ/",pos:"det.",cn:"（两个或两个以上人或物中的）每个，各",tier:"core",bold:true,lesson:"understand",note:"each + 单数名词/动词；each of 后接复数；each 强调个体，every 强调整体。",mem:"each 是一个个分别看。",ex:"Each plant needs sunlight and water.",exCn:"每株植物都需要阳光和水。",col:"each of 每一个"},
+  {unit:"u5",batch:1,w:"collect",ipa:"/kəˈlekt/",pos:"v.",cn:"收集，采集；使集中",tier:"core",bold:true,lesson:"understand",note:"collect stamps 集邮；collect leaves 采集树叶。",mem:"col（一起）+ lect（选）＝选到一起。",ex:"We collect fallen leaves in autumn.",exCn:"我们秋天收集落叶。",col:"collect stamps 集邮"},
+  {unit:"u5",batch:1,w:"root",ipa:"/ruːt/",pos:"n.",cn:"根",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u5",batch:1,w:"send",ipa:"/send/",pos:"v.",cn:"送出，发出；派遣",tier:"core",bold:true,lesson:"understand",note:"send out 发出；send sb sth 寄给某人某物。",mem:"send 把东西送出去。",ex:"Plants send out oxygen into the air.",exCn:"植物向空气中释放氧气。",col:"send out 发出"},
+  {unit:"u5",batch:1,w:"rise",ipa:"/raɪz/",pos:"v.",cn:"升高，上升；升起",tier:"core",bold:true,lesson:"understand",note:"过去式 rose，过去分词 risen；rise 不及物“自己上升”；raise 及物“举起”。",mem:"rise 是自己往上升。",ex:"The sun rises and the plants grow.",exCn:"太阳升起，植物生长。",col:"rise up 上升"},
+  {unit:"u5",batch:1,w:"stem",ipa:"/stem/",pos:"n.",cn:"（植物的）茎，梗，柄",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u5",batch:1,w:"mix",ipa:"/mɪks/",pos:"v.",cn:"（使）混合",tier:"core",bold:true,lesson:"understand",note:"mix A with B 把 A 和 B 混合；mixture 混合物。",mem:"mix 是搅在一起。",ex:"Mix water and soil for the seeds.",exCn:"把水和土混合给种子用。",col:"mix up 混淆"},
+  {unit:"u5",batch:1,w:"produce",ipa:"/prəˈdjuːs/",pos:"v.",cn:"（自然地）生产，产生，出产",tier:"core",bold:true,lesson:"understand",note:"produce 动词生产；product 名词产品；production 生产。",mem:"pro（向前）+ duce（引导）＝产出。",ex:"Green plants produce food from sunlight.",exCn:"绿色植物利用阳光制造养分。",col:"produce oxygen 产生氧气"},
+  {unit:"u5",batch:1,w:"sugar",ipa:"/ˈʃʊɡə/",pos:"n.",cn:"糖；糖分",tier:"core",bold:true,lesson:"understand",note:"sugar 不可数；plants make sugar 植物制造糖分。",mem:"sug-ar，甜的东西。",ex:"Plants use sunlight to make sugar.",exCn:"植物利用阳光制造糖分。",col:"brown sugar 红糖"},
+  {unit:"u5",batch:1,w:"product",ipa:"/ˈprɒdʌkt/",pos:"n.",cn:"（自然过程或化学反应的）生成物；产品",tier:"core",bold:true,lesson:"understand",note:"product 名词产品；produce 动词生产。",mem:"pro + duct（引导出来的东西）＝产物。",ex:"Oxygen is a product of plant growth.",exCn:"氧气是植物生长的生成物。",col:"natural product 天然产物"},
+  {unit:"u5",batch:1,w:"oxygen",ipa:"/ˈɒksɪdʒən/",pos:"n.",cn:"氧，氧气",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u5",batch:1,w:"human",ipa:"/ˈhjuːmən/",pos:"n. & adj.",cn:"人类；人；人类的",tier:"core",bold:true,lesson:"understand",note:"human being 人；humans 人类。",mem:"hu-man，人。",ex:"Humans breathe in oxygen from plants.",exCn:"人类吸入植物提供的氧气。",col:"human being 人类"},
+  {unit:"u5",batch:1,w:"though",ipa:"/ðəʊ/",pos:"adv. & conj.",cn:"可是，不过，然而；虽然",tier:"core",bold:true,lesson:"understand",note:"though 作副词常放句末；though 引导让步状语从句。",mem:"though 表示转折。",ex:"The plant is small, though it is strong.",exCn:"这株植物小，不过很结实。",col:"even though 即使"},
+  {unit:"u5",batch:1,w:"breathe",ipa:"/briːð/",pos:"v.",cn:"呼吸",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u5",batch:1,w:"soon",ipa:"/suːn/",pos:"adv.",cn:"不久，即刻，很快",tier:"core",bold:true,lesson:"understand",note:"as soon as 一……就……。",mem:"soon 是时间很短。",ex:"The seeds will sprout soon.",exCn:"种子很快就会发芽。",col:"as soon as 一……就"},
+  {unit:"u5",batch:1,w:"dark",ipa:"/dɑːk/",pos:"adj.",cn:"昏暗的；黑暗的；深色的",tier:"core",bold:true,lesson:"understand",note:"dark 黑暗；反义词 bright；dark 还指深色。",mem:"dark 是光线不足。",ex:"In the dark, plants stop growing fast.",exCn:"黑暗中植物停止快速生长。",col:"dark night 黑夜"},
+
+  // u5-batch2 课文 p81-89【26条｜加载更多】
+  {unit:"u5",batch:2,w:"rest",ipa:"/rest/",pos:"n. & v.",cn:"休息（时间）；剩余部分；休息",tier:"core",bold:true,lesson:"develop",note:"have a rest 休息；the rest of 其余的。",mem:"rest 停下来歇一歇。",ex:"Plants also rest at night.",exCn:"植物夜里也休息。",col:"have a rest 休息"},
+  {unit:"u5",batch:2,w:"natural",ipa:"/ˈnætʃərəl/",pos:"adj.",cn:"自然的，天然的",tier:"core",bold:true,lesson:"develop",note:"nature（自然）+ al；natural material 天然材料。",mem:"nature + al 形容词后缀。",ex:"Cotton is a natural material.",exCn:"棉花是天然材料。",col:"natural world 自然界"},
+  {unit:"u5",batch:2,w:"seed",ipa:"/siːd/",pos:"n.",cn:"种子，籽",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u5",batch:2,w:"grow",ipa:"/ɡrəʊ/",pos:"v.",cn:"生长；种植；成长",tier:"core",bold:true,lesson:"develop",note:"grow up 长大；grow into 长成；过去式 grew。",mem:"grow 从小长大。",ex:"Bamboo grows fast in warm weather.",exCn:"竹子在温暖天气里长得快。",col:"grow up 长大"},
+  {unit:"u5",batch:2,w:"part",ipa:"/pɑːt/",pos:"n.",cn:"部分；角色；零件",tier:"core",bold:true,lesson:"develop",note:"part of 一部分；take part in 参加。",mem:"part 是整体里的一块。",ex:"The stem is an important part of a plant.",exCn:"茎是植物的重要部分。",col:"part of ……的一部分"},
+  {unit:"u5",batch:2,w:"rainforest",ipa:"/ˈreɪnfɒrɪst/",pos:"n.",cn:"（热带）雨林",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u5",batch:2,w:"culture",ipa:"/ˈkʌltʃə/",pos:"n.",cn:"文化",tier:"core",bold:true,lesson:"develop",note:"traditional culture 传统文化；cultural 形容词。",mem:"cultur（耕种）+ e，农耕引申为文化。",ex:"Plants are part of our food culture.",exCn:"植物是我们饮食文化的一部分。",col:"traditional culture 传统文化"},
+  {unit:"u5",batch:2,w:"corn silk",ipa:"/kɔːn sɪlk/",pos:"phr.",cn:"玉米须",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u5",batch:2,w:"health",ipa:"/helθ/",pos:"n.",cn:"健康（状况）",tier:"core",bold:true,lesson:"develop",note:"healthy 形容词健康的；in good health 健康状况好。",mem:"heal（愈合）+ th，身体状态。",ex:"Fresh vegetables are good for health.",exCn:"新鲜蔬菜有益健康。",col:"in good health 健康状况良好"},
+  {unit:"u5",batch:2,w:"rose",ipa:"/rəʊz/",pos:"n.",cn:"玫瑰；蔷薇",tier:"core",bold:true,lesson:"develop",note:"rose 玫瑰；注意 rise 的过去式也是 rose，别混。",mem:"rose 一朵带刺的花。",ex:"The rose smells sweet in the yard.",exCn:"院子里的玫瑰很香。",col:"a bunch of roses 一束玫瑰"},
+  {unit:"u5",batch:2,w:"cotton",ipa:"/ˈkɒtn/",pos:"n.",cn:"棉花；棉布",tier:"core",bold:true,lesson:"develop",note:"cotton 不可数；cotton T-shirt 棉 T 恤。",mem:"cot-ton，白色棉桃。",ex:"This shirt is made of cotton.",exCn:"这件衬衫是棉的。",col:"cotton shirt 棉衬衫"},
+  {unit:"u5",batch:2,w:"bamboo",ipa:"/ˌbæmˈbuː/",pos:"n.",cn:"竹，竹子",tier:"core",bold:true,lesson:"develop",note:"bamboo 可数/不可数；a bamboo 一株竹。",mem:"bam-boo，长得高的空心草。",ex:"Pandas feed on bamboo leaves.",exCn:"熊猫吃竹叶。",col:"bamboo shoot 竹笋"},
+  {unit:"u5",batch:2,w:"popular",ipa:"/ˈpɒpjələ/",pos:"adj.",cn:"受大众喜爱的，受欢迎的",tier:"core",bold:true,lesson:"develop",note:"be popular with 受……欢迎；popular 流行的。",mem:"popul（人民）+ ar，受大众喜欢。",ex:"Bamboo is popular in Chinese gardens.",exCn:"竹子在中国园林里很受欢迎。",col:"be popular with 受……欢迎"},
+  {unit:"u5",batch:2,w:"key",ipa:"/kiː/",pos:"adj. & n.",cn:"至关重要的；必不可少的；钥匙；关键",tier:"core",bold:true,lesson:"develop",note:"key 作形容词关键的；key point 要点。",mem:"key 是开门的关键。",ex:"Water is key to plant growth.",exCn:"水对植物生长至关重要。",col:"key to ……的关键"},
+  {unit:"u5",batch:2,w:"news",ipa:"/njuːz/",pos:"n.",cn:"消息，新闻",tier:"core",bold:true,lesson:"develop",note:"news 不可数；a piece of news 一条消息。",mem:"new（新）+ s，新近的消息。",ex:"The good news is that plants are recovering.",exCn:"好消息是植物正在恢复。",col:"a piece of news 一条消息"},
+  {unit:"u5",batch:2,w:"prefer",ipa:"/prɪˈfɜː/",pos:"v.",cn:"更喜欢",tier:"core",bold:true,lesson:"develop",note:"prefer A to B 比起 B 更喜欢 A；prefer to do 更喜欢做。",mem:"pre（先）+ fer（拿）＝先拿、偏爱。",ex:"I prefer tea grown in the south.",exCn:"我更喜欢南方产的茶。",col:"prefer A to B 比起 B 更喜欢 A"},
+  {unit:"u5",batch:2,w:"coffee",ipa:"/ˈkɒfi/",pos:"n.",cn:"咖啡",tier:"core",bold:true,lesson:"develop",note:"coffee 不可数；a cup of coffee 一杯咖啡。",mem:"cof-fee，棕色饮品。",ex:"The coffee plant needs a warm climate.",exCn:"咖啡树需要温暖的气候。",col:"a cup of coffee 一杯咖啡"},
+  {unit:"u5",batch:2,w:"secret",ipa:"/ˈsiːkrɪt/",pos:"n. & adj.",cn:"秘密；秘密的",tier:"core",bold:true,lesson:"develop",note:"keep a secret 保密；secret 可作名词或形容词。",mem:"se-cret，不告诉别人的事。",ex:"The gardener knows the secret of healthy roses.",exCn:"园丁知道玫瑰长得好的秘诀。",col:"keep a secret 保密"},
+  {unit:"u5",batch:2,w:"husband",ipa:"/ˈhʌzbənd/",pos:"n.",cn:"丈夫",tier:"core",bold:true,lesson:"develop",note:"husband 丈夫；wife 妻子。",mem:"hus-band，家里的男主人。",ex:"The husband and wife grow vegetables together.",exCn:"夫妻俩一起种菜。",col:"husband and wife 夫妻"},
+  {unit:"u5",batch:2,w:"adult",ipa:"/ˈædʌlt/",pos:"n. & adj.",cn:"成人，成年人；成年的",tier:"core",bold:true,lesson:"develop",note:"adult 成年人；child 儿童。",mem:"a-dult，长大的人。",ex:"Both adults and children love plants.",exCn:"大人小孩都喜欢植物。",col:"adult education 成人教育"},
+  {unit:"u5",batch:2,w:"weekend",ipa:"/ˌwiːkˈend/",pos:"n.",cn:"周末",tier:"core",bold:true,lesson:"develop",note:"at/on the weekend 在周末；week（周）+ end（末尾）合成。",mem:"week + end 两个词拼在一起。",ex:"We often visit the garden at weekends.",exCn:"周末我们常去逛园子。",col:"at the weekend 在周末"},
+  {unit:"u5",batch:2,w:"chat",ipa:"/tʃæt/",pos:"v. & n.",cn:"闲聊，闲谈，聊天；聊天",tier:"core",bold:true,lesson:"develop",note:"chat with sb 与某人聊天；过去式 chatted（双写 t）。",mem:"chat 是轻松地说。",ex:"We chat about plants after lunch.",exCn:"午饭后我们聊植物。",col:"chat with sb 与某人聊天"},
+  {unit:"u5",batch:2,w:"relax",ipa:"/rɪˈlæks/",pos:"v.",cn:"放松，休息",tier:"core",bold:true,lesson:"develop",note:"relaxed 感到放松的；relaxing 令人放松的。",mem:"re-lax，松开紧绷。",ex:"Sitting in the garden helps me relax.",exCn:"坐在花园里让我放松。",col:"relax oneself 放松自己"},
+  {unit:"u5",batch:2,w:"yard",ipa:"/jɑːd/",pos:"n.",cn:"庭院；院子",tier:"core",bold:true,lesson:"develop",note:"yard 院子；back yard 后院。",mem:"yard 是房子周围的空地。",ex:"They grew roses in the front yard.",exCn:"他们在前院种玫瑰。",col:"back yard 后院"},
+  {unit:"u5",batch:2,w:"biscuit",ipa:"/ˈbɪskɪt/",pos:"n.",cn:"饼干",tier:"core",bold:true,lesson:"develop",note:"biscuit 饼干；cookie 曲奇。",mem:"bis-cuit，小块焙烤点心。",ex:"She fed the bird a biscuit in the yard.",exCn:"她在院子里喂了小鸟一块饼干。",col:"a packet of biscuits 一包饼干"},
+  {unit:"u5",batch:2,w:"connect",ipa:"/kəˈnekt/",pos:"v.",cn:"沟通；连接",tier:"core",bold:true,lesson:"develop",note:"connect A with/to B 把 A 与 B 连接；名词 connection。",mem:"con（一起）+ nect（系）＝系到一起。",ex:"Roots connect the plant with the soil.",exCn:"根把植物与土壤连在一起。",col:"connect with 与……连接"},
+  // ========== u6 Fantastic friends｜教材 47 词条，分 2 批 ==========
+  // u6-batch1 课文 p96-97【23条｜默认加载】
+  {unit:"u6",batch:1,w:"penguin",ipa:"/ˈpeŋɡwɪn/",pos:"n.",cn:"企鹅",tier:"core",bold:true,lesson:"understand",note:"penguin 企鹅，多生活在南极地区。",mem:"pen-guin，黑白羽毛、直立行走的鸟。",ex:"The penguin walks on the Antarctic ice.",exCn:"企鹅走在南极冰面上。",col:"a colony of penguins 一群企鹅"},
+  {unit:"u6",batch:1,w:"pigeon",ipa:"/ˈpɪdʒɪn/",pos:"n.",cn:"鸽子",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u6",batch:1,w:"surprise",ipa:"/səˈpraɪz/",pos:"n. & v.",cn:"意想不到的事；惊喜；使惊奇",tier:"core",bold:true,lesson:"understand",note:"to one's surprise 令某人惊讶的是；in surprise 惊讶地。",mem:"sur（上）+ prise（抓）＝突然被抓住、吃惊。",ex:"The bird's return was a surprise to us.",exCn:"鸟儿归来对我们是个惊喜。",col:"to one's surprise 令某人惊讶的是"},
+  {unit:"u6",batch:1,w:"knock",ipa:"/nɒk/",pos:"v.",cn:"碰撞；碰倒，撞倒；敲（门）",tier:"core",bold:true,lesson:"understand",note:"knock at/on the door 敲门；knock around 闲荡。",mem:"knock 敲出声响的动作。",ex:"Be careful not to knock the mirror over.",exCn:"小心别碰倒镜子。",col:"knock at the door 敲门"},
+  {unit:"u6",batch:1,w:"knock around",ipa:"/nɒk əˈraʊnd/",pos:"phr.",cn:"（在某处）悠闲地度过",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u6",batch:1,w:"droppings",ipa:"/ˈdrɒpɪŋz/",pos:"n.",cn:"（兽或鸟的）粪",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u6",batch:1,w:"boring",ipa:"/ˈbɔːrɪŋ/",pos:"adj.",cn:"无趣的，无聊的，乏味的",tier:"core",bold:true,lesson:"understand",note:"boring 令人无聊的；bored 感到无聊的。",mem:"bore（使厌烦）+ ing 形容词后缀。",ex:"The story was not boring at all.",exCn:"这个故事一点也不无聊。",col:"a boring film 无聊的电影"},
+  {unit:"u6",batch:1,w:"feed",ipa:"/fiːd/",pos:"v.",cn:"喂养，饲养，给……食物",tier:"core",bold:true,lesson:"understand",note:"feed on 以……为食；过去式、过去分词 fed。",mem:"feed 是把食物送到嘴边。",ex:"Pandas feed on bamboo leaves.",exCn:"熊猫以竹叶为食。",col:"feed on 以……为食"},
+  {unit:"u6",batch:1,w:"madly",ipa:"/ˈmædli/",pos:"adv.",cn:"发狂地；无法控制地",tier:"core",bold:true,lesson:"understand",note:"mad（疯狂的）+ ly；madly in love 热恋。",mem:"mad + ly 副词后缀。",ex:"The dog ran madly after the pigeon.",exCn:"狗发狂地追鸽子。",col:"madly in love 热恋"},
+  {unit:"u6",batch:1,w:"scary",ipa:"/ˈskeəri/",pos:"adj.",cn:"可怕的，骇人的，恐怖的",tier:"core",bold:true,lesson:"understand",note:"scare（惊吓）+ y；scared 感到害怕的。",mem:"scary 让人想躲开的样子。",ex:"The dark forest looked scary at night.",exCn:"夜里黑暗的森林看起来很吓人。",col:"a scary story 恐怖故事"},
+  {unit:"u6",batch:1,w:"research",ipa:"/rɪˈsɜːtʃ/",pos:"n. & v.",cn:"研究，调查",tier:"core",bold:true,lesson:"understand",note:"do research on 对……做研究；research 通常作不可数名词。",mem:"re（反复）+ search（搜寻）＝反复搜寻、研究。",ex:"They do research on wild birds.",exCn:"他们研究野生鸟类。",col:"do research on 研究……"},
+  {unit:"u6",batch:1,w:"recognise",ipa:"/ˈrekəɡnaɪz/",pos:"v.",cn:"认出；认识；辨认出",tier:"core",bold:true,lesson:"understand",note:"英式 recognise，美式 recognize；名词 recognition。",mem:"re（再）+ cogn（知道）＝再次认出来。",ex:"I recognised the bird from its red feathers.",exCn:"我凭红色羽毛认出了那只鸟。",col:"recognise by 凭……认出"},
+  {unit:"u6",batch:1,w:"themselves",ipa:"/ðəmˈselvz/",pos:"pron.",cn:"它们自己；他们自己；她们自己",tier:"core",bold:true,lesson:"understand",note:"反身代词，对应 they；by themselves 独自。",mem:"them + selves（自己）。",ex:"The animals built the nest themselves.",exCn:"动物们自己筑了巢。",col:"by themselves 独自"},
+  {unit:"u6",batch:1,w:"mirror",ipa:"/ˈmɪrə/",pos:"n.",cn:"镜子",tier:"core",bold:true,lesson:"understand",note:"mirror 镜子；look in the mirror 照镜子。",mem:"mir-ror，能映出影像的玻璃。",ex:"The bird saw itself in the mirror.",exCn:"鸟在镜子里看到了自己。",col:"look in the mirror 照镜子"},
+  {unit:"u6",batch:1,w:"itself",ipa:"/ɪtˈself/",pos:"pron.",cn:"自己，自身",tier:"core",bold:true,lesson:"understand",note:"it 的反身代词，指动物或事物；by itself 独自。",mem:"it + self（自己）。",ex:"The cat cleaned itself after the meal.",exCn:"猫吃完东西后清洁了自己。",col:"by itself 独自"},
+  {unit:"u6",batch:1,w:"maybe",ipa:"/ˈmeɪbi/",pos:"adv.",cn:"也许，大概，可能",tier:"core",bold:true,lesson:"understand",note:"maybe 常放句首；may be 是“情态动词 + be”，别混。",mem:"may（可能）+ be（是）合写。",ex:"Maybe the wolf lives in that forest.",exCn:"也许狼住在那片森林里。",col:"maybe so 也许是"},
+  {unit:"u6",batch:1,w:"several",ipa:"/ˈsevrəl/",pos:"det.",cn:"几个，数个，一些",tier:"core",bold:true,lesson:"understand",note:"several + 可数名词复数；数量多于 two、少于 many。",mem:"sev-eral，若干个。",ex:"Several penguins stood on the rock.",exCn:"几只企鹅站在岩石上。",col:"several times 几次"},
+  {unit:"u6",batch:1,w:"kilometre",ipa:"/ˈkɪləˌmiːtə/",pos:"n.",cn:"千米，公里",tier:"core",bold:true,lesson:"understand",note:"英式 kilometre，美式 kilometer；缩写 km。",mem:"kilo（千）+ metre（米）合成词。",ex:"The island is ten kilometres away.",exCn:"岛屿在十公里外。",col:"per kilometre 每公里"},
+  {unit:"u6",batch:1,w:"lost",ipa:"/lɒst/",pos:"adj.",cn:"迷路的；丢失的",tier:"core",bold:true,lesson:"understand",note:"get lost 迷路；lost 是 lose 的过去分词作形容词。",mem:"lost 是找不到方向。",ex:"The lost wolf found its way back.",exCn:"迷路的狼找到了回去的路。",col:"get lost 迷路"},
+  {unit:"u6",batch:1,w:"get lost",ipa:"/ɡet lɒst/",pos:"phr.",cn:"迷路",tier:"read",bold:false,lesson:"understand"},
+  {unit:"u6",batch:1,w:"speed",ipa:"/spiːd/",pos:"n. & v.",cn:"速度，速率；快速前进",tier:"core",bold:true,lesson:"understand",note:"at high speed 高速；speed up 加速。",mem:"speed 是移动的快慢。",ex:"The wolf ran at a surprising speed.",exCn:"狼以惊人的速度奔跑。",col:"at high speed 高速"},
+  {unit:"u6",batch:1,w:"amazing",ipa:"/əˈmeɪzɪŋ/",pos:"adj.",cn:"惊人的；了不起的",tier:"core",bold:true,lesson:"understand",note:"amaze（使惊奇）+ ing；amazed 感到惊奇的。",mem:"amazing 让人忍不住赞叹。",ex:"The ocean life is truly amazing.",exCn:"海洋生物真的很神奇。",col:"an amazing story 了不起的故事"},
+  {unit:"u6",batch:1,w:"enough",ipa:"/ɪˈnʌf/",pos:"pron. & adj. & adv.",cn:"足够；足够的；足够地",tier:"core",bold:true,lesson:"understand",note:"enough + 名词；形容词/副词 + enough。",mem:"enough 分量够了、不缺。",ex:"The animals have enough food for winter.",exCn:"动物们有足够过冬的食物。",col:"enough time 足够时间"},
+
+  // u6-batch2 课文 p99-105【24条｜加载更多】
+  {unit:"u6",batch:2,w:"beaver",ipa:"/ˈbiːvə/",pos:"n.",cn:"河狸，海狸",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u6",batch:2,w:"wolf",ipa:"/wʊlf/",pos:"n.",cn:"狼",tier:"core",bold:true,lesson:"develop",note:"复数 wolves；lone wolf 独来独往的人。",mem:"wolf 群居、会嚎叫的野兽。",ex:"A wolf howled in the forest at night.",exCn:"夜里一只狼在森林里嚎叫。",col:"a pack of wolves 一群狼"},
+  {unit:"u6",batch:2,w:"engineer",ipa:"/ˌendʒɪˈnɪə/",pos:"n.",cn:"工程师；设计师",tier:"core",bold:true,lesson:"develop",note:"engineer 工程师；engineering 工程学。",mem:"engine（引擎）+ er，修引擎的人。",ex:"The engineer designed a safe bridge for the animals.",exCn:"工程师为动物设计了一座安全的桥。",col:"a software engineer 软件工程师"},
+  {unit:"u6",batch:2,w:"hero",ipa:"/ˈhɪərəʊ/",pos:"n.",cn:"英雄",tier:"core",bold:true,lesson:"develop",note:"hero 英雄；复数 heroes；heroine 女英雄。",mem:"he-ro，故事里救场的人。",ex:"The vet was the hero who saved the panda.",exCn:"兽医是救了熊猫的英雄。",col:"a folk hero 民间英雄"},
+  {unit:"u6",batch:2,w:"earthquake",ipa:"/ˈɜːθkweɪk/",pos:"n.",cn:"地震",tier:"core",bold:true,lesson:"develop",note:"earth（地球）+ quake（震动）合成。",mem:"earth + quake，大地震动。",ex:"The earthquake shook the forest last year.",exCn:"去年地震震动了森林。",col:"a strong earthquake 强震"},
+  {unit:"u6",batch:2,w:"missing",ipa:"/ˈmɪsɪŋ/",pos:"adj.",cn:"找不到的；失踪的；缺失的",tier:"core",bold:true,lesson:"develop",note:"go missing 失踪；miss 动词、missing 形容词。",mem:"miss（丢失）+ ing。",ex:"The missing bird was found near the island.",exCn:"失踪的鸟在岛屿附近被找到。",col:"go missing 失踪"},
+  {unit:"u6",batch:2,w:"save",ipa:"/seɪv/",pos:"v.",cn:"救，拯救，挽救；节省",tier:"core",bold:true,lesson:"develop",note:"save sb from 救某人脱离；save time 节省时间。",mem:"save 是从危险中拉出来。",ex:"Rangers work to save endangered animals.",exCn:"护林员致力于拯救濒危动物。",col:"save one's life 救某人的命"},
+  {unit:"u6",batch:2,w:"dead",ipa:"/ded/",pos:"adj.",cn:"死的，去世的",tier:"core",bold:true,lesson:"develop",note:"dead 形容词；die 动词；death 名词。",mem:"dead 生命已经停止。",ex:"The dodo has been dead for hundreds of years.",exCn:"渡渡鸟已灭绝数百年。",col:"be dead 死的"},
+  {unit:"u6",batch:2,w:"dodo",ipa:"/ˈdəʊdəʊ/",pos:"n.",cn:"渡渡鸟",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u6",batch:2,w:"as dead as a dodo",ipa:"/əz ded əz ə ˈdəʊdəʊ/",pos:"phr.",cn:"彻底死亡；早已过时",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u6",batch:2,w:"character",ipa:"/ˈkærəktə/",pos:"n.",cn:"（书、剧本、电影中的）人物，角色；性格",tier:"core",bold:true,lesson:"develop",note:"character 角色；main character 主角。",mem:"char-acter，作品里的人物。",ex:"The fox is my favourite character in the story.",exCn:"狐狸是故事里我最喜欢的角色。",col:"main character 主角"},
+  {unit:"u6",batch:2,w:"museum",ipa:"/mjuːˈziːəm/",pos:"n.",cn:"博物馆，博物院",tier:"core",bold:true,lesson:"develop",note:"museum 博物馆；science museum 科学博物馆。",mem:"mu-seum，收藏展品的地方。",ex:"We saw dinosaur bones in the museum.",exCn:"我们在博物馆看到了恐龙骨头。",col:"a history museum 历史博物馆"},
+  {unit:"u6",batch:2,w:"island",ipa:"/ˈaɪlənd/",pos:"n.",cn:"岛，岛屿",tier:"core",bold:true,lesson:"develop",note:"on the island 在岛上；island 中的 s 不发音。",mem:"is + land，水中的陆地。",ex:"Many birds live on the small island.",exCn:"许多鸟住在小岛上。",col:"a desert island 荒岛"},
+  {unit:"u6",batch:2,w:"ocean",ipa:"/ˈəʊʃən/",pos:"n.",cn:"海洋，大海",tier:"core",bold:true,lesson:"develop",note:"ocean 大洋；sea 海；the Pacific Ocean 太平洋。",mem:"o-cean，大片咸水。",ex:"The whale swims across the ocean.",exCn:"鲸鱼游过海洋。",col:"the Pacific Ocean 太平洋"},
+  {unit:"u6",batch:2,w:"plenty",ipa:"/ˈplenti/",pos:"pron.",cn:"丰富，充足，众多，大量",tier:"core",bold:true,lesson:"develop",note:"plenty of 大量的，后接可数复数或不可数名词。",mem:"plent（满）+ y，绰绰有余。",ex:"The forest has plenty of fresh water.",exCn:"森林里有充足的淡水。",col:"plenty of 大量的"},
+  {unit:"u6",batch:2,w:"friendly",ipa:"/ˈfrendli/",pos:"adj.",cn:"友好的，友善的",tier:"core",bold:true,lesson:"develop",note:"friend（朋友）+ ly；be friendly to 对……友好。",mem:"friend + ly 形容词后缀。",ex:"The dolphin is friendly to divers.",exCn:"海豚对潜水者很友善。",col:"be friendly to 对……友好"},
+  {unit:"u6",batch:2,w:"peaceful",ipa:"/ˈpiːsfl/",pos:"adj.",cn:"和平的，非暴力的；平静的",tier:"core",bold:true,lesson:"develop",note:"peace（和平）+ ful；peaceful life 平静生活。",mem:"peace + ful 形容词后缀。",ex:"The island is a peaceful home for birds.",exCn:"这座岛是鸟儿平静的家园。",col:"a peaceful place 宁静的地方"},
+  {unit:"u6",batch:2,w:"arrive",ipa:"/əˈraɪv/",pos:"v.",cn:"到达，抵达",tier:"core",bold:true,lesson:"develop",note:"arrive in + 大地点；arrive at + 小地点；reach 为及物动词。",mem:"ar-rive，到站、抵达。",ex:"The rescue team arrived before dark.",exCn:"救援队天黑前抵达。",col:"arrive at 到达（小地点）"},
+  {unit:"u6",batch:2,w:"forest",ipa:"/ˈfɒrɪst/",pos:"n.",cn:"森林，林区",tier:"core",bold:true,lesson:"develop",note:"forest 森林；rain forest 雨林。",mem:"for-est，成片的树林。",ex:"Many wild animals live in the forest.",exCn:"许多野生动物住在森林里。",col:"a rain forest 雨林"},
+  {unit:"u6",batch:2,w:"hunt",ipa:"/hʌnt/",pos:"v.",cn:"打猎；猎杀；搜寻",tier:"core",bold:true,lesson:"develop",note:"hunt for 搜寻；hunter 猎人。",mem:"hunt 是追踪猎物。",ex:"Wolves hunt in groups at night.",exCn:"狼群夜间成群捕猎。",col:"hunt for 搜寻"},
+  {unit:"u6",batch:2,w:"die",ipa:"/daɪ/",pos:"v.",cn:"死去，死亡",tier:"core",bold:true,lesson:"develop",note:"die 动词；die out 灭绝；dead 形容词；death 名词。",mem:"die 是生命终止。",ex:"If we do not protect them, some species may die.",exCn:"如果不保护，一些物种可能灭绝。",col:"die of 死于"},
+  {unit:"u6",batch:2,w:"die out",ipa:"/daɪ aʊt/",pos:"phr.",cn:"消失；绝迹，灭绝",tier:"read",bold:false,lesson:"develop"},
+  {unit:"u6",batch:2,w:"full",ipa:"/fʊl/",pos:"adj.",cn:"满的；满是……的",tier:"core",bold:true,lesson:"develop",note:"be full of 充满；反义词 empty 空的。",mem:"full 是装得满满的。",ex:"The forest is full of bird songs.",exCn:"森林里满是鸟鸣。",col:"be full of 充满"},
+  {unit:"u6",batch:2,w:"fantastic",ipa:"/fænˈtæstɪk/",pos:"adj.",cn:"极好的，吸引人的，有趣的",tier:"core",bold:true,lesson:"develop",note:"fantastic 极好的，近义 wonderful。",mem:"fan-tas-tic，像幻想一样美妙。",ex:"The trip to the island was fantastic.",exCn:"岛上之行棒极了。",col:"a fantastic view 绝美的景色"},
+  {unit:"u6",batch:2,w:"as happy as a clam",ipa:"/əz ˈhæpi əz ə klæm/",pos:"phr.",cn:"非常高兴的，相当满足的",tier:"read",bold:false,lesson:"develop"}
+
+];
+
+function toWord(x){
+  return {
+    w:x.w, ipa:x.ipa, pos:x.pos, cn:x.cn,
+    tier:x.tier || (x.bold ? 'core' : 'read'), batch:x.batch || 1, lesson:x.lesson || '',
+    note:x.note || '', mem:x.mem || '', ex:x.ex || '', exCn:x.exCn || '',
+    col:x.col || '', ex2:x.ex2 || '', ex2Cn:x.ex2Cn || ''
+  };
+}
+function validateWordList(){
+  const need = ['w', 'ipa', 'pos', 'cn'];
+  const bad = [];
+  ALL_WORDS.forEach(function(x, i){
+    need.forEach(function(k){ if(!x[k]) bad.push('#' + (i+1) + ' 缺少 ' + k); });
+    if(x.tier === 'core' && (!x.note || !x.ex || !x.exCn)) bad.push('#' + (i+1) + ' core 词缺少讲解或例句：' + x.w);
+  });
+  const b = { 1:0, 2:0, 3:0 };
+  ALL_WORDS.forEach(function(x){ b[x.batch] = (b[x.batch] || 0) + 1; });
+  console.log('ALL_WORDS 共 ' + ALL_WORDS.length + ' 条，batch 分布：' + JSON.stringify(b) + (bad.length ? '，问题：' + bad.join('; ') : '，字段校验通过'));
+  return bad.length === 0;
+}
+
+const WORDS = {
+  u0: ALL_WORDS.filter(function(x){ return x.unit === 'u0'; }).map(toWord),
+  u1: ALL_WORDS.filter(function(x){ return x.unit === 'u1'; }).map(toWord),
+  u2: ALL_WORDS.filter(function(x){ return x.unit === 'u2'; }).map(toWord),
+  u3: ALL_WORDS.filter(function(x){ return x.unit === 'u3'; }).map(toWord),
+  u4: ALL_WORDS.filter(function(x){ return x.unit === 'u4'; }).map(toWord),
+  u5: ALL_WORDS.filter(function(x){ return x.unit === 'u5'; }).map(toWord),
+  u6: ALL_WORDS.filter(function(x){ return x.unit === 'u6'; }).map(toWord)
+};
+
+function specById(id){ return SPECIALS.filter(function(s){ return s.id === id; })[0]; }
+function unitById(id){ return UNITS.filter(function(u){ return u.id === id; })[0]; }
+function wordsOf(unitId){ return WORDS[unitId] || []; }
+/* 分批次加载：默认只显示第 1 批，点「加载更多单词」逐批解锁 */
+function loadedOf(unitId){
+  const list = wordsOf(unitId);
+  const nb = (S.batches && S.batches[unitId]) || 1;
+  let n = 0;
+  list.forEach(function(w){ if((w.batch || 1) <= nb) n++; });
+  return n || list.length;
+}
+function unitCode(id){ return id === 'u0' ? 'STARTER' : 'UNIT ' + ('0' + id.slice(1)); }
+function unitLabel(id){ return id === 'u0' ? 'Starter' : 'Unit ' + id.slice(1); }
+function wordKey(unitId, w){ return unitId + ':' + w; }
+function titleFor(key){
+  if(key.indexOf('sp:') === 0){ var s = specById(key.slice(3)); return (s ? s.title : key) + ' · 音标专项'; }
+  if(key.indexOf('w:') === 0){ var wu = unitById(key.slice(2)); return (wu ? unitLabel(wu.id) : 'Unit') + ' 单词包'; }
+  var u = unitById(key.slice(3)); return u ? unitLabel(u.id) + ' ' + u.en : key;
+}
+/* ================== 状态 ================== */
+const KEY = 'ysx_deep_v1';
+const DAY = 86400000;
+const STAGE_DAYS = [1, 2, 4, 7, 15, 30];
+
+const NAV = [
+  { k:'home', label:'总览' },
+  { k:'words', label:'单词馆' },
+  { k:'specials', label:'音标专项' },
+  { k:'review', label:'复习' },
+  { k:'wrongs', label:'错题' },
+  { k:'me', label:'我的' }
+];
+const ICONS = {
+  home:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+  words:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',
+  specials:'<path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8v8"/>',
+  review:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+  wrongs:'<path d="M12 4l8.5 15h-17z"/><path d="M12 10v4.5M12 17v.6"/>',
+  me:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/>'
+};
+
+const MASCOTS = {
+  bear:'<svg viewBox="0 0 64 64"><circle cx="15" cy="17" r="9" fill="#F3C79B"/><circle cx="49" cy="17" r="9" fill="#F3C79B"/><circle cx="15" cy="17" r="4.6" fill="#FFE3C8"/><circle cx="49" cy="17" r="4.6" fill="#FFE3C8"/><circle cx="32" cy="35" r="21" fill="#F8D5B0"/><ellipse cx="32" cy="43" rx="11.5" ry="8.5" fill="#FFF3E4"/><circle cx="24" cy="32" r="2.6" fill="#5A4433"/><circle cx="40" cy="32" r="2.6" fill="#5A4433"/><ellipse cx="32" cy="39" rx="3" ry="2.3" fill="#5A4433"/><path d="M29 43.5 q3 3 6 0" stroke="#5A4433" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="19" cy="39" r="3.4" fill="#FFC2CC" opacity=".75"/><circle cx="45" cy="39" r="3.4" fill="#FFC2CC" opacity=".75"/></svg>',
+  bunny:'<svg viewBox="0 0 64 64"><ellipse cx="24" cy="14" rx="6" ry="12" fill="#F7DCE6" transform="rotate(-10 24 14)"/><ellipse cx="40" cy="14" rx="6" ry="12" fill="#F7DCE6" transform="rotate(10 40 14)"/><ellipse cx="24" cy="15" rx="3" ry="8" fill="#FFF0F5" transform="rotate(-10 24 15)"/><ellipse cx="40" cy="15" rx="3" ry="8" fill="#FFF0F5" transform="rotate(10 40 15)"/><circle cx="32" cy="38" r="19" fill="#FFF2F6"/><circle cx="25" cy="36" r="2.5" fill="#7A5A66"/><circle cx="39" cy="36" r="2.5" fill="#7A5A66"/><ellipse cx="32" cy="42" rx="2.6" ry="1.9" fill="#F19CB2"/><path d="M32 43.5 v2.5 M32 46 q-3 2.5 -5 0 M32 46 q3 2.5 5 0" stroke="#B47A8C" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="3" fill="#FFC2CC" opacity=".8"/><circle cx="44" cy="42" r="3" fill="#FFC2CC" opacity=".8"/></svg>',
+  cat:'<svg viewBox="0 0 64 64"><path d="M14 24 L12 8 L26 16 Z" fill="#FFD9A8"/><path d="M50 24 L52 8 L38 16 Z" fill="#FFD9A8"/><path d="M15 21 L14 12 L23 17 Z" fill="#FFB7C5"/><path d="M49 21 L50 12 L41 17 Z" fill="#FFB7C5"/><circle cx="32" cy="36" r="20" fill="#FFE3BC"/><circle cx="25" cy="34" r="2.6" fill="#5A4433"/><circle cx="39" cy="34" r="2.6" fill="#5A4433"/><path d="M32 39 l-2.4 2 h4.8 z" fill="#F08FA2"/><path d="M32 41.5 q-2.5 3 -5 0.6" stroke="#7A5A45" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M32 41.5 q2.5 3 5 0.6" stroke="#7A5A45" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M8 36 h8 M8 40 h8 M48 36 h8 M48 40 h8" stroke="#D8B48C" stroke-width="1.2" stroke-linecap="round"/><circle cx="19" cy="40" r="3.2" fill="#FFB7C5" opacity=".75"/><circle cx="45" cy="40" r="3.2" fill="#FFB7C5" opacity=".75"/></svg>',
+  panda:'<svg viewBox="0 0 64 64"><circle cx="15" cy="18" r="9" fill="#3C4450"/><circle cx="49" cy="18" r="9" fill="#3C4450"/><circle cx="32" cy="35" r="21" fill="#FFFFFF"/><ellipse cx="23" cy="32" rx="6" ry="7" fill="#3C4450" transform="rotate(-12 23 32)"/><ellipse cx="41" cy="32" rx="6" ry="7" fill="#3C4450" transform="rotate(12 41 32)"/><circle cx="23" cy="32" r="2.6" fill="#fff"/><circle cx="41" cy="32" r="2.6" fill="#fff"/><ellipse cx="32" cy="40" rx="3" ry="2.3" fill="#3C4450"/><path d="M29 44 q3 2.6 6 0" stroke="#3C4450" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="18" cy="40" r="3.2" fill="#FFC2CC" opacity=".8"/><circle cx="46" cy="40" r="3.2" fill="#FFC2CC" opacity=".8"/></svg>',
+  fox:'<svg viewBox="0 0 64 64"><path d="M13 26 L10 8 L26 17 Z" fill="#F6A65E"/><path d="M51 26 L54 8 L38 17 Z" fill="#F6A65E"/><path d="M15 22 L14 12 L23 17 Z" fill="#FFD3B0"/><path d="M49 22 L50 12 L41 17 Z" fill="#FFD3B0"/><circle cx="32" cy="36" r="20" fill="#F9B872"/><ellipse cx="32" cy="43" rx="11" ry="8" fill="#FFF3E6"/><circle cx="25" cy="33" r="2.6" fill="#5A4033"/><circle cx="39" cy="33" r="2.6" fill="#5A4033"/><ellipse cx="32" cy="41" rx="2.6" ry="2" fill="#5A4033"/><path d="M32 43 v2" stroke="#5A4033" stroke-width="1.2" stroke-linecap="round"/><circle cx="19" cy="39" r="3.2" fill="#FFC2CC" opacity=".75"/><circle cx="45" cy="39" r="3.2" fill="#FFC2CC" opacity=".75"/></svg>',
+  koala:'<svg viewBox="0 0 64 64"><circle cx="14" cy="22" r="11" fill="#C9D6E2"/><circle cx="50" cy="22" r="11" fill="#C9D6E2"/><circle cx="14" cy="22" r="6.5" fill="#E8F0F7"/><circle cx="50" cy="22" r="6.5" fill="#E8F0F7"/><circle cx="32" cy="37" r="19" fill="#D8E3EE"/><ellipse cx="32" cy="32" rx="7" ry="8.5" fill="#3D4B59"/><circle cx="29.5" cy="30.5" r="1.5" fill="#fff"/><circle cx="34.5" cy="30.5" r="1.5" fill="#fff"/><ellipse cx="32" cy="41" rx="3" ry="2.4" fill="#3D4B59"/><path d="M29 45 q3 2.6 6 0" stroke="#3D4B59" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="19" cy="41" r="3" fill="#FFC2CC" opacity=".7"/><circle cx="45" cy="41" r="3" fill="#FFC2CC" opacity=".7"/></svg>'
+};
+function plush(kind){ return '<div class="plush">' + (MASCOTS[kind] || MASCOTS.bear) + '</div>'; }
+function unitMascot(id){
+  return { u1:'bear', u2:'bunny', u3:'cat', u4:'panda', u5:'fox', u6:'koala' }[id] || 'bear';
+}
+/* 企鹅表情包插槽：把图片存为 penguin1 / penguin2（png、jpg、jpeg、webp 均可）放在本文件同目录即可自动出现 */
+function sticker(base, fallback){
+  return '<span class="stk"><img alt="" src="' + base + '.png" data-base="' + base + '" data-i="0" ' +
+    'onload="this.parentNode.classList.add(\'on\')" onerror="stkErr(this)"/>' +
+    '<span class="stkfb">' + fallback + '</span></span>';
+}
+window.stkErr = function(img){
+  const tries = ['jpg', 'jpeg', 'webp'];
+  const i = parseInt(img.dataset.i || '0', 10);
+  if(i < tries.length){
+    img.dataset.i = i + 1;
+    img.src = img.dataset.base + '.' + tries[i];
+  }else{
+    img.remove();
+  }
+};
+
+const BADGES = [
+  { id:'first', mark:'Ⅰ', name:'初次启程', desc:'打开第一张单词卡' },
+  { id:'w1', mark:'W', name:'词汇起步', desc:'单词测验正确率 ≥ 66%' },
+  { id:'ph1', mark:'ɑː', name:'长音起步', desc:'Unit 1 音标三关全通' },
+  { id:'ph2', mark:'iː', name:'长短音', desc:'Unit 2 音标三关全通' },
+  { id:'ph3', mark:'uː', name:'圆唇音', desc:'Unit 3 音标三关全通' },
+  { id:'ph4', mark:'ɔː', name:'开口音', desc:'Unit 4 音标三关全通' },
+  { id:'combo', mark:'5', name:'连击五连', desc:'一次练习连对 5 题' },
+  { id:'review', mark:'↻', name:'复习守时', desc:'完成一次到期复习' },
+  { id:'unit', mark:'U', name:'单元通关', desc:'完成一次单元小测' },
+  { id:'star', mark:'★', name:'满星收集', desc:'累计获得 30 颗星' }
+];
+
+function defState(){
+  return { xp:0, stars:0, streak:0, lastDay:'', badges:[], items:{}, unlock:{},
+    wrongs:{}, ans:{}, learned:{}, daily:{ date:'', words:0, practice:0, review:0 },
+    sound:true, dev:false, fast:0, batches:{} };
+}
+let S = defState();
+try{
+  const raw = localStorage.getItem(KEY);
+  if(raw){ Object.assign(S, JSON.parse(raw)); }
+  if(!S.learned) S.learned = {};
+}catch(e){}
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function now(){ return Date.now() + S.fast; }
+function lv(x){ return Math.floor(x / 100) + 1; }
+function todayStr(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+function touchDay(){
+  const t = todayStr();
+  if(S.lastDay !== t){
+    if(S.lastDay){
+      const gap = Math.round((new Date(t) - new Date(S.lastDay)) / DAY);
+      S.streak = gap === 1 ? (S.streak || 0) + 1 : 1;
+    }else{ S.streak = 1; }
+    S.lastDay = t;
+  }
+  if(!S.daily || S.daily.date !== t){ S.daily = { date:t, words:0, practice:0, review:0 }; }
+  save();
+}
+
+/* ================== 工具 ================== */
+const $ = function(s, r){ return (r || document).querySelector(s); };
+const $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function toast(msg){
+  const d = document.createElement('div');
+  d.className = 'toast on'; d.textContent = msg;
+  d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+  document.body.appendChild(d);
+  setTimeout(function(){ d.classList.remove('on'); }, 1700);
+  setTimeout(function(){ d.remove(); }, 2100);
+}
+let AC = null;
+function beep(freq, dur, type, delay){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + (delay || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }catch(e){}
+}
+function sfx(kind){
+  if(kind === 'ok'){ beep(700,.1,'sine',0); beep(980,.12,'sine',.07); }
+  else if(kind === 'no'){ beep(240,.16,'triangle',0); beep(180,.14,'triangle',.08); }
+  else if(kind === 'win'){ [523,659,784,1046].forEach(function(f,i){ beep(f,.16,'sine',i*0.09); }); }
+  else { beep(560,.04,'sine',0); }
+}
+function confetti(n){
+  n = n || 26;
+  const colors = ['#2FA597','#3AC0AF','#C9A25B','#8CC4FF','#E3C98F'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf';
+    d.style.left = (8 + Math.random()*84) + 'vw';
+    d.style.top = (-8 - Math.random()*8) + 'vh';
+    d.style.background = colors[i % colors.length];
+    d.style.animationDelay = (Math.random()*0.3) + 's';
+    d.style.animationDuration = (1.2 + Math.random()*0.8) + 's';
+    if(Math.random() > 0.6) d.style.borderRadius = '50%';
+    document.body.appendChild(d);
+    setTimeout(function(){ d.remove(); }, 2600);
+  }
+}
+function flyText(txt){
+  const d = document.createElement('div');
+  d.className = 'fly'; d.textContent = txt;
+  d.style.left = (window.innerWidth*0.7) + 'px';
+  d.style.top = (window.innerHeight*0.42) + 'px';
+  document.body.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 950);
+}
+function award(id){
+  if(S.badges.indexOf(id) >= 0) return;
+  S.badges.push(id);
+  const b = BADGES.filter(function(x){ return x.id === id; })[0];
+  if(b){ toast('解锁徽章 · ' + b.name); sfx('win'); confetti(14); }
+  save();
+}
+
+/* ================== 单词朗读（Web Speech） ================== */
+function speak(text, btn){
+  if(!('speechSynthesis' in window)){
+    toast('当前浏览器不支持语音朗读，推荐用 Chrome / Edge');
+    return;
+  }
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.82;
+    u.pitch = 1;
+    const voices = window.speechSynthesis.getVoices() || [];
+    let v = voices.filter(function(x){ return /en[-_]US/i.test(x.lang); })[0];
+    if(!v) v = voices.filter(function(x){ return /^en/i.test(x.lang); })[0];
+    if(v) u.voice = v;
+    u.onstart = function(){ if(btn){ btn.classList.add('on'); } };
+    u.onend = function(){ if(btn){ btn.classList.remove('on'); } };
+    u.onerror = function(){ if(btn){ btn.classList.remove('on'); } };
+    window.speechSynthesis.speak(u);
+  }catch(e){ toast('朗读失败，请重试'); }
+}
+function speakerBtn(word, label){
+  return '<button class="spk" data-act="speak" data-say="' + word + '" ' +
+    'aria-label="' + (label || ('朗读单词 ' + word)) + '" title="朗读发音">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>' +
+    '</button>';
+}
+
+/* ================== 学习记录备份 ================== */
+function exportBackup(){
+  try{
+    const pack = { app:'英拾学', ver:1, exportedAt:new Date().toISOString(), state:S };
+    const blob = new Blob([JSON.stringify(pack, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '英拾学-学习记录-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+    toast('已导出备份文件');
+  }catch(e){ toast('导出失败，请换用 Chrome / Edge'); }
+}
+function importBackup(file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = function(){
+    try{
+      const obj = JSON.parse(String(r.result));
+      const st = obj && obj.state ? obj.state : obj;
+      if(!st || typeof st !== 'object' || !('xp' in st)) throw new Error('bad');
+      if(!confirm('导入会覆盖当前的学习记录，确定继续吗？')) return;
+      localStorage.setItem(KEY, JSON.stringify(st));
+      toast('已导入，正在刷新…');
+      setTimeout(function(){ location.reload(); }, 600);
+    }catch(e){
+      toast('文件格式不正确，导入失败');
+    }
+  };
+  r.readAsText(file);
+}
+
+/* ================== 复习调度 ================== */
+function ensureItem(key){
+  if(!S.items[key]){
+    S.items[key] = { title:titleFor(key), stage:0, dueAt: Date.now() + STAGE_DAYS[0]*DAY, learnedAt: Date.now() };
+  }
+}
+function advanceStages(keys){
+  keys.forEach(function(k){
+    const it = S.items[k];
+    if(!it) return;
+    it.stage = Math.min(STAGE_DAYS.length - 1, it.stage + 1);
+    it.dueAt = Date.now() + STAGE_DAYS[it.stage]*DAY;
+    it.lastAt = Date.now();
+  });
+}
+function dueItems(){
+  const t = now();
+  return Object.keys(S.items).filter(function(k){
+    if(S.items[k].dueAt > t) return false;
+    if(k.indexOf('sp:') === 0 && !specById(k.slice(3))) return false;
+    return true;
+  });
+}
+function fmtDue(ts){
+  const d = Math.round((ts - now()) / DAY);
+  if(d <= 0) return '今天到期';
+  if(d === 1) return '明天';
+  return d + ' 天后';
+}
+function mastery(id){
+  const s = specById(id);
+  if(!s) return 0;
+  const answered = s.qs.filter(function(q){ return S.ans[q.id] !== undefined; }).length;
+  if(!answered) return 0;
+  const right = s.qs.filter(function(q){ return S.ans[q.id] === true; }).length;
+  return Math.round(right / answered * 100);
+}
+function learnedCount(unitId){
+  return wordsOf(unitId).filter(function(w){ return S.learned[wordKey(unitId, w.w)]; }).length;
+}
+function wrongN(id){
+  const r = S.wrongs[id];
+  if(!r) return 0;
+  return typeof r === 'number' ? r : (r.n || 1);
+}
+function wrongQ(id){
+  const r = S.wrongs[id];
+  if(r && r.q) return r.q;
+  return QINDEX[id] || null;
+}
+
+/* ================== 单词出题 ================== */
+function uniqPush(arr, v){ if(arr.indexOf(v) < 0) arr.push(v); }
+function makeWordQ(unitId, word, mode, list){
+  const others = shuffle(list.filter(function(x){ return x.w !== word.w; }));
+  const hasEx = !!word.ex && new RegExp('\\b' + word.w + '\\b', 'i').test(word.ex);
+  if(mode === 'ctx' && !hasEx) mode = 'mean';
+  let opts, stem, answer, tag = unitLabel(unitId) + ' 单词';
+  if(mode === 'mean'){
+    answer = word.cn; opts = [word.cn];
+    others.forEach(function(o){ if(opts.length < 4) uniqPush(opts, o.cn); });
+    stem = '“<span class="en">' + word.w + '</span>” 的意思是：';
+  }else if(mode === 'en'){
+    answer = word.w; opts = [word.w];
+    others.forEach(function(o){ if(opts.length < 4) uniqPush(opts, o.w); });
+    stem = '“' + word.cn + '”对应的单词是：';
+  }else{
+    answer = word.w; opts = [word.w];
+    others.forEach(function(o){ if(opts.length < 4) uniqPush(opts, o.w); });
+    const re = new RegExp('\\b' + word.w + '\\b', 'i');
+    stem = '选词填空：<span class="en">' + word.ex.replace(re, '______') + '</span>';
+  }
+  opts = shuffle(opts);
+  const q = { id:'w-' + unitId + '-' + word.w + '-' + mode, type:'choice', t:0,
+    stem:stem, opts:opts, ans:opts.indexOf(answer),
+    exp:word.note || ('认读词：' + word.cn + '。先做到见词知义，再放进句子里用。'),
+    memo:word.mem || '', tag:tag };
+  QINDEX[q.id] = q;
+  return q;
+}
+function buildWordQuiz(unitId, n){
+  const list = wordsOf(unitId).slice(0, loadedOf(unitId));
+  if(!list.length) return [];
+  const picked = shuffle(list.slice()).slice(0, Math.min(n || 6, list.length));
+  return picked.map(function(w, i){
+    return makeWordQ(unitId, w, ['mean','en','ctx'][i % 3], list);
+  });
+}
+function poolFor(key){
+  if(key.indexOf('sp:') === 0){ const s = specById(key.slice(3)); return s ? s.qs.slice() : []; }
+  if(key.indexOf('w:') === 0){ return buildWordQuiz(key.slice(2), 8); }
+  const u = unitById(key.slice(3)); return u ? u.quiz.slice() : [];
+}
+
+/* ================== 路由 ================== */
+let R = { n:'home' };
+let QZ = null;
+const TITLES = { home:'总览', words:'单词馆', specials:'音标专项', lesson:'微课', review:'复习队列', wrongs:'错题本', me:'我的' };
+const CODES = { home:'OVERVIEW', words:'VOCABULARY', specials:'CONTRAST', lesson:'MICRO LESSON', review:'REVIEW', wrongs:'ERRORS', me:'PROFILE', quiz:'PRACTICE' };
+
+function tabOf(n){
+  if(n === 'words' || n === 'unit' || n === 'word') return 'words';
+  if(n === 'specials' || n === 'lesson') return 'specials';
+  if(n === 'quiz' && QZ){
+    if(QZ.kind === 'word') return 'words';
+    if(QZ.kind === 'review') return 'review';
+    if(QZ.kind === 'wrong') return 'wrongs';
+    return 'specials';
+  }
+  return n;
+}
+function go(r){
+  R = r;
+  render();
+  const m = $('#main'); if(m) m.scrollTop = 0;
+}
+
+/* ================== 渲染 ================== */
+function render(){
+  touchDay();
+  let html = '';
+  if(R.n === 'home') html = vHome();
+  else if(R.n === 'words') html = vWords();
+  else if(R.n === 'unit') html = vUnit(R.id);
+  else if(R.n === 'word') html = vWord(R.id, R.w);
+  else if(R.n === 'specials') html = vSpecials();
+  else if(R.n === 'lesson') html = vLesson(R.id);
+  else if(R.n === 'quiz') html = vQuiz();
+  else if(R.n === 'review') html = vReview();
+  else if(R.n === 'wrongs') html = vWrongs();
+  else html = vMe();
+  $('#main').innerHTML = html;
+
+  $('#hStar').textContent = S.stars;
+  $('#hStreak').textContent = S.streak;
+  $('#hLv').textContent = lv(S.xp);
+  $('#rfLv').textContent = 'Lv.' + lv(S.xp);
+  $('#rfXp').textContent = S.xp % 100;
+  $('#rfBar').style.width = (S.xp % 100) + '%';
+
+  const t = R.n === 'unit' ? (R.id ? unitLabel(R.id) : 'Unit') + ' 单词'
+    : R.n === 'word' ? '单词卡'
+    : R.n === 'quiz' ? '练习' : (TITLES[R.n] || '学习台');
+  $('#hTitle').innerHTML = t + '<span>MODULE / ' + (CODES[R.n] || 'UNIT') + '</span>';
+
+  const tk = tabOf(R.n);
+  $$('.rnav button, .tab').forEach(function(b){
+    const on = b.dataset.to === tk;
+    b.classList.toggle('on', on);
+    if(on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  save();
+}
+
+/* ---------- 总览 ---------- */
+function vHome(){
+  const due = dueItems();
+  const learned = Object.keys(S.learned).length;
+  const totalWords = UNITS.reduce(function(a,u){ return a + wordsOf(u.id).length; }, 0);
+  const tasks = [
+    { t:'记 4 个新单词（看讲解 + 记忆钩子）', done:S.daily.words >= 4, to:'words' },
+    { t:'完成 1 组练习（单词 / 音标 / 单元小测）', done:S.daily.practice > 0, to:'specials' },
+    { t:'清空今日到期复习', done:S.daily.review > 0 || due.length === 0, to:'review' }
+  ];
+  const dc = tasks.filter(function(x){ return x.done; }).length;
+
+  const units = UNITS.map(function(u){
+    const n = wordsOf(u.id).length, l = learnedCount(u.id);
+    const p = Math.round(l / n * 100);
+    return '<button class="ucard" data-act="unit" data-id="' + u.id + '" aria-label="' + unitLabel(u.id) + ' ' + u.en + '，已学 ' + l + ' / ' + n + ' 词">' +
+      '<div class="umascot">' + plush(unitMascot(u.id)) + '</div>' +
+      '<div class="uid">' + unitCode(u.id) + '</div>' +
+      '<div class="uen">' + u.en + '</div>' +
+      '<div class="ucn">' + u.cn + ' · ' + u.theme + '</div>' +
+      '<div class="pbar"><i style="width:' + p + '%"></i></div>' +
+      '<div class="pnum">已学 ' + l + ' / ' + n + ' 词</div></button>';
+  }).join('');
+
+  const chips = SPECIALS.map(function(s){
+    return '<button class="chip" data-act="lesson" data-id="' + s.id + '">' +
+      '<b>' + s.title + '</b><span>' + s.sub + '</span></button>';
+  }).join('');
+
+  return '' +
+  '<div class="hero card edge">' +
+    '<div class="htxt">' +
+      '<div class="kicker">WORD LAB · 外研版七年级上册</div>' +
+      '<div class="h1">先记单词，再练辨析，<br/>把“差不多”逐个清掉。</div>' +
+      '<div class="sub">每个单元逐词讲解 + 记忆钩子，自动生成词义、拼写、语境三类练习；6 个单元的音标重点（/ɑː/ /æ/ /e/ … /əʊ/ /aʊ/）单独成专项；按遗忘曲线安排复习。</div>' +
+      '<div class="hrow">' +
+        '<span class="pill gold">Lv.' + lv(S.xp) + '</span>' +
+        '<span class="pill">已学单词 ' + learned + ' / ' + totalWords + '</span>' +
+        '<span class="pill mute">今日到期 ' + due.length + ' 项</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="heroart">' +
+      '<div class="bubble b1">m</div><div class="bubble b2">n</div>' +
+      '<div class="plushbig">' + sticker('penguin1', plush('bear')) + '</div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="two">' +
+    '<div class="card edge"><div class="sec" style="margin:0 0 6px"><span class="h2">今日任务</span><span class="tiny mono">' + dc + ' / 3</span></div>' +
+      tasks.map(function(x){
+        return '<div class="task ' + (x.done ? 'ok' : '') + '" data-act="nav" data-to="' + x.to + '">' +
+          '<span class="tk">' + (x.done ? '✓' : '') + '</span><span>' + x.t + '</span><span class="ar">›</span></div>';
+      }).join('') +
+    '</div>' +
+    '<div class="card edge" data-act="nav" data-to="review" style="cursor:pointer">' +
+      '<div class="kicker">EBBINGHAUS / 复习</div>' +
+      '<div class="duebox" style="margin-top:8px">' +
+        '<div><div class="due-num">' + due.length + '<small>项</small></div>' +
+        '<div class="tiny" style="margin-top:4px">今天到期，复习后间隔自动拉长</div></div>' +
+      '</div>' +
+      sparkSvg() +
+      '<div class="tiny mono" style="margin-top:6px;letter-spacing:.5px">1 → 2 → 4 → 7 → 15 → 30 天</div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="sec"><span class="h2">单元单词</span><a data-act="nav" data-to="words">全部单元 ›</a></div>' +
+  '<div class="grid-units">' + units + '</div>' +
+  '<div class="sec"><span class="h2">单元音标专区</span><a data-act="nav" data-to="specials">专项 ›</a></div>' +
+  '<div class="chips">' + chips + '</div>' +
+  '<div class="card" style="margin-top:16px">' +
+    '<div class="kicker">PROJECT</div>' +
+    '<div class="sub" style="margin-top:6px">面向初中学生的英语专项学习工具：按单元逐词讲解与记忆，按教材顺序梳理每单元音标重点（/ɑː/ /æ/ /e/、/iː/ /ɪ/ /e/、/uː/ /ʊ/ /ʌ/、/ɔː/ /ɒ/、/eɪ/ /aɪ/ /ɔɪ/、/əʊ/ /aʊ/），配套分层练习、错题追踪与遗忘曲线复习。</div>' +
+  '</div>';
+}
+function sparkSvg(){
+  return '<svg class="spark" viewBox="0 0 240 36" preserveAspectRatio="none">' +
+    '<path d="M4 30 C 40 28, 60 12, 100 9 S 180 6 236 4" fill="none" stroke="#cfe6fb" stroke-width="1.5" stroke-dasharray="3 4"/>' +
+    '<circle cx="4" cy="30" r="2.4" fill="#3AC0AF"/>' +
+    '<circle cx="78" cy="13" r="2.4" fill="#C9A25B"/>' +
+    '<circle cx="150" cy="7" r="2.4" fill="#C9A25B"/>' +
+    '<circle cx="220" cy="4.5" r="2.4" fill="#C9A25B"/>' +
+    '</svg>';
+}
+
+/* ---------- 单词馆 ---------- */
+function vWords(){
+  const total = UNITS.reduce(function(a,u){ return a + wordsOf(u.id).length; }, 0);
+  const learned = Object.keys(S.learned).length;
+  const units = UNITS.map(function(u){
+    const n = wordsOf(u.id).length, l = learnedCount(u.id);
+    const p = Math.round(l / n * 100);
+    return '<button class="ucard" data-act="unit" data-id="' + u.id + '" aria-label="' + unitLabel(u.id) + ' ' + u.en + '，共 ' + n + ' 个单词，已学 ' + l + ' 个">' +
+      '<div class="umascot">' + plush(unitMascot(u.id)) + '</div>' +
+      '<div class="uid">' + unitCode(u.id) + ' · ' + n + ' WORDS</div>' +
+      '<div class="uen">' + u.en + '</div>' +
+      '<div class="ucn">' + u.cn + '</div>' +
+      '<div class="pbar"><i style="width:' + p + '%"></i></div>' +
+      '<div class="pnum">已学 ' + l + ' / ' + n + '　·　掌握 ' + p + '%</div></button>';
+  }).join('');
+
+  return '' +
+  '<div class="card edge">' +
+    '<div class="kicker">VOCABULARY / 单词讲解与记忆</div>' +
+    '<div class="h1">单元核心词，一个一个过</div>' +
+    '<div class="sub">每个词包含：词性与释义、用法讲解、记忆钩子、例句与固定搭配。标记“记住了”后自动进入复习队列，并按遗忘曲线在 1 / 2 / 4 / 7 / 15 / 30 天提醒。</div>' +
+    '<div class="hrow" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">' +
+      '<span class="pill">共 ' + total + ' 词</span>' +
+      '<span class="pill gold">已学 ' + learned + ' 词</span>' +
+    '</div>' +
+  '</div>' +
+  '<div class="sec"><span class="h2">选择单元</span><span class="tiny mono">6 UNITS</span></div>' +
+  '<div class="grid-units">' + units + '</div>';
+}
+
+function vUnit(id){
+  const u = unitById(id);
+  if(!u) return vWords();
+  const list = wordsOf(id);
+  const l = learnedCount(id);
+  const loaded = loadedOf(id);
+  const cards = list.slice(0, loaded).map(function(w, i){
+    const on = !!S.learned[wordKey(id, w.w)];
+    return '<button class="wcard ' + (on ? 'on' : '') + '" data-act="word" data-id="' + id + '" data-w="' + i + '" aria-label="单词 ' + w.w + '，' + w.cn + (on ? '，已记住' : '，未学') + '，查看讲解">' +
+      '<span class="dot"></span>' +
+      '<span class="w">' + w.w + '</span>' +
+      '<span class="ipa">' + w.ipa + ' · ' + w.pos + (w.tier === 'read' ? ' · 认读' : '') + '</span>' +
+      '<span class="cn">' + w.cn + '</span></button>';
+  }).join('');
+
+  return '' +
+  '<div class="sec" style="margin-top:0"><a data-act="nav" data-to="words">‹ 单词馆</a><span class="pill">' + unitCode(id) + '</span></div>' +
+  '<div class="card edge">' +
+    '<div class="row" style="gap:14px;align-items:flex-start">' +
+      '<div style="width:64px;flex:0 0 64px">' + plush(unitMascot(id)) + '</div>' +
+      '<div style="flex:1">' +
+        '<div class="kicker">' + unitCode(id) + ' · VOCABULARY</div>' +
+        '<div class="h1" style="margin-bottom:4px">' + u.en + '</div>' +
+        '<div class="sub">' + u.cn + ' · ' + u.theme + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="row" style="margin-top:14px;flex-wrap:wrap">' +
+      '<button class="btn" data-act="wordquiz" data-id="' + id + '">单词测验（6 题）</button>' +
+      '<button class="btn ghost" data-act="unitquiz" data-id="' + id + '"' + ((u.quiz && u.quiz.length) ? '' : ' style="display:none"') + '>语法小测</button>' +
+      '<span class="tiny mono" style="margin-left:auto">已学 ' + l + ' / ' + list.length + '</span>' +
+    '</div>' +
+  '</div>' +
+  '<div class="sec"><span class="h2">单词卡</span><span class="tiny">已加载 ' + loaded + ' / ' + list.length + ' · 点击查看讲解</span></div>' +
+  '<div class="grid-words">' + cards + '</div>' +
+  (loaded < list.length
+    ? '<div class="card" style="margin-top:14px;text-align:center">' +
+        '<div class="tiny" style="margin-bottom:12px">还有 ' + (list.length - loaded) + ' 个单词未解锁 · 本单元共 ' + list.length + ' 词</div>' +
+        '<button class="btn block" data-act="loadmore" data-id="' + id + '">加载更多单词</button>' +
+      '</div>'
+    : '<div class="tiny" style="margin-top:14px;text-align:center">本单元 ' + list.length + ' 词已全部加载</div>');
+}
+
+let MASK = false;
+const EXI = {};
+function maskWrap(html){
+  return '<div class="maskbox' + (MASK ? ' hid' : '') + '"' +
+    (MASK ? ' data-act="reveal" role="button" tabindex="0" aria-label="点击显示被遮盖的内容"' : '') +
+    '><div class="mkin">' + html + '</div></div>';
+}
+function vWord(unitId, idx){
+  const u = unitById(unitId), list = wordsOf(unitId);
+  const w = list[idx];
+  if(!w) return vUnit(unitId);
+  const key = wordKey(unitId, w.w);
+  const on = !!S.learned[key];
+  const exs = [];
+  if(w.ex) exs.push({ en:w.ex, cn:w.exCn });
+  if(w.ex2) exs.push({ en:w.ex2, cn:w.ex2Cn });
+  const ei = ((EXI[key] || 0) % Math.max(1, exs.length) + exs.length) % Math.max(1, exs.length);
+  const cur = exs.length ? exs[ei] : null;
+  const prev = idx > 0 ? '<button class="btn ghost" data-act="word" data-id="' + unitId + '" data-w="' + (idx-1) + '">‹ 上一个</button>' : '';
+  const exBtn = exs.length > 1
+    ? '<div><button class="btn ghost sm" data-act="exnext" data-id="' + unitId + '" data-w="' + idx + '" ' +
+      'aria-label="换一个例句">换一句 · ' + (ei+1) + ' / ' + exs.length + '</button></div>'
+    : '';
+
+  return '' +
+  '<div class="sec" style="margin-top:0"><a data-act="unit" data-id="' + unitId + '">‹ ' + u.en + '</a>' +
+    '<span class="row" style="gap:8px">' +
+      '<button class="btn ghost sm" data-act="mask" aria-pressed="' + (MASK ? 'true' : 'false') + '">' +
+        (MASK ? '关闭遮盖' : '遮盖回忆') + '</button>' +
+      '<span class="pill mute">' + (idx+1) + ' / ' + list.length + '</span>' +
+    '</span></div>' +
+  '<div class="card wdetail edge">' +
+    '<div class="peek">' + sticker('penguin4', plush(unitMascot(unitId))) + '</div>' +
+    '<div class="kicker">VOCAB CARD · ' + unitCode(unitId) + '</div>' +
+    '<div class="row" style="gap:10px;align-items:center">' +
+      '<div class="bigw">' + w.w + '</div>' +
+      speakerBtn(w.w) +
+    '</div>' +
+    '<div class="wp">' + w.ipa + '　' + w.pos + '</div>' +
+    maskWrap('<div class="wm">' + w.cn + '</div>') +
+    (w.note ? '<div class="block"><div class="lbl">EXPLAIN / 讲解</div><p>' + w.note + '</p></div>' : '') +
+    (w.mem ? maskWrap('<div class="block gold"><div class="lbl">MEMORY / 记忆钩子</div><p>' + w.mem + '</p></div>') : '') +
+    (cur
+      ? '<div class="block"><div class="lbl">EXAMPLE / 例句</div>' +
+          '<div class="row" style="gap:8px;align-items:flex-start">' +
+            '<div class="exen" style="flex:1">' + cur.en + '</div>' +
+            speakerBtn(cur.en, '朗读例句') +
+          '</div>' +
+          maskWrap('<div class="excn">' + cur.cn + '</div><span class="colchip">' + w.col + '</span>') +
+          exBtn +
+        '</div>'
+      : '<div class="block"><div class="lbl">READ / 认读词</div>' +
+          '<p>本词先做到“见词知义、听音能辨”，拼写和用法会在后面的单元继续练。' +
+          (w.col ? '搭配：' + w.col : '') + '</p></div>') +
+    (MASK ? '<div class="tiny" style="margin-top:12px;color:#2aa696">遮盖模式：先自己回忆，再点开灰块核对。</div>' : '') +
+    '<div class="wnav">' + prev +
+      '<button class="btn" data-act="learn" data-id="' + unitId + '" data-w="' + idx + '">' +
+        (on ? '已记住 · 下一个 ›' : '记住了 · 下一个 ›') + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------- 音标专项 ---------- */
+function vSpecials(){
+  const rows = SPECIALS.map(function(s){
+    const p = mastery(s.id);
+    const u = S.unlock[s.id] || 1;
+    const dots = [1,2,3].map(function(t){
+      return '<i style="display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:3px;background:' +
+        (t <= u ? 'var(--teal-2)' : '#dcebf9') + '"></i>';
+    }).join('');
+    return '<div class="item" data-act="lesson" data-id="' + s.id + '" style="cursor:pointer">' +
+      '<div class="ib"><div class="it" style="font-family:var(--font-en);font-size:15px">' + s.title + '</div>' +
+      '<div class="is">' + s.sub + '</div>' +
+      '<div style="margin-top:6px">' + dots + '</div></div>' +
+      '<div style="text-align:right"><div class="mono" style="font-size:13px;color:var(--gold-soft)">' + p + '%</div>' +
+      '<div class="tiny" style="font-size:9px">掌握</div></div>' +
+      '</div>';
+  }).join('');
+
+  return '' +
+  '<div class="card edge">' +
+    '<div class="kicker">PHONICS / 单元音标</div>' +
+    '<div class="h1">每个单元的音标重点，一个一个练</div>' +
+    '<div class="sub">按教材顺序整理 6 个单元的音标：/ɑː/ /æ/ /e/ → /iː/ /ɪ/ /e/ → /uː/ /ʊ/ /ʌ/ → /ɔː/ /ɒ/ → /eɪ/ /aɪ/ /ɔɪ/ → /əʊ/ /aʊ/。每个专项按“微课 → 入门辨析 → 基础巩固 → 进阶闯关”推进，例词优先取本册单词表。</div>' +
+  '</div>' +
+  '<div class="sec"><span class="h2">专项列表</span><span class="tiny mono">6 SETS</span></div>' +
+  '<div class="card">' + rows + '</div>';
+}
+
+function vLesson(id){
+  const s = specById(id);
+  if(!s) return vSpecials();
+  const unlocked = S.unlock[id] || 1;
+  const tierName = { 1:'入门辨析', 2:'基础巩固', 3:'进阶闯关' };
+  const tierDesc = { 1:'看音标认单词，先把音和词对上', 2:'听辨字母组合，判断长短音', 3:'放进句子里，读音和词义一起用' };
+
+  const tiers = [1,2,3].map(function(t){
+    const lock = t > unlocked;
+    const doneN = s.qs.filter(function(q){ return q.t === t && S.ans[q.id] === true; }).length;
+    return '<button class="item" data-act="' + (lock ? 'locked' : 'practice') + '" data-id="' + id + '" data-tier="' + t + '" style="width:100%;background:none;border:0;border-bottom:1px dashed #eaf4ff;text-align:left;cursor:pointer;font-family:inherit;color:inherit;' + (lock ? 'opacity:.45;' : '') + '">' +
+      '<span class="mono" style="width:26px;height:26px;flex:0 0 26px;border-radius:6px;border:1px solid ' + (lock ? 'var(--line)' : 'rgba(58,192,175,.45)') + ';color:' + (lock ? 'var(--sub)' : 'var(--teal-2)') + ';display:grid;place-items:center;font-size:11px">' + (lock ? '—' : t) + '</span>' +
+      '<span class="ib"><span class="it">第 ' + t + ' 关 · ' + tierName[t] + '</span><span class="is">' + tierDesc[t] + '</span></span>' +
+      '<span class="tiny mono">' + doneN + '/3</span></button>';
+  }).join('');
+
+  const facts = s.facts.map(function(f, i){
+    return '<div style="display:flex;gap:10px;margin-bottom:11px">' +
+      '<span class="mono" style="flex:0 0 20px;font-size:10px;color:var(--teal-2);padding-top:2px">' + ('0' + (i+1)) + '</span>' +
+      '<div><div style="font-size:13px;color:var(--text);margin-bottom:2px">' + f[0] + '</div>' +
+      '<div class="tiny">' + f[1] + '</div></div></div>';
+  }).join('');
+
+  const pairs = s.pairs ? '<div class="card"><div class="sec" style="margin:0 0 8px"><span class="h2">对比词卡</span><span class="tiny">看首尾 / 数字母</span></div>' +
+    s.pairs.map(function(p){
+      return '<div class="row" style="padding:9px 0;border-bottom:1px dashed #eaf4ff">' +
+        '<b style="font-family:var(--font-en);font-size:15px;width:82px;color:var(--text)">' + p[0] + '</b>' +
+        '<span class="tiny" style="flex:1">' + p[1] + '</span>' +
+        '<span class="mono" style="font-size:9px;color:#9db8d2;margin:0 8px">VS</span>' +
+        '<b style="font-family:var(--font-en);font-size:15px;width:82px;color:var(--text)">' + p[2] + '</b>' +
+        '<span class="tiny" style="flex:1">' + p[3] + '</span></div>';
+    }).join('') + '</div>' : '';
+
+  const words = (s.sounds || []).map(function(x){
+    return '<div class="colchip" style="margin:0 6px 6px 0">' + x[0] + '　<span style="font-family:var(--font-cn);color:var(--sub)">' + x[1] + '</span></div>';
+  }).join('');
+
+  const fs = function(t){ return t.length > 3 ? 26 : (t.length > 2 ? 32 : 46); };
+  return '' +
+  '<div class="sec" style="margin-top:0"><a data-act="nav" data-to="specials">‹ 音标专项</a><span class="pill">微课 1 分钟</span></div>' +
+  '<div class="card edge">' +
+    '<div class="kicker">MICRO LESSON</div>' +
+    '<div class="row" style="margin:12px 0 6px;gap:10px">' +
+      '<div style="flex:1;text-align:center;padding:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--soft)">' +
+        '<div style="font-family:var(--font-en);font-size:' + fs(s.hero[0]) + 'px;line-height:1.15;color:var(--text)">' + s.hero[0] + '</div>' +
+        '<div class="tiny" style="font-size:10px">' + s.cap[0] + '</div></div>' +
+      '<div style="flex:1;text-align:center;padding:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--soft)">' +
+        '<div style="font-family:var(--font-en);font-size:' + fs(s.hero[1]) + 'px;line-height:1.15;color:var(--text)">' + s.hero[1] + '</div>' +
+        '<div class="tiny" style="font-size:10px">' + s.cap[1] + '</div></div>' +
+    '</div>' +
+    '<div style="font-size:15px;font-family:var(--font-title);letter-spacing:1px;margin:10px 0 14px">' + s.hook + '</div>' +
+    facts +
+  '</div>' +
+  '<div class="card" style="border-color:#ffe1a8">' +
+    '<div class="kicker" style="color:var(--gold-soft)">MANTRA / 口诀</div>' +
+    '<div style="font-size:14.5px;line-height:1.8;margin-top:8px;color:var(--gold-ink)">' + s.mantra + '</div>' +
+    '<div style="margin-top:12px">' + words + '</div>' +
+  '</div>' +
+  pairs +
+  '<div class="card" style="border-color:#ffd9d1"><div class="tiny" style="color:var(--danger-ink)">易错提醒 · ' + s.trap + '</div></div>' +
+  '<div class="sec"><span class="h2">三步闯关</span><span class="tiny">通过上一关解锁下一关</span></div>' +
+  '<div class="card" style="padding:6px 16px">' + tiers + '</div>' +
+  '<button class="btn block" data-act="practice" data-id="' + id + '" data-tier="' + Math.min(unlocked, 3) + '">开始第 ' + Math.min(unlocked, 3) + ' 关 ›</button>';
+}
+
+/* ---------- 答题 ---------- */
+function startSpecial(id, tier){
+  const s = specById(id);
+  if(!s) return;
+  ensureItem('sp:' + id);
+  QZ = { kind:'special', ref:id, tier:tier, title:s.title + ' · 第 ' + tier + ' 关',
+    qs:s.qs.filter(function(q){ return q.t === tier; }), idx:0, correct:0, combo:0, maxCombo:0,
+    picked:null, ok:null, log:[], done:false, owners:['sp:' + id] };
+  sfx('tap'); go({ n:'quiz' });
+}
+function startUnitQuiz(id){
+  const u = unitById(id);
+  if(!u) return;
+  ensureItem('un:' + id);
+  QZ = { kind:'unit', ref:id, tier:0, title:unitLabel(id) + ' ' + u.en + ' · 语法小测',
+    qs:u.quiz.slice(), idx:0, correct:0, combo:0, maxCombo:0, picked:null, ok:null, log:[], done:false, owners:['un:' + id] };
+  sfx('tap'); go({ n:'quiz' });
+}
+function startWordQuiz(id){
+  const u = unitById(id);
+  if(!u) return;
+  ensureItem('w:' + id);
+  QZ = { kind:'word', ref:id, tier:0, title:unitLabel(id) + ' · 单词测验',
+    qs:buildWordQuiz(id, 6), idx:0, correct:0, combo:0, maxCombo:0, picked:null, ok:null, log:[], done:false, owners:['w:' + id] };
+  sfx('tap'); go({ n:'quiz' });
+}
+function startReview(){
+  const keys = dueItems();
+  if(!keys.length){ toast('今天没有到期复习，先去记新单词'); return; }
+  let qs = [];
+  keys.forEach(function(k){ shuffle(poolFor(k)).slice(0, 2).forEach(function(q){ qs.push(q); }); });
+  qs = shuffle(qs).slice(0, 10);
+  QZ = { kind:'review', ref:'', tier:0, title:'今日到期复习', qs:qs, idx:0, correct:0, combo:0,
+    maxCombo:0, picked:null, ok:null, log:[], done:false, owners:keys };
+  sfx('tap'); go({ n:'quiz' });
+}
+function startWrong(){
+  const qs = Object.keys(S.wrongs).map(wrongQ).filter(Boolean);
+  if(!qs.length){ toast('错题本是空的'); return; }
+  QZ = { kind:'wrong', ref:'', tier:0, title:'错题重练', qs:shuffle(qs), idx:0, correct:0, combo:0,
+    maxCombo:0, picked:null, ok:null, log:[], done:false, owners:[] };
+  sfx('tap'); go({ n:'quiz' });
+}
+function startAgain(){
+  if(!QZ) return;
+  if(QZ.kind === 'special') startSpecial(QZ.ref, QZ.tier);
+  else if(QZ.kind === 'unit') startUnitQuiz(QZ.ref);
+  else if(QZ.kind === 'word') startWordQuiz(QZ.ref);
+  else if(QZ.kind === 'review') startReview();
+  else startWrong();
+}
+
+function vQuiz(){
+  if(!QZ) return vHome();
+  if(QZ.done) return vResult();
+  const q = QZ.qs[QZ.idx];
+  const pct = Math.round(QZ.idx / QZ.qs.length * 100);
+  const opts = q.opts.map(function(o, i){
+    let cls = '';
+    if(QZ.picked != null) cls = i === q.ans ? 'right' : (i === QZ.picked ? 'wrong' : 'dim');
+    const isEn = /^[\x00-\x7F]+$/.test(o);
+    return '<button class="opt ' + cls + '" data-act="opt" data-i="' + i + '"' + (QZ.picked != null ? ' disabled' : '') + '>' +
+      '<span class="k">' + 'ABCD'[i] + '</span><span class="ot">' + (isEn ? '<span class="en">' + o + '</span>' : o) + '</span></button>';
+  }).join('');
+
+  return '' +
+  '<div class="wrap">' +
+  '<div class="qmeta"><span class="pill">' + QZ.title + '</span>' +
+    '<span class="tiny mono">' + (QZ.idx+1) + ' / ' + QZ.qs.length + (QZ.combo > 1 ? '　·　连对 ' + QZ.combo : '') + '</span></div>' +
+  '<div class="qbar"><i style="width:' + pct + '%"></i></div>' +
+  '<div class="card" role="group" aria-labelledby="qstem">' +
+    '<div class="qstem" id="qstem">' + q.stem + '</div>' + opts +
+    '<div class="exp ' + (QZ.picked != null ? 'show' : '') + '" id="exp" role="status">' +
+      (QZ.picked != null ? '<b>' + (QZ.ok ? '正确' : '再看一眼') + '</b><p style="margin:0">' + q.exp + '</p>' +
+        (q.memo ? '<span class="memo">记忆钩子 · ' + q.memo + '</span>' : '') : '') +
+    '</div>' +
+  '</div>' +
+  '<div class="qfoot" id="qfoot">' +
+    (QZ.picked != null
+      ? '<button class="btn block" data-act="next">' + (QZ.idx === QZ.qs.length - 1 ? '查看结果' : '下一题') + ' ›</button>'
+      : '<div class="tiny mono" style="text-align:center;letter-spacing:1px">SELECT ONE ANSWER</div>') +
+  '</div></div>';
+}
+
+function onOpt(i){
+  if(!QZ || QZ.picked != null) return;
+  const q = QZ.qs[QZ.idx];
+  QZ.picked = i;
+  QZ.ok = (i === q.ans);
+  QZ.log.push({ q:q, ok:QZ.ok });
+
+  $$('.opt').forEach(function(el, k){
+    el.disabled = true;
+    if(k === q.ans) el.classList.add('right');
+    else if(k === i) el.classList.add('wrong');
+    else el.classList.add('dim');
+  });
+  const exp = $('#exp');
+  exp.innerHTML = '<b>' + (QZ.ok ? '正确' : '再看一眼') + '</b><p style="margin:0">' + q.exp + '</p>' +
+    (q.memo ? '<span class="memo">记忆钩子 · ' + q.memo + '</span>' : '');
+  exp.classList.add('show');
+
+  if(QZ.ok){
+    QZ.correct++; QZ.combo++;
+    QZ.maxCombo = Math.max(QZ.maxCombo, QZ.combo);
+    S.ans[q.id] = true;
+    S.xp += 10; S.stars += 1;
+    sfx('ok'); flyText('+1 ★');
+    if(QZ.combo > 1) toast('连对 ' + QZ.combo + ' 题');
+  }else{
+    QZ.combo = 0;
+    S.ans[q.id] = false;
+    S.wrongs[q.id] = { n: wrongN(q.id) + 1,
+      q: { id:q.id, stem:q.stem, opts:q.opts, ans:q.ans, exp:q.exp, memo:q.memo, tag:q.tag } };
+    sfx('no');
+  }
+  $('#qfoot').innerHTML = '<button class="btn block" data-act="next">' +
+    (QZ.idx === QZ.qs.length - 1 ? '查看结果' : '下一题') + ' ›</button>';
+  const live = $('#live');
+  if(live) live.textContent = (QZ.ok ? '回答正确。' : '回答错误。') + '正确答案：' + q.opts[q.ans] + '。' + q.exp;
+  const nb = $('#qfoot button');
+  if(nb) nb.focus({ preventScroll:true });
+  save();
+}
+function nextQ(){
+  if(!QZ) return;
+  if(QZ.idx < QZ.qs.length - 1){
+    QZ.idx++; QZ.picked = null; QZ.ok = null; render();
+    const f = $('.opt');
+    if(f) f.focus({ preventScroll:true });
+  }
+  else { finishQuiz(); render(); }
+}
+function finishQuiz(){
+  const total = QZ.qs.length;
+  const acc = total ? QZ.correct / total : 0;
+  QZ.acc = acc;
+  QZ.done = true;
+  QZ.star = acc === 1 ? 3 : (acc >= 0.66 ? 2 : 1);
+  S.stars += QZ.star;
+  S.xp += (QZ.kind === 'review' ? QZ.correct * 8 : QZ.correct * 10);
+
+  if(QZ.kind === 'special'){
+    S.daily.practice++;
+    ensureItem('sp:' + QZ.ref);
+    if(acc >= 0.66) S.unlock[QZ.ref] = Math.min(3, Math.max(S.unlock[QZ.ref] || 1, QZ.tier + 1));
+    if(QZ.tier === 3 && acc >= 0.66 && ['ph1','ph2','ph3','ph4','ph5','ph6'].indexOf(QZ.ref) >= 0) award(QZ.ref);
+  }else if(QZ.kind === 'unit'){
+    S.daily.practice++;
+    ensureItem('un:' + QZ.ref);
+    award('unit');
+  }else if(QZ.kind === 'word'){
+    S.daily.practice++;
+    ensureItem('w:' + QZ.ref);
+    if(acc >= 0.66) award('w1');
+  }else if(QZ.kind === 'review'){
+    S.daily.review++;
+    advanceStages(QZ.owners);
+    award('review');
+  }else if(QZ.kind === 'wrong'){
+    QZ.qs.forEach(function(q){ if(S.ans[q.id] === true) delete S.wrongs[q.id]; });
+  }
+  if(QZ.maxCombo >= 5) award('combo');
+  if(S.stars >= 30) award('star');
+  if(acc >= 0.8) confetti(26);
+  sfx(acc >= 0.6 ? 'win' : 'no');
+  save();
+}
+
+function vResult(){
+  const stars = new Array(QZ.star + 1).join('★') + new Array(4 - QZ.star).join('☆');
+  const wrong = QZ.log.filter(function(x){ return !x.ok; });
+  const unlocked = S.unlock[QZ.ref] || 1;
+  const nextBtn = (QZ.kind === 'special' && QZ.tier < 3 && unlocked > QZ.tier)
+    ? '<button class="btn" data-act="practice" data-id="' + QZ.ref + '" data-tier="' + (QZ.tier + 1) + '">进入第 ' + (QZ.tier + 1) + ' 关 ›</button>' : '';
+  const wrongHtml = wrong.length
+    ? '<div class="rlist"><div class="tiny mono" style="letter-spacing:1px;margin-bottom:4px">REVIEW THESE</div>' +
+      wrong.map(function(x){
+        return '<div class="ri"><span class="bad">✕</span><span>' + x.q.stem +
+          '<br><span style="color:var(--teal-2)">正确答案：' + x.q.opts[x.q.ans] + '</span>' +
+          '<br><span class="tiny">' + x.q.exp + '</span></span></div>';
+      }).join('') + '</div>'
+    : '<div class="tiny" style="padding:12px 0">全部答对，本组知识点已进入复习队列。</div>';
+
+  return '' +
+  '<div class="wrap"><div class="card edge"><div class="result">' +
+    '<div class="kicker">RESULT</div>' +
+    '<div style="width:106px;margin:8px auto 2px">' + sticker('penguin3', plush('panda')) + '</div>' +
+    '<div class="rstars">' + stars + '</div>' +
+    '<div class="rbig">' + QZ.correct + ' / ' + QZ.qs.length + '</div>' +
+    '<div class="tiny mono" style="margin-top:8px;letter-spacing:.8px">' + QZ.title + '　·　正确率 ' + Math.round(QZ.acc*100) + '%</div>' +
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">' +
+      '<span class="pill">+' + (QZ.kind === 'review' ? QZ.correct*8 : QZ.correct*10) + ' XP</span>' +
+      '<span class="pill gold">+' + QZ.star + ' ★</span></div>' +
+    '</div>' + wrongHtml + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' + nextBtn +
+      '<button class="btn ghost" data-act="again">再练一次</button>' +
+      '<button class="btn ghost" data-act="nav" data-to="' + (QZ.kind === 'word' || QZ.kind === 'unit' ? 'words' : QZ.kind === 'review' ? 'review' : QZ.kind === 'wrong' ? 'wrongs' : 'specials') + '">返回</button>' +
+    '</div></div>';
+}
+
+/* ---------- 复习 ---------- */
+function vReview(){
+  const keys = Object.keys(S.items);
+  const due = dueItems();
+  const head = '<div class="card edge">' +
+    '<div class="kicker">EBBINGHAUS / 复习队列</div>' +
+    '<div class="row" style="margin-top:10px;align-items:flex-end">' +
+      '<div style="flex:1"><div class="h1" style="margin:0 0 4px">今天到期 ' + due.length + ' 项</div>' +
+      '<div class="sub">单词包与专项学完后进入队列，复习一次，间隔拉长一档。</div></div>' +
+      '<div class="mono" style="font-size:10px;color:var(--sub);letter-spacing:1px">1·2·4·7·15·30</div>' +
+    '</div>' + sparkSvg() +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+      '<button class="btn" data-act="review" ' + (due.length ? '' : 'disabled') + '>开始复习（' + due.length + '）</button>' +
+      '<span class="tiny" style="align-self:center">复习时间由系统按遗忘曲线自动安排</span>' +
+    '</div></div>';
+
+  if(!keys.length){
+    return head + '<div class="card"><div class="empty">' +
+      '<div style="width:96px;margin:0 auto 10px">' + sticker('penguin5', plush('cat')) + '</div>' +
+      '<div class="ek">QUEUE EMPTY</div>' +
+      '<div class="e2">还没有学习记录</div>' +
+      '<div class="tiny">在单词卡上点“记住了”，或完成一组练习，就会自动加入复习队列。</div>' +
+      '<button class="btn" data-act="nav" data-to="words" style="margin-top:16px">去记单词 ›</button></div></div>';
+  }
+
+  const list = keys.sort(function(a,b){ return S.items[a].dueAt - S.items[b].dueAt; }).map(function(k){
+    const it = S.items[k];
+    const isDue = it.dueAt <= now();
+    return '<div class="item">' +
+      '<span class="mono" style="width:30px;height:30px;flex:0 0 30px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-size:9px;color:var(--sub)">' +
+        (k.indexOf('w:') === 0 ? 'W' : k.indexOf('sp:') === 0 ? 'C' : 'G') + '</span>' +
+      '<div class="ib"><div class="it">' + it.title + '</div>' +
+      '<div class="is">STAGE ' + (it.stage + 1) + '　·　' + fmtDue(it.dueAt) + '</div></div>' +
+      '<span class="tag ' + (isDue ? 'due' : 'wait') + '">' + (isDue ? '待复习' : '未到期') + '</span></div>';
+  }).join('');
+
+  return head + '<div class="sec"><span class="h2">全部记录</span><span class="tiny mono">' + keys.length + ' ITEMS</span></div>' +
+    '<div class="card">' + list + '</div>';
+}
+
+/* ---------- 错题本 ---------- */
+function vWrongs(){
+  const ids = Object.keys(S.wrongs).filter(function(id){ return wrongQ(id); });
+  if(!ids.length){
+    return '<div class="card"><div class="empty">' +
+      '<div style="width:96px;margin:0 auto 10px">' + sticker('penguin8', plush('fox')) + '</div>' +
+      '<div class="ek">NO ERRORS</div>' +
+      '<div class="e2">错题本是空的</div>' +
+      '<div class="tiny">答错的题会自动归入这里，按知识点统计，答对后自动移出。</div>' +
+      '<button class="btn" data-act="nav" data-to="words" style="margin-top:16px">去练单词 ›</button></div></div>';
+  }
+  const byTag = {};
+  ids.forEach(function(id){
+    const q = wrongQ(id); if(!q) return;
+    byTag[q.tag] = (byTag[q.tag] || 0) + 1;
+  });
+  const top = Object.keys(byTag).sort(function(a,b){ return byTag[b] - byTag[a]; }).slice(0, 3);
+  const topMax = top.length ? byTag[top[0]] : 1;
+  const topHtml = top.map(function(t){
+    const n = byTag[t];
+    const w = Math.max(12, Math.round(n / topMax * 100));
+    return '<div class="rep hot"><div class="rl"><span>' + t + '</span><span>' + n + ' 题</span></div>' +
+      '<div class="rb"><i style="width:' + w + '%"></i></div></div>';
+  }).join('');
+  const list = ids.map(function(id){
+    const q = wrongQ(id); if(!q) return '';
+    return '<div class="wq">' +
+      '<button class="del" data-act="delwrong" data-id="' + id + '" aria-label="删除这道错题">×</button>' +
+      '<div class="row" style="justify-content:space-between"><span class="pill mute">' + q.tag + '</span>' +
+      '<span class="tiny mono">错 ' + wrongN(id) + ' 次</span></div>' +
+      '<div class="ws">' + q.stem + '</div>' +
+      '<div class="we">✓ ' + q.opts[q.ans] + '</div>' +
+      '<div class="tiny" style="margin-top:4px">' + q.exp + '</div></div>';
+  }).join('');
+
+  return '<div class="card edge">' +
+    '<div class="kicker">ERROR LOG / 卡点分析</div>' +
+    '<div class="h1" style="margin:8px 0 12px">薄弱点 TOP 3</div>' + topHtml +
+    '<button class="btn block" data-act="wrong" style="margin-top:8px">重做全部错题（' + ids.length + '）</button>' +
+    '<button class="btn ghost block sm" data-act="clearwrong" style="margin-top:8px">清空错题本</button></div>' +
+    '<div class="sec"><span class="h2">错题明细</span><span class="tiny">答对后自动移出</span></div>' +
+    '<div class="card">' + list + '</div>';
+}
+
+/* ---------- 我的 ---------- */
+function vMe(){
+  const totalWords = UNITS.reduce(function(a,u){ return a + wordsOf(u.id).length; }, 0);
+  const learned = Object.keys(S.learned).length;
+  const wordRep = UNITS.map(function(u){
+    const n = wordsOf(u.id).length, l = learnedCount(u.id);
+    const p = Math.round(l / n * 100);
+    return '<div class="rep"><div class="rl"><span>' + unitCode(u.id) + ' ' + u.en + '</span><span>' + l + '/' + n + '</span></div>' +
+      '<div class="rb"><i style="width:' + p + '%"></i></div></div>';
+  }).join('');
+
+  const specRep = SPECIALS.map(function(s){
+    const answered = s.qs.filter(function(q){ return S.ans[q.id] !== undefined; });
+    if(!answered.length) return '';
+    const right = answered.filter(function(q){ return S.ans[q.id] === true; }).length;
+    const p = Math.round(right / answered.length * 100);
+    return '<div class="rep"><div class="rl"><span style="font-family:var(--font-en)">' + s.title + '</span><span>' + p + '%</span></div>' +
+      '<div class="rb"><i style="width:' + p + '%"></i></div></div>';
+  }).join('') || '<div class="tiny">还没有专项练习记录。</div>';
+
+  const badges = BADGES.map(function(b){
+    const on = S.badges.indexOf(b.id) >= 0;
+    return '<div class="badge ' + (on ? 'on' : '') + '" role="img" aria-label="徽章 ' + b.name + '（' + (on ? '已获得' : '未获得') + '）：' + b.desc + '"><div class="bi" aria-hidden="true">' + b.mark + '</div>' +
+      '<div class="bn">' + b.name + '</div></div>';
+  }).join('');
+
+  return '' +
+  '<div class="card edge">' +
+    '<div class="kicker">PROFILE</div>' +
+    '<div class="row" style="margin-top:10px;align-items:flex-start;gap:16px">' +
+      '<div style="width:78px;flex:0 0 78px">' + sticker('penguin2', plush('bunny')) + '</div>' +
+      '<div style="flex:1"><div class="h1" style="margin:0 0 4px">梁玉娴 · 英语师范</div>' +
+      '<div class="tiny">Lv.' + lv(S.xp) + '　·　距离下一级 ' + (100 - S.xp % 100) + ' XP</div>' +
+      '<div class="row" style="gap:8px;margin-top:10px">' +
+        '<span class="pill gold">★ ' + S.stars + '</span>' +
+        '<span class="pill">连续 ' + S.streak + ' 天</span></div></div>' +
+    '</div>' +
+    '<div class="row" style="margin-top:18px;text-align:center">' +
+      '<div style="flex:1"><div class="mono" style="font-size:19px;color:var(--text)">' + learned + '/' + totalWords + '</div><div class="tiny" style="font-size:10px">单词</div></div>' +
+      '<div style="flex:1"><div class="mono" style="font-size:19px;color:var(--text)">' + Object.keys(S.ans).length + '</div><div class="tiny" style="font-size:10px">已练题</div></div>' +
+      '<div style="flex:1"><div class="mono" style="font-size:19px;color:var(--text)">' + Object.keys(S.wrongs).filter(function(id){ return wrongQ(id); }).length + '</div><div class="tiny" style="font-size:10px">错题</div></div>' +
+      '<div style="flex:1"><div class="mono" style="font-size:19px;color:var(--text)">' + Object.keys(S.items).length + '</div><div class="tiny" style="font-size:10px">复习项</div></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="two">' +
+    '<div class="card"><div class="sec" style="margin:0 0 10px"><span class="h2">单词掌握</span><span class="tiny mono">6 UNITS</span></div>' + wordRep + '</div>' +
+    '<div class="card"><div class="sec" style="margin:0 0 10px"><span class="h2">专项掌握</span><span class="tiny mono">6 SETS</span></div>' + specRep + '</div>' +
+  '</div>' +
+  '<div class="sec"><span class="h2">徽章</span><span class="tiny mono">' + S.badges.length + ' / ' + BADGES.length + '</span></div>' +
+  '<div class="card"><div class="badges">' + badges + '</div></div>' +
+  '<div class="two">' +
+    '<div class="card"><div class="sec" style="margin:0 0 10px"><span class="h2">项目简介</span><span class="tiny">汇报可用</span></div>' +
+      '<div class="sub">这是一款面向初中学生的英语专项学习工具，按外研版七上 6 个单元逐词讲解与记忆，并把每个单元的音标重点单独做成专项：Unit 1 /ɑː/ /æ/ /e/、Unit 2 /iː/ /ɪ/ /e/、Unit 3 /uː/ /ʊ/ /ʌ/、Unit 4 /ɔː/ /ɒ/、Unit 5 /eɪ/ /aɪ/ /ɔɪ/、Unit 6 /əʊ/ /aʊ/。每个专项配一分钟微讲解、三关分层练习、错题追踪与遗忘曲线复习，例词优先取自本册单词表。</div>' +
+      '<div class="sub" style="margin-top:8px;color:var(--gold-soft)">差异化：不做同步课文搬运，主打“单元音标 + 单词记忆”的定向突破。</div></div>' +
+    '<div class="card"><div class="sec" style="margin:0 0 6px"><span class="h2">设置</span></div>' +
+      '<div class="task" data-act="sound"><span class="tk">' + (S.sound ? '✓' : '') + '</span><span>界面音效</span><span class="ar">' + (S.sound ? '开' : '关') + '</span></div>' +
+      '<div class="task" data-act="export"><span class="tk"></span><span>导出学习记录备份</span><span class="ar">JSON ›</span></div>' +
+      '<div class="task" data-act="import"><span class="tk"></span><span>导入学习记录备份</span><span class="ar">选择文件 ›</span></div>' +
+      '<div class="task" data-act="reset"><span class="tk"></span><span>清空本机学习记录</span><span class="ar">›</span></div>' +
+      '<div class="tiny" style="margin-top:10px">数据保存在本机 localStorage，断电断网也不丢；清除浏览器数据前请先导出备份，换设备可用导入恢复。</div>' +
+      '<div class="task" data-act="devtoggle" style="margin-top:10px;border-top:1px dashed #eef6fe"><span class="tk">' + (S.dev ? '✓' : '') + '</span><span>开发者面板</span><span class="ar">' + (S.dev ? '收起' : '展开') + '</span></div>' +
+      (S.dev ? '<div style="margin-top:6px;padding:10px 12px;border-radius:14px;background:#f7fbff;border:1px solid #e6f2fd">' +
+        '<div class="tiny" style="margin-bottom:8px">演示用：把复习队列整体往前推 1 天，课上可展示“到期复习”。学生端默认隐藏，避免误触打乱遗忘曲线。</div>' +
+        '<button class="btn ghost sm" data-act="fast">模拟过去 1 天</button></div>' : '') +
+    '</div>' +
+  '</div>';
+}
+
+/* ================== 导航 ================== */
+function buildNav(){
+  $('#railnav').innerHTML = NAV.map(function(n){
+    return '<button data-act="nav" data-to="' + n.k + '" aria-label="' + n.label + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n.k] + '</svg><span>' + n.label + '</span></button>';
+  }).join('');
+  $('#tabbar').innerHTML = NAV.map(function(n){
+    return '<button class="tab" data-act="nav" data-to="' + n.k + '" aria-label="' + n.label + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n.k] + '</svg><span>' + n.label + '</span></button>';
+  }).join('');
+}
+
+/* ================== 事件 ================== */
+document.addEventListener('click', function(e){
+  const el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!el) return;
+  const act = el.dataset.act;
+
+  if(act === 'nav'){
+    if(el.dataset.to){ go({ n:el.dataset.to }); sfx('tap'); }
+  }else if(act === 'unit'){
+    go({ n:'unit', id:el.dataset.id });
+  }else if(act === 'lesson'){
+    go({ n:'lesson', id:el.dataset.id }); sfx('tap');
+  }else if(act === 'word'){
+    go({ n:'word', id:el.dataset.id, w:parseInt(el.dataset.w, 10) || 0 });
+    award('first');
+  }else if(act === 'learn'){
+    const unitId = el.dataset.id, idx = parseInt(el.dataset.w, 10) || 0;
+    const w = wordsOf(unitId)[idx];
+    if(w){
+      const isNew = !S.learned[wordKey(unitId, w.w)];
+      S.learned[wordKey(unitId, w.w)] = 1;
+      if(isNew){ S.daily.words++; S.xp += 5; S.stars += 1; sfx('ok'); flyText('+1 ★'); }
+      ensureItem('w:' + unitId);
+      save();
+      if(idx < wordsOf(unitId).length - 1) go({ n:'word', id:unitId, w:idx + 1 });
+      else { toast('本单元单词已过完，去做单词测验吧'); go({ n:'unit', id:unitId }); }
+    }
+  }else if(act === 'practice'){
+    startSpecial(el.dataset.id, parseInt(el.dataset.tier, 10));
+  }else if(act === 'locked'){
+    toast('先通过上一关才能解锁'); sfx('no');
+  }else if(act === 'unitquiz'){
+    startUnitQuiz(el.dataset.id);
+  }else if(act === 'wordquiz'){
+    startWordQuiz(el.dataset.id);
+  }else if(act === 'opt'){
+    onOpt(parseInt(el.dataset.i, 10));
+  }else if(act === 'next'){
+    nextQ();
+  }else if(act === 'review'){
+    startReview();
+  }else if(act === 'wrong'){
+    startWrong();
+  }else if(act === 'again'){
+    startAgain();
+  }else if(act === 'fast'){
+    S.fast += DAY; save(); render(); toast('已模拟过去 1 天');
+  }else if(act === 'loadmore'){
+    const uid = el.dataset.id;
+    const total = wordsOf(uid).length;
+    S.batches = S.batches || {};
+    S.batches[uid] = Math.min(3, (S.batches[uid] || 1) + 1);
+    save(); render();
+    toast('已加载 ' + loadedOf(uid) + ' / ' + total + ' 词');
+  }else if(act === 'mask'){
+    MASK = !MASK; render();
+    toast(MASK ? '遮盖回忆已开启：先回忆再点开' : '遮盖回忆已关闭');
+  }else if(act === 'reveal'){
+    el.classList.remove('hid');
+    el.removeAttribute('role');
+    el.removeAttribute('tabindex');
+  }else if(act === 'exnext'){
+    const list2 = wordsOf(el.dataset.id);
+    const w2 = list2[parseInt(el.dataset.w, 10)];
+    if(w2){
+      const k2 = wordKey(el.dataset.id, w2.w);
+      EXI[k2] = (EXI[k2] || 0) + 1;
+      render();
+    }
+  }else if(act === 'speak'){
+    speak(el.dataset.say, el);
+  }else if(act === 'export'){
+    exportBackup();
+  }else if(act === 'import'){
+    const fi = $('#importFile');
+    if(fi) fi.click();
+  }else if(act === 'devtoggle'){
+    S.dev = !S.dev; save(); render();
+  }else if(act === 'delwrong'){
+    delete S.wrongs[el.dataset.id];
+    save(); render(); toast('已删除这道错题');
+  }else if(act === 'clearwrong'){
+    if(confirm('确定清空错题本吗？此操作不可撤销。')){
+      S.wrongs = {}; save(); render(); toast('错题本已清空');
+    }
+  }else if(act === 'sound'){
+    S.sound = !S.sound; save(); render(); toast(S.sound ? '音效已开启' : '已静音');
+  }else if(act === 'reset'){
+    if(confirm('确定清空本机全部学习记录吗？')){
+      try{ localStorage.removeItem(KEY); }catch(err){}
+      S = defState(); touchDay(); go({ n:'home' }); toast('记录已清空');
+    }
+  }
+});
+
+/* 键盘答题：1-4 / A-D 选择，Enter 下一题 */
+document.addEventListener('keydown', function(e){
+  if(R.n !== 'quiz' || !QZ || QZ.done) return;
+  const ae = document.activeElement;
+  const tag = ae ? ae.tagName : '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const q = QZ.qs[QZ.idx];
+  if(!q) return;
+  if(QZ.picked == null){
+    let idx = -1;
+    if(/^[1-9]$/.test(e.key)) idx = parseInt(e.key, 10) - 1;
+    else if(/^[a-dA-D]$/.test(e.key)) idx = 'abcd'.indexOf(e.key.toLowerCase());
+    if(idx >= 0 && idx < q.opts.length){ e.preventDefault(); onOpt(idx); }
+  }else if(e.key === 'Enter' && tag !== 'BUTTON'){
+    e.preventDefault(); nextQ();
+  }
+});
+
+/* 遮盖块键盘操作：Enter / 空格显示 */
+document.addEventListener('keydown', function(e){
+  const ae = document.activeElement;
+  if(!ae || !ae.classList || !ae.classList.contains('maskbox')) return;
+  if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
+    e.preventDefault();
+    ae.classList.remove('hid');
+    ae.removeAttribute('role');
+    ae.removeAttribute('tabindex');
+  }
+});
+
+const fiEl = $('#importFile');
+if(fiEl){
+  fiEl.addEventListener('change', function(){
+    importBackup(fiEl.files && fiEl.files[0]);
+    fiEl.value = '';
+  });
+}
+
+/* ================== 启动 ================== */
+buildNav();
+document.body.insertAdjacentHTML('beforeend',
+  '<div class="floaters">' +
+    '<div class="fl f1">' + sticker('penguin6', plush('panda')) + '</div>' +
+    '<div class="fl f2">' + sticker('penguin7', plush('bunny')) + '</div>' +
+    '<div class="fl f3">' + plush('koala') + '</div>' +
+    '<div class="fl f4">' + plush('bear') + '</div>' +
+  '</div>');
+touchDay();
+render();
+</script>
+</body>
+</html>

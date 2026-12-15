@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单词探险小乐园</title>
+<link rel="stylesheet" href="css/style.css?v=21">
+</head>
+<body>
+<div id="clouds-bg"></div>
+
+<!-- 首页 -->
+<div id="screen-home" class="screen">
+  <div class="home-sun"></div>
+  <div class="home-title-wrap">
+    <h1 class="home-title"><span>单</span><span>词</span><span>探</span><span>险</span><span>小</span><span>乐</span><span>园</span></h1>
+  </div>
+  <button id="btn-start" class="btn-big btn-start">▶ 开始探险</button>
+  <div class="home-deco deco-1">🎈</div>
+  <div class="home-deco deco-2">⭐</div>
+  <div class="home-deco deco-3">🌈</div>
+  <div class="home-deco deco-4">🍀</div>
+  <button id="btn-mute" class="btn-mute" title="音乐开关">🎵</button>
+</div>
+
+<!-- 关卡地图 -->
+<div id="screen-map" class="screen hidden">
+  <div class="map-header">
+    <button class="btn-back" id="btn-map-back">🏠 首页</button>
+    <h2 class="map-title">🗺️ 选择冒险关卡</h2>
+    <div class="map-progress" id="map-progress"></div>
+  </div>
+  <div id="map-grid" class="map-grid"></div>
+  <div class="map-pager">
+    <button id="map-prev" class="pager-btn">◀</button>
+    <span id="map-page" class="pager-info"></span>
+    <button id="map-next" class="pager-btn">▶</button>
+  </div>
+</div>
+
+<!-- 场景页 -->
+<div id="screen-scene" class="screen hidden">
+  <div class="scene-header">
+    <button class="btn-back" id="btn-scene-back">🗺️ 关卡</button>
+    <h2 class="scene-title" id="scene-title"></h2>
+    <div class="stage-steps" id="stage-steps"></div>
+  </div>
+  <div class="scene-body" id="scene-body"></div>
+</div>
+
+<!-- 放大弹窗 -->
+<div id="zoom-modal" class="zoom-modal hidden">
+  <div class="zoom-card" id="zoom-card"></div>
+</div>
+
+<!-- 汇总弹窗 -->
+<div id="summary-modal" class="zoom-modal hidden">
+  <div class="zoom-card summary-card" id="summary-card"></div>
+</div>
+
+<!-- 提示气泡 -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="data/data_scenes_new.js?v=99"></script>
+<script src="js/audio.js?v=7"></script>
+<script src="js/main.js?v=37"></script>
+</body>
+</html>

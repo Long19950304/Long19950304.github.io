@@ -1200,22 +1200,14 @@ function plush(kind){ return '<div class="plush">' + (MASCOTS[kind] || MASCOTS.b
 function unitMascot(id){
   return { u1:'bear', u2:'bunny', u3:'cat', u4:'panda', u5:'fox', u6:'koala' }[id] || 'bear';
 }
-/* 企鹅表情包插槽：把图片存为 penguin1 / penguin2（png、jpg、jpeg、webp 均可）放在本文件同目录即可自动出现 */
+/* 公开展示使用作品自带的 SVG；只有实际提供了贴图文件才在这里登记。 */
+const STICKER_FILES = {};
 function sticker(base, fallback){
-  return '<span class="stk"><img alt="" src="' + base + '.png" data-base="' + base + '" data-i="0" ' +
-    'onload="this.parentNode.classList.add(\'on\')" onerror="stkErr(this)"/>' +
+  const file = STICKER_FILES[base];
+  return '<span class="stk">' + (file ? '<img alt="" src="' + file + '" ' +
+    'onload="this.parentNode.classList.add(\'on\')"/>' : '') +
     '<span class="stkfb">' + fallback + '</span></span>';
 }
-window.stkErr = function(img){
-  const tries = ['jpg', 'jpeg', 'webp'];
-  const i = parseInt(img.dataset.i || '0', 10);
-  if(i < tries.length){
-    img.dataset.i = i + 1;
-    img.src = img.dataset.base + '.' + tries[i];
-  }else{
-    img.remove();
-  }
-};
 
 const BADGES = [
   { id:'first', mark:'Ⅰ', name:'初次启程', desc:'打开第一张单词卡' },

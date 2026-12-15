@@ -581,15 +581,15 @@ body{
     <!-- ========== 练习 ========== -->
     <section class="screen" id="screen-practice">
       <h2 class="page-title">最小对立对闯关</h2>
-      <p class="page-sub">听音选词 · 看音标选词 · 跟读录音，连击越高能量越多</p>
+      <p class="page-sub">听音选词 · 看音标选词 · 跟读录音。录音环节的分数是模拟反馈。</p>
       <div class="levels" id="levelChips"></div>
       <div class="card" id="practiceCard"></div>
     </section>
 
     <!-- ========== 测评 ========== -->
     <section class="screen" id="screen-test">
-      <h2 class="page-title">发音测评</h2>
-      <p class="page-sub">选一个音标，录下你的发音，看看能打几分</p>
+      <h2 class="page-title">发音练习</h2>
+      <p class="page-sub">选一个音标并录音。分数由录音时长、音量和随机量模拟生成，不能判断发音是否准确。</p>
       <div class="picker" id="testPicker"></div>
       <div class="card test-card">
         <div class="test-sym" id="testSym">/iː/</div>
@@ -2216,7 +2216,7 @@ function renderQuestion() {
   } else {
     card.innerHTML = head + `
       <div class="q-prompt">跟读这个单词</div>
-      <div class="q-sub">${q.word.ipa} · ${q.word.cn}　读准了才算过关（≥70 分）</div>
+      <div class="q-sub">${q.word.ipa} · ${q.word.cn}　模拟练习分达到 70 即可继续。</div>
       <div style="text-align:center;font-size:32px;font-weight:800;margin:4px 0 12px">${q.word.w}</div>
       <canvas id="pracWave" class="wave"></canvas>
       <button class="rec-btn" id="qRec" style="width:70px;height:70px"><span></span></button>
@@ -2463,19 +2463,9 @@ async function evaluatePronunciation(res, p, word) {
   const integrity = clamp(Math.round(base + rnd(-8, 6)), tooShort ? 15 : 52, 99);
   const total = clamp(Math.round(accuracy * .5 + fluency * .25 + integrity * .25), 0, 100);
 
-  // 找最弱项，给出针对性建议
-  const dims = [['accuracy', accuracy], ['fluency', fluency], ['integrity', integrity]].sort((a, b) => a[1] - b[1]);
-  const weak = dims[0][0];
-  let advice;
-  if (tooShort) {
-    advice = `录音太短了，把「${word}」完整读完再结束，注意${p.tip}`;
-  } else if (weak === 'accuracy') {
-    advice = `口型还差一点：${p.tip} 先慢速跟读「${word}」三遍，再录一次。`;
-  } else if (weak === 'fluency') {
-    advice = `节奏有点碎，试试一口气连着读三遍「${word}」，中间不要停顿。`;
-  } else {
-    advice = `尾音有点吞，把「${word}」最后一个音读完整，再放松地收尾。`;
-  }
+  const advice = tooShort
+    ? `录音太短了，把「${word}」完整读完再结束。`
+    : `听完示范后再跟读「${word}」。这个音的练习提示：${p.tip}`;
   // 保留一点点随机性，避免每次都一模一样
   return { total, accuracy, fluency, integrity, advice };
 }
@@ -2535,7 +2525,7 @@ $('#recBtn').onclick = async () => {
   renderTestResult(r, p, isBest);
   if (r.total >= 85 && statusOf(testSym) !== 'mastered') {
     markMastered(testSym);
-    toast('发音很准，星球点亮了！');
+    toast('完成录音练习，星球点亮了！');
   }
   updateTop();
   $('#recHint').textContent = '点击圆形按钮可以再录一次';
@@ -2543,10 +2533,7 @@ $('#recBtn').onclick = async () => {
 
 function renderTestResult(r, p, isBest) {
   const best = state.best[testSym];
-  const comment = r.total >= 90 ? '非常标准，可以当示范了'
-    : r.total >= 80 ? '很接近标准音，再磨一磨口型'
-    : r.total >= 70 ? '已经有点像了，注意易错点'
-    : '别急，先听示范再慢速跟读';
+  const comment = '模拟练习分。请听示范并对比自己的发音。';
   $('#testResult').innerHTML = `
     <div class="card result">
       <div style="text-align:center">
@@ -2555,11 +2542,11 @@ function renderTestResult(r, p, isBest) {
         ${isBest && r.total > 0 ? '<p style="font-size:11.5px;color:#e08700;margin-top:6px">新纪录！</p>' : ''}
       </div>
       <div class="sub-scores">
-        <div class="sub-score"><b>${r.accuracy}</b><span>准确度</span></div>
-        <div class="sub-score"><b>${r.fluency}</b><span>流利度</span></div>
-        <div class="sub-score"><b>${r.integrity}</b><span>完整度</span></div>
+        <div class="sub-score"><b>${r.accuracy}</b><span>模拟准确度</span></div>
+        <div class="sub-score"><b>${r.fluency}</b><span>模拟流利度</span></div>
+        <div class="sub-score"><b>${r.integrity}</b><span>模拟完整度</span></div>
       </div>
-      <div class="advice"><b>纠音建议</b>${r.advice}</div>
+      <div class="advice"><b>练习提示</b>${r.advice}</div>
       <p class="best">历史最好成绩：${best ? best.score + ' 分' : '暂无'}　·　目标音标 ${p.sym}</p>
       <div class="prac-actions">
         <button class="btn small" data-sym="${p.sym}">听音标原音</button>
